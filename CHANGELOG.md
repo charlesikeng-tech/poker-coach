@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.10.31-4ed735d] — 2026-10-31
+
+### Correctifs
+
+- Handle concurrent tournament deletion in coverage backfill
+
 ## [2026.10.31-dcbf290] — 2026-10-31
 
 ### Fonctionnalités
