@@ -1,12 +1,13 @@
 # Changelog
 
-## [Non publié]
+## [2026.10.31-5e86e54] — 2026-10-31
 
 ### Fonctionnalités
 
 - Add FSRS-4.5 spaced repetition scheduler for drill cards
 - Add drill_cards table and FSRS store methods
 - Integrate FSRS into drill spot selection and answer recording
+- Show due drill reviews on dashboard
 
 ## [2026.10.31-4ed735d] — 2026-10-31
 

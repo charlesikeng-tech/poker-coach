@@ -44,7 +44,7 @@ internal static partial class BetclicPatterns
     [GeneratedRegex(@"^Seat (?<seat>[0-9]+): (?<name>.+?) \((?<stack>[0-9]+)(?:, €(?<bounty>[0-9]+(?:\.[0-9]+)?) bounty)?\)(?<tags> \[.+\])?$", Options)]
     internal static partial Regex TournamentSeatLine();
 
-    [GeneratedRegex(@"^Posts (?<kind>SB|BB) (?<amount>[0-9]+)(?<allIn> and is all-in)?$", Options)]
+    [GeneratedRegex(@"^Posts (?<kind>SB|BB|Ante) (?<amount>[0-9]+)(?<allIn> and is all-in)?$", Options)]
     internal static partial Regex TournamentPost();
 
     [GeneratedRegex(@"^Calls (?<amount>[0-9]+)(?<allIn> and is all-in)?$", Options)]

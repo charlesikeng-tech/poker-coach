@@ -329,4 +329,44 @@ public sealed class BetclicHandHistoryParserGoldenTests
             Assert.Empty(hand.BountyAwards);
         });
     }
+
+    // --- Tournament with ante golden tests ---
+
+    [Fact]
+    public void Every_ante_hand_is_accepted()
+    {
+        var result = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicTournamentSkoAnte));
+
+        Assert.Empty(result.Errors);
+        Assert.Equal(2, result.Hands.Count);
+    }
+
+    [Fact]
+    public void Ante_hand_has_ante_value_and_post_ante_actions()
+    {
+        var hand = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicTournamentSkoAnte)).Hands[0];
+
+        Assert.Equal(140, hand.Ante);
+        var anteActions = hand.Actions.Where(a => a.Type == ParsedActionType.PostAnte).ToList();
+        Assert.Equal(6, anteActions.Count);
+        Assert.All(anteActions, a => Assert.Equal(140, a.Amount));
+    }
+
+    [Fact]
+    public void Ante_hand_balances()
+    {
+        var hand = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicTournamentSkoAnte)).Hands[0];
+
+        Assert.Equal(hand.Actions.Sum(a => a.Amount), hand.TotalPot);
+        Assert.Equal(hand.TotalPot, hand.Collections.Sum(c => c.Amount));
+    }
+
+    [Fact]
+    public void Zero_ante_header_is_parsed_as_null()
+    {
+        var hand = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicTournamentSkoAnte)).Hands[1];
+
+        Assert.Null(hand.Ante);
+        Assert.DoesNotContain(hand.Actions, a => a.Type == ParsedActionType.PostAnte);
+    }
 }

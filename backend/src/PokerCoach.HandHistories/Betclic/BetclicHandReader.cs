@@ -37,6 +37,7 @@ internal sealed class BetclicHandReader(IReadOnlyList<SourceLine> block)
     private HeaderInfo? header;
     private long? totalPot;
     private long rake;
+    private long? ante;
     private ParseError? error;
 
     // Tournament state.
@@ -90,7 +91,7 @@ internal sealed class BetclicHandReader(IReadOnlyList<SourceLine> block)
             MaxSeats = isTournament ? seats.Max(s => s.SeatNumber) : header.MaxSeats,
             IsRealMoney = true,
             Level = 0,
-            Ante = null,
+            Ante = ante,
             SmallBlind = header.SmallBlind,
             BigBlind = header.BigBlind,
             StartedAt = header.StartedAt,
@@ -260,6 +261,18 @@ internal sealed class BetclicHandReader(IReadOnlyList<SourceLine> block)
                 header = header with { StartedAt = startedAt };
             }
 
+            return true;
+        }
+
+        if (text.StartsWith("Ante: ", StringComparison.Ordinal))
+        {
+            var anteText = text["Ante: ".Length..];
+            if (!TryParsePotAmount(anteText, out var anteValue))
+            {
+                return Fail(ParseErrorCodes.InvalidNumber, line);
+            }
+
+            ante = anteValue > 0 ? anteValue : null;
             return true;
         }
 
@@ -610,7 +623,15 @@ internal sealed class BetclicHandReader(IReadOnlyList<SourceLine> block)
             return Fail(ParseErrorCodes.InvalidNumber, line);
         }
 
-        var type = post.Groups["kind"].Value == "SB"
+        var kind = post.Groups["kind"].Value;
+        if (kind == "Ante")
+        {
+            // Antes are not part of the street betting structure — no AddToStreet.
+            AddAction(playerName, ParsedActionType.PostAnte, amount, raiseTo: null, post.Groups["allIn"].Success);
+            return true;
+        }
+
+        var type = kind == "SB"
             ? ParsedActionType.PostSmallBlind
             : ParsedActionType.PostBigBlind;
 

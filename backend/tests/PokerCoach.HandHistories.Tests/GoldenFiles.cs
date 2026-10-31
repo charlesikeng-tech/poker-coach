@@ -57,6 +57,9 @@ internal static class GoldenFiles
     /// <summary>27 hands: SKO Hyper Blast €5, bounties, side pots, BB all-in, heads-up, eliminations.</summary>
     public const string BetclicTournamentSko = "tournament_sko_hyper_blast.txt";
 
+    /// <summary>2 hands: SKO with ante (140 chips) and without (Ante: 0), elimination + bounty.</summary>
+    public const string BetclicTournamentSkoAnte = "tournament_sko_ante.txt";
+
     /// <summary>7 hands: fold preflop, 3-bet + flop/turn, hero DEALER walk, hero wins + mucks, all-in showdown, raise + all-in turn, 4-bet all-in preflop.</summary>
     public const string PmuCash6Max = "cash_nlhe_025_050_6max.txt";
 

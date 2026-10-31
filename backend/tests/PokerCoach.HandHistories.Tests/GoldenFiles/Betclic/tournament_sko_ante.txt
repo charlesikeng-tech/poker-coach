@@ -1,0 +1,99 @@
+*** HEADER ***
+Site: Betclic.fr
+Game Mode: Tournament
+Game Type: NL Texas Hold'em
+Tournament Type: SKO
+Game Name: #30 - STARTING FIVE
+Game ID: 01M5MN1AHKW47JM670P7JDJQZM
+Buy In: 5.00€
+Hand ID: 01M69FQC49PKD7QHJ4GX4DHEWW
+Date & Time: 2026-10-31 17:22:10 (UTC)
+Table ID: 01M69CRK4JA68S9MPQWX1HK1J4
+Ante: 140
+Blinds: 700/1400
+Total Pot: 26920
+Rake: 0
+*** PLAYERS ***
+Seat 1: Vilain1 (39169, €2.50 bounty)
+Seat 2: Vilain2 (52506, €3.00 bounty) [BTN]
+Seat 3: Vilain3 (83132, €2.50 bounty) [SB]
+Seat 4: Vilain4 (279199, €6.00 bounty) [BB]
+Seat 5: Vilain5 (65671, €3.00 bounty)
+Seat 6: Hero (8600, €2.50 bounty) [Hero]
+*** HOLE CARDS ***
+Vilain5: [Kc Th]
+Hero: [Ad Qh]
+*** PRE-FLOP ***
+17:22:10 - Vilain1: Posts Ante 140
+17:22:10 - Vilain2: Posts Ante 140
+17:22:10 - Vilain3: Posts Ante 140
+17:22:10 - Vilain4: Posts Ante 140
+17:22:10 - Vilain5: Posts Ante 140
+17:22:10 - Hero: Posts Ante 140
+17:22:10 - Vilain3: Posts SB 700
+17:22:10 - Vilain4: Posts BB 1400
+17:22:14 - Vilain5: Raises to 2800
+17:22:17 - Hero: Raises to 8460 and is all-in
+17:22:18 - Vilain1: Folds
+17:22:18 - Vilain2: Folds
+17:22:23 - Vilain3: Folds
+17:22:25 - Vilain4: Calls 7060
+17:22:27 - Vilain5: Calls 5660
+*** FLOP *** [Ts Qs Ks]
+17:22:30 - Vilain4: Checks
+17:22:31 - Vilain5: Bets 57071 and is all-in
+17:22:33 - Vilain4: Folds
+*** TURN *** [Ts Qs Ks 2d]
+*** RIVER *** [Ts Qs Ks 2d 8c]
+*** SHOWDOWN ***
+Vilain5 shows [Kc Th] (Two Pair) [Ks Kc Ts Th Qs]
+Hero shows [Ad Qh] (Pair) [Qs Qh Ad Ks Ts]
+*** SUMMARY ***
+Vilain5 wins main pot of 26920
+Vilain5 wins €1.25 for eliminating Hero (x1), Vilain5 own bounty increases from €3.00 to €4.25
+Hero finished 42nd
+
+------------
+
+*** HEADER ***
+Site: Betclic.fr
+Game Mode: Tournament
+Game Type: NL Texas Hold'em
+Tournament Type: SKO
+Game Name: #30 - STARTING FIVE
+Game ID: 01M5MN1AHKW47JM670P7JDJQZM
+Buy In: 5.00€
+Hand ID: 01M69FPA144TB198XCA4VP9FJ3
+Date & Time: 2026-10-31 17:21:35 (UTC)
+Table ID: 01M69CRK4JA68S9MPQWX1HK1J5
+Ante: 0
+Blinds: 700/1400
+Total Pot: 8600
+Rake: 0
+*** PLAYERS ***
+Seat 1: Vilain1 (41439, €2.50 bounty) [BTN]
+Seat 2: Vilain2 (53346, €3.00 bounty) [SB]
+Seat 3: Vilain3 (84672, €2.50 bounty) [BB]
+Seat 4: Vilain4 (280739, €6.00 bounty)
+Seat 5: Vilain5 (65811, €3.00 bounty)
+Seat 6: Hero (2270, €2.50 bounty) [Hero]
+*** HOLE CARDS ***
+Hero: [9d 6d]
+*** PRE-FLOP ***
+17:21:35 - Vilain2: Posts SB 700
+17:21:35 - Vilain3: Posts BB 1400
+17:21:38 - Vilain4: Calls 1400
+17:21:44 - Vilain5: Folds
+17:21:50 - Hero: Raises to 2270 and is all-in
+17:21:53 - Vilain1: Raises to 41299 and is all-in
+17:21:56 - Vilain2: Folds
+17:21:58 - Vilain3: Folds
+17:21:58 - Vilain4: Folds
+*** FLOP *** [Ac 9c 7h]
+*** TURN *** [Ac 9c 7h Ah]
+*** RIVER *** [Ac 9c 7h Ah 5d]
+*** SHOWDOWN ***
+Hero shows [9d 6d] (Two Pair) [Ah Ac 9d 9c 7h]
+Vilain1 shows [8d Td] (Pair) [Ah Ac Td 9c 8d]
+*** SUMMARY ***
+Hero wins main pot of 8600
