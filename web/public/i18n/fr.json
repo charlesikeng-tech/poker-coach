@@ -70,7 +70,8 @@
       },
       "alerts": {
         "unconfirmed": "Un compte de poker trouvé dans tes fichiers attend ta confirmation.",
-        "missingSummaries": "{{count}} tournoi(s) n'ont pas de fichier de résumé : leur résultat est inconnu."
+        "missingSummaries": "{{count}} tournoi(s) n'ont pas de fichier de résumé : leur résultat est inconnu.",
+        "dueReviews": "{{count}} exercice(s) de ranges à réviser"
       },
       "window": "{{days}} derniers jours",
       "totals": {

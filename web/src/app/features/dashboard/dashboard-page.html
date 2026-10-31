@@ -26,8 +26,14 @@
       }
       <app-onboarding-wizard [firstName]="firstName()" />
     } @else {
-      @if (data.unconfirmedAccounts > 0 || missingSummaries() > 0) {
+      @if (data.unconfirmedAccounts > 0 || missingSummaries() > 0 || dueReviews() > 0) {
         <div class="alerts">
+          @if (dueReviews() > 0) {
+            <a class="alert glass" routerLink="/training" appSpotlight>
+              <app-icon [icon]="icons.Dumbbell" />
+              <span>{{ t('alerts.dueReviews', { count: dueReviews() }) }}</span>
+            </a>
+          }
           @if (data.unconfirmedAccounts > 0) {
             <a class="alert glass" routerLink="/import" appSpotlight>
               <app-icon [icon]="icons.UserRound" />

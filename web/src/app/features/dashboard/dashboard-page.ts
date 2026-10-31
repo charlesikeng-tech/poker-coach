@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { CircleAlert, FileWarning, Upload, UserRound } from 'lucide';
+import { CircleAlert, Dumbbell, FileWarning, Upload, UserRound } from 'lucide';
 
 import { LanguageService } from '../../core/i18n/language.service';
 import {
@@ -20,6 +20,7 @@ import { LineChart, LinePoint } from '../../shared/ui/line-chart/line-chart';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { SessionService } from '../../core/auth/session.service';
 import { ImportApi } from '../import/import-api';
+import { TrainingApi } from '../training/training-api';
 import { OnboardingWizard } from './onboarding-wizard';
 import {
   CashPerformanceReport,
@@ -70,13 +71,15 @@ export class DashboardPage {
   private readonly tournamentsApi = inject(TournamentsApi);
   private readonly performanceApi = inject(PerformanceApi);
   private readonly importApi = inject(ImportApi);
+  private readonly trainingApi = inject(TrainingApi);
   private readonly session = inject(SessionService);
   private readonly language = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly data = signal<DashboardData | null>(null);
-  protected readonly icons = { CircleAlert, FileWarning, Upload, UserRound };
+  protected readonly dueReviews = signal(0);
+  protected readonly icons = { CircleAlert, Dumbbell, FileWarning, Upload, UserRound };
   protected readonly windowDays = WINDOW_DAYS;
   protected readonly firstName = computed(
     () => this.session.user()?.displayName.trim().split(/\s+/)[0] ?? '',
@@ -215,6 +218,16 @@ export class DashboardPage {
       this.state.set('ready');
     } catch {
       this.state.set('error');
+    }
+    // Training due count: loaded separately so a failure doesn't block the dashboard.
+    try {
+      const [open, defence] = await Promise.all([
+        this.trainingApi.progress('sixMax', 'open'),
+        this.trainingApi.progress('sixMax', 'defence'),
+      ]);
+      this.dueReviews.set(open.dueReviews + defence.dueReviews);
+    } catch {
+      // Non-blocking: the badge simply won't show.
     }
   }
 }

@@ -70,7 +70,8 @@
       },
       "alerts": {
         "unconfirmed": "A poker account found in your files is waiting for your confirmation.",
-        "missingSummaries": "{{count}} tournament(s) have no summary file: their result is unknown."
+        "missingSummaries": "{{count}} tournament(s) have no summary file: their result is unknown.",
+        "dueReviews": "{{count}} range drill(s) due for review"
       },
       "window": "Last {{days}} days",
       "totals": {

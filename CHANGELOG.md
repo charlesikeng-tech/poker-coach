@@ -6,6 +6,7 @@
 
 - Add FSRS-4.5 spaced repetition scheduler for drill cards
 - Add drill_cards table and FSRS store methods
+- Integrate FSRS into drill spot selection and answer recording
 
 ## [2026.10.31-4ed735d] — 2026-10-31
 
