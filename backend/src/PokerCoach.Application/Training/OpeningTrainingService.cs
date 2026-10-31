@@ -85,11 +85,10 @@ public sealed class OpeningTrainingService(ITrainingStore store, ILeakService le
 
     /// <summary>The quiz draws among the most recent missed spots: fresh memories, current habits.</summary>
     internal const int RealSpotPool = 30;
-    /// <summary>Attempts looked at for reviews and progress: recent work matters, old work fades.</summary>
+    /// <summary>Attempts looked at for progress stats (streak, by-seat accuracy).</summary>
     internal const int History = 500;
-
-    /// <summary>Share of spots that replay a missed hand when there is one.</summary>
-    internal const double ReviewShare = 0.3;
+    /// <summary>How many due FSRS cards to fetch per spot request (filter happens in-memory).</summary>
+    internal const int DueCardsBatch = 50;
 
     /// <summary>Weight of a seat with a detected opening leak, against 1 for the others.</summary>
     internal const int FocusWeight = 3;
@@ -112,11 +111,13 @@ public sealed class OpeningTrainingService(ITrainingStore store, ILeakService le
             allowed = [.. ReferenceOpeningRanges.Positions(format)];
         }
 
-        var recent = await store.RecentAsync(userId, format, DrillMode.Open, History, cancellationToken);
-        var due = Due(recent).Where(i => i.Band == band && allowed.Contains(i.Position)).ToList();
-        if (due.Count > 0 && random.NextDouble() < ReviewShare)
+        // FSRS: serve the most overdue card first, filtered to allowed positions.
+        var dueCards = await store.DueCardsAsync(userId, format, band, DrillMode.Open, time.GetUtcNow(), DueCardsBatch, cancellationToken);
+        var dueForPositions = dueCards.Where(i => allowed.Contains(i.Position)).ToList();
+        if (dueForPositions.Count > 0)
         {
-            return new DrillSpot(OpeningDrill.Deal(random, format, band, allowed, due[random.Next(due.Count)], stakesLevel), Review: true, Focus: false);
+            var review = dueForPositions[0]; // Most overdue (already sorted by store).
+            return new DrillSpot(OpeningDrill.Deal(random, format, band, allowed, review, stakesLevel), Review: true, Focus: false);
         }
 
         var analysis = await leaks.GetAsync(userId, format, null, null, stakesLevel, cancellationToken);
@@ -143,11 +144,12 @@ public sealed class OpeningTrainingService(ITrainingStore store, ILeakService le
             allowed = [.. DefenceDrill.Shovers(format)];
         }
 
-        var recent = await store.RecentAsync(userId, format, DrillMode.Defence, History, cancellationToken);
-        var due = Due(recent).Where(i => i.Shover is { } s && allowed.Contains(s)).ToList();
-        if (due.Count > 0 && random.NextDouble() < ReviewShare)
+        // FSRS: serve the most overdue defence card first.
+        var dueCards = await store.DueCardsAsync(userId, format, StackBand.Push, DrillMode.Defence, time.GetUtcNow(), DueCardsBatch, cancellationToken);
+        var dueForShovers = dueCards.Where(i => i.Shover is { } s && allowed.Contains(s)).ToList();
+        if (dueForShovers.Count > 0)
         {
-            return new DrillSpot(DefenceDrill.Deal(random, format, allowed, due[random.Next(due.Count)]), Review: true, Focus: false);
+            return new DrillSpot(DefenceDrill.Deal(random, format, allowed, dueForShovers[0]), Review: true, Focus: false);
         }
 
         return new DrillSpot(DefenceDrill.Deal(random, format, allowed), Review: false, Focus: false);
@@ -191,9 +193,19 @@ public sealed class OpeningTrainingService(ITrainingStore store, ILeakService le
     public async Task<DrillResult> AnswerAsync(Guid userId, DrillItem item, DrillAnswer answer, StakesLevel stakesLevel, CancellationToken cancellationToken, Guid? sourceHandId = null)
     {
         ArgumentNullException.ThrowIfNull(item);
+        var now = time.GetUtcNow();
         var expected = OpeningDrill.Expected(item, stakesLevel);
         var correct = expected == answer;
-        await store.RecordAsync(userId, new DrillAttempt(item, answer, correct, time.GetUtcNow(), sourceHandId), ReferenceOpeningRanges.Version, cancellationToken);
+
+        // Audit trail (unchanged).
+        await store.RecordAsync(userId, new DrillAttempt(item, answer, correct, now, sourceHandId), ReferenceOpeningRanges.Version, cancellationToken);
+
+        // FSRS: update the card's memory state.
+        var card = await store.LoadCardAsync(userId, item, cancellationToken) ?? FsrsCard.New;
+        var rating = correct ? Rating.Good : Rating.Again;
+        card = FsrsScheduler.Review(card, rating, now);
+        await store.SaveCardAsync(userId, item, card, cancellationToken);
+
         return item.IsDefence
             ? new DrillResult(expected, correct, null, DefenceDrill.Range(item), ReferenceOpeningRanges.Version)
             : new DrillResult(
@@ -215,10 +227,12 @@ public sealed class OpeningTrainingService(ITrainingStore store, ILeakService le
         var bySeat = seats
             .Select(p => new SeatProgress(p, recent.Count(a => seat(a) == p), recent.Count(a => seat(a) == p && a.Correct)))
             .ToList();
-        return new DrillProgress(recent.Count, recent.Count(a => a.Correct), streak, Due(recent).Count, bySeat);
+
+        var cardStats = await store.CardStatsAsync(userId, format, mode, time.GetUtcNow(), cancellationToken);
+        return new DrillProgress(recent.Count, recent.Count(a => a.Correct), streak, cardStats.DueCards, bySeat);
     }
 
-    /// <summary>Items whose latest answer was wrong: they come back until answered right.</summary>
+    /// <summary>Items whose latest answer was wrong. Legacy — superseded by FSRS drill cards for scheduling.</summary>
     internal static List<DrillItem> Due(IReadOnlyList<DrillAttempt> recentFirst) =>
         recentFirst
             .GroupBy(a => a.Item)

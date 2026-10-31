@@ -5,6 +5,7 @@
 ### Fonctionnalités
 
 - Add FSRS-4.5 spaced repetition scheduler for drill cards
+- Add drill_cards table and FSRS store methods
 
 ## [2026.10.31-4ed735d] — 2026-10-31
 
