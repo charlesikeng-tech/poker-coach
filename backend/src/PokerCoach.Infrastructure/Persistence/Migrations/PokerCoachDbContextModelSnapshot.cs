@@ -1869,6 +1869,74 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                     b.ToTable("tournament_coverage", "poker");
                 });
 
+            modelBuilder.Entity("PokerCoach.Infrastructure.Training.DrillCardRecord", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Format")
+                        .HasColumnType("integer")
+                        .HasColumnName("format");
+
+                    b.Property<int>("Band")
+                        .HasColumnType("integer")
+                        .HasColumnName("band");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<string>("Hand")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("hand");
+
+                    b.Property<int>("PushStack")
+                        .HasColumnType("integer")
+                        .HasColumnName("push_stack");
+
+                    b.Property<int>("Shover")
+                        .HasColumnType("integer")
+                        .HasColumnName("shover");
+
+                    b.Property<int>("CardState")
+                        .HasColumnType("integer")
+                        .HasColumnName("card_state");
+
+                    b.Property<double>("Difficulty")
+                        .HasColumnType("double precision")
+                        .HasColumnName("difficulty");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.Property<int>("Lapses")
+                        .HasColumnType("integer")
+                        .HasColumnName("lapses");
+
+                    b.Property<DateTimeOffset?>("LastReviewAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_review_at");
+
+                    b.Property<int>("Reps")
+                        .HasColumnType("integer")
+                        .HasColumnName("reps");
+
+                    b.Property<double>("Stability")
+                        .HasColumnType("double precision")
+                        .HasColumnName("stability");
+
+                    b.HasKey("UserId", "Format", "Band", "Position", "Hand", "PushStack", "Shover")
+                        .HasName("pk_drill_cards");
+
+                    b.HasIndex("UserId", "Format", "Band", "DueAt")
+                        .HasDatabaseName("ix_drill_cards_user_id_format_band_due_at");
+
+                    b.ToTable("drill_cards", "training");
+                });
+
             modelBuilder.Entity("PokerCoach.Infrastructure.Training.OpeningAttemptRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2307,6 +2375,16 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_tournament_coverage_tournaments_tournament_id");
+                });
+
+            modelBuilder.Entity("PokerCoach.Infrastructure.Training.DrillCardRecord", b =>
+                {
+                    b.HasOne("PokerCoach.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_drill_cards_users_user_id");
                 });
 
             modelBuilder.Entity("PokerCoach.Infrastructure.Training.OpeningAttemptRecord", b =>

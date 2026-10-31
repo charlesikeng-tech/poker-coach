@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- Add FSRS-4.5 spaced repetition scheduler for drill cards
+
 ## [2026.10.31-4ed735d] — 2026-10-31
 
 ### Correctifs

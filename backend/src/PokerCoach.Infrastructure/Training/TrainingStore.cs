@@ -70,6 +70,65 @@ internal sealed class OpeningAttemptConfiguration : IEntityTypeConfiguration<Ope
     }
 }
 
+/// <summary>
+/// FSRS memory state for one drill combo (user × format × band × position × hand, plus push_stack/shover
+/// for drills whose answer depends on them). Created lazily on first answer; no backfill.
+/// </summary>
+internal sealed class DrillCardRecord
+{
+    public Guid UserId { get; set; }
+
+    public TableFormat Format { get; set; }
+
+    public StackBand Band { get; set; }
+
+    public PokerPosition Position { get; set; }
+
+    /// <summary>Starting hand: "AKs".</summary>
+    public string Hand { get; set; } = string.Empty;
+
+    /// <summary>Push/fold: stack in BB. Sentinel 0 when not a push drill (valid push stacks are 5–14).</summary>
+    public int PushStack { get; set; }
+
+    /// <summary>Defence: the shover as int. Sentinel -1 when not a defence drill (PokerPosition values are ≥ 0).</summary>
+    public int Shover { get; set; } = NullShover;
+
+    internal const int NullShover = -1;
+
+    // ── FSRS state ──
+
+    public double Stability { get; set; }
+
+    public double Difficulty { get; set; }
+
+    public DateTimeOffset DueAt { get; set; }
+
+    public CardState CardState { get; set; }
+
+    public int Reps { get; set; }
+
+    public int Lapses { get; set; }
+
+    public DateTimeOffset? LastReviewAt { get; set; }
+}
+
+internal sealed class DrillCardConfiguration : IEntityTypeConfiguration<DrillCardRecord>
+{
+    public void Configure(EntityTypeBuilder<DrillCardRecord> builder)
+    {
+        builder.ToTable("drill_cards", TrainingSchema.Name);
+        builder.HasKey(c => new { c.UserId, c.Format, c.Band, c.Position, c.Hand, c.PushStack, c.Shover });
+        builder.Property(c => c.Format).HasConversion<int>();
+        builder.Property(c => c.Band).HasConversion<int>();
+        builder.Property(c => c.Position).HasConversion<int>();
+        builder.Property(c => c.CardState).HasConversion<int>();
+        builder.Property(c => c.Hand).HasMaxLength(3).IsRequired();
+        // "What's due for this user/format/band?" — the main read path.
+        builder.HasIndex(c => new { c.UserId, c.Format, c.Band, c.DueAt });
+        builder.HasOne<User>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
 internal sealed class TrainingStore(PokerCoachDbContext db) : ITrainingStore
 {
     public async Task RecordAsync(Guid userId, DrillAttempt attempt, int referenceVersion, CancellationToken cancellationToken)
@@ -140,4 +199,100 @@ internal sealed class TrainingStore(PokerCoachDbContext db) : ITrainingStore
             .Select(x => new DrillAttempt(new DrillItem(format, x.Row.Band, x.Row.Position, x.Hand.Single(), x.Row.PushStack, x.Row.Shover), x.Row.Answer, x.Row.Correct, x.Row.CreatedAt))
             .ToList();
     }
+
+    // ── FSRS drill cards ──
+
+    public async Task<FsrsCard?> LoadCardAsync(Guid userId, DrillItem item, CancellationToken cancellationToken)
+    {
+        var (hand, pushStack, shover) = ToCardKey(item);
+        var r = await db.Set<DrillCardRecord>().AsNoTracking()
+            .Where(c => c.UserId == userId
+                && c.Format == item.Format && c.Band == item.Band
+                && c.Position == item.Position && c.Hand == hand
+                && c.PushStack == pushStack && c.Shover == shover)
+            .SingleOrDefaultAsync(cancellationToken);
+
+        return r is null
+            ? null
+            : new FsrsCard(r.CardState, r.Stability, r.Difficulty, r.DueAt, r.Reps, r.Lapses, r.LastReviewAt);
+    }
+
+    public async Task SaveCardAsync(Guid userId, DrillItem item, FsrsCard card, CancellationToken cancellationToken)
+    {
+        var (hand, pushStack, shover) = ToCardKey(item);
+        var r = await db.Set<DrillCardRecord>()
+            .Where(c => c.UserId == userId
+                && c.Format == item.Format && c.Band == item.Band
+                && c.Position == item.Position && c.Hand == hand
+                && c.PushStack == pushStack && c.Shover == shover)
+            .SingleOrDefaultAsync(cancellationToken);
+
+        if (r is null)
+        {
+            r = new DrillCardRecord
+            {
+                UserId = userId,
+                Format = item.Format,
+                Band = item.Band,
+                Position = item.Position,
+                Hand = hand,
+                PushStack = pushStack,
+                Shover = shover,
+            };
+            db.Add(r);
+        }
+
+        r.Stability = card.Stability;
+        r.Difficulty = card.Difficulty;
+        r.DueAt = card.DueAt;
+        r.CardState = card.State;
+        r.Reps = card.Reps;
+        r.Lapses = card.Lapses;
+        r.LastReviewAt = card.LastReviewAt;
+
+        await db.SaveChangesAsync(cancellationToken);
+        db.ChangeTracker.Clear();
+    }
+
+    public async Task<IReadOnlyList<DrillItem>> DueCardsAsync(Guid userId, TableFormat format, StackBand band, DrillMode mode, DateTimeOffset now, int limit, CancellationToken cancellationToken)
+    {
+        var defence = mode == DrillMode.Defence;
+        var rows = await db.Set<DrillCardRecord>().AsNoTracking()
+            .Where(c => c.UserId == userId && c.Format == format && c.Band == band
+                && c.DueAt <= now
+                && (c.Shover != DrillCardRecord.NullShover) == defence)
+            .OrderBy(c => c.DueAt) // Most overdue first.
+            .Take(limit)
+            .Select(c => new { c.Band, c.Position, c.Hand, c.PushStack, c.Shover })
+            .ToListAsync(cancellationToken);
+
+        return rows
+            .Select(r => (Row: r, Hand: RangeNotation.Parse(r.Hand)))
+            .Where(x => x.Hand.Count == 1)
+            .Select(x => new DrillItem(format, x.Row.Band, x.Row.Position, x.Hand.Single(),
+                x.Row.PushStack == 0 ? null : x.Row.PushStack,
+                x.Row.Shover == DrillCardRecord.NullShover ? null : (PokerPosition)x.Row.Shover))
+            .ToList();
+    }
+
+    public async Task<DrillCardStats> CardStatsAsync(Guid userId, TableFormat format, DrillMode mode, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var defence = mode == DrillMode.Defence;
+        var cards = db.Set<DrillCardRecord>().AsNoTracking()
+            .Where(c => c.UserId == userId && c.Format == format
+                && (c.Shover != DrillCardRecord.NullShover) == defence);
+
+        var total = await cards.CountAsync(cancellationToken);
+        if (total == 0)
+        {
+            return new DrillCardStats(0, 0, 0);
+        }
+
+        var due = await cards.CountAsync(c => c.DueAt <= now, cancellationToken);
+        var learned = await cards.CountAsync(c => c.CardState == CardState.Review, cancellationToken);
+        return new DrillCardStats(due, learned, total);
+    }
+
+    private static (string Hand, int PushStack, int Shover) ToCardKey(DrillItem item) =>
+        (item.Hand.ToString(), item.PushStack ?? 0, item.Shover is { } s ? (int)s : DrillCardRecord.NullShover);
 }

@@ -105,6 +105,18 @@ public sealed class OpeningDrillTests
 
         public Task<IReadOnlyList<DrillAttempt>> RecentAsync(Guid userId, TableFormat format, DrillMode mode, int count, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<DrillAttempt>>(Attempts.Where(a => a.Item.IsDefence == (mode == DrillMode.Defence)).Take(count).ToList());
+
+        public Task<FsrsCard?> LoadCardAsync(Guid userId, DrillItem item, CancellationToken cancellationToken) =>
+            Task.FromResult<FsrsCard?>(null);
+
+        public Task SaveCardAsync(Guid userId, DrillItem item, FsrsCard card, CancellationToken cancellationToken) =>
+            Task.CompletedTask;
+
+        public Task<IReadOnlyList<DrillItem>> DueCardsAsync(Guid userId, TableFormat format, StackBand band, DrillMode mode, DateTimeOffset now, int limit, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<DrillItem>>([]);
+
+        public Task<DrillCardStats> CardStatsAsync(Guid userId, TableFormat format, DrillMode mode, DateTimeOffset now, CancellationToken cancellationToken) =>
+            Task.FromResult(new DrillCardStats(0, 0, 0));
     }
 
     internal sealed class NoStats : IStatisticsReadStore

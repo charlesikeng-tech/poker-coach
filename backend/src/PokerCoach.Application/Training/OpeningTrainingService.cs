@@ -7,6 +7,11 @@ using PokerCoach.Domain.Training;
 
 namespace PokerCoach.Application.Training;
 
+/// <param name="DueCards">Cards whose due date has passed (ready for review).</param>
+/// <param name="LearnedCards">Cards in <see cref="CardState.Review"/> (graduated).</param>
+/// <param name="TotalCards">All cards the user has touched.</param>
+public sealed record DrillCardStats(int DueCards, int LearnedCards, int TotalCards);
+
 /// <summary>One answer given in a drill, as stored.</summary>
 /// <param name="SourceHandId">Quiz on real hands: the hand the spot comes from; null for dealt spots.</param>
 public sealed record DrillAttempt(DrillItem Item, DrillAnswer Answer, bool Correct, DateTimeOffset AnsweredAt, Guid? SourceHandId = null);
@@ -40,6 +45,18 @@ public interface ITrainingStore
 
     /// <summary>The user's latest attempts for a format and drill, most recent first.</summary>
     Task<IReadOnlyList<DrillAttempt>> RecentAsync(Guid userId, TableFormat format, DrillMode mode, int count, CancellationToken cancellationToken);
+
+    /// <summary>Loads the FSRS card for a drill item, or null if the user has never answered it.</summary>
+    Task<FsrsCard?> LoadCardAsync(Guid userId, DrillItem item, CancellationToken cancellationToken);
+
+    /// <summary>Creates or updates the FSRS card for a drill item after a review.</summary>
+    Task SaveCardAsync(Guid userId, DrillItem item, FsrsCard card, CancellationToken cancellationToken);
+
+    /// <summary>Items whose FSRS card is due (due_at ≤ now), most overdue first.</summary>
+    Task<IReadOnlyList<DrillItem>> DueCardsAsync(Guid userId, TableFormat format, StackBand band, DrillMode mode, DateTimeOffset now, int limit, CancellationToken cancellationToken);
+
+    /// <summary>Aggregate stats on the user's drill cards for a format.</summary>
+    Task<DrillCardStats> CardStatsAsync(Guid userId, TableFormat format, DrillMode mode, DateTimeOffset now, CancellationToken cancellationToken);
 }
 
 /// <param name="Review">The hand was missed before and is asked again.</param>
