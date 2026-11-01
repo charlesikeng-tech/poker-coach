@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- Correct brand logo links on EN/ES homepages and #tarifs anchor on outils
+
 ## [2026.11.01-e2bdcea] — 2026-11-01
 
 ### Fonctionnalités

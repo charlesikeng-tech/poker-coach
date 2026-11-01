@@ -95,8 +95,8 @@ public static class CbetEndpoints
 
         var (frequency, size) = ReferenceCbetRanges.For(texture, isIp);
 
-        // The expected answer is drawn from the reference frequency (same logic as the drill deal).
-        var expected = Random.Shared.NextDouble() < (double)frequency ? CbetDecision.Bet : CbetDecision.Check;
+        // The expected answer is the majority play for this texture/position (deterministic).
+        var expected = frequency >= 0.5m ? CbetDecision.Bet : CbetDecision.Check;
 
         return TypedResults.Ok(new CbetResultResponse(
             expected,

@@ -65,9 +65,9 @@ public static class CbetDrill
         // Classify the flop.
         var texture = BoardClassifier.Classify(flop.AsSpan());
 
-        // Get reference c-bet decision.
+        // Get reference c-bet decision: the majority play for this texture/position.
         var (frequency, size) = ReferenceCbetRanges.For(texture, isIp);
-        var expected = random.NextDouble() < (double)frequency ? CbetDecision.Bet : CbetDecision.Check;
+        var expected = frequency >= 0.5m ? CbetDecision.Bet : CbetDecision.Check;
 
         return new CbetSpot(format, hero, caller, hand, first, second, flop, texture, isIp, expected, size);
     }

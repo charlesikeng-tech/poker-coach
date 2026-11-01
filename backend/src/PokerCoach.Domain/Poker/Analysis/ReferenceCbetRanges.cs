@@ -68,9 +68,8 @@ public static class ReferenceCbetRanges
 
         var (frequency, _) = For(texture, isInPosition);
 
-        // The drill uses a frequency-based approach: roll a random number.
-        // Stronger hands are always bet; weaker hands check; middle hands follow the frequency.
-        // For simplicity in the drill, we use pure frequency: each hand bets at the global rate.
-        return random.NextDouble() < (double)frequency ? CbetDecision.Bet : CbetDecision.Check;
+        // The majority play: if the reference c-bets more than half the time, Bet is correct.
+        // The frequency is still shown in the feedback so the player learns the nuance.
+        return frequency >= 0.5m ? CbetDecision.Bet : CbetDecision.Check;
     }
 }
