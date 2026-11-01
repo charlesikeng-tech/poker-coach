@@ -33,45 +33,48 @@
 
   <!-- Tools -->
   <url>
-    <loc>https://nutsiq.com/outils</loc>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas" />
+    <loc>https://nutsiq.com/outils.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils.html" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nutsiq.com/en/tools</loc>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas" />
+    <loc>https://nutsiq.com/en/tools.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils.html" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://nutsiq.com/es/herramientas</loc>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools" />
-    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas" />
+    <loc>https://nutsiq.com/es/herramientas.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils.html" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <!-- Demo -->
   <url>
-    <loc>https://nutsiq.com/demo</loc>
+    <loc>https://nutsiq.com/demo.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <!-- Legal -->
   <url>
-    <loc>https://nutsiq.com/cgv</loc>
+    <loc>https://nutsiq.com/cgv.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>
   <url>
-    <loc>https://nutsiq.com/mentions-legales</loc>
+    <loc>https://nutsiq.com/mentions-legales.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
   </url>

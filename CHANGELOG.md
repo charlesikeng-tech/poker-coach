@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Performance
+
+- Add WebP screenshots and picture tags for all landing pages
+
 ## [2026.11.01-ee5602d] — 2026-11-01
 
 ### Correctifs
