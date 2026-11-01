@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Calculateur M-Ratio Harrington poker — zones stratégiques | NutsIQ</title>
+    <meta
+      name="description"
+      content="Calculateur M-Ratio Harrington gratuit : mesure combien de tours tu peux survivre et identifie ta zone stratégique (verte, jaune, orange, rouge) pour adapter ton jeu en tournoi."
+    />
+    <meta name="theme-color" content="#0b1411" />
+    <link rel="canonical" href="https://nutsiq.com/outils/m-ratio.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NutsIQ" />
+    <meta property="og:title" content="Calculateur M-Ratio Harrington poker — zones stratégiques | NutsIQ" />
+    <meta property="og:description" content="Calcule ton M-Ratio et identifie ta zone stratégique de Harrington. Verte, jaune, orange ou rouge : adapte ton jeu selon ta survie en tournoi." />
+    <meta property="og:image" content="https://nutsiq.com/screenshots/m-ratio.png" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/m-ratio.html" />
+    <link rel="preload" href="/fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face { font-family: "Sora Variable"; src: url("/fonts/sora-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+      @font-face { font-family: "IBM Plex Sans Variable"; src: url("/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 100 700; font-display: swap; }
+
+      :root {
+        color-scheme: dark;
+        --felt: #0b1411; --felt-raised: #0f1a16; --felt-high: #1b2b24;
+        --ink: #ecf2ee; --ink-2: #a9b8b0; --ink-3: #87978e;
+        --gold: #e9b949; --gold-hi: #f3ca68; --on-gold: #1a1405;
+        --line: rgb(214 236 224 / 0.1); --line-strong: rgb(214 236 224 / 0.18);
+        --gold-wash: rgb(233 185 73 / 0.12); --gold-glow: rgb(233 185 73 / 0.35);
+        --good: #3ddc97; --bad: #ff6b6b;
+        --felt-light: rgb(31 77 56 / 0.55);
+        --display: "Sora Variable", "Sora", "IBM Plex Sans Variable", system-ui, sans-serif;
+        --body: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: radial-gradient(900px 520px at 70% -120px, var(--felt-light), transparent 70%), var(--felt);
+        color: var(--ink);
+        font: 400 1.0625rem/1.6 var(--body);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+      a { color: inherit; }
+      :focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+      h1, h2, h3 { margin: 0; font-family: var(--display); line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
+      p { margin: 0; }
+      .wrap { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: max(16px, 4vw); }
+      .eyebrow { color: var(--gold); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+
+      /* Buttons */
+      .btn { display: inline-flex; gap: 0.5rem; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.25rem; border: 1px solid transparent; border-radius: var(--radius-md); font: 600 0.95rem/1 var(--body); text-decoration: none; white-space: nowrap; cursor: pointer; transition: box-shadow 240ms cubic-bezier(0.2,0,0,1), border-color 140ms, background-color 140ms; }
+      .btn--gold { background: linear-gradient(180deg, var(--gold-hi), var(--gold)); color: var(--on-gold); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 1px 2px rgb(0 0 0 / 0.3); }
+      .btn--gold:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 1px var(--gold-glow), 0 8px 28px var(--gold-glow); }
+      .btn--ghost { border-color: var(--line-strong); background: rgb(22 36 30 / 0.55); color: var(--ink); }
+      .btn--ghost:hover { border-color: var(--gold-glow); }
+
+      /* Header */
+      .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; border-bottom: 1px solid var(--line); background: rgb(11 20 17 / 0.78); backdrop-filter: blur(14px); }
+      .top .wrap { display: flex; gap: 1.5rem; align-items: center; min-height: 4rem; }
+      .top nav { display: flex; gap: 1.5rem; margin-left: auto; font-size: 0.95rem; }
+      .top nav a { color: var(--ink-2); text-decoration: none; }
+      .top nav a:hover { color: var(--ink); }
+      .brand { display: inline-flex; gap: 0.55rem; align-items: center; font: 700 1.35rem/1 var(--display); letter-spacing: -0.02em; text-decoration: none; }
+      .brand b { color: var(--gold); font-weight: inherit; }
+      .brand svg { width: 1.35rem; height: 1.35rem; }
+      .top .actions { display: flex; gap: 0.75rem; align-items: center; }
+      .signin { color: var(--ink-2); font-size: 0.95rem; text-decoration: none; }
+
+      /* Breadcrumb */
+      .breadcrumb { padding-block: 1rem; font-size: 0.88rem; color: var(--ink-3); }
+      .breadcrumb a { color: var(--ink-2); text-decoration: none; }
+      .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+      .breadcrumb span { margin-inline: 0.4rem; }
+
+      /* Hero */
+      .hero { padding-bottom: clamp(2rem, 5vw, 3rem); }
+      .hero h1 { font-size: clamp(1.8rem, 4.5vw, 3rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; }
+      .hero h1 em { color: var(--gold); font-style: normal; }
+      .hero .lede { max-width: 42rem; margin-top: 1rem; color: var(--ink-2); font-size: 1.05rem; }
+      .hero .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+
+      /* Screenshot */
+      .screenshot { margin-block: 2rem; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line-strong); box-shadow: 0 16px 48px rgb(0 0 0 / 0.35); }
+      .screenshot img { display: block; width: 100%; height: auto; }
+
+      /* Content */
+      .content { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem); padding-block: clamp(2rem, 4vw, 3rem); align-items: start; }
+      .content h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 700; margin-bottom: 1rem; }
+      .content h2 em { color: var(--gold); font-style: normal; }
+      .prose { color: var(--ink-2); font-size: 1rem; line-height: 1.7; }
+      .prose p + p { margin-top: 1rem; }
+      .prose strong { color: var(--ink); font-weight: 600; }
+
+      /* Sidebar */
+      .sidebar { position: sticky; top: 5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+      .sidebar-card { padding: 1.25rem 1.5rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: rgb(22 36 30 / 0.5); }
+      .sidebar-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--gold); }
+      .sidebar-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+      .sidebar-card li a { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0; color: var(--ink-2); font-size: 0.92rem; text-decoration: none; transition: color 140ms; }
+      .sidebar-card li a:hover { color: var(--gold); }
+      .sidebar-card li a::before { content: "→"; color: var(--ink-3); font-size: 0.8rem; }
+
+      /* FAQ */
+      .faq { padding-block: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--line); }
+      .faq h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 700; margin-bottom: 1.5rem; }
+      .faq-list { display: flex; flex-direction: column; gap: 1rem; max-width: 48rem; }
+      .faq-item { padding: 1.25rem 1.5rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: rgb(22 36 30 / 0.35); }
+      .faq-item h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--ink); }
+      .faq-item p { color: var(--ink-2); font-size: 0.95rem; line-height: 1.65; }
+
+      /* CTA */
+      .final { padding-block: clamp(3rem, 7vw, 5rem); text-align: left; }
+      .final .wrap { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: center; justify-content: space-between; }
+      .final h2 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 700; }
+      .final h2 em { color: var(--gold); font-style: normal; }
+
+      /* Footer */
+      footer { padding-block: 2.5rem 3rem; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 0.88rem; }
+      footer .wrap { display: grid; gap: 1.25rem; }
+      footer .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+      footer a { color: var(--ink-2); text-decoration: none; }
+      footer a:hover { color: var(--ink); }
+      .responsible { max-width: 60rem; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-md); }
+
+      @media (max-width: 860px) {
+        .content { grid-template-columns: minmax(0, 1fr); }
+        .sidebar { position: static; }
+      }
+      @media (max-width: 720px) {
+        .signin { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    </style>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Calculateur M-Ratio Harrington NutsIQ",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+      "url": "https://app.nutsiq.com/tools/m-ratio",
+      "description": "Calculateur M-Ratio Harrington gratuit : identifie ta zone stratégique (verte, jaune, orange, rouge) pour adapter ton jeu en tournoi de poker."
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "NutsIQ", "item": "https://nutsiq.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Outils", "item": "https://nutsiq.com/outils.html" },
+        { "@type": "ListItem", "position": 3, "name": "Calculateur M-Ratio Harrington" }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Comment calculer le M-Ratio ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Le M-Ratio se calcule ainsi : M = stack / (petite blinde + grande blinde + antes totales). Par exemple, si tu as 15 000 jetons, les blindes sont 300/600 et il y a 6 joueurs avec 50 d'ante chacun, ton M = 15 000 / (300 + 600 + 300) = 15 000 / 1 200 = 12,5. Ce chiffre représente le nombre de tours de table complets que tu pourrais traverser sans jouer une seule main."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quelles sont les zones de Harrington ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Dan Harrington définit quatre zones dans Harrington on Hold'em. Zone verte (M > 20) : jeu complet, toutes les stratégies disponibles. Zone jaune (M entre 10 et 20) : tu commences à manquer de moves, réduis les spéculations. Zone orange (M entre 6 et 10) : agression nécessaire, shoves fréquents, pas de setmining ni de spéculation. Zone rouge (M entre 1 et 5) : push/fold quasi obligatoire, survie immédiate."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quelle différence entre M-Ratio et nombre de BB ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Le nombre de BB mesure ton stack uniquement en relation avec la grande blinde. Le M-Ratio inclut aussi la petite blinde et les antes totales de la table. Dans les tournois avec antes, la différence est significative : avec des antes de 10 % de la grande blinde et 9 joueurs, le pot total par tour est bien supérieur à 1,5 BB. Un stack à 20 BB peut donner un M de 10 ou moins avec des antes élevées."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quelle stratégie dans chaque zone de Harrington ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Zone verte : jeu complet, implied odds, setmining, bluffs, 3-bets à la française. Zone jaune : réduis les spéculations, valorise plus agressivement tes bonnes mains, commence à t'appuyer sur les shoves de resteal. Zone orange : le shove prime, finis le move avant que les antes ne t'aient mangé. Zone rouge : évalue chaque main en mode push/fold uniquement, l'espoir de busted avant toi est ta principale ressource."
+          }
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="NutsIQ, accueil">
+          <svg viewBox="0 0 22 22" aria-hidden="true">
+            <g fill="#e9b949">
+              <rect x="16" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="8" width="6" height="6" rx="1.25" />
+              <rect x="16" y="8" width="6" height="6" rx="1.25" />
+              <rect x="0" y="16" width="6" height="6" rx="1.25" />
+              <rect x="8" y="16" width="6" height="6" rx="1.25" />
+              <rect x="16" y="16" width="6" height="6" rx="1.25" />
+            </g>
+            <g fill="#ecf2ee" fill-opacity="0.14">
+              <rect x="0" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="0" width="6" height="6" rx="1.25" />
+              <rect x="0" y="8" width="6" height="6" rx="1.25" />
+            </g>
+          </svg>
+          <span>Nuts<b>IQ</b></span>
+        </a>
+        <nav>
+          <a href="/">Accueil</a>
+          <a href="/outils.html">Outils</a>
+        </nav>
+        <div class="actions">
+          <a class="signin" href="https://app.nutsiq.com/sign-in">Se connecter</a>
+          <a class="btn btn--gold" href="https://app.nutsiq.com/sign-in">Essayer gratuitement</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+          <a href="/">NutsIQ</a><span>›</span><a href="/outils.html">Outils</a><span>›</span>Calculateur M-Ratio Harrington
+        </nav>
+      </div>
+
+      <section class="hero">
+        <div class="wrap">
+          <p class="eyebrow">Outil gratuit — MTT</p>
+          <h1>Calculateur <em>M-Ratio Harrington</em> — zones stratégiques</h1>
+          <p class="lede">
+            Calcule ton M-Ratio et identifie immédiatement ta zone stratégique selon le système de Dan Harrington. Verte, jaune, orange ou rouge : sache exactement comment adapter ton jeu à chaque stade du tournoi.
+          </p>
+          <div class="actions">
+            <a class="btn btn--gold" href="https://app.nutsiq.com/tools/m-ratio">Calculer mon M-Ratio</a>
+            <a class="btn btn--ghost" href="/outils.html">Voir tous les outils</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="screenshot">
+          <picture>
+            <source srcset="/screenshots/m-ratio.webp" type="image/webp" />
+            <img src="/screenshots/m-ratio.png" alt="Calculateur M-Ratio Harrington NutsIQ — zones stratégiques verte jaune orange rouge avec stack et blindes" width="1440" height="900" />
+          </picture>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="content">
+          <div>
+            <h2>Le <em>M-Ratio</em> de Harrington : ta survie en chiffres</h2>
+            <div class="prose">
+              <p>
+                Dan Harrington a introduit le M-Ratio dans <em>Harrington on Hold'em</em> comme une mesure de la pression temporelle en tournoi. La formule est simple : <strong>M = stack / (petite blinde + grande blinde + antes totales)</strong>. Le résultat indique combien de tours de table complets tu peux traverser sans jouer une seule main avant d'être éliminé par les blindes et antes.
+              </p>
+              <p>
+                La force du M-Ratio face au simple comptage de BB est qu'il intègre les antes. Dans un tournoi avec antes, le coût par tour explose rapidement. Avec des antes de 10 % de la grande blinde et 9 joueurs à la table, le pot total par tour représente environ 2,9 BB au lieu de 1,5 BB sans antes. Un stack à 20 BB peut donc correspondre à un M d'environ 7 — ce qui te place en zone orange, pas en zone jaune.
+              </p>
+              <p>
+                Les quatre zones de Harrington dictent des approches radicalement différentes. En <strong>zone verte (M &gt; 20)</strong>, tu disposes de toutes les armes : implied odds, setmining, bluffs multi-rues, 3-bets de polarisation. En <strong>zone jaune (M entre 10 et 20)</strong>, tu commences à manquer de moves : réduis les spéculations coûteuses, valorise tes bonnes mains plus agressivement, et commence à intégrer des resteal shoves dans ton arsenal.
+              </p>
+              <p>
+                En <strong>zone orange (M entre 6 et 10)</strong>, l'urgence s'installe. Le move le plus profitable devient souvent le shove complet, qui combine fold equity et valeur des cartes. Les setmining et limp-call n'ont plus de sens. En <strong>zone rouge (M entre 1 et 5)</strong>, tu es en mode survie pure : chaque main se joue en push/fold, avec pour unique objectif de doubler avant que les blindes ne t'éliminent passivement.
+              </p>
+              <p>
+                Contrairement au nombre de BB, le M-Ratio varie avec la composition de la table : en heads-up, le coût par tour est réduit de moitié par rapport à une table pleine. Le calculateur NutsIQ ajuste automatiquement selon le nombre de joueurs présents. Combine le M-Ratio avec les <a href="/outils/push-fold.html">charts push/fold Nash</a> pour exécuter correctement ta zone rouge et orange, et avec le <a href="/outils/bubble-factor.html">bubble factor</a> pour intégrer la pression ICM à tes décisions de shove.
+              </p>
+            </div>
+          </div>
+          <aside class="sidebar">
+            <div class="sidebar-card">
+              <h3>Outils liés</h3>
+              <ul>
+                <li><a href="/outils/push-fold.html">Ranges Push/Fold</a></li>
+                <li><a href="/outils/icm.html">Calculateur ICM</a></li>
+                <li><a href="/outils/bubble-factor.html">Bubble Factor</a></li>
+                <li><a href="/outils/variance-mtt.html">Variance MTT</a></li>
+              </ul>
+            </div>
+            <div class="sidebar-card">
+              <h3>Type d'outil</h3>
+              <p style="color: var(--ink-2); font-size: 0.92rem; margin: 0;">Calculateur — MTT</p>
+              <p style="color: var(--ink-3); font-size: 0.82rem; margin-top: 0.35rem;">Gratuit, sans inscription</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="wrap faq">
+        <h2>Questions fréquentes</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3>Comment calculer le M-Ratio ?</h3>
+            <p>Le M-Ratio se calcule ainsi : M = stack / (petite blinde + grande blinde + antes totales). Par exemple, si tu as 15 000 jetons, les blindes sont 300/600 et il y a 6 joueurs avec 50 d'ante chacun, ton M = 15 000 / (300 + 600 + 300) = 15 000 / 1 200 = 12,5. Ce chiffre représente le nombre de tours de table complets que tu pourrais traverser sans jouer une seule main.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Quelles sont les zones de Harrington ?</h3>
+            <p>Dan Harrington définit quatre zones dans Harrington on Hold'em. Zone verte (M &gt; 20) : jeu complet, toutes les stratégies disponibles. Zone jaune (M entre 10 et 20) : tu commences à manquer de moves, réduis les spéculations. Zone orange (M entre 6 et 10) : agression nécessaire, shoves fréquents, pas de setmining ni de spéculation. Zone rouge (M entre 1 et 5) : push/fold quasi obligatoire, survie immédiate.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Quelle différence entre M-Ratio et nombre de BB ?</h3>
+            <p>Le nombre de BB mesure ton stack uniquement en relation avec la grande blinde. Le M-Ratio inclut aussi la petite blinde et les antes totales de la table. Dans les tournois avec antes, la différence est significative : avec des antes de 10 % de la grande blinde et 9 joueurs, le pot total par tour est bien supérieur à 1,5 BB. Un stack à 20 BB peut donner un M de 10 ou moins avec des antes élevées.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Quelle stratégie dans chaque zone de Harrington ?</h3>
+            <p>Zone verte : jeu complet, implied odds, setmining, bluffs, 3-bets de polarisation. Zone jaune : réduis les spéculations, valorise plus agressivement tes bonnes mains, commence à t'appuyer sur les shoves de resteal. Zone orange : le shove prime, finis le move avant que les antes ne t'aient mangé. Zone rouge : évalue chaque main en mode push/fold uniquement, l'espoir de busted avant toi est ta principale ressource.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="final">
+        <div class="wrap">
+          <h2>Prêt à connaître ta <em>zone stratégique</em> ?</h2>
+          <a class="btn btn--gold" href="https://app.nutsiq.com/tools/m-ratio">Calculer mon M-Ratio</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="links">
+          <span>© 2026 NutsIQ</span>
+          <a href="/">Accueil</a>
+          <a href="/outils.html">Outils</a>
+          <a href="/mentions-legales.html">Mentions légales</a>
+          <a href="/cgv.html">Conditions de vente</a>
+          <a href="https://app.nutsiq.com/privacy">Confidentialité</a>
+        </div>
+        <p class="responsible">
+          Réservé aux plus de 18 ans. Jouer comporte des risques : endettement,
+          isolement, dépendance. Pour être aidé, appelle le 09 74 75 13 13
+          (appel non surtaxé). NutsIQ est un outil d'analyse indépendant, sans
+          lien avec les rooms de poker dont il lit les historiques.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

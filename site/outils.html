@@ -137,6 +137,14 @@
       .tag--mtt { background: rgb(233 185 73 / 0.12); color: var(--gold); }
       .tag--new { background: rgb(255 107 107 / 0.14); color: var(--bad); }
 
+      /* Guides */
+      .guides { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+      .guides h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 1rem; }
+      .guides-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: 0.5rem 2rem; }
+      .guides-grid a { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0; color: var(--ink-2); font-size: 0.92rem; text-decoration: none; transition: color 140ms; }
+      .guides-grid a:hover { color: var(--gold); }
+      .guides-grid a::before { content: "→"; color: var(--ink-3); font-size: 0.8rem; }
+
       /* CTA */
       .final { padding-block: clamp(3rem, 7vw, 5rem); text-align: left; }
       .final .wrap { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: center; justify-content: space-between; }
@@ -174,18 +182,18 @@
         "@type": "ItemList",
         "numberOfItems": 12,
         "itemListElement": [
-          { "@type": "ListItem", "position": 1, "name": "Calculateur de variance Cash Game", "url": "https://app.nutsiq.com/tools/cash-variance" },
-          { "@type": "ListItem", "position": 2, "name": "Calculateur de variance MTT", "url": "https://app.nutsiq.com/tools/variance" },
-          { "@type": "ListItem", "position": 3, "name": "Calculateur ICM", "url": "https://app.nutsiq.com/tools/icm" },
-          { "@type": "ListItem", "position": 4, "name": "Calculateur Bubble Factor", "url": "https://app.nutsiq.com/tools/bubble-factor" },
-          { "@type": "ListItem", "position": 5, "name": "Drill C-bet", "url": "https://app.nutsiq.com/training/cbet" },
-          { "@type": "ListItem", "position": 6, "name": "Calculateur d'equity", "url": "https://app.nutsiq.com/tools/equity" },
-          { "@type": "ListItem", "position": 7, "name": "Calculateur push/fold", "url": "https://app.nutsiq.com/tools/push-fold" },
-          { "@type": "ListItem", "position": 8, "name": "Calculateur de pot odds", "url": "https://app.nutsiq.com/tools/pot-odds" },
-          { "@type": "ListItem", "position": 9, "name": "Calculateur d'espérance de gain (EV)", "url": "https://app.nutsiq.com/tools/ev" },
-          { "@type": "ListItem", "position": 10, "name": "Calculateur M-Ratio", "url": "https://app.nutsiq.com/tools/m-ratio" },
-          { "@type": "ListItem", "position": 11, "name": "Calculateur de bounty", "url": "https://app.nutsiq.com/tools/bounty" },
-          { "@type": "ListItem", "position": 12, "name": "Risk of Ruin & Kelly Criterion", "url": "https://app.nutsiq.com/tools/cash-variance" }
+          { "@type": "ListItem", "position": 1, "name": "Calculateur de variance Cash Game", "url": "https://nutsiq.com/outils/variance-cash-game.html" },
+          { "@type": "ListItem", "position": 2, "name": "Calculateur de variance MTT", "url": "https://nutsiq.com/outils/variance-mtt.html" },
+          { "@type": "ListItem", "position": 3, "name": "Calculateur ICM", "url": "https://nutsiq.com/outils/icm.html" },
+          { "@type": "ListItem", "position": 4, "name": "Calculateur Bubble Factor", "url": "https://nutsiq.com/outils/bubble-factor.html" },
+          { "@type": "ListItem", "position": 5, "name": "Drill C-bet", "url": "https://nutsiq.com/outils/drill-cbet.html" },
+          { "@type": "ListItem", "position": 6, "name": "Calculateur d'equity", "url": "https://nutsiq.com/outils/equity.html" },
+          { "@type": "ListItem", "position": 7, "name": "Calculateur push/fold", "url": "https://nutsiq.com/outils/push-fold.html" },
+          { "@type": "ListItem", "position": 8, "name": "Calculateur de pot odds", "url": "https://nutsiq.com/outils/pot-odds.html" },
+          { "@type": "ListItem", "position": 9, "name": "Calculateur d'espérance de gain (EV)", "url": "https://nutsiq.com/outils/ev.html" },
+          { "@type": "ListItem", "position": 10, "name": "Calculateur M-Ratio", "url": "https://nutsiq.com/outils/m-ratio.html" },
+          { "@type": "ListItem", "position": 11, "name": "Calculateur de bounty", "url": "https://nutsiq.com/outils/bounty.html" },
+          { "@type": "ListItem", "position": 12, "name": "Risk of Ruin & Kelly Criterion", "url": "https://nutsiq.com/outils/risk-of-ruin.html" }
         ]
       }
     }
@@ -479,6 +487,24 @@
             </div>
           </a>
 
+        </div>
+
+        <div class="guides">
+          <h2>Guides détaillés</h2>
+          <div class="guides-grid">
+            <a href="/outils/variance-cash-game.html">Variance Cash Game</a>
+            <a href="/outils/variance-mtt.html">Variance MTT</a>
+            <a href="/outils/icm.html">Calculateur ICM</a>
+            <a href="/outils/bubble-factor.html">Bubble Factor</a>
+            <a href="/outils/drill-cbet.html">Drill C-bet</a>
+            <a href="/outils/equity.html">Equity Calculator</a>
+            <a href="/outils/push-fold.html">Ranges Push/Fold</a>
+            <a href="/outils/pot-odds.html">Pot Odds</a>
+            <a href="/outils/ev.html">Espérance de gain (EV)</a>
+            <a href="/outils/m-ratio.html">M-Ratio Harrington</a>
+            <a href="/outils/bounty.html">Bounty Calculator PKO</a>
+            <a href="/outils/risk-of-ruin.html">Risk of Ruin & Kelly</a>
+          </div>
         </div>
       </section>
 

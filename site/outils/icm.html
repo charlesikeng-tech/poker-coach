@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Calculateur ICM poker gratuit en ligne — Independent Chip Model | NutsIQ</title>
+    <meta
+      name="description"
+      content="Calculateur ICM gratuit : calcule l'equity de chaque joueur selon les stacks et la structure de paiement. Indispensable pour les deals, les décisions à la bulle et l'analyse post-tournoi."
+    />
+    <meta name="theme-color" content="#0b1411" />
+    <link rel="canonical" href="https://nutsiq.com/outils/icm.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NutsIQ" />
+    <meta property="og:title" content="Calculateur ICM poker gratuit — NutsIQ" />
+    <meta property="og:description" content="Calcule l'equity ICM de chaque joueur à la table finale. Indispensable pour les deals et décisions à la bulle." />
+    <meta property="og:image" content="https://nutsiq.com/screenshots/icm.png" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face { font-family: "Sora Variable"; src: url("/fonts/sora-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+      @font-face { font-family: "IBM Plex Sans Variable"; src: url("/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 100 700; font-display: swap; }
+
+      :root {
+        color-scheme: dark;
+        --felt: #0b1411; --felt-raised: #0f1a16; --felt-high: #1b2b24;
+        --ink: #ecf2ee; --ink-2: #a9b8b0; --ink-3: #87978e;
+        --gold: #e9b949; --gold-hi: #f3ca68; --on-gold: #1a1405;
+        --line: rgb(214 236 224 / 0.1); --line-strong: rgb(214 236 224 / 0.18);
+        --gold-wash: rgb(233 185 73 / 0.12); --gold-glow: rgb(233 185 73 / 0.35);
+        --good: #3ddc97; --bad: #ff6b6b;
+        --felt-light: rgb(31 77 56 / 0.55);
+        --display: "Sora Variable", "Sora", "IBM Plex Sans Variable", system-ui, sans-serif;
+        --body: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: radial-gradient(900px 520px at 70% -120px, var(--felt-light), transparent 70%), var(--felt);
+        color: var(--ink);
+        font: 400 1.0625rem/1.6 var(--body);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+      a { color: inherit; }
+      :focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+      h1, h2, h3 { margin: 0; font-family: var(--display); line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
+      p { margin: 0; }
+      .wrap { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: max(16px, 4vw); }
+      .eyebrow { color: var(--gold); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+
+      /* Buttons */
+      .btn { display: inline-flex; gap: 0.5rem; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.25rem; border: 1px solid transparent; border-radius: var(--radius-md); font: 600 0.95rem/1 var(--body); text-decoration: none; white-space: nowrap; cursor: pointer; transition: box-shadow 240ms cubic-bezier(0.2,0,0,1), border-color 140ms, background-color 140ms; }
+      .btn--gold { background: linear-gradient(180deg, var(--gold-hi), var(--gold)); color: var(--on-gold); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 1px 2px rgb(0 0 0 / 0.3); }
+      .btn--gold:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 1px var(--gold-glow), 0 8px 28px var(--gold-glow); }
+      .btn--ghost { border-color: var(--line-strong); background: rgb(22 36 30 / 0.55); color: var(--ink); }
+      .btn--ghost:hover { border-color: var(--gold-glow); }
+
+      /* Header */
+      .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; border-bottom: 1px solid var(--line); background: rgb(11 20 17 / 0.78); backdrop-filter: blur(14px); }
+      .top .wrap { display: flex; gap: 1.5rem; align-items: center; min-height: 4rem; }
+      .top nav { display: flex; gap: 1.5rem; margin-left: auto; font-size: 0.95rem; }
+      .top nav a { color: var(--ink-2); text-decoration: none; }
+      .top nav a:hover { color: var(--ink); }
+      .brand { display: inline-flex; gap: 0.55rem; align-items: center; font: 700 1.35rem/1 var(--display); letter-spacing: -0.02em; text-decoration: none; }
+      .brand b { color: var(--gold); font-weight: inherit; }
+      .brand svg { width: 1.35rem; height: 1.35rem; }
+      .top .actions { display: flex; gap: 0.75rem; align-items: center; }
+      .signin { color: var(--ink-2); font-size: 0.95rem; text-decoration: none; }
+
+      /* Breadcrumb */
+      .breadcrumb { padding-block: 1rem; font-size: 0.88rem; color: var(--ink-3); }
+      .breadcrumb a { color: var(--ink-2); text-decoration: none; }
+      .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+      .breadcrumb span { margin-inline: 0.4rem; }
+
+      /* Hero */
+      .hero { padding-bottom: clamp(2rem, 5vw, 3rem); }
+      .hero h1 { font-size: clamp(1.8rem, 4.5vw, 3rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; }
+      .hero h1 em { color: var(--gold); font-style: normal; }
+      .hero .lede { max-width: 42rem; margin-top: 1rem; color: var(--ink-2); font-size: 1.05rem; }
+      .hero .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+
+      /* Screenshot */
+      .screenshot { margin-block: 2rem; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line-strong); box-shadow: 0 16px 48px rgb(0 0 0 / 0.35); }
+      .screenshot img { display: block; width: 100%; height: auto; }
+
+      /* Content */
+      .content { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem); padding-block: clamp(2rem, 4vw, 3rem); align-items: start; }
+      .content h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 700; margin-bottom: 1rem; }
+      .content h2 em { color: var(--gold); font-style: normal; }
+      .prose { color: var(--ink-2); font-size: 1rem; line-height: 1.7; }
+      .prose p + p { margin-top: 1rem; }
+      .prose strong { color: var(--ink); font-weight: 600; }
+
+      /* Sidebar */
+      .sidebar { position: sticky; top: 5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+      .sidebar-card { padding: 1.25rem 1.5rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: rgb(22 36 30 / 0.5); }
+      .sidebar-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--gold); }
+      .sidebar-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+      .sidebar-card li a { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0; color: var(--ink-2); font-size: 0.92rem; text-decoration: none; transition: color 140ms; }
+      .sidebar-card li a:hover { color: var(--gold); }
+      .sidebar-card li a::before { content: "→"; color: var(--ink-3); font-size: 0.8rem; }
+
+      /* FAQ */
+      .faq { padding-block: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--line); }
+      .faq h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 700; margin-bottom: 1.5rem; }
+      .faq-list { display: flex; flex-direction: column; gap: 1rem; max-width: 48rem; }
+      .faq-item { padding: 1.25rem 1.5rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: rgb(22 36 30 / 0.35); }
+      .faq-item h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--ink); }
+      .faq-item p { color: var(--ink-2); font-size: 0.95rem; line-height: 1.65; }
+
+      /* CTA */
+      .final { padding-block: clamp(3rem, 7vw, 5rem); text-align: left; }
+      .final .wrap { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: center; justify-content: space-between; }
+      .final h2 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 700; }
+      .final h2 em { color: var(--gold); font-style: normal; }
+
+      /* Footer */
+      footer { padding-block: 2.5rem 3rem; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 0.88rem; }
+      footer .wrap { display: grid; gap: 1.25rem; }
+      footer .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+      footer a { color: var(--ink-2); text-decoration: none; }
+      footer a:hover { color: var(--ink); }
+      .responsible { max-width: 60rem; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-md); }
+
+      @media (max-width: 860px) {
+        .content { grid-template-columns: minmax(0, 1fr); }
+        .sidebar { position: static; }
+      }
+      @media (max-width: 720px) {
+        .signin { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    </style>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Calculateur ICM NutsIQ",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+      "url": "https://app.nutsiq.com/tools/icm",
+      "description": "Calculateur ICM gratuit : calcule l'equity de chaque joueur selon les stacks et la structure de paiement."
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "NutsIQ", "item": "https://nutsiq.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Outils", "item": "https://nutsiq.com/outils.html" },
+        { "@type": "ListItem", "position": 3, "name": "Calculateur ICM" }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Qu'est-ce que l'ICM au poker ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "L'ICM (Independent Chip Model) est un modèle mathématique qui convertit les stacks de jetons en equity monétaire dans un tournoi. Contrairement au chip EV, l'ICM prend en compte la structure de paiement : chaque jeton supplémentaire vaut moins que le précédent, car le prize pool n'est pas distribué linéairement."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Comment calculer l'ICM ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Le calcul ICM utilise le modèle de Malmuth-Harville. Pour chaque joueur, on calcule la probabilité d'obtenir chaque place payée en fonction de son stack relatif. Le calculateur NutsIQ automatise ce calcul : entre les stacks des joueurs restants et les places payées, et obtiens l'equity ICM de chacun instantanément."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quand utiliser le calculateur ICM ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "L'ICM est indispensable dans trois situations : les négociations de deal à la table finale, les décisions à la bulle du prize pool (où perdre un pot coûte plus que ce qu'en gagner un rapporte), et l'analyse post-tournoi pour évaluer si tes décisions clés étaient profitables en $EV et pas seulement en chip EV."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quelle différence entre chip EV et ICM equity ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Le chip EV traite chaque jeton de façon égale : 10 000 jetons = 2× la valeur de 5 000. L'ICM corrige cette vision : un double stack ne vaut pas le double en equity monétaire, parce que le joueur avec le plus de jetons reçoit rarement plus que la première place. Cette asymétrie augmente près de la bulle, où un bustout coûte tout le prize pool manqué."
+          }
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="NutsIQ, accueil">
+          <svg viewBox="0 0 22 22" aria-hidden="true">
+            <g fill="#e9b949">
+              <rect x="16" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="8" width="6" height="6" rx="1.25" />
+              <rect x="16" y="8" width="6" height="6" rx="1.25" />
+              <rect x="0" y="16" width="6" height="6" rx="1.25" />
+              <rect x="8" y="16" width="6" height="6" rx="1.25" />
+              <rect x="16" y="16" width="6" height="6" rx="1.25" />
+            </g>
+            <g fill="#ecf2ee" fill-opacity="0.14">
+              <rect x="0" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="0" width="6" height="6" rx="1.25" />
+              <rect x="0" y="8" width="6" height="6" rx="1.25" />
+            </g>
+          </svg>
+          <span>Nuts<b>IQ</b></span>
+        </a>
+        <nav>
+          <a href="/">Accueil</a>
+          <a href="/outils.html">Outils</a>
+        </nav>
+        <div class="actions">
+          <a class="signin" href="https://app.nutsiq.com/sign-in">Se connecter</a>
+          <a class="btn btn--gold" href="https://app.nutsiq.com/sign-in">Essayer gratuitement</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+          <a href="/">NutsIQ</a><span>›</span><a href="/outils.html">Outils</a><span>›</span>Calculateur ICM
+        </nav>
+      </div>
+
+      <section class="hero">
+        <div class="wrap">
+          <p class="eyebrow">Outil gratuit</p>
+          <h1>Calculateur <em>ICM</em> poker gratuit</h1>
+          <p class="lede">
+            Calcule l'equity monétaire de chaque joueur à la table finale selon les stacks et la structure de paiement. Indispensable pour les deals, les décisions à la bulle et l'analyse post-session.
+          </p>
+          <div class="actions">
+            <a class="btn btn--gold" href="https://app.nutsiq.com/tools/icm">Utiliser le calculateur ICM</a>
+            <a class="btn btn--ghost" href="/outils.html">Voir tous les outils</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="screenshot">
+          <picture>
+            <source srcset="/screenshots/icm.webp" type="image/webp" />
+            <img src="/screenshots/icm.png" alt="Calculateur ICM NutsIQ — equity de chaque joueur avec barres visuelles et structure de paiement" width="1440" height="900" />
+          </picture>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="content">
+          <div>
+            <h2>Comprendre l'<em>ICM</em> : l'equity qui compte vraiment en tournoi</h2>
+            <div class="prose">
+              <p>
+                En cash game, chaque jeton a la même valeur monétaire. En tournoi, c'est radicalement différent. L'<strong>Independent Chip Model (ICM)</strong> est le modèle mathématique qui traduit les stacks de jetons en equity réelle en dollars, en tenant compte de la structure de paiement.
+              </p>
+              <p>
+                Le principe fondamental : <strong>chaque jeton gagné vaut moins que le précédent</strong>. Si tu doubles ton stack, tu ne doubles pas ta part du prize pool. Un joueur avec 50 % des jetons en jeu ne possède pas 50 % du prize pool — il en détient moins, parce que le premier prix ne représente jamais la totalité de la cagnotte.
+              </p>
+              <p>
+                Cette asymétrie a des conséquences stratégiques majeures. À la bulle, perdre un pot te coûte plus en equity monétaire que ce qu'en gagner un te rapporte. C'est pourquoi les joueurs compétents resserrent leurs ranges près de la bulle et exploitent les stacks courts qui ne peuvent pas se permettre de bust.
+              </p>
+              <p>
+                Le calculateur ICM de NutsIQ utilise le <strong>modèle de Malmuth-Harville</strong> : tu entres les stacks de chaque joueur restant et les places payées, et il calcule instantanément l'equity ICM de chacun. Tu peux l'utiliser pendant une pause pour évaluer un deal, ou après un tournoi pour analyser tes décisions clés — est-ce que ce shove à la bulle était profitable en $EV, pas seulement en chip EV ?
+              </p>
+              <p>
+                L'ICM ne dit pas comment jouer chaque main. Il donne un cadre pour quantifier la pression : plus le <strong>bubble factor</strong> est élevé, plus tes décisions doivent être conservatrices. Combiné avec le <a href="/outils/bubble-factor.html">calculateur de bubble factor</a> et les <a href="/outils/push-fold.html">ranges push/fold</a>, l'ICM te permet de prendre des décisions mathématiquement fondées dans les spots les plus critiques d'un tournoi.
+              </p>
+            </div>
+          </div>
+          <aside class="sidebar">
+            <div class="sidebar-card">
+              <h3>Outils liés</h3>
+              <ul>
+                <li><a href="/outils/bubble-factor.html">Bubble Factor</a></li>
+                <li><a href="/outils/push-fold.html">Ranges Push/Fold</a></li>
+                <li><a href="/outils/variance-mtt.html">Variance MTT</a></li>
+                <li><a href="/outils/m-ratio.html">M-Ratio Harrington</a></li>
+              </ul>
+            </div>
+            <div class="sidebar-card">
+              <h3>Type d'outil</h3>
+              <p style="color: var(--ink-2); font-size: 0.92rem; margin: 0;">Calculateur — MTT</p>
+              <p style="color: var(--ink-3); font-size: 0.82rem; margin-top: 0.35rem;">Gratuit, sans inscription</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="wrap faq">
+        <h2>Questions fréquentes</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3>Qu'est-ce que l'ICM au poker ?</h3>
+            <p>L'ICM (Independent Chip Model) est un modèle mathématique qui convertit les stacks de jetons en equity monétaire dans un tournoi. Contrairement au chip EV, l'ICM prend en compte la structure de paiement : chaque jeton supplémentaire vaut moins que le précédent, car le prize pool n'est pas distribué linéairement.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Comment calculer l'ICM ?</h3>
+            <p>Le calcul ICM utilise le modèle de Malmuth-Harville. Pour chaque joueur, on calcule la probabilité d'obtenir chaque place payée en fonction de son stack relatif. Le calculateur NutsIQ automatise ce calcul : entre les stacks des joueurs restants et les places payées, et obtiens l'equity ICM de chacun instantanément.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Quand utiliser le calculateur ICM ?</h3>
+            <p>L'ICM est indispensable dans trois situations : les négociations de deal à la table finale, les décisions à la bulle du prize pool (où perdre un pot coûte plus que ce qu'en gagner un rapporte), et l'analyse post-tournoi pour évaluer si tes décisions clés étaient profitables en $EV et pas seulement en chip EV.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Quelle différence entre chip EV et ICM equity ?</h3>
+            <p>Le chip EV traite chaque jeton de façon égale : 10 000 jetons = 2× la valeur de 5 000. L'ICM corrige cette vision : un double stack ne vaut pas le double en equity monétaire, parce que le joueur avec le plus de jetons reçoit rarement plus que la première place. Cette asymétrie augmente près de la bulle, où un bustout coûte tout le prize pool manqué.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="final">
+        <div class="wrap">
+          <h2>Prêt à calculer ton <em>equity ICM</em> ?</h2>
+          <a class="btn btn--gold" href="https://app.nutsiq.com/tools/icm">Ouvrir le calculateur ICM</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="links">
+          <span>© 2026 NutsIQ</span>
+          <a href="/">Accueil</a>
+          <a href="/outils.html">Outils</a>
+          <a href="/mentions-legales.html">Mentions légales</a>
+          <a href="/cgv.html">Conditions de vente</a>
+          <a href="https://app.nutsiq.com/privacy">Confidentialité</a>
+        </div>
+        <p class="responsible">
+          Réservé aux plus de 18 ans. Jouer comporte des risques : endettement,
+          isolement, dépendance. Pour être aidé, appelle le 09 74 75 13 13
+          (appel non surtaxé). NutsIQ est un outil d'analyse indépendant, sans
+          lien avec les rooms de poker dont il lit les historiques.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Calculateur d'equity poker gratuit — ranges et mains | NutsIQ</title>
+    <meta
+      name="description"
+      content="Calculateur d'equity poker gratuit : compare deux ranges ou mains par simulation Monte Carlo. Sélection visuelle sur grille 13×13. Comprends equity vs EV et equity realization."
+    />
+    <meta name="theme-color" content="#0b1411" />
+    <link rel="canonical" href="https://nutsiq.com/outils/equity.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NutsIQ" />
+    <meta property="og:title" content="Calculateur d'equity poker gratuit — ranges et mains | NutsIQ" />
+    <meta property="og:description" content="Calcule l'equity de tes ranges et mains par simulation Monte Carlo. Sélection visuelle sur grille 13×13. Comprends equity vs EV et equity realization." />
+    <meta property="og:image" content="https://nutsiq.com/screenshots/equity.png" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/equity.html" />
+    <link rel="preload" href="/fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face { font-family: "Sora Variable"; src: url("/fonts/sora-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+      @font-face { font-family: "IBM Plex Sans Variable"; src: url("/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 100 700; font-display: swap; }
+
+      :root {
+        color-scheme: dark;
+        --felt: #0b1411; --felt-raised: #0f1a16; --felt-high: #1b2b24;
+        --ink: #ecf2ee; --ink-2: #a9b8b0; --ink-3: #87978e;
+        --gold: #e9b949; --gold-hi: #f3ca68; --on-gold: #1a1405;
+        --line: rgb(214 236 224 / 0.1); --line-strong: rgb(214 236 224 / 0.18);
+        --gold-wash: rgb(233 185 73 / 0.12); --gold-glow: rgb(233 185 73 / 0.35);
+        --good: #3ddc97; --bad: #ff6b6b;
+        --felt-light: rgb(31 77 56 / 0.55);
+        --display: "Sora Variable", "Sora", "IBM Plex Sans Variable", system-ui, sans-serif;
+        --body: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: radial-gradient(900px 520px at 70% -120px, var(--felt-light), transparent 70%), var(--felt);
+        color: var(--ink);
+        font: 400 1.0625rem/1.6 var(--body);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+      a { color: inherit; }
+      :focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+      h1, h2, h3 { margin: 0; font-family: var(--display); line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
+      p { margin: 0; }
+      .wrap { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: max(16px, 4vw); }
+      .eyebrow { color: var(--gold); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+
+      /* Buttons */
+      .btn { display: inline-flex; gap: 0.5rem; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.25rem; border: 1px solid transparent; border-radius: var(--radius-md); font: 600 0.95rem/1 var(--body); text-decoration: none; white-space: nowrap; cursor: pointer; transition: box-shadow 240ms cubic-bezier(0.2,0,0,1), border-color 140ms, background-color 140ms; }
+      .btn--gold { background: linear-gradient(180deg, var(--gold-hi), var(--gold)); color: var(--on-gold); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 1px 2px rgb(0 0 0 / 0.3); }
+      .btn--gold:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 1px var(--gold-glow), 0 8px 28px var(--gold-glow); }
+      .btn--ghost { border-color: var(--line-strong); background: rgb(22 36 30 / 0.55); color: var(--ink); }
+      .btn--ghost:hover { border-color: var(--gold-glow); }
+
+      /* Header */
+      .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; border-bottom: 1px solid var(--line); background: rgb(11 20 17 / 0.78); backdrop-filter: blur(14px); }
+      .top .wrap { display: flex; gap: 1.5rem; align-items: center; min-height: 4rem; }
+      .top nav { display: flex; gap: 1.5rem; margin-left: auto; font-size: 0.95rem; }
+      .top nav a { color: var(--ink-2); text-decoration: none; }
+      .top nav a:hover { color: var(--ink); }
+      .brand { display: inline-flex; gap: 0.55rem; align-items: center; font: 700 1.35rem/1 var(--display); letter-spacing: -0.02em; text-decoration: none; }
+      .brand b { color: var(--gold); font-weight: inherit; }
+      .brand svg { width: 1.35rem; height: 1.35rem; }
+      .top .actions { display: flex; gap: 0.75rem; align-items: center; }
+      .signin { color: var(--ink-2); font-size: 0.95rem; text-decoration: none; }
+
+      /* Breadcrumb */
+      .breadcrumb { padding-block: 1rem; font-size: 0.88rem; color: var(--ink-3); }
+      .breadcrumb a { color: var(--ink-2); text-decoration: none; }
+      .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+      .breadcrumb span { margin-inline: 0.4rem; }
+
+      /* Hero */
+      .hero { padding-bottom: clamp(2rem, 5vw, 3rem); }
+      .hero h1 { font-size: clamp(1.8rem, 4.5vw, 3rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; }
+      .hero h1 em { color: var(--gold); font-style: normal; }
+      .hero .lede { max-width: 42rem; margin-top: 1rem; color: var(--ink-2); font-size: 1.05rem; }
+      .hero .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+
+      /* Screenshot */
+      .screenshot { margin-block: 2rem; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line-strong); box-shadow: 0 16px 48px rgb(0 0 0 / 0.35); }
+      .screenshot img { display: block; width: 100%; height: auto; }
+
+      /* Content */
+      .content { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem); padding-block: clamp(2rem, 4vw, 3rem); align-items: start; }
+      .content h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 700; margin-bottom: 1rem; }
+      .content h2 em { color: var(--gold); font-style: normal; }
+      .prose { color: var(--ink-2); font-size: 1rem; line-height: 1.7; }
+      .prose p + p { margin-top: 1rem; }
+      .prose strong { color: var(--ink); font-weight: 600; }
+
+      /* Sidebar */
+      .sidebar { position: sticky; top: 5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+      .sidebar-card { padding: 1.25rem 1.5rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: rgb(22 36 30 / 0.5); }
+      .sidebar-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--gold); }
+      .sidebar-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+      .sidebar-card li a { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0; color: var(--ink-2); font-size: 0.92rem; text-decoration: none; transition: color 140ms; }
+      .sidebar-card li a:hover { color: var(--gold); }
+      .sidebar-card li a::before { content: "→"; color: var(--ink-3); font-size: 0.8rem; }
+
+      /* FAQ */
+      .faq { padding-block: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--line); }
+      .faq h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 700; margin-bottom: 1.5rem; }
+      .faq-list { display: flex; flex-direction: column; gap: 1rem; max-width: 48rem; }
+      .faq-item { padding: 1.25rem 1.5rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: rgb(22 36 30 / 0.35); }
+      .faq-item h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--ink); }
+      .faq-item p { color: var(--ink-2); font-size: 0.95rem; line-height: 1.65; }
+
+      /* CTA */
+      .final { padding-block: clamp(3rem, 7vw, 5rem); text-align: left; }
+      .final .wrap { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: center; justify-content: space-between; }
+      .final h2 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 700; }
+      .final h2 em { color: var(--gold); font-style: normal; }
+
+      /* Footer */
+      footer { padding-block: 2.5rem 3rem; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 0.88rem; }
+      footer .wrap { display: grid; gap: 1.25rem; }
+      footer .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+      footer a { color: var(--ink-2); text-decoration: none; }
+      footer a:hover { color: var(--ink); }
+      .responsible { max-width: 60rem; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-md); }
+
+      @media (max-width: 860px) {
+        .content { grid-template-columns: minmax(0, 1fr); }
+        .sidebar { position: static; }
+      }
+      @media (max-width: 720px) {
+        .signin { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    </style>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Calculateur d'equity NutsIQ",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+      "url": "https://app.nutsiq.com/tools/equity",
+      "description": "Calculateur d'equity poker gratuit : compare deux ranges ou mains par simulation Monte Carlo avec sélection visuelle sur grille 13×13."
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "NutsIQ", "item": "https://nutsiq.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Outils", "item": "https://nutsiq.com/outils.html" },
+        { "@type": "ListItem", "position": 3, "name": "Calculateur d'equity" }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Qu'est-ce que l'equity au poker ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "L'equity au poker représente ta part du pot si la main allait au showdown sans autre mise. Concrètement, si tu as 60 % d'equity dans un pot de 100 €, tu gagnerais en moyenne 60 € si tous les joueurs checkaient jusqu'à la river. L'equity se calcule sur la base des cartes connues et de la range estimée de l'adversaire, avec toutes les cartes de communauté restantes à venir."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Comment utiliser le calculateur d'equity NutsIQ ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sélectionne les cartes ou les ranges de chaque joueur sur la grille 13×13 interactive. Tu peux entrer une main spécifique (ex. AKs) ou une range complète (ex. JJ+, AQs+). Indique les cartes du board si la main est déjà avancée. Le calculateur lance une simulation Monte Carlo et affiche l'equity de chaque range en temps réel, avec la décomposition par catégorie de mains gagnantes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Quelle différence entre equity et EV au poker ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "L'equity est une mesure statique — la part du pot que tu mérites mathématiquement si tout le monde va au showdown. L'EV (espérance de valeur) est une mesure dynamique qui tient compte de toutes les actions futures : folds, bets, raises. Une main peut avoir 40 % d'equity mais une EV positive supérieure à 50 % du pot si elle a une forte fold equity sur le board, ou inversement une EV inférieure à son equity si elle est difficile à valoriser."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Qu'est-ce que l'equity realization ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "L'equity realization mesure la capacité d'une main ou d'une range à convertir son equity brute en EV réelle. Une main comme 72o en OOP réalise peu son equity : elle a du mal à value-bet et est difficile à défendre. Une main comme ATs en position réalise au-delà de son equity brute grâce aux bluffs, aux semi-bluffs et à la capacité de contrôler le sizing. L'equity realization est un facteur crucial pour évaluer la jouabilité réelle d'une main face à une range donnée."
+          }
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="NutsIQ, accueil">
+          <svg viewBox="0 0 22 22" aria-hidden="true">
+            <g fill="#e9b949">
+              <rect x="16" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="8" width="6" height="6" rx="1.25" />
+              <rect x="16" y="8" width="6" height="6" rx="1.25" />
+              <rect x="0" y="16" width="6" height="6" rx="1.25" />
+              <rect x="8" y="16" width="6" height="6" rx="1.25" />
+              <rect x="16" y="16" width="6" height="6" rx="1.25" />
+            </g>
+            <g fill="#ecf2ee" fill-opacity="0.14">
+              <rect x="0" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="0" width="6" height="6" rx="1.25" />
+              <rect x="0" y="8" width="6" height="6" rx="1.25" />
+            </g>
+          </svg>
+          <span>Nuts<b>IQ</b></span>
+        </a>
+        <nav>
+          <a href="/">Accueil</a>
+          <a href="/outils.html">Outils</a>
+        </nav>
+        <div class="actions">
+          <a class="signin" href="https://app.nutsiq.com/sign-in">Se connecter</a>
+          <a class="btn btn--gold" href="https://app.nutsiq.com/sign-in">Essayer gratuitement</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+          <a href="/">NutsIQ</a><span>›</span><a href="/outils.html">Outils</a><span>›</span>Calculateur d'equity
+        </nav>
+      </div>
+
+      <section class="hero">
+        <div class="wrap">
+          <p class="eyebrow">Outil gratuit — Cash Game &amp; MTT</p>
+          <h1>Calculateur d'<em>equity</em> poker gratuit</h1>
+          <p class="lede">
+            Compare l'equity de deux ranges ou mains par simulation Monte Carlo. Sélection visuelle sur grille 13×13. Comprends equity vs EV et equity realization pour prendre des décisions plus précises.
+          </p>
+          <div class="actions">
+            <a class="btn btn--gold" href="https://app.nutsiq.com/tools/equity">Utiliser le calculateur d'equity</a>
+            <a class="btn btn--ghost" href="/outils.html">Voir tous les outils</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="screenshot">
+          <picture>
+            <source srcset="/screenshots/equity.webp" type="image/webp" />
+            <img src="/screenshots/equity.png" alt="Calculateur d'equity NutsIQ — comparaison de ranges sur grille 13x13 avec simulation Monte Carlo" width="1440" height="900" />
+          </picture>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="content">
+          <div>
+            <h2>Comprendre et calculer l'<em>equity</em> : au-delà des chiffres bruts</h2>
+            <div class="prose">
+              <p>
+                L'equity est l'une des mesures fondamentales du poker : elle représente ta part du pot si la main allait au showdown sans autre mise. Avec AK face à QQ preflop, tu détiens environ 46 % d'equity. Mais cette mesure brute ne raconte qu'une partie de l'histoire — c'est pourquoi le calculateur NutsIQ va plus loin.
+              </p>
+              <p>
+                Le calculateur utilise une <strong>simulation Monte Carlo</strong> : il génère des milliers de run-outs aléatoires pour les cartes inconnues et calcule la fréquence de victoire de chaque range. Plutôt que de comparer deux mains spécifiques, il permet de confronter des <strong>ranges complètes</strong> — par exemple la range d'ouverture UTG (15 %) contre une range de cold-call BTN (12 %). Cette capacité à travailler avec des ranges plutôt que des mains individuelles est essentielle pour l'étude sérieuse.
+              </p>
+              <p>
+                La sélection sur grille 13×13 rend la construction de ranges intuitive : chaque cellule représente une combinaison de départ, les mains suited en haut à droite, offsuit en bas à gauche, les paires sur la diagonale. Un simple clic ou glisser sélectionne des blocs entiers de mains, reproduisant la façon dont les joueurs construisent réellement leurs ranges par régions de la grille.
+              </p>
+              <p>
+                Un concept crucial que l'equity brute ne capture pas : l'<strong>equity realization</strong>. Elle mesure la capacité d'une range à convertir son equity théorique en EV réelle, compte tenu de la position et de la jouabilité. Une main comme 72o en out-of-position a une equity réelle mais une equity realization proche de zéro : elle ne peut ni value-bet efficacement, ni semi-bluffer de façon crédible. À l'inverse, des mains connectées suited en position réalisent souvent plus que leur equity brute grâce aux bluffs et semi-bluffs.
+              </p>
+              <p>
+                L'equity s'utilise aussi pour calibrer les <a href="/outils/pot-odds.html">pot odds</a> : si une mise te donne 30 % de pot odds et que tu as 40 % d'equity, l'appel est profitable en isolation. Mais intègre toujours l'equity realization et l'<a href="/outils/ev.html">EV</a> complète avant de conclure. Pour les spots en tournoi, complète avec les <a href="/outils/push-fold.html">ranges push/fold</a> qui intègrent déjà l'equity dans leur calcul Nash.
+              </p>
+            </div>
+          </div>
+          <aside class="sidebar">
+            <div class="sidebar-card">
+              <h3>Outils liés</h3>
+              <ul>
+                <li><a href="/outils/pot-odds.html">Pot Odds</a></li>
+                <li><a href="/outils/ev.html">Calculateur EV</a></li>
+                <li><a href="/outils/push-fold.html">Ranges Push/Fold</a></li>
+                <li><a href="/outils/variance-cash-game.html">Variance Cash Game</a></li>
+              </ul>
+            </div>
+            <div class="sidebar-card">
+              <h3>Type d'outil</h3>
+              <p style="color: var(--ink-2); font-size: 0.92rem; margin: 0;">Calculateur — Cash Game, MTT</p>
+              <p style="color: var(--ink-3); font-size: 0.82rem; margin-top: 0.35rem;">Gratuit, sans inscription</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="wrap faq">
+        <h2>Questions fréquentes</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3>Qu'est-ce que l'equity au poker ?</h3>
+            <p>L'equity au poker représente ta part du pot si la main allait au showdown sans autre mise. Concrètement, si tu as 60 % d'equity dans un pot de 100 €, tu gagnerais en moyenne 60 € si tous les joueurs checkaient jusqu'à la river. L'equity se calcule sur la base des cartes connues et de la range estimée de l'adversaire, avec toutes les cartes de communauté restantes à venir.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Comment utiliser le calculateur d'equity NutsIQ ?</h3>
+            <p>Sélectionne les cartes ou les ranges de chaque joueur sur la grille 13×13 interactive. Tu peux entrer une main spécifique (ex. AKs) ou une range complète (ex. JJ+, AQs+). Indique les cartes du board si la main est déjà avancée. Le calculateur lance une simulation Monte Carlo et affiche l'equity de chaque range en temps réel, avec la décomposition par catégorie de mains gagnantes.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Quelle différence entre equity et EV au poker ?</h3>
+            <p>L'equity est une mesure statique — la part du pot que tu mérites mathématiquement si tout le monde va au showdown. L'EV (espérance de valeur) est une mesure dynamique qui tient compte de toutes les actions futures : folds, bets, raises. Une main peut avoir 40 % d'equity mais une EV positive supérieure à 50 % du pot si elle a une forte fold equity sur le board, ou inversement une EV inférieure à son equity si elle est difficile à valoriser.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Qu'est-ce que l'equity realization ?</h3>
+            <p>L'equity realization mesure la capacité d'une main ou d'une range à convertir son equity brute en EV réelle. Une main comme 72o en OOP réalise peu son equity : elle a du mal à value-bet et est difficile à défendre. Une main comme ATs en position réalise au-delà de son equity brute grâce aux bluffs, aux semi-bluffs et à la capacité de contrôler le sizing. L'equity realization est un facteur crucial pour évaluer la jouabilité réelle d'une main face à une range donnée.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="final">
+        <div class="wrap">
+          <h2>Prêt à calculer ton <em>equity</em> ?</h2>
+          <a class="btn btn--gold" href="https://app.nutsiq.com/tools/equity">Ouvrir le calculateur d'equity</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="links">
+          <span>© 2026 NutsIQ</span>
+          <a href="/">Accueil</a>
+          <a href="/outils.html">Outils</a>
+          <a href="/mentions-legales.html">Mentions légales</a>
+          <a href="/cgv.html">Conditions de vente</a>
+          <a href="https://app.nutsiq.com/privacy">Confidentialité</a>
+        </div>
+        <p class="responsible">
+          Réservé aux plus de 18 ans. Jouer comporte des risques : endettement,
+          isolement, dépendance. Pour être aidé, appelle le 09 74 75 13 13
+          (appel non surtaxé). NutsIQ est un outil d'analyse indépendant, sans
+          lien avec les rooms de poker dont il lit les historiques.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

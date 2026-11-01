@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Ranges Push/Fold Nash poker — charts gratuits | NutsIQ</title>
+    <meta
+      name="description"
+      content="Charts push/fold Nash gratuits : ranges optimales par position et stack en BB. Maîtrise le shove ou fold en dessous de 15 BB pour maximiser ton EV en tournoi."
+    />
+    <meta name="theme-color" content="#0b1411" />
+    <link rel="canonical" href="https://nutsiq.com/outils/push-fold.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NutsIQ" />
+    <meta property="og:title" content="Ranges Push/Fold Nash poker — charts gratuits | NutsIQ" />
+    <meta property="og:description" content="Charts push/fold Nash gratuits : ranges optimales par position et stack en BB. Outil indispensable pour jouer correctement en dessous de 15 BB en tournoi." />
+    <meta property="og:image" content="https://nutsiq.com/screenshots/push-fold.png" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/push-fold.html" />
+    <link rel="preload" href="/fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face { font-family: "Sora Variable"; src: url("/fonts/sora-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+      @font-face { font-family: "IBM Plex Sans Variable"; src: url("/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 100 700; font-display: swap; }
+
+      :root {
+        color-scheme: dark;
+        --felt: #0b1411; --felt-raised: #0f1a16; --felt-high: #1b2b24;
+        --ink: #ecf2ee; --ink-2: #a9b8b0; --ink-3: #87978e;
+        --gold: #e9b949; --gold-hi: #f3ca68; --on-gold: #1a1405;
+        --line: rgb(214 236 224 / 0.1); --line-strong: rgb(214 236 224 / 0.18);
+        --gold-wash: rgb(233 185 73 / 0.12); --gold-glow: rgb(233 185 73 / 0.35);
+        --good: #3ddc97; --bad: #ff6b6b;
+        --felt-light: rgb(31 77 56 / 0.55);
+        --display: "Sora Variable", "Sora", "IBM Plex Sans Variable", system-ui, sans-serif;
+        --body: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px;
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: radial-gradient(900px 520px at 70% -120px, var(--felt-light), transparent 70%), var(--felt);
+        color: var(--ink);
+        font: 400 1.0625rem/1.6 var(--body);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+      a { color: inherit; }
+      :focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
+      h1, h2, h3 { margin: 0; font-family: var(--display); line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
+      p { margin: 0; }
+      .wrap { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: max(16px, 4vw); }
+      .eyebrow { color: var(--gold); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+
+      /* Buttons */
+      .btn { display: inline-flex; gap: 0.5rem; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.25rem; border: 1px solid transparent; border-radius: var(--radius-md); font: 600 0.95rem/1 var(--body); text-decoration: none; white-space: nowrap; cursor: pointer; transition: box-shadow 240ms cubic-bezier(0.2,0,0,1), border-color 140ms, background-color 140ms; }
+      .btn--gold { background: linear-gradient(180deg, var(--gold-hi), var(--gold)); color: var(--on-gold); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 1px 2px rgb(0 0 0 / 0.3); }
+      .btn--gold:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 1px var(--gold-glow), 0 8px 28px var(--gold-glow); }
+      .btn--ghost { border-color: var(--line-strong); background: rgb(22 36 30 / 0.55); color: var(--ink); }
+      .btn--ghost:hover { border-color: var(--gold-glow); }
+
+      /* Header */
+      .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; border-bottom: 1px solid var(--line); background: rgb(11 20 17 / 0.78); backdrop-filter: blur(14px); }
+      .top .wrap { display: flex; gap: 1.5rem; align-items: center; min-height: 4rem; }
+      .top nav { display: flex; gap: 1.5rem; margin-left: auto; font-size: 0.95rem; }
+      .top nav a { color: var(--ink-2); text-decoration: none; }
+      .top nav a:hover { color: var(--ink); }
+      .brand { display: inline-flex; gap: 0.55rem; align-items: center; font: 700 1.35rem/1 var(--display); letter-spacing: -0.02em; text-decoration: none; }
+      .brand b { color: var(--gold); font-weight: inherit; }
+      .brand svg { width: 1.35rem; height: 1.35rem; }
+      .top .actions { display: flex; gap: 0.75rem; align-items: center; }
+      .signin { color: var(--ink-2); font-size: 0.95rem; text-decoration: none; }
+
+      /* Breadcrumb */
+      .breadcrumb { padding-block: 1rem; font-size: 0.88rem; color: var(--ink-3); }
+      .breadcrumb a { color: var(--ink-2); text-decoration: none; }
+      .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
+      .breadcrumb span { margin-inline: 0.4rem; }
+
+      /* Hero */
+      .hero { padding-bottom: clamp(2rem, 5vw, 3rem); }
+      .hero h1 { font-size: clamp(1.8rem, 4.5vw, 3rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; }
+      .hero h1 em { color: var(--gold); font-style: normal; }
+      .hero .lede { max-width: 42rem; margin-top: 1rem; color: var(--ink-2); font-size: 1.05rem; }
+      .hero .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+
+      /* Screenshot */
+      .screenshot { margin-block: 2rem; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line-strong); box-shadow: 0 16px 48px rgb(0 0 0 / 0.35); }
+      .screenshot img { display: block; width: 100%; height: auto; }
+
+      /* Content */
+      .content { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem); padding-block: clamp(2rem, 4vw, 3rem); align-items: start; }
+      .content h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 700; margin-bottom: 1rem; }
+      .content h2 em { color: var(--gold); font-style: normal; }
+      .prose { color: var(--ink-2); font-size: 1rem; line-height: 1.7; }
+      .prose p + p { margin-top: 1rem; }
+      .prose strong { color: var(--ink); font-weight: 600; }
+
+      /* Sidebar */
+      .sidebar { position: sticky; top: 5rem; display: flex; flex-direction: column; gap: 1.5rem; }
+      .sidebar-card { padding: 1.25rem 1.5rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: rgb(22 36 30 / 0.5); }
+      .sidebar-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--gold); }
+      .sidebar-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+      .sidebar-card li a { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0; color: var(--ink-2); font-size: 0.92rem; text-decoration: none; transition: color 140ms; }
+      .sidebar-card li a:hover { color: var(--gold); }
+      .sidebar-card li a::before { content: "→"; color: var(--ink-3); font-size: 0.8rem; }
+
+      /* FAQ */
+      .faq { padding-block: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--line); }
+      .faq h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 700; margin-bottom: 1.5rem; }
+      .faq-list { display: flex; flex-direction: column; gap: 1rem; max-width: 48rem; }
+      .faq-item { padding: 1.25rem 1.5rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: rgb(22 36 30 / 0.35); }
+      .faq-item h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--ink); }
+      .faq-item p { color: var(--ink-2); font-size: 0.95rem; line-height: 1.65; }
+
+      /* CTA */
+      .final { padding-block: clamp(3rem, 7vw, 5rem); text-align: left; }
+      .final .wrap { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: center; justify-content: space-between; }
+      .final h2 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 700; }
+      .final h2 em { color: var(--gold); font-style: normal; }
+
+      /* Footer */
+      footer { padding-block: 2.5rem 3rem; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 0.88rem; }
+      footer .wrap { display: grid; gap: 1.25rem; }
+      footer .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+      footer a { color: var(--ink-2); text-decoration: none; }
+      footer a:hover { color: var(--ink); }
+      .responsible { max-width: 60rem; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-md); }
+
+      @media (max-width: 860px) {
+        .content { grid-template-columns: minmax(0, 1fr); }
+        .sidebar { position: static; }
+      }
+      @media (max-width: 720px) {
+        .signin { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    </style>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Ranges Push/Fold Nash NutsIQ",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Web",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+      "url": "https://app.nutsiq.com/tools/push-fold",
+      "description": "Charts push/fold Nash gratuits : ranges optimales par position et stack en BB pour les situations short stack en tournoi de poker."
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "NutsIQ", "item": "https://nutsiq.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Outils", "item": "https://nutsiq.com/outils.html" },
+        { "@type": "ListItem", "position": 3, "name": "Ranges Push/Fold Nash" }
+      ]
+    }
+    </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Qu'est-ce que l'équilibre de Nash en push/fold ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "L'équilibre de Nash en push/fold est une paire de ranges mutuellement optimales : la range de shove et la range de call sont telles qu'aucun des deux joueurs ne peut améliorer son EV en changeant unilatéralement sa stratégie. Ces ranges sont calculées mathématiquement et constituent la baseline théorique pour jouer en mode short stack en tournoi."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "À partir de combien de BB passer en mode push/fold ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "La règle générale est de passer en mode push/fold en dessous de 15 BB. Au-delà, tu as suffisamment de profondeur pour jouer des spots à 3 rues avec des open/fold, 3-bet/fold et des situations postflop. En dessous de 10 BB, le push/fold devient quasi obligatoire : les bets standards représentent trop grand une fraction de ton stack pour maintenir un jeu postflop efficace."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Comment lire les charts push/fold ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Un chart push/fold est une grille 13×13 représentant toutes les combinaisons de cartes du poker Texas Hold'em. Les mains en haut à gauche (paires hautes, AK, AQ) sont toujours des shoves. En descendant vers le bas à droite, les mains deviennent de plus en plus marginales. La ligne de séparation entre shove et fold dépend de ta position (UTG, BTN, SB) et de ton stack en BB : plus tu es en position et plus tu as de BB, plus ta range s'élargit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Le push/fold change-t-il avec le bubble factor ?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Oui, les ranges Nash sont calculées en chip EV pur. Avec la pression ICM, le bubble factor réduit les ranges de shove : des mains profitables en Nash chip EV deviennent des folds en ICM EV si le bubble factor est suffisamment élevé. À la bulle d'un tournoi, certains shoves Nash standards (comme A2o en SB) doivent être abandonnés car la pression ICM les rend négatifs en dollars."
+          }
+        }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="NutsIQ, accueil">
+          <svg viewBox="0 0 22 22" aria-hidden="true">
+            <g fill="#e9b949">
+              <rect x="16" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="8" width="6" height="6" rx="1.25" />
+              <rect x="16" y="8" width="6" height="6" rx="1.25" />
+              <rect x="0" y="16" width="6" height="6" rx="1.25" />
+              <rect x="8" y="16" width="6" height="6" rx="1.25" />
+              <rect x="16" y="16" width="6" height="6" rx="1.25" />
+            </g>
+            <g fill="#ecf2ee" fill-opacity="0.14">
+              <rect x="0" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="0" width="6" height="6" rx="1.25" />
+              <rect x="0" y="8" width="6" height="6" rx="1.25" />
+            </g>
+          </svg>
+          <span>Nuts<b>IQ</b></span>
+        </a>
+        <nav>
+          <a href="/">Accueil</a>
+          <a href="/outils.html">Outils</a>
+        </nav>
+        <div class="actions">
+          <a class="signin" href="https://app.nutsiq.com/sign-in">Se connecter</a>
+          <a class="btn btn--gold" href="https://app.nutsiq.com/sign-in">Essayer gratuitement</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+          <a href="/">NutsIQ</a><span>›</span><a href="/outils.html">Outils</a><span>›</span>Ranges Push/Fold Nash
+        </nav>
+      </div>
+
+      <section class="hero">
+        <div class="wrap">
+          <p class="eyebrow">Outil gratuit — MTT</p>
+          <h1>Ranges <em>Push/Fold Nash</em> poker — charts gratuits</h1>
+          <p class="lede">
+            Consulte les ranges push/fold optimales basées sur l'équilibre de Nash. Position, stack en BB, nombre de joueurs : toutes les variables sont prises en compte pour maximiser ton EV en mode short stack.
+          </p>
+          <div class="actions">
+            <a class="btn btn--gold" href="https://app.nutsiq.com/tools/push-fold">Consulter les ranges Push/Fold</a>
+            <a class="btn btn--ghost" href="/outils.html">Voir tous les outils</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="screenshot">
+          <picture>
+            <source srcset="/screenshots/push-fold.webp" type="image/webp" />
+            <img src="/screenshots/push-fold.png" alt="Charts Push/Fold Nash NutsIQ — grille 13x13 des ranges de shove et call par position et stack en BB" width="1440" height="900" />
+          </picture>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="content">
+          <div>
+            <h2>Maîtriser le <em>Push/Fold Nash</em> : la théorie qui sauve des stacks</h2>
+            <div class="prose">
+              <p>
+                En dessous d'un certain nombre de big blinds, le jeu postflop devient une illusion. Avec 10 BB, un raise standard à 2,5 BB représente déjà 25 % de ton stack — impossible de fold au flop sans perdre une fraction critique de tes chips. C'est là que le <strong>push/fold Nash</strong> entre en jeu : un framework mathématiquement rigoureux pour les situations short stack.
+              </p>
+              <p>
+                L'équilibre de Nash en push/fold repose sur un principe simple : il existe une paire de ranges mutuellement optimales pour le shover et pour le caller. Si le shover joue correctement sa range, le caller ne peut pas l'exploiter en élargissant ou resserrant sa range de call — et vice versa. Cette propriété rend les ranges Nash <strong>robustes face à l'exploitation</strong>.
+              </p>
+              <p>
+                La grille 13×13 est l'outil central. Elle représente les 169 combinaisons de départ du Texas Hold'em (13 paires, 78 mains suited, 78 mains offsuit). Les mains en haut à gauche — AA, KK, QQ, AKs — sont des shoves dans toutes les situations. En se déplaçant vers le bas à droite, les mains deviennent marginales. La ligne de coupe dépend de deux variables clés : <strong>ta position et ton stack en BB</strong>.
+              </p>
+              <p>
+                Au bouton, ta range de shove peut atteindre 40 à 60 % de toutes les mains avec 10 BB, car les joueurs à ta gauche ont plus de contraintes pour caller. En UTG avec 6 joueurs derrière, tu ne peux shover profitablement qu'avec les 15 à 20 % meilleures mains. Cette différence de position est souvent sous-estimée par les joueurs récréatifs, qui appliquent la même range quelle que soit leur place à la table.
+              </p>
+              <p>
+                Un point crucial : les ranges Nash sont calculées en <strong>chip EV pur</strong>, sans tenir compte de la pression ICM. À la bulle d'un tournoi, le <a href="/outils/bubble-factor.html">bubble factor</a> peut rendre certains shoves Nash mathématiquement corrects en chips mais négatifs en dollars. Combine les charts push/fold avec le calculateur de <a href="/outils/icm.html">ICM</a> pour intégrer cette dimension. Et si ton stack dépasse 15 BB, consulte le <a href="/outils/m-ratio.html">M-Ratio</a> pour identifier ta zone stratégique et adapter ton jeu en conséquence.
+              </p>
+            </div>
+          </div>
+          <aside class="sidebar">
+            <div class="sidebar-card">
+              <h3>Outils liés</h3>
+              <ul>
+                <li><a href="/outils/icm.html">Calculateur ICM</a></li>
+                <li><a href="/outils/bubble-factor.html">Bubble Factor</a></li>
+                <li><a href="/outils/m-ratio.html">M-Ratio Harrington</a></li>
+                <li><a href="/outils/equity.html">Calculateur d'equity</a></li>
+              </ul>
+            </div>
+            <div class="sidebar-card">
+              <h3>Type d'outil</h3>
+              <p style="color: var(--ink-2); font-size: 0.92rem; margin: 0;">Charts — MTT</p>
+              <p style="color: var(--ink-3); font-size: 0.82rem; margin-top: 0.35rem;">Gratuit, sans inscription</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="wrap faq">
+        <h2>Questions fréquentes</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3>Qu'est-ce que l'équilibre de Nash en push/fold ?</h3>
+            <p>L'équilibre de Nash en push/fold est une paire de ranges mutuellement optimales : la range de shove et la range de call sont telles qu'aucun des deux joueurs ne peut améliorer son EV en changeant unilatéralement sa stratégie. Ces ranges sont calculées mathématiquement et constituent la baseline théorique pour jouer en mode short stack en tournoi.</p>
+          </div>
+          <div class="faq-item">
+            <h3>À partir de combien de BB passer en mode push/fold ?</h3>
+            <p>La règle générale est de passer en mode push/fold en dessous de 15 BB. Au-delà, tu as suffisamment de profondeur pour jouer des spots à 3 rues avec des open/fold, 3-bet/fold et des situations postflop. En dessous de 10 BB, le push/fold devient quasi obligatoire : les bets standards représentent trop grand une fraction de ton stack pour maintenir un jeu postflop efficace.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Comment lire les charts push/fold ?</h3>
+            <p>Un chart push/fold est une grille 13×13 représentant toutes les combinaisons de cartes du poker Texas Hold'em. Les mains en haut à gauche (paires hautes, AK, AQ) sont toujours des shoves. En descendant vers le bas à droite, les mains deviennent de plus en plus marginales. La ligne de séparation entre shove et fold dépend de ta position (UTG, BTN, SB) et de ton stack en BB : plus tu es en position et plus tu as de BB, plus ta range s'élargit.</p>
+          </div>
+          <div class="faq-item">
+            <h3>Le push/fold change-t-il avec le bubble factor ?</h3>
+            <p>Oui, les ranges Nash sont calculées en chip EV pur. Avec la pression ICM, le bubble factor réduit les ranges de shove : des mains profitables en Nash chip EV deviennent des folds en ICM EV si le bubble factor est suffisamment élevé. À la bulle d'un tournoi, certains shoves Nash standards (comme A2o en SB) doivent être abandonnés car la pression ICM les rend négatifs en dollars.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="final">
+        <div class="wrap">
+          <h2>Prêt à maîtriser tes <em>ranges push/fold</em> ?</h2>
+          <a class="btn btn--gold" href="https://app.nutsiq.com/tools/push-fold">Ouvrir les charts Push/Fold Nash</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="links">
+          <span>© 2026 NutsIQ</span>
+          <a href="/">Accueil</a>
+          <a href="/outils.html">Outils</a>
+          <a href="/mentions-legales.html">Mentions légales</a>
+          <a href="/cgv.html">Conditions de vente</a>
+          <a href="https://app.nutsiq.com/privacy">Confidentialité</a>
+        </div>
+        <p class="responsible">
+          Réservé aux plus de 18 ans. Jouer comporte des risques : endettement,
+          isolement, dépendance. Pour être aidé, appelle le 09 74 75 13 13
+          (appel non surtaxé). NutsIQ est un outil d'analyse indépendant, sans
+          lien avec les rooms de poker dont il lit les historiques.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,6 +1,10 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.01-e6cc25a] — 2026-11-01
+
+### Correctifs
+
+- **seo**: Align sitemap URLs with canonical .html and add x-default on tools
 
 ### Performance
 
