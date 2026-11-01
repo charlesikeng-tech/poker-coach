@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700');
+    </style>
+  </defs>
+  <!-- Webcam cutout area: 480×360 bottom-left with gold border -->
+  <g transform="translate(32,688)">
+    <!-- Outer glow -->
+    <rect x="-4" y="-4" width="488" height="368" rx="14" fill="none" stroke="rgb(233 185 73 / 0.35)" stroke-width="2"/>
+    <!-- Gold border -->
+    <rect x="-2" y="-2" width="484" height="364" rx="12" fill="none" stroke="#e9b949" stroke-width="2"/>
+    <!-- Transparent cutout -->
+    <rect width="480" height="360" rx="10" fill="black" fill-opacity="0"/>
+  </g>
+  <!-- Name plate below webcam -->
+  <g transform="translate(32,1060)">
+    <rect width="484" height="0" rx="0" fill="none"/>
+  </g>
+  <!-- Bottom bar -->
+  <rect x="0" y="1054" width="1920" height="26" fill="rgb(15 26 22 / 0.85)"/>
+  <rect x="0" y="1054" width="1920" height="1" fill="rgb(233 185 73 / 0.35)"/>
+  <!-- Logo in bottom bar -->
+  <g transform="translate(1750,1057)">
+    <rect x="0"  y="0"  width="6" height="6" rx="1" fill="#ecf2ee" fill-opacity="0.14"/>
+    <rect x="7"  y="0"  width="6" height="6" rx="1" fill="#ecf2ee" fill-opacity="0.14"/>
+    <rect x="14" y="0"  width="6" height="6" rx="1" fill="#e9b949"/>
+    <rect x="0"  y="7"  width="6" height="6" rx="1" fill="#ecf2ee" fill-opacity="0.14"/>
+    <rect x="7"  y="7"  width="6" height="6" rx="1" fill="#e9b949"/>
+    <rect x="14" y="7"  width="6" height="6" rx="1" fill="#e9b949"/>
+    <rect x="0"  y="14" width="6" height="6" rx="1" fill="#e9b949"/>
+    <rect x="7"  y="14" width="6" height="6" rx="1" fill="#e9b949"/>
+    <rect x="14" y="14" width="6" height="6" rx="1" fill="#e9b949"/>
+  </g>
+  <text x="1775" y="1073" font-family="'Space Grotesk', system-ui, sans-serif" font-size="14" font-weight="500" fill="#ecf2ee">Nuts</text>
+  <text x="1812" y="1073" font-family="'Space Grotesk', system-ui, sans-serif" font-size="14" font-weight="700" fill="#e9b949">IQ</text>
+  <!-- Top accent line -->
+  <rect x="0" y="0" width="1920" height="3" fill="#e9b949" opacity="0.6"/>
+</svg>

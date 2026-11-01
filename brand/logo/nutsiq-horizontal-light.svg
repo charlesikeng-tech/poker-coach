@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" width="220" height="48">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700');
+    </style>
+  </defs>
+  <!-- Mark: 3×3 range matrix, ascending staircase -->
+  <g transform="translate(0,4)">
+    <rect x="0"  y="0"  width="12" height="12" rx="2.5" fill="#10201a" fill-opacity="0.14"/>
+    <rect x="14" y="0"  width="12" height="12" rx="2.5" fill="#10201a" fill-opacity="0.14"/>
+    <rect x="28" y="0"  width="12" height="12" rx="2.5" fill="#8a6400"/>
+    <rect x="0"  y="14" width="12" height="12" rx="2.5" fill="#10201a" fill-opacity="0.14"/>
+    <rect x="14" y="14" width="12" height="12" rx="2.5" fill="#8a6400"/>
+    <rect x="28" y="14" width="12" height="12" rx="2.5" fill="#8a6400"/>
+    <rect x="0"  y="28" width="12" height="12" rx="2.5" fill="#8a6400"/>
+    <rect x="14" y="28" width="12" height="12" rx="2.5" fill="#8a6400"/>
+    <rect x="28" y="28" width="12" height="12" rx="2.5" fill="#8a6400"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="52" y="36" font-family="'Space Grotesk', system-ui, sans-serif" font-size="32" font-weight="500" fill="#10201a">Nuts</text>
+  <text x="131" y="36" font-family="'Space Grotesk', system-ui, sans-serif" font-size="32" font-weight="700" fill="#8a6400">IQ</text>
+</svg>

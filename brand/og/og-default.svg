@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700');
+    </style>
+    <radialGradient id="glow" cx="0.7" cy="0.35" r="0.6">
+      <stop offset="0%" stop-color="rgb(31 77 56 / 0.55)"/>
+      <stop offset="100%" stop-color="transparent"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="#0b1411"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+  <!-- Decorative matrix (right side, ascending staircase) -->
+  <g transform="translate(680,40)" opacity="0.12">
+    <g fill="#e9b949">
+      <rect x="0" y="0" width="28" height="28" rx="3.5"/><rect x="34" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="68" y="0" width="28" height="28" rx="3.5"/><rect x="102" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="136" y="0" width="28" height="28" rx="3.5"/><rect x="170" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="204" y="0" width="28" height="28" rx="3.5"/><rect x="238" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="272" y="0" width="28" height="28" rx="3.5"/><rect x="306" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="340" y="0" width="28" height="28" rx="3.5"/><rect x="374" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="408" y="0" width="28" height="28" rx="3.5"/><rect x="442" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="476" y="0" width="28" height="28" rx="3.5"/>
+    </g>
+  </g>
+  <g transform="translate(714,74)" opacity="0.22">
+    <g fill="#e9b949">
+      <rect x="0" y="0" width="28" height="28" rx="3.5"/><rect x="34" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="68" y="0" width="28" height="28" rx="3.5"/><rect x="102" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="136" y="0" width="28" height="28" rx="3.5"/><rect x="170" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="204" y="0" width="28" height="28" rx="3.5"/><rect x="238" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="272" y="0" width="28" height="28" rx="3.5"/><rect x="306" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="340" y="0" width="28" height="28" rx="3.5"/><rect x="374" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="408" y="0" width="28" height="28" rx="3.5"/><rect x="442" y="0" width="28" height="28" rx="3.5"/>
+    </g>
+  </g>
+  <g transform="translate(748,108)" opacity="0.32">
+    <g fill="#e9b949">
+      <rect x="0" y="0" width="28" height="28" rx="3.5"/><rect x="34" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="68" y="0" width="28" height="28" rx="3.5"/><rect x="102" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="136" y="0" width="28" height="28" rx="3.5"/><rect x="170" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="204" y="0" width="28" height="28" rx="3.5"/><rect x="238" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="272" y="0" width="28" height="28" rx="3.5"/><rect x="306" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="340" y="0" width="28" height="28" rx="3.5"/><rect x="374" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="408" y="0" width="28" height="28" rx="3.5"/>
+    </g>
+  </g>
+  <g transform="translate(782,142)" opacity="0.45">
+    <g fill="#e9b949">
+      <rect x="0" y="0" width="28" height="28" rx="3.5"/><rect x="34" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="68" y="0" width="28" height="28" rx="3.5"/><rect x="102" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="136" y="0" width="28" height="28" rx="3.5"/><rect x="170" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="204" y="0" width="28" height="28" rx="3.5"/><rect x="238" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="272" y="0" width="28" height="28" rx="3.5"/><rect x="306" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="340" y="0" width="28" height="28" rx="3.5"/><rect x="374" y="0" width="28" height="28" rx="3.5"/>
+    </g>
+  </g>
+  <g transform="translate(816,176)" opacity="0.58">
+    <g fill="#e9b949">
+      <rect x="0" y="0" width="28" height="28" rx="3.5"/><rect x="34" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="68" y="0" width="28" height="28" rx="3.5"/><rect x="102" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="136" y="0" width="28" height="28" rx="3.5"/><rect x="170" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="204" y="0" width="28" height="28" rx="3.5"/><rect x="238" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="272" y="0" width="28" height="28" rx="3.5"/><rect x="306" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="340" y="0" width="28" height="28" rx="3.5"/>
+    </g>
+  </g>
+  <g transform="translate(850,210)" opacity="0.72">
+    <g fill="#e9b949">
+      <rect x="0" y="0" width="28" height="28" rx="3.5"/><rect x="34" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="68" y="0" width="28" height="28" rx="3.5"/><rect x="102" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="136" y="0" width="28" height="28" rx="3.5"/><rect x="170" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="204" y="0" width="28" height="28" rx="3.5"/><rect x="238" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="272" y="0" width="28" height="28" rx="3.5"/><rect x="306" y="0" width="28" height="28" rx="3.5"/>
+    </g>
+  </g>
+  <g transform="translate(884,244)" opacity="0.85">
+    <g fill="#e9b949">
+      <rect x="0" y="0" width="28" height="28" rx="3.5"/><rect x="34" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="68" y="0" width="28" height="28" rx="3.5"/><rect x="102" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="136" y="0" width="28" height="28" rx="3.5"/><rect x="170" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="204" y="0" width="28" height="28" rx="3.5"/><rect x="238" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="272" y="0" width="28" height="28" rx="3.5"/>
+    </g>
+  </g>
+  <g transform="translate(918,278)" opacity="1">
+    <g fill="#e9b949">
+      <rect x="0" y="0" width="28" height="28" rx="3.5"/><rect x="34" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="68" y="0" width="28" height="28" rx="3.5"/><rect x="102" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="136" y="0" width="28" height="28" rx="3.5"/><rect x="170" y="0" width="28" height="28" rx="3.5"/>
+      <rect x="204" y="0" width="28" height="28" rx="3.5"/><rect x="238" y="0" width="28" height="28" rx="3.5"/>
+    </g>
+  </g>
+  <!-- Logo mark -->
+  <g transform="translate(60,70)">
+    <rect x="0"  y="0"  width="22" height="22" rx="4" fill="#ecf2ee" fill-opacity="0.14"/>
+    <rect x="26" y="0"  width="22" height="22" rx="4" fill="#ecf2ee" fill-opacity="0.14"/>
+    <rect x="52" y="0"  width="22" height="22" rx="4" fill="#e9b949"/>
+    <rect x="0"  y="26" width="22" height="22" rx="4" fill="#ecf2ee" fill-opacity="0.14"/>
+    <rect x="26" y="26" width="22" height="22" rx="4" fill="#e9b949"/>
+    <rect x="52" y="26" width="22" height="22" rx="4" fill="#e9b949"/>
+    <rect x="0"  y="52" width="22" height="22" rx="4" fill="#e9b949"/>
+    <rect x="26" y="52" width="22" height="22" rx="4" fill="#e9b949"/>
+    <rect x="52" y="52" width="22" height="22" rx="4" fill="#e9b949"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="140" y="133" font-family="'Space Grotesk', system-ui, sans-serif" font-size="52" font-weight="500" fill="#ecf2ee">Nuts</text>
+  <text x="275" y="133" font-family="'Space Grotesk', system-ui, sans-serif" font-size="52" font-weight="700" fill="#e9b949">IQ</text>
+  <!-- Tagline -->
+  <text x="60" y="290" font-family="'Space Grotesk', system-ui, sans-serif" font-size="48" font-weight="700" fill="#ecf2ee">Trouve tes leaks.</text>
+  <text x="60" y="355" font-family="'Space Grotesk', system-ui, sans-serif" font-size="48" font-weight="700" fill="#ecf2ee">Joue tes <tspan fill="#e9b949">nuts.</tspan></text>
+  <!-- Subtitle -->
+  <text x="60" y="440" font-family="'Space Grotesk', system-ui, sans-serif" font-size="22" font-weight="400" fill="#a9b8b0">Le coach IA des joueurs de poker</text>
+  <!-- URL -->
+  <text x="60" y="560" font-family="'Space Grotesk', system-ui, sans-serif" font-size="20" font-weight="500" fill="#e9b949">nutsiq.com</text>
+</svg>

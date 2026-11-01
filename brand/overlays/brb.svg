@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700');
+    </style>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.5">
+      <stop offset="0%" stop-color="rgb(31 77 56 / 0.35)"/>
+      <stop offset="100%" stop-color="transparent"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="#0b1411"/>
+  <rect width="1920" height="1080" fill="url(#glow)"/>
+  <!-- Glass panel (centered) -->
+  <rect x="560" y="300" width="800" height="480" rx="20" fill="rgb(22 36 30 / 0.65)" stroke="rgb(233 185 73 / 0.25)" stroke-width="1"/>
+  <!-- Logo mark -->
+  <g transform="translate(890,340)">
+    <rect x="0"  y="0"  width="40" height="40" rx="7" fill="#ecf2ee" fill-opacity="0.14"/>
+    <rect x="47" y="0"  width="40" height="40" rx="7" fill="#ecf2ee" fill-opacity="0.14"/>
+    <rect x="94" y="0"  width="40" height="40" rx="7" fill="#e9b949"/>
+    <rect x="0"  y="47" width="40" height="40" rx="7" fill="#ecf2ee" fill-opacity="0.14"/>
+    <rect x="47" y="47" width="40" height="40" rx="7" fill="#e9b949"/>
+    <rect x="94" y="47" width="40" height="40" rx="7" fill="#e9b949"/>
+    <rect x="0"  y="94" width="40" height="40" rx="7" fill="#e9b949"/>
+    <rect x="47" y="94" width="40" height="40" rx="7" fill="#e9b949"/>
+    <rect x="94" y="94" width="40" height="40" rx="7" fill="#e9b949"/>
+  </g>
+  <!-- "BRB" -->
+  <text x="960" y="560" font-family="'Space Grotesk', system-ui, sans-serif" font-size="72" font-weight="700" fill="#ecf2ee" text-anchor="middle" letter-spacing="12">BRB</text>
+  <!-- Gold line -->
+  <rect x="810" y="580" width="300" height="3" rx="1.5" fill="#e9b949" opacity="0.4"/>
+  <!-- Subtitle -->
+  <text x="960" y="630" font-family="'Space Grotesk', system-ui, sans-serif" font-size="22" font-weight="400" fill="#a9b8b0" text-anchor="middle">Je reviens dans un instant</text>
+  <!-- Wordmark small -->
+  <text x="916" y="720" font-family="'Space Grotesk', system-ui, sans-serif" font-size="24" font-weight="500" fill="#ecf2ee">Nuts</text>
+  <text x="978" y="720" font-family="'Space Grotesk', system-ui, sans-serif" font-size="24" font-weight="700" fill="#e9b949">IQ</text>
+  <!-- Top + bottom gold lines -->
+  <rect x="0" y="0" width="1920" height="4" fill="#e9b949" opacity="0.6"/>
+  <rect x="0" y="1076" width="1920" height="4" fill="#e9b949" opacity="0.6"/>
+</svg>

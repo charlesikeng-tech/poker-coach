@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 200" width="1920" height="200">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700');
+    </style>
+  </defs>
+  <!-- Glass panel -->
+  <rect x="40" y="40" width="600" height="120" rx="12" fill="rgb(22 36 30 / 0.85)" stroke="rgb(233 185 73 / 0.35)" stroke-width="1"/>
+  <!-- Gold accent left edge -->
+  <rect x="40" y="40" width="4" height="120" rx="2" fill="#e9b949"/>
+  <!-- Mark -->
+  <g transform="translate(60,60)">
+    <rect x="0"  y="0"  width="10" height="10" rx="2" fill="#ecf2ee" fill-opacity="0.14"/>
+    <rect x="13" y="0"  width="10" height="10" rx="2" fill="#ecf2ee" fill-opacity="0.14"/>
+    <rect x="26" y="0"  width="10" height="10" rx="2" fill="#e9b949"/>
+    <rect x="0"  y="13" width="10" height="10" rx="2" fill="#ecf2ee" fill-opacity="0.14"/>
+    <rect x="13" y="13" width="10" height="10" rx="2" fill="#e9b949"/>
+    <rect x="26" y="13" width="10" height="10" rx="2" fill="#e9b949"/>
+    <rect x="0"  y="26" width="10" height="10" rx="2" fill="#e9b949"/>
+    <rect x="13" y="26" width="10" height="10" rx="2" fill="#e9b949"/>
+    <rect x="26" y="26" width="10" height="10" rx="2" fill="#e9b949"/>
+  </g>
+  <!-- Player name (editable) -->
+  <text x="110" y="85" font-family="'Space Grotesk', system-ui, sans-serif" font-size="24" font-weight="700" fill="#ecf2ee">PSEUDO</text>
+  <!-- Subtitle -->
+  <text x="110" y="115" font-family="'Space Grotesk', system-ui, sans-serif" font-size="16" font-weight="400" fill="#a9b8b0">MTT Player · nutsiq.com</text>
+  <!-- Separator line -->
+  <rect x="110" y="125" width="500" height="1" fill="rgb(233 185 73 / 0.2)"/>
+  <!-- Stats row -->
+  <text x="110" y="148" font-family="'Space Grotesk', system-ui, sans-serif" font-size="14" font-weight="500" fill="#e9b949">ROI 42%</text>
+  <text x="230" y="148" font-family="'Space Grotesk', system-ui, sans-serif" font-size="14" font-weight="500" fill="#e9b949">ITM 18%</text>
+  <text x="350" y="148" font-family="'Space Grotesk', system-ui, sans-serif" font-size="14" font-weight="500" fill="#e9b949">1 247 tournois</text>
+</svg>

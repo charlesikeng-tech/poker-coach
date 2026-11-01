@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Fonctionnalités
+
+- **billing**: Enable Stripe Tax on checkout sessions
+
 ### Maintenance
 
 - **billing**: Add Ultimate plan and top-up pack env vars, update CGV

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1440" width="2560" height="1440">
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700');
+    </style>
+    <radialGradient id="glow" cx="0.5" cy="0.45" r="0.5">
+      <stop offset="0%" stop-color="rgb(31 77 56 / 0.55)"/>
+      <stop offset="100%" stop-color="transparent"/>
+    </radialGradient>
+  </defs>
+  <rect width="2560" height="1440" fill="#0b1411"/>
+  <rect width="2560" height="1440" fill="url(#glow)"/>
+  <!-- Large decorative matrix (centered, background) -->
+  <g transform="translate(600,200)" opacity="0.08">
+    <g fill="#e9b949">
+      <!-- 10×10 grid, staircase pattern -->
+      <rect x="0" y="0" width="50" height="50" rx="6"/><rect x="60" y="0" width="50" height="50" rx="6"/>
+      <rect x="120" y="0" width="50" height="50" rx="6"/><rect x="180" y="0" width="50" height="50" rx="6"/>
+      <rect x="240" y="0" width="50" height="50" rx="6"/><rect x="300" y="0" width="50" height="50" rx="6"/>
+      <rect x="360" y="0" width="50" height="50" rx="6"/><rect x="420" y="0" width="50" height="50" rx="6"/>
+      <rect x="480" y="0" width="50" height="50" rx="6"/><rect x="540" y="0" width="50" height="50" rx="6"/>
+      <rect x="600" y="0" width="50" height="50" rx="6"/><rect x="660" y="0" width="50" height="50" rx="6"/>
+      <rect x="720" y="0" width="50" height="50" rx="6"/><rect x="780" y="0" width="50" height="50" rx="6"/>
+      <rect x="840" y="0" width="50" height="50" rx="6"/><rect x="900" y="0" width="50" height="50" rx="6"/>
+      <rect x="960" y="0" width="50" height="50" rx="6"/><rect x="1020" y="0" width="50" height="50" rx="6"/>
+      <rect x="1080" y="0" width="50" height="50" rx="6"/><rect x="1140" y="0" width="50" height="50" rx="6"/>
+    </g>
+  </g>
+  <!-- Safe area content (centered in 1546×423 safe zone) -->
+  <!-- Logo + mark -->
+  <g transform="translate(880,520)">
+    <rect x="0"  y="0"  width="30" height="30" rx="5" fill="#ecf2ee" fill-opacity="0.14"/>
+    <rect x="36" y="0"  width="30" height="30" rx="5" fill="#ecf2ee" fill-opacity="0.14"/>
+    <rect x="72" y="0"  width="30" height="30" rx="5" fill="#e9b949"/>
+    <rect x="0"  y="36" width="30" height="30" rx="5" fill="#ecf2ee" fill-opacity="0.14"/>
+    <rect x="36" y="36" width="30" height="30" rx="5" fill="#e9b949"/>
+    <rect x="72" y="36" width="30" height="30" rx="5" fill="#e9b949"/>
+    <rect x="0"  y="72" width="30" height="30" rx="5" fill="#e9b949"/>
+    <rect x="36" y="72" width="30" height="30" rx="5" fill="#e9b949"/>
+    <rect x="72" y="72" width="30" height="30" rx="5" fill="#e9b949"/>
+  </g>
+  <text x="990" y="588" font-family="'Space Grotesk', system-ui, sans-serif" font-size="72" font-weight="500" fill="#ecf2ee">Nuts</text>
+  <text x="1190" y="588" font-family="'Space Grotesk', system-ui, sans-serif" font-size="72" font-weight="700" fill="#e9b949">IQ</text>
+  <!-- Tagline -->
+  <text x="1280" y="680" font-family="'Space Grotesk', system-ui, sans-serif" font-size="28" font-weight="400" fill="#a9b8b0" text-anchor="middle">Le coach IA des joueurs de poker</text>
+  <!-- Accent line -->
+  <rect x="1180" y="640" width="200" height="2" rx="1" fill="#e9b949" opacity="0.4"/>
+  <!-- URL -->
+  <text x="1280" y="730" font-family="'Space Grotesk', system-ui, sans-serif" font-size="22" font-weight="500" fill="#e9b949" text-anchor="middle">nutsiq.com</text>
+</svg>

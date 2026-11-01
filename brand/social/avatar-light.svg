@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400">
+  <rect width="400" height="400" rx="16" fill="#f6f9f7"/>
+  <!-- Centered mark -->
+  <g transform="translate(110,110)">
+    <rect x="0"  y="0"  width="56" height="56" rx="10" fill="#10201a" fill-opacity="0.14"/>
+    <rect x="62" y="0"  width="56" height="56" rx="10" fill="#10201a" fill-opacity="0.14"/>
+    <rect x="124" y="0"  width="56" height="56" rx="10" fill="#8a6400"/>
+    <rect x="0"  y="62" width="56" height="56" rx="10" fill="#10201a" fill-opacity="0.14"/>
+    <rect x="62" y="62" width="56" height="56" rx="10" fill="#8a6400"/>
+    <rect x="124" y="62" width="56" height="56" rx="10" fill="#8a6400"/>
+    <rect x="0"  y="124" width="56" height="56" rx="10" fill="#8a6400"/>
+    <rect x="62" y="124" width="56" height="56" rx="10" fill="#8a6400"/>
+    <rect x="124" y="124" width="56" height="56" rx="10" fill="#8a6400"/>
+  </g>
+</svg>
