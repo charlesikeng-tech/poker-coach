@@ -6,6 +6,7 @@
 
 - Add Angular UI for bubble factor, variance, c-bet drill
 - Wow design for variance widget and bubble factor slider
+- Wow design for bubble factor calculator
 
 ## [2026.11.01-ee2b851] — 2026-11-01
 

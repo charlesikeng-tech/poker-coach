@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Check, CircleAlert, X } from 'lucide';
+import { Check, CircleAlert, Flame, X } from 'lucide';
 
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
@@ -31,7 +31,8 @@ export class CbetDrillPage {
   protected readonly result = signal<CbetResult | null>(null);
   protected readonly session = signal({ answered: 0, correct: 0 });
   protected readonly busy = signal(false);
-  protected readonly icons = { Check, CircleAlert, X };
+  protected readonly streak = signal(0);
+  protected readonly icons = { Check, CircleAlert, Flame, X };
 
   protected readonly accuracy = computed(() => {
     const s = this.session();
@@ -65,6 +66,7 @@ export class CbetDrillPage {
         answered: s.answered + 1,
         correct: s.correct + (result.correct ? 1 : 0),
       }));
+      this.streak.update((s) => (result.correct ? s + 1 : 0));
       this.state.set('answered');
     } catch {
       this.answer.set(null);

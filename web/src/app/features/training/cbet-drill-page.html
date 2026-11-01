@@ -22,10 +22,15 @@
         @if (accuracy(); as acc) {
           <span class="session-stat numeric">{{ percent(acc) }}</span>
         }
+        @if (streak() > 0) {
+          <span class="streak-counter" [class.streak-counter--hot]="streak() >= 3">
+            <app-icon [icon]="icons.Flame" />{{ streak() }}
+          </span>
+        }
       </div>
 
-      <!-- Spot info -->
-      <section class="spot glass">
+      <!-- Spot info on felt background -->
+      <section class="spot">
         <div class="spot-info">
           <span class="spot-tag">{{ t('position.' + s.heroPosition) }}</span>
           <span class="spot-tag">vs {{ t('position.' + s.callerPosition) }}</span>
@@ -35,13 +40,13 @@
           <span class="spot-tag">{{ s.isInPosition ? t('ip') : t('oop') }}</span>
         </div>
 
-        <!-- Cards -->
+        <!-- Cards with stagger deal animation -->
         <div class="cards-area">
           <div class="hero-cards">
             <span class="cards-label">{{ t('yourHand') }}</span>
             <div class="card-row">
-              @for (card of s.cards; track card) {
-                <app-playing-card [card]="card" />
+              @for (card of s.cards; track card; let i = $index) {
+                <app-playing-card [card]="card" [class]="'deal-' + i" />
               }
             </div>
           </div>
@@ -49,8 +54,8 @@
           <div class="flop-cards">
             <span class="cards-label">{{ t('flop') }}</span>
             <div class="card-row">
-              @for (card of s.flop; track card) {
-                <app-playing-card [card]="card" />
+              @for (card of s.flop; track card; let i = $index) {
+                <app-playing-card [card]="card" [class]="'deal-' + (i + 2)" />
               }
             </div>
           </div>
@@ -60,9 +65,7 @@
         @if (answer() === null) {
           <div class="actions">
             <button
-              appButton
               type="button"
-              variant="primary"
               class="action-btn action-btn--bet"
               (click)="choose('bet')"
               [disabled]="busy()"
@@ -71,9 +74,7 @@
               <kbd>B</kbd>
             </button>
             <button
-              appButton
               type="button"
-              variant="secondary"
               class="action-btn action-btn--check"
               (click)="choose('check')"
               [disabled]="busy()"
@@ -90,6 +91,7 @@
             class="result"
             [class.result--correct]="r.correct"
             [class.result--wrong]="!r.correct"
+            aria-live="polite"
           >
             <div class="result-verdict">
               @if (r.correct) {
@@ -114,7 +116,7 @@
                 <dd>{{ t('sizing.' + r.recommendedSize) }}</dd>
               </div>
             </dl>
-            <button appButton type="button" variant="primary" (click)="nextHand()">
+            <button appButton type="button" variant="primary" class="next-btn" (click)="nextHand()">
               {{ t('next') }}
               <kbd>⏎</kbd>
             </button>
