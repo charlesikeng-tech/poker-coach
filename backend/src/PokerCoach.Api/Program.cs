@@ -239,7 +239,10 @@ app.MapBillingEndpoints();
 app.MapAdminEndpoints();
 app.MapOpponentEndpoints();
 app.MapIcmEndpoints();
+app.MapBubbleFactorEndpoints();
 app.MapEquityEndpoints();
+app.MapVarianceEndpoints();
+app.MapCbetEndpoints();
 if (servesWebApp)
 {
     app.MapWebAppFallback();
