@@ -105,6 +105,8 @@ export class RangesPage {
   protected readonly pushStacks = PUSH_STACKS;
   /** Push band: stack of the computed equilibrium. */
   protected readonly pushStack = signal(10);
+  /** Push band: ICM bubble factor (1 = chip EV). */
+  protected readonly bubbleFactor = signal(1);
   protected readonly state = signal<LoadState>('loading');
   /** The feature this view needs and the offer lacks (ADR-0016); null when open. */
   protected readonly locked = computed<Feature | null>(() =>
@@ -184,6 +186,7 @@ export class RangesPage {
         this.band(),
         this.pushStack(),
         this.gameTypeService.current(),
+        this.bubbleFactor(),
       ] as const;
       if (this.spot() === 'open') {
         untracked(() => void this.load(...args));
@@ -223,6 +226,10 @@ export class RangesPage {
     this.formatChoice.set(value);
   }
 
+  protected setBubbleFactor(value: string): void {
+    this.bubbleFactor.set(Number(value));
+  }
+
   protected retry(): void {
     void this.load(
       this.formatChoice(),
@@ -230,6 +237,7 @@ export class RangesPage {
       this.band(),
       this.pushStack(),
       this.gameTypeService.current(),
+      this.bubbleFactor(),
     );
   }
 
@@ -295,6 +303,7 @@ export class RangesPage {
     band: StackBand,
     pushStack: number,
     gameType: GameType = 'tournament',
+    bubbleFactor: number = 1,
   ): Promise<void> {
     clearTimeout(this.refreshTimer);
     const request = ++this.request;
@@ -313,6 +322,7 @@ export class RangesPage {
         stack: band === 'push' ? pushStack : undefined,
         from: toQuery(period, 'all', 'all', 1, 1, new Date()).from,
         gameType: gameType !== 'tournament' ? gameType : undefined,
+        bubbleFactor: band === 'push' && bubbleFactor !== 1 ? bubbleFactor : undefined,
       });
       if (request !== this.request) {
         return;
@@ -321,7 +331,7 @@ export class RangesPage {
       this.state.set('ready');
       if (data.pendingHands > 0) {
         this.refreshTimer = setTimeout(
-          () => void this.load(data.format, period, band, pushStack, gameType),
+          () => void this.load(data.format, period, band, pushStack, gameType, bubbleFactor),
           PENDING_REFRESH_MS,
         );
       }

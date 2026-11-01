@@ -1,0 +1,133 @@
+<ng-container *transloco="let t; prefix: 'pages.cbetDrill'">
+  <app-page-header [heading]="t('title')" [description]="t('description')" />
+
+  @if (state() === 'error') {
+    <app-empty-state
+      [icon]="icons.CircleAlert"
+      [heading]="t('error.title')"
+      [description]="t('error.description')"
+    >
+      <button appButton variant="secondary" (click)="nextHand()">{{ t('error.retry') }}</button>
+    </app-empty-state>
+  } @else if (spot(); as s) {
+    <div class="drill-layout">
+      <!-- Session stats -->
+      <div class="session-bar glass">
+        <span class="session-stat">
+          {{ t('session.answered', { count: session().answered }) }}
+        </span>
+        <span class="session-stat">
+          {{ t('session.correct', { count: session().correct }) }}
+        </span>
+        @if (accuracy(); as acc) {
+          <span class="session-stat numeric">{{ percent(acc) }}</span>
+        }
+      </div>
+
+      <!-- Spot info -->
+      <section class="spot glass">
+        <div class="spot-info">
+          <span class="spot-tag">{{ t('position.' + s.heroPosition) }}</span>
+          <span class="spot-tag">vs {{ t('position.' + s.callerPosition) }}</span>
+          <span class="spot-tag" [attr.data-texture]="s.texture">{{
+            t('texture.' + s.texture)
+          }}</span>
+          <span class="spot-tag">{{ s.isInPosition ? t('ip') : t('oop') }}</span>
+        </div>
+
+        <!-- Cards -->
+        <div class="cards-area">
+          <div class="hero-cards">
+            <span class="cards-label">{{ t('yourHand') }}</span>
+            <div class="card-row">
+              @for (card of s.cards; track card) {
+                <app-playing-card [card]="card" />
+              }
+            </div>
+          </div>
+
+          <div class="flop-cards">
+            <span class="cards-label">{{ t('flop') }}</span>
+            <div class="card-row">
+              @for (card of s.flop; track card) {
+                <app-playing-card [card]="card" />
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Action buttons -->
+        @if (answer() === null) {
+          <div class="actions">
+            <button
+              appButton
+              type="button"
+              variant="primary"
+              class="action-btn action-btn--bet"
+              (click)="choose('bet')"
+              [disabled]="busy()"
+            >
+              {{ t('actions.bet') }}
+              <kbd>B</kbd>
+            </button>
+            <button
+              appButton
+              type="button"
+              variant="secondary"
+              class="action-btn action-btn--check"
+              (click)="choose('check')"
+              [disabled]="busy()"
+            >
+              {{ t('actions.check') }}
+              <kbd>C</kbd>
+            </button>
+          </div>
+        }
+
+        <!-- Result feedback -->
+        @if (result(); as r) {
+          <div
+            class="result"
+            [class.result--correct]="r.correct"
+            [class.result--wrong]="!r.correct"
+          >
+            <div class="result-verdict">
+              @if (r.correct) {
+                <app-icon [icon]="icons.Check" class="result-icon" />
+                <span>{{ t('result.correct') }}</span>
+              } @else {
+                <app-icon [icon]="icons.X" class="result-icon" />
+                <span>{{ t('result.wrong') }}</span>
+              }
+            </div>
+            <dl class="result-details">
+              <div>
+                <dt>{{ t('result.expected') }}</dt>
+                <dd>{{ t('actions.' + r.expected) }}</dd>
+              </div>
+              <div>
+                <dt>{{ t('result.frequency') }}</dt>
+                <dd class="numeric">{{ percent(r.referenceFrequency) }}</dd>
+              </div>
+              <div>
+                <dt>{{ t('result.sizing') }}</dt>
+                <dd>{{ t('sizing.' + r.recommendedSize) }}</dd>
+              </div>
+            </dl>
+            <button appButton type="button" variant="primary" (click)="nextHand()">
+              {{ t('next') }}
+              <kbd>⏎</kbd>
+            </button>
+          </div>
+        }
+      </section>
+
+      <!-- Keyboard hints -->
+      <p class="hint">{{ t('keyboardHint') }}</p>
+    </div>
+  } @else {
+    <div class="loading" role="status" [attr.aria-label]="t('loading')">
+      <span class="skeleton"></span>
+    </div>
+  }
+</ng-container>

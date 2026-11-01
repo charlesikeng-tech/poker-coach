@@ -75,6 +75,18 @@
                 }
               </select>
             </label>
+            <label class="bubble-factor">
+              <span>{{ t('bubbleFactor.label') }}</span>
+              <input
+                type="range"
+                min="0.5"
+                max="5"
+                step="0.1"
+                [value]="bubbleFactor()"
+                (input)="setBubbleFactor($any($event.target).value)"
+              />
+              <output class="numeric">{{ bubbleFactor() }}×</output>
+            </label>
             <div class="views" role="group" [attr.aria-label]="t('pushView.label')">
               <button
                 type="button"

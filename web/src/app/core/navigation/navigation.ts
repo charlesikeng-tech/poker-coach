@@ -13,6 +13,7 @@ import {
   Scale,
   ShieldCheck,
   Shuffle,
+  Sparkles,
   Activity,
   Crosshair,
   Swords,
@@ -100,6 +101,12 @@ export const PRIMARY_NAVIGATION: readonly NavigationSection[] = [
             visibleFor: 'tournament',
           },
           {
+            path: '/tools/bubble-factor',
+            labelKey: 'nav.bubbleFactor',
+            icon: Layers,
+            visibleFor: 'tournament',
+          },
+          {
             path: '/tools/variance',
             labelKey: 'nav.variance',
             icon: Activity,
@@ -120,6 +127,7 @@ export const PRIMARY_NAVIGATION: readonly NavigationSection[] = [
     items: [
       { path: '/progress', labelKey: 'nav.progress', icon: Target },
       { path: '/training', labelKey: 'nav.training', icon: Dumbbell },
+      { path: '/training/cbet', labelKey: 'nav.cbetDrill', icon: Sparkles },
     ],
   },
 ];

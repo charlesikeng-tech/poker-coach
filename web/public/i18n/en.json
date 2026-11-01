@@ -31,6 +31,8 @@
     "bounty": "Bounty PKO",
     "variance": "Variance",
     "cashVariance": "Cash Variance",
+    "bubbleFactor": "Bubble Factor",
+    "cbetDrill": "C-bet Drill",
     "coach": "My students",
     "opponents": "Opponents"
   },
@@ -81,6 +83,14 @@
         "tournaments": "Tournaments",
         "delta": "{{amount}} vs the {{days}} days before",
         "noPrevious": "Nothing to compare with the period before"
+      },
+      "variance": {
+        "title": "Variance",
+        "more": "Variance calculator",
+        "roi": "Average ROI",
+        "breakeven": "Breakeven threshold",
+        "profitProb": "Profit prob. (500 MTT)",
+        "sample": "Tournaments analysed"
       },
       "chart": {
         "title": "Cumulative profit",
@@ -1737,6 +1747,9 @@
         "legendFold": "Fold"
       },
       "pushStack": "Stack (push/fold)",
+      "bubbleFactor": {
+        "label": "Bubble Factor (ICM)"
+      },
       "spot": "Spot",
       "spots": {
         "open": "Open",
@@ -2734,6 +2747,38 @@
       "insight2": "Near the bubble or final table, folding a chip-EV profitable spot can be the right play: the elimination risk outweighs the chips gained.",
       "insight3": "Compare your ICM before and after an all-in to measure the real impact. A thin call with negative ICM pressure destroys real equity."
     },
+    "bubbleFactor": {
+      "title": "Bubble Factor",
+      "description": "Measure the ICM pressure on your push/fold decisions. The higher the BF, the more costly each elimination is in equity.",
+      "players": "Players",
+      "addPlayer": "Add player",
+      "removePlayer": "Remove player",
+      "playerN": "Player {{n}}",
+      "hero": "Hero",
+      "stackLabel": "Stack (chips)",
+      "payouts": "Payouts",
+      "positionN": "{{n}}th place",
+      "firstPlace": "1st place",
+      "addPayout": "Add paid place",
+      "removePayout": "Remove last place",
+      "presets": "MTT presets",
+      "presetHU": "2 places (65/35)",
+      "preset3": "3 places (50/30/20)",
+      "preset6": "6 places (40/25/15/10/6/4)",
+      "preset9": "9 places (30/20/14/10/8/7/5/4/2)",
+      "calculate": "Calculate",
+      "results": "Results",
+      "bubbleFactorLabel": "Bubble Factor",
+      "equityBefore": "Current ICM equity",
+      "equityAfterWin": "Equity after double-up",
+      "equityAfterLoss": "Equity after elimination",
+      "errorInvalid": "Check stacks and payouts: all stacks must be positive and at least one place must be paid.",
+      "errorServer": "Unable to calculate. Try again.",
+      "insightHead": "In practice",
+      "insight1": "A BF of 1.0 means ICM has no impact: chip-EV and ICM are identical (winner-take-all). The higher the BF, the more the cost of elimination is amplified versus the gains.",
+      "insight2": "The chip leader has a higher BF than the short stack: they have more ICM equity to protect, so more to lose if eliminated.",
+      "insight3": "Use BF to adjust your push/fold ranges: a BF of 2.0 means you should be ~2× more selective when calling an all-in."
+    },
     "potOdds": {
       "title": "Pot Odds / EV",
       "description": "Is the call profitable? Enter the pot, the amount to call and your estimated equity.",
@@ -2945,6 +2990,60 @@
         "worst": "Worst run",
         "samples": "Sample runs"
       }
+    },
+    "cbetDrill": {
+      "title": "C-bet Drill",
+      "description": "You raised preflop and got called. The flop is dealt: do you continuation-bet?",
+      "loading": "Loading spot…",
+      "error": {
+        "title": "Unable to load spot",
+        "description": "Try again.",
+        "retry": "Retry"
+      },
+      "session": {
+        "answered": "{{count}} answers",
+        "correct": "{{count}} correct"
+      },
+      "position": {
+        "utg": "UTG",
+        "utg1": "UTG+1",
+        "utg2": "UTG+2",
+        "lojack": "Lojack",
+        "hijack": "Hijack",
+        "cutoff": "Cutoff",
+        "button": "Button",
+        "smallBlind": "SB",
+        "bigBlind": "BB"
+      },
+      "texture": {
+        "Dry": "Dry",
+        "SemiWet": "Semi-wet",
+        "Wet": "Wet",
+        "Paired": "Paired",
+        "Trips": "Trips"
+      },
+      "ip": "IP",
+      "oop": "OOP",
+      "yourHand": "Your hand",
+      "flop": "Flop",
+      "actions": {
+        "bet": "Bet",
+        "check": "Check"
+      },
+      "result": {
+        "correct": "Correct!",
+        "wrong": "Incorrect",
+        "expected": "Expected action",
+        "frequency": "C-bet frequency",
+        "sizing": "Recommended sizing"
+      },
+      "sizing": {
+        "Small": "Small (⅓ pot)",
+        "Medium": "Medium (½ pot)",
+        "Large": "Large (¾ pot)"
+      },
+      "next": "Next hand",
+      "keyboardHint": "Keyboard: B = Bet · C = Check · Enter = Next hand"
     },
     "coachDashboard": {
       "title": "My students",

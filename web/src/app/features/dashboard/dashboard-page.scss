@@ -122,6 +122,46 @@
   }
 }
 
+// ── Variance widget ──────────────────────────────────────────────────
+
+.variance-widget {
+  margin-bottom: var(--space-4);
+  animation: tile-in var(--motion-base) var(--easing-emphasized) 360ms both;
+}
+
+.variance-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--space-4);
+}
+
+.variance-stat {
+  text-align: center;
+
+  &__value {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+
+    &[data-sign='positive'] {
+      color: var(--success);
+    }
+
+    &[data-sign='negative'] {
+      color: var(--danger);
+    }
+  }
+
+  &__label {
+    display: block;
+    margin-top: var(--space-1);
+    color: var(--text-muted);
+    font-size: var(--font-size-xs);
+  }
+}
+
 .panel {
   padding: var(--space-5);
 }

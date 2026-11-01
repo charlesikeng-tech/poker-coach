@@ -148,6 +148,12 @@ export const routes: Routes = [
           import('./features/training/training-page').then((m) => m.TrainingPage),
       },
       {
+        path: 'training/cbet',
+        title: 'nav.cbetDrill',
+        loadComponent: () =>
+          import('./features/training/cbet-drill-page').then((m) => m.CbetDrillPage),
+      },
+      {
         path: 'leaks',
         title: 'nav.leaks',
         loadComponent: () => import('./features/leaks/leaks-page').then((m) => m.LeaksPage),
@@ -222,6 +228,12 @@ export const routes: Routes = [
         title: 'nav.bounty',
         loadComponent: () =>
           import('./features/tools/bounty-calculator-page').then((m) => m.BountyCalculatorPage),
+      },
+      {
+        path: 'tools/bubble-factor',
+        title: 'nav.bubbleFactor',
+        loadComponent: () =>
+          import('./features/tools/bubble-factor-page').then((m) => m.BubbleFactorPage),
       },
       {
         path: 'tools/variance',

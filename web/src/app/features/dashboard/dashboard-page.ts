@@ -22,6 +22,7 @@ import { SessionService } from '../../core/auth/session.service';
 import { ImportApi } from '../import/import-api';
 import { TrainingApi } from '../training/training-api';
 import { OnboardingWizard } from './onboarding-wizard';
+import { VarianceApi, VarianceStats } from './variance-api';
 import {
   CashPerformanceReport,
   PerformanceApi,
@@ -72,6 +73,7 @@ export class DashboardPage {
   private readonly performanceApi = inject(PerformanceApi);
   private readonly importApi = inject(ImportApi);
   private readonly trainingApi = inject(TrainingApi);
+  private readonly varianceApi = inject(VarianceApi);
   private readonly session = inject(SessionService);
   private readonly language = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
@@ -79,6 +81,7 @@ export class DashboardPage {
   protected readonly state = signal<LoadState>('loading');
   protected readonly data = signal<DashboardData | null>(null);
   protected readonly dueReviews = signal(0);
+  protected readonly variance = signal<VarianceStats | null>(null);
   protected readonly icons = { CircleAlert, Dumbbell, FileWarning, Upload, UserRound };
   protected readonly windowDays = WINDOW_DAYS;
   protected readonly firstName = computed(
@@ -228,6 +231,12 @@ export class DashboardPage {
       this.dueReviews.set(open.dueReviews + defence.dueReviews);
     } catch {
       // Non-blocking: the badge simply won't show.
+    }
+    // Variance: loaded separately (needs ≥ 30 tournaments with known results).
+    try {
+      this.variance.set(await this.varianceApi.get());
+    } catch {
+      // Non-blocking: the widget simply won't show.
     }
   }
 }

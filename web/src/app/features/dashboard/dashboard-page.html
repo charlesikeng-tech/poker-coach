@@ -87,6 +87,44 @@
           />
         </div>
 
+        @if (variance(); as v) {
+          <section class="panel glass variance-widget">
+            <header class="panel__header">
+              <h2>{{ t('variance.title') }}</h2>
+              <a routerLink="/tools/variance">{{ t('variance.more') }}</a>
+            </header>
+            <div class="variance-stats">
+              <div class="variance-stat">
+                <span
+                  class="variance-stat__value numeric"
+                  [attr.data-sign]="sign(v.meanRoiPercent)"
+                >
+                  {{ formats().percent(v.meanRoiPercent / 100) }}
+                </span>
+                <span class="variance-stat__label">{{ t('variance.roi') }}</span>
+              </div>
+              <div class="variance-stat">
+                <span class="variance-stat__value numeric">
+                  {{ formats().integer(v.breakevenTournaments) }}
+                </span>
+                <span class="variance-stat__label">{{ t('variance.breakeven') }}</span>
+              </div>
+              <div class="variance-stat">
+                <span class="variance-stat__value numeric">
+                  {{ formats().share(v.profitProbability500) }}
+                </span>
+                <span class="variance-stat__label">{{ t('variance.profitProb') }}</span>
+              </div>
+              <div class="variance-stat">
+                <span class="variance-stat__value numeric">
+                  {{ formats().integer(v.sample) }}
+                </span>
+                <span class="variance-stat__label">{{ t('variance.sample') }}</span>
+              </div>
+            </div>
+          </section>
+        }
+
         <div class="columns">
           <section class="panel glass">
             <header class="panel__header">

@@ -71,6 +71,8 @@ export interface RangeQuery {
   readonly stack?: number;
   readonly from?: string;
   readonly gameType?: GameType;
+  /** Push band only: ICM bubble factor (0.5–5). Adjusts shove and call ranges. */
+  readonly bubbleFactor?: number;
 }
 
 /** What a reference does with a hand facing an open. */

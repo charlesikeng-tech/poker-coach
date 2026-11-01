@@ -31,6 +31,8 @@
     "bounty": "Bounty PKO",
     "variance": "Variance",
     "cashVariance": "Variance Cash",
+    "bubbleFactor": "Bubble Factor",
+    "cbetDrill": "C-bet Drill",
     "coach": "Mes élèves",
     "opponents": "Adversaires"
   },
@@ -81,6 +83,14 @@
         "tournaments": "Tournois",
         "delta": "{{amount}} par rapport aux {{days}} jours précédents",
         "noPrevious": "Rien à comparer sur la période précédente"
+      },
+      "variance": {
+        "title": "Variance",
+        "more": "Calculateur de variance",
+        "roi": "ROI moyen",
+        "breakeven": "Seuil de rentabilité",
+        "profitProb": "Prob. profit (500 MTT)",
+        "sample": "Tournois analysés"
       },
       "chart": {
         "title": "Profit cumulé",
@@ -1737,6 +1747,9 @@
         "legendFold": "Fold"
       },
       "pushStack": "Stack (push/fold)",
+      "bubbleFactor": {
+        "label": "Bubble Factor (ICM)"
+      },
       "spot": "Spot",
       "spots": {
         "open": "Open",
@@ -2734,6 +2747,38 @@
       "insight2": "Près de la bulle ou du final table, folder un spot profitable en chip-EV peut être la meilleure décision : le risque d'élimination pèse plus que les jetons gagnés.",
       "insight3": "Compare l'ICM avant et après un all-in pour mesurer l'impact réel de la décision. Un call léger avec un ICM défavorable détruit de l'equity réelle."
     },
+    "bubbleFactor": {
+      "title": "Bubble Factor",
+      "description": "Mesure la pression ICM sur tes décisions push/fold. Plus le BF est élevé, plus chaque élimination coûte cher en equity.",
+      "players": "Joueurs",
+      "addPlayer": "Ajouter un joueur",
+      "removePlayer": "Retirer le joueur",
+      "playerN": "Joueur {{n}}",
+      "hero": "Héros",
+      "stackLabel": "Stack (chips)",
+      "payouts": "Paiements",
+      "positionN": "{{n}}e place",
+      "firstPlace": "1re place",
+      "addPayout": "Ajouter une place payée",
+      "removePayout": "Retirer la dernière place",
+      "presets": "Presets MTT",
+      "presetHU": "2 places (65/35)",
+      "preset3": "3 places (50/30/20)",
+      "preset6": "6 places (40/25/15/10/6/4)",
+      "preset9": "9 places (30/20/14/10/8/7/5/4/2)",
+      "calculate": "Calculer",
+      "results": "Résultats",
+      "bubbleFactorLabel": "Bubble Factor",
+      "equityBefore": "Équité ICM actuelle",
+      "equityAfterWin": "Équité après double-up",
+      "equityAfterLoss": "Équité après élimination",
+      "errorInvalid": "Vérifie les stacks et les paiements : tous les stacks doivent être positifs et au moins une place doit être payée.",
+      "errorServer": "Impossible de calculer. Réessaie.",
+      "insightHead": "En pratique",
+      "insight1": "Un BF de 1,0 signifie que l'ICM n'a aucun impact : chip-EV et ICM sont identiques (winner-take-all). Plus le BF monte, plus le coût d'une élimination est amplifié par rapport aux gains.",
+      "insight2": "Le chip leader a un BF plus élevé que le short stack : il a plus d'equity ICM à protéger, donc plus à perdre en cas d'élimination.",
+      "insight3": "Utilise le BF pour ajuster tes ranges push/fold : un BF de 2,0 signifie que tu dois être ~2× plus sélectif pour caller un all-in."
+    },
     "potOdds": {
       "title": "Pot Odds / EV",
       "description": "Est-ce que le call est rentable ? Saisis le pot, la mise à payer et ton équité estimée.",
@@ -2945,6 +2990,60 @@
         "worst": "Pire course",
         "samples": "Exemples de parcours"
       }
+    },
+    "cbetDrill": {
+      "title": "C-bet Drill",
+      "description": "Tu as raise preflop et tu as été call. Le flop tombe : est-ce que tu continuation-bet ?",
+      "loading": "Chargement du spot…",
+      "error": {
+        "title": "Impossible de charger le spot",
+        "description": "Réessaie.",
+        "retry": "Réessayer"
+      },
+      "session": {
+        "answered": "{{count}} réponses",
+        "correct": "{{count}} correctes"
+      },
+      "position": {
+        "utg": "UTG",
+        "utg1": "UTG+1",
+        "utg2": "UTG+2",
+        "lojack": "Lojack",
+        "hijack": "Hijack",
+        "cutoff": "Cutoff",
+        "button": "Button",
+        "smallBlind": "SB",
+        "bigBlind": "BB"
+      },
+      "texture": {
+        "Dry": "Dry",
+        "SemiWet": "Semi-wet",
+        "Wet": "Wet",
+        "Paired": "Pairé",
+        "Trips": "Trips"
+      },
+      "ip": "IP",
+      "oop": "OOP",
+      "yourHand": "Ta main",
+      "flop": "Flop",
+      "actions": {
+        "bet": "Bet",
+        "check": "Check"
+      },
+      "result": {
+        "correct": "Correct !",
+        "wrong": "Incorrect",
+        "expected": "Action attendue",
+        "frequency": "Fréquence de c-bet",
+        "sizing": "Sizing recommandé"
+      },
+      "sizing": {
+        "Small": "Petit (⅓ pot)",
+        "Medium": "Moyen (½ pot)",
+        "Large": "Gros (¾ pot)"
+      },
+      "next": "Main suivante",
+      "keyboardHint": "Clavier : B = Bet · C = Check · Entrée = Main suivante"
     },
     "coachDashboard": {
       "title": "Mes élèves",

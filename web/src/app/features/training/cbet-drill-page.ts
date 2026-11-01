@@ -1,0 +1,115 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { Check, CircleAlert, X } from 'lucide';
+
+import { LanguageService } from '../../core/i18n/language.service';
+import { Button } from '../../shared/ui/button/button';
+import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { Icon } from '../../shared/ui/icon/icon';
+import { PageHeader } from '../../shared/ui/page-header/page-header';
+import { PlayingCard } from '../../shared/ui/playing-card/playing-card';
+import { CbetApi, CbetDecision, CbetResult, CbetSpot } from './cbet-api';
+
+type LoadState = 'loading' | 'ready' | 'answered' | 'error';
+
+@Component({
+  selector: 'app-cbet-drill-page',
+  templateUrl: './cbet-drill-page.html',
+  styleUrl: './cbet-drill-page.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TranslocoDirective, PageHeader, EmptyState, Button, Icon, PlayingCard],
+  host: { class: 'page-enter', '(window:keydown)': 'onKey($event)' },
+})
+export class CbetDrillPage {
+  private readonly api = inject(CbetApi);
+  private readonly language = inject(LanguageService);
+  private readonly locale = computed(() => this.language.current());
+
+  protected readonly state = signal<LoadState>('loading');
+  protected readonly spot = signal<CbetSpot | null>(null);
+  protected readonly answer = signal<CbetDecision | null>(null);
+  protected readonly result = signal<CbetResult | null>(null);
+  protected readonly session = signal({ answered: 0, correct: 0 });
+  protected readonly busy = signal(false);
+  protected readonly icons = { Check, CircleAlert, X };
+
+  protected readonly accuracy = computed(() => {
+    const s = this.session();
+    return s.answered > 0 ? s.correct / s.answered : null;
+  });
+
+  constructor() {
+    void this.nextSpot();
+  }
+
+  protected percent(value: number | null): string {
+    return value === null
+      ? '—'
+      : new Intl.NumberFormat(this.locale(), {
+          style: 'percent',
+          maximumFractionDigits: 0,
+        }).format(value);
+  }
+
+  protected async choose(decision: CbetDecision): Promise<void> {
+    const spot = this.spot();
+    if (!spot || this.answer() !== null || this.busy()) {
+      return;
+    }
+    this.answer.set(decision);
+    this.busy.set(true);
+    try {
+      const result = await this.api.answer(spot, decision);
+      this.result.set(result);
+      this.session.update((s) => ({
+        answered: s.answered + 1,
+        correct: s.correct + (result.correct ? 1 : 0),
+      }));
+      this.state.set('answered');
+    } catch {
+      this.answer.set(null);
+      this.state.set('error');
+    } finally {
+      this.busy.set(false);
+    }
+  }
+
+  protected nextHand(): void {
+    void this.nextSpot();
+  }
+
+  protected onKey(event: KeyboardEvent): void {
+    const target = event.target as HTMLElement | null;
+    if (target?.closest('input, select, textarea')) {
+      return;
+    }
+    const key = event.key.toLowerCase();
+    if (this.state() === 'ready' && this.answer() === null) {
+      if (key === 'b') {
+        event.preventDefault();
+        void this.choose('bet');
+      } else if (key === 'c') {
+        event.preventDefault();
+        void this.choose('check');
+      }
+    } else if (this.state() === 'answered' && (key === ' ' || key === 'enter')) {
+      if (!target?.closest('button')) {
+        event.preventDefault();
+        this.nextHand();
+      }
+    }
+  }
+
+  private async nextSpot(): Promise<void> {
+    this.state.set('loading');
+    this.answer.set(null);
+    this.result.set(null);
+    try {
+      const spot = await this.api.spot();
+      this.spot.set(spot);
+      this.state.set('ready');
+    } catch {
+      this.state.set('error');
+    }
+  }
+}
