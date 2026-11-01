@@ -6,7 +6,7 @@
  * Output: docs/screenshots/<page>.png  (relative to the project root)
  */
 import { chromium, type Page, type Route } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 // ---------------------------------------------------------------------------
@@ -16,6 +16,7 @@ import { join, resolve } from 'node:path';
 const BASE_URL = 'http://localhost:4200';
 // Resolve from the web/ working directory (where `npm run screenshots` runs)
 const OUT_DIR = resolve(process.cwd(), '../docs/screenshots');
+const SITE_DIR = resolve(process.cwd(), '../site/screenshots');
 const VIEWPORT = { width: 1440, height: 900 };
 
 // ---------------------------------------------------------------------------
@@ -417,10 +418,54 @@ const CASH_SESSIONS_PAGE = {
 
 type MockEntry = { pattern: RegExp | string; body: unknown; status?: number };
 
+// ── Tool mocks (for screenshot pages) ─────────────────────────────────────────
+
+const ICM_RESPONSE = {
+  players: [
+    { chipShare: 0.35, icmEquity: 0.312 },
+    { chipShare: 0.28, icmEquity: 0.267 },
+    { chipShare: 0.20, icmEquity: 0.212 },
+    { chipShare: 0.17, icmEquity: 0.209 },
+  ],
+};
+
+const BUBBLE_FACTOR_RESPONSE = {
+  bubbleFactor: 1.82,
+  icmEquityBefore: 0.267,
+  icmEquityAfterWin: 0.388,
+  icmEquityAfterLoss: 0,
+};
+
+const EQUITY_RESPONSE = {
+  players: [{ equity: 0.623 }, { equity: 0.377 }],
+};
+
+const CBET_SPOT = {
+  format: 'sixMax',
+  heroPosition: 'button',
+  callerPosition: 'bigBlind',
+  hand: 'AhKd',
+  cards: ['Ah', 'Kd'],
+  flop: ['Qs', '7h', '2c'],
+  texture: 'dry',
+  isInPosition: true,
+  recommendedSize: 'small',
+};
+
+const CBET_RESULT = {
+  expected: 'bet',
+  correct: true,
+  referenceFrequency: 0.78,
+  recommendedSize: 'small',
+};
+
+// ── API mock registry ─────────────────────────────────────────────────────────
+
 const API_MOCKS: MockEntry[] = [
   { pattern: /\/api\/me$/, body: ME },
   { pattern: /\/api\/performance\/cash/, body: CASH_PERFORMANCE_REPORT },
   { pattern: /\/api\/performance/, body: PERFORMANCE_REPORT },
+  { pattern: /\/api\/tournaments\/variance/, body: { sample: 118, meanRoiPercent: 12.5, stdDevPerTournament: 2.4, breakevenTournaments: 42, profitProbability500: 0.91 } },
   { pattern: /\/api\/tournaments/, body: TOURNAMENTS_PAGE },
   { pattern: /\/api\/bankroll$/, body: BANKROLL },
   { pattern: /\/api\/statistics\/breakdowns/, body: { format: 'sixMax', byPhase: [], byMonth: [] } },
@@ -431,6 +476,13 @@ const API_MOCKS: MockEntry[] = [
   { pattern: /\/api\/billing/, body: BILLING_SUMMARY },
   { pattern: /\/api\/cash-sessions/, body: CASH_SESSIONS_PAGE },
   { pattern: /\/api\/import\/accounts/, body: [] },
+  // Tool APIs
+  { pattern: /\/api\/tools\/icm$/, body: ICM_RESPONSE },
+  { pattern: /\/api\/tools\/bubble-factor$/, body: BUBBLE_FACTOR_RESPONSE },
+  { pattern: /\/api\/tools\/equity/, body: EQUITY_RESPONSE },
+  // C-bet drill
+  { pattern: /\/api\/training\/cbet\/spot/, body: CBET_SPOT },
+  { pattern: /\/api\/training\/cbet\/answers/, body: CBET_RESULT },
   { pattern: /\/api\/training/, body: null, status: 404 },
   { pattern: /\/api\/ranges/, body: null, status: 404 },
 ];
@@ -460,6 +512,8 @@ interface PageEntry {
   readonly path: string;
   readonly slug: string;
   readonly waitFor?: string;
+  /** Run actions on the page before taking the screenshot (fill forms, click buttons). */
+  readonly beforeScreenshot?: (page: Page) => Promise<void>;
 }
 
 const PAGES: PageEntry[] = [
@@ -481,6 +535,41 @@ const PAGES: PageEntry[] = [
   { path: '/import', slug: 'import' },
   { path: '/subscription', slug: 'subscription' },
   { path: '/account', slug: 'account' },
+  // Tools — local calculators (no API needed, just wait for computed results)
+  { path: '/tools/cash-variance', slug: 'cash-variance' },
+  { path: '/tools/variance', slug: 'variance' },
+  { path: '/tools/pot-odds', slug: 'pot-odds' },
+  { path: '/tools/ev', slug: 'ev' },
+  { path: '/tools/push-fold', slug: 'push-fold' },
+  { path: '/tools/m-ratio', slug: 'm-ratio' },
+  { path: '/tools/bounty', slug: 'bounty' },
+  // Tools — API-backed (click Calculate to trigger the POST)
+  {
+    path: '/tools/icm',
+    slug: 'icm',
+    beforeScreenshot: async (p) => {
+      await p.click('button:has-text("Calculate"), button:has-text("Calculer")');
+      await p.waitForTimeout(800);
+    },
+  },
+  {
+    path: '/tools/equity',
+    slug: 'equity',
+    beforeScreenshot: async (p) => {
+      await p.click('button:has-text("Calculate"), button:has-text("Calculer")');
+      await p.waitForTimeout(800);
+    },
+  },
+  {
+    path: '/tools/bubble-factor',
+    slug: 'bubble-factor',
+    beforeScreenshot: async (p) => {
+      await p.click('button:has-text("Calculate"), button:has-text("Calculer")');
+      await p.waitForTimeout(800);
+    },
+  },
+  // C-bet drill — loaded automatically via API mock, wait for the spot to render
+  { path: '/training/cbet', slug: 'cbet-drill', waitFor: '.spot' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -504,13 +593,18 @@ void (async () => {
   let ok = 0;
   let failed = 0;
 
-  for (const { path, slug, waitFor } of PAGES) {
+  for (const { path, slug, waitFor, beforeScreenshot } of PAGES) {
     try {
       await page.goto(`${BASE_URL}${path}`, { waitUntil: 'domcontentloaded' });
       await page.waitForLoadState('networkidle');
 
       if (waitFor) {
         await page.waitForSelector(waitFor, { timeout: 5_000 });
+      }
+
+      if (beforeScreenshot) {
+        await beforeScreenshot(page);
+        await page.waitForLoadState('networkidle');
       }
 
       const outPath = join(OUT_DIR, `${slug}.png`);
@@ -525,4 +619,15 @@ void (async () => {
 
   await browser.close();
   console.log(`\n${ok} captured, ${failed} failed → ${OUT_DIR}`);
+
+  // Copy all screenshots to site/screenshots/ for the landing page
+  mkdirSync(SITE_DIR, { recursive: true });
+  let copied = 0;
+  for (const file of readdirSync(OUT_DIR)) {
+    if (file.endsWith('.png')) {
+      copyFileSync(join(OUT_DIR, file), join(SITE_DIR, file));
+      copied++;
+    }
+  }
+  console.log(`${copied} copied → ${SITE_DIR}`);
 })();

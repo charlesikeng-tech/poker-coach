@@ -1,6 +1,6 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.01-3467658] — 2026-11-01
 
 ### Fonctionnalités
 
@@ -8,6 +8,10 @@
 - Wow design for variance widget and bubble factor slider
 - Wow design for bubble factor calculator
 - Wow design for C-bet drill page
+
+### Maintenance
+
+- Ignore .claude/ directory
 
 ## [2026.11.01-ee2b851] — 2026-11-01
 

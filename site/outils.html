@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Outils poker gratuits — Calculateurs ICM, variance, equity, pot odds | NutsIQ</title>
+    <title>Outils poker gratuits — Calculateurs ICM, variance, equity, pot odds, drills | NutsIQ</title>
     <meta
       name="description"
-      content="10 calculateurs poker gratuits dans NutsIQ : variance cash game et MTT, ICM, pot odds, equity, push/fold, M-ratio, EV, bounty, risk of ruin et Kelly criterion. Outils pro, zéro pub."
+      content="12 outils poker gratuits dans NutsIQ : variance cash game et MTT, ICM, bubble factor, drill C-bet, pot odds, equity, push/fold, M-ratio, EV, bounty, risk of ruin et Kelly criterion. Outils pro, zéro pub."
     />
     <meta name="theme-color" content="#0b1411" />
     <link rel="canonical" href="https://nutsiq.com/outils.html" />
@@ -19,7 +19,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="NutsIQ" />
     <meta property="og:title" content="Outils poker gratuits — NutsIQ" />
-    <meta property="og:description" content="10 calculateurs poker pro, gratuits, sans pub. Variance, ICM, equity, pot odds, push/fold, risk of ruin et plus." />
+    <meta property="og:description" content="12 outils poker pro, gratuits, sans pub. Variance, ICM, bubble factor, drill C-bet, equity, pot odds, push/fold, risk of ruin et plus." />
     <meta property="og:image" content="https://nutsiq.com/assets/og.png" />
     <meta property="og:locale" content="fr_FR" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -92,12 +92,12 @@
       .filter-btn.active { border-color: var(--gold); background: var(--gold-wash); color: var(--gold); }
 
       /* Tools grid */
-      .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr)); gap: 1.25rem; margin-top: 2rem; padding-bottom: 2rem; }
+      .tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 1.5rem; margin-top: 2rem; padding-bottom: 2rem; }
 
       .tool-card {
         position: relative;
-        display: flex; flex-direction: column; gap: 0.75rem;
-        padding: 1.5rem;
+        display: flex; flex-direction: column;
+        padding: 0; overflow: hidden;
         border: 1px solid var(--line-strong); border-radius: var(--radius-lg);
         background: rgb(22 36 30 / 0.5);
         text-decoration: none;
@@ -108,6 +108,18 @@
         box-shadow: 0 0 0 1px var(--gold-glow), 0 16px 48px rgb(233 185 73 / 0.08);
         transform: translateY(-2px);
       }
+      .tool-card-img {
+        aspect-ratio: 16 / 10; overflow: hidden;
+        border-bottom: 1px solid var(--line);
+        background: var(--felt-raised);
+      }
+      .tool-card-img img {
+        display: block; width: 100%; height: 100%;
+        object-fit: cover; object-position: top center;
+        transition: transform 500ms cubic-bezier(0.2,0,0,1);
+      }
+      .tool-card:hover .tool-card-img img { transform: scale(1.04); }
+      .tool-card-body { display: flex; flex-direction: column; gap: 0.75rem; padding: 1.25rem 1.5rem 1.5rem; }
       .tool-card-head { display: flex; align-items: center; gap: 0.75rem; }
       .tool-icon {
         display: grid; place-items: center;
@@ -151,7 +163,7 @@
       "@context": "https://schema.org",
       "@type": "CollectionPage",
       "name": "Outils poker gratuits — NutsIQ",
-      "description": "10 calculateurs poker gratuits : variance, ICM, equity, pot odds, push/fold, risk of ruin, Kelly criterion et plus.",
+      "description": "12 outils poker gratuits : variance, ICM, bubble factor, drill C-bet, equity, pot odds, push/fold, risk of ruin, Kelly criterion et plus.",
       "url": "https://nutsiq.com/outils.html",
       "publisher": {
         "@type": "Organization",
@@ -160,18 +172,20 @@
       },
       "mainEntity": {
         "@type": "ItemList",
-        "numberOfItems": 10,
+        "numberOfItems": 12,
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Calculateur de variance Cash Game", "url": "https://app.nutsiq.com/tools/cash-variance" },
           { "@type": "ListItem", "position": 2, "name": "Calculateur de variance MTT", "url": "https://app.nutsiq.com/tools/variance" },
           { "@type": "ListItem", "position": 3, "name": "Calculateur ICM", "url": "https://app.nutsiq.com/tools/icm" },
-          { "@type": "ListItem", "position": 4, "name": "Calculateur de pot odds", "url": "https://app.nutsiq.com/tools/pot-odds" },
-          { "@type": "ListItem", "position": 5, "name": "Calculateur d'equity", "url": "https://app.nutsiq.com/tools/equity" },
-          { "@type": "ListItem", "position": 6, "name": "Calculateur d'espérance de gain (EV)", "url": "https://app.nutsiq.com/tools/ev" },
+          { "@type": "ListItem", "position": 4, "name": "Calculateur Bubble Factor", "url": "https://app.nutsiq.com/tools/bubble-factor" },
+          { "@type": "ListItem", "position": 5, "name": "Drill C-bet", "url": "https://app.nutsiq.com/training/cbet" },
+          { "@type": "ListItem", "position": 6, "name": "Calculateur d'equity", "url": "https://app.nutsiq.com/tools/equity" },
           { "@type": "ListItem", "position": 7, "name": "Calculateur push/fold", "url": "https://app.nutsiq.com/tools/push-fold" },
-          { "@type": "ListItem", "position": 8, "name": "Calculateur M-Ratio", "url": "https://app.nutsiq.com/tools/m-ratio" },
-          { "@type": "ListItem", "position": 9, "name": "Calculateur de bounty", "url": "https://app.nutsiq.com/tools/bounty" },
-          { "@type": "ListItem", "position": 10, "name": "Risk of Ruin & Kelly Criterion", "url": "https://app.nutsiq.com/tools/cash-variance" }
+          { "@type": "ListItem", "position": 8, "name": "Calculateur de pot odds", "url": "https://app.nutsiq.com/tools/pot-odds" },
+          { "@type": "ListItem", "position": 9, "name": "Calculateur d'espérance de gain (EV)", "url": "https://app.nutsiq.com/tools/ev" },
+          { "@type": "ListItem", "position": 10, "name": "Calculateur M-Ratio", "url": "https://app.nutsiq.com/tools/m-ratio" },
+          { "@type": "ListItem", "position": 11, "name": "Calculateur de bounty", "url": "https://app.nutsiq.com/tools/bounty" },
+          { "@type": "ListItem", "position": 12, "name": "Risk of Ruin & Kelly Criterion", "url": "https://app.nutsiq.com/tools/cash-variance" }
         ]
       }
     }
@@ -215,7 +229,7 @@
           <p class="eyebrow">Outils gratuits</p>
           <h1>Tous les calculateurs poker<br />dont tu as <em>vraiment</em> besoin</h1>
           <p class="lede">
-            10 outils de calcul intégrés dans NutsIQ. Variance, ICM, equity, pot odds, push/fold, risk of ruin — sans pub, sans inscription pour les essayer.
+            12 outils intégrés dans NutsIQ. Calculateurs, drills et simulateurs — variance, ICM, bubble factor, C-bet, equity, pot odds, push/fold, risk of ruin — sans pub, sans inscription.
           </p>
           <div class="filters">
             <button class="filter-btn active" data-filter="all">Tous</button>
@@ -231,146 +245,237 @@
 
           <!-- Variance Cash Game -->
           <a class="tool-card" href="https://app.nutsiq.com/tools/cash-variance" data-cat="cash">
-            <div class="tool-card-head">
-              <div class="tool-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16l4-8 4 4 5-9"/></svg>
-              </div>
-              <h3>Variance Cash Game</h3>
+            <div class="tool-card-img">
+              <img src="/screenshots/cash-variance.png" alt="Simulateur de variance cash game — graphique avec intervalles de confiance et sample paths" loading="lazy" />
             </div>
-            <p>Simule la distribution de tes résultats sur N mains. Intervalles de confiance, 10 sample paths, downswing probability, <strong>risk of ruin</strong>, bankroll recommandée et <strong>Kelly criterion</strong>.</p>
-            <div class="tool-tags">
-              <span class="tag tag--cash">Cash Game</span>
-              <span class="tag tag--new">Amélioré</span>
+            <div class="tool-card-body">
+              <div class="tool-card-head">
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 16l4-8 4 4 5-9"/></svg>
+                </div>
+                <h3>Variance Cash Game</h3>
+              </div>
+              <p>Simule la distribution de tes résultats sur N mains. Intervalles de confiance, 10 sample paths, downswing probability, <strong>risk of ruin</strong>, bankroll recommandée et <strong>Kelly criterion</strong>.</p>
+              <div class="tool-tags">
+                <span class="tag tag--cash">Cash Game</span>
+                <span class="tag tag--new">Amélioré</span>
+              </div>
             </div>
           </a>
 
           <!-- Variance MTT -->
           <a class="tool-card" href="https://app.nutsiq.com/tools/variance" data-cat="mtt">
-            <div class="tool-card-head">
-              <div class="tool-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 12l4-3 4 6 5-8"/></svg>
-              </div>
-              <h3>Variance MTT</h3>
+            <div class="tool-card-img">
+              <img src="/screenshots/variance.png" alt="Simulateur de variance MTT — courbe de résultats avec intervalle de confiance" loading="lazy" />
             </div>
-            <p>Calcule la variance de tes résultats en tournoi selon ton ROI, field size et nombre de tournois. Visualise l'éventail des résultats possibles.</p>
-            <div class="tool-tags">
-              <span class="tag tag--mtt">MTT</span>
+            <div class="tool-card-body">
+              <div class="tool-card-head">
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 12l4-3 4 6 5-8"/></svg>
+                </div>
+                <h3>Variance MTT</h3>
+              </div>
+              <p>Calcule la variance de tes résultats en tournoi selon ton ROI, field size et nombre de tournois. Visualise l'éventail des résultats possibles.</p>
+              <div class="tool-tags">
+                <span class="tag tag--mtt">MTT</span>
+              </div>
             </div>
           </a>
 
           <!-- ICM -->
           <a class="tool-card" href="https://app.nutsiq.com/tools/icm" data-cat="mtt">
-            <div class="tool-card-head">
-              <div class="tool-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
-              </div>
-              <h3>Calculateur ICM</h3>
+            <div class="tool-card-img">
+              <img src="/screenshots/icm.png" alt="Calculateur ICM — equity de chaque joueur avec barres visuelles" loading="lazy" />
             </div>
-            <p>Calcule l'equity ICM de chaque joueur à la table finale selon les stacks et la structure de paiement. Indispensable pour les décisions de deal et les spots à la bulle.</p>
-            <div class="tool-tags">
-              <span class="tag tag--mtt">MTT</span>
+            <div class="tool-card-body">
+              <div class="tool-card-head">
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                </div>
+                <h3>Calculateur ICM</h3>
+              </div>
+              <p>Calcule l'equity ICM de chaque joueur à la table finale selon les stacks et la structure de paiement. Indispensable pour les décisions de deal et les spots à la bulle.</p>
+              <div class="tool-tags">
+                <span class="tag tag--mtt">MTT</span>
+              </div>
             </div>
           </a>
 
-          <!-- Pot Odds -->
-          <a class="tool-card" href="https://app.nutsiq.com/tools/pot-odds" data-cat="both">
-            <div class="tool-card-head">
-              <div class="tool-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg>
-              </div>
-              <h3>Pot Odds</h3>
+          <!-- Bubble Factor -->
+          <a class="tool-card" href="https://app.nutsiq.com/tools/bubble-factor" data-cat="mtt">
+            <div class="tool-card-img">
+              <img src="/screenshots/bubble-factor.png" alt="Calculateur Bubble Factor — gauge visuelle avec equity avant/après" loading="lazy" />
             </div>
-            <p>Calcule les cotes du pot et l'equity nécessaire pour un call profitable. Rentre la taille du pot et la mise adverse, obtiens instantanément la réponse.</p>
-            <div class="tool-tags">
-              <span class="tag tag--cash">Cash Game</span>
-              <span class="tag tag--mtt">MTT</span>
+            <div class="tool-card-body">
+              <div class="tool-card-head">
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v4M12 17v4"/></svg>
+                </div>
+                <h3>Bubble Factor</h3>
+              </div>
+              <p>Mesure la pression ICM sur tes décisions à la bulle. Entre les stacks et payouts, obtiens le bubble factor avec la gauge visuelle et l'equity avant/après.</p>
+              <div class="tool-tags">
+                <span class="tag tag--mtt">MTT</span>
+                <span class="tag tag--new">Nouveau</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- C-bet Drill -->
+          <a class="tool-card" href="https://app.nutsiq.com/training/cbet" data-cat="both">
+            <div class="tool-card-img">
+              <img src="/screenshots/cbet-drill.png" alt="Drill C-bet — exercice avec cartes sur feutré poker et feedback instantané" loading="lazy" />
+            </div>
+            <div class="tool-card-body">
+              <div class="tool-card-head">
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.5 4.5H18l-3.5 2.8L16 15l-4-3-4 3 1.5-4.7L6 7.5h4.5z"/></svg>
+                </div>
+                <h3>Drill C-bet</h3>
+              </div>
+              <p>Entraîne ta lecture des textures de flop. Bet ou check ? Feedback instantané avec le sizing optimal, suivi de ta précision et streak counter. Raccourcis clavier inclus.</p>
+              <div class="tool-tags">
+                <span class="tag tag--cash">Cash Game</span>
+                <span class="tag tag--mtt">MTT</span>
+                <span class="tag tag--new">Nouveau</span>
+              </div>
             </div>
           </a>
 
           <!-- Equity -->
           <a class="tool-card" href="https://app.nutsiq.com/tools/equity" data-cat="both">
-            <div class="tool-card-head">
-              <div class="tool-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+            <div class="tool-card-img">
+              <img src="/screenshots/equity.png" alt="Calculateur d'equity — comparaison de ranges sur grille 13×13" loading="lazy" />
+            </div>
+            <div class="tool-card-body">
+              <div class="tool-card-head">
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>
+                </div>
+                <h3>Equity Calculator</h3>
               </div>
-              <h3>Equity Calculator</h3>
-            </div>
-            <p>Compare l'equity de deux ranges ou mains l'une contre l'autre. Sélection visuelle des ranges sur la grille 13×13.</p>
-            <div class="tool-tags">
-              <span class="tag tag--cash">Cash Game</span>
-              <span class="tag tag--mtt">MTT</span>
-            </div>
-          </a>
-
-          <!-- EV -->
-          <a class="tool-card" href="https://app.nutsiq.com/tools/ev" data-cat="both">
-            <div class="tool-card-head">
-              <div class="tool-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg>
+              <p>Compare l'equity de deux ranges ou mains l'une contre l'autre. Sélection visuelle des ranges sur la grille 13×13.</p>
+              <div class="tool-tags">
+                <span class="tag tag--cash">Cash Game</span>
+                <span class="tag tag--mtt">MTT</span>
               </div>
-              <h3>Espérance de gain (EV)</h3>
-            </div>
-            <p>Calcule l'expected value d'une décision : fold, call ou raise. Rentre les probabilités et les montants, vois quelle action maximise ton EV.</p>
-            <div class="tool-tags">
-              <span class="tag tag--cash">Cash Game</span>
-              <span class="tag tag--mtt">MTT</span>
             </div>
           </a>
 
           <!-- Push/Fold -->
           <a class="tool-card" href="https://app.nutsiq.com/tools/push-fold" data-cat="mtt">
-            <div class="tool-card-head">
-              <div class="tool-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-              </div>
-              <h3>Push/Fold</h3>
+            <div class="tool-card-img">
+              <img src="/screenshots/push-fold.png" alt="Ranges push/fold Nash — grille 13×13 avec couleurs par action" loading="lazy" />
             </div>
-            <p>Ranges optimales de push et de call en fonction de ta position, ton stack en BB et le nombre de joueurs restants. Basé sur le modèle Nash equilibrium.</p>
-            <div class="tool-tags">
-              <span class="tag tag--mtt">MTT</span>
+            <div class="tool-card-body">
+              <div class="tool-card-head">
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                </div>
+                <h3>Push/Fold</h3>
+              </div>
+              <p>Ranges optimales de push et de call en fonction de ta position, ton stack en BB et le nombre de joueurs restants. Basé sur le modèle Nash equilibrium.</p>
+              <div class="tool-tags">
+                <span class="tag tag--mtt">MTT</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- Pot Odds -->
+          <a class="tool-card" href="https://app.nutsiq.com/tools/pot-odds" data-cat="both">
+            <div class="tool-card-img">
+              <img src="/screenshots/pot-odds.png" alt="Calculateur de pot odds — résultat avec cote et equity minimum" loading="lazy" />
+            </div>
+            <div class="tool-card-body">
+              <div class="tool-card-head">
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20"/><circle cx="12" cy="12" r="9"/></svg>
+                </div>
+                <h3>Pot Odds</h3>
+              </div>
+              <p>Calcule les cotes du pot et l'equity nécessaire pour un call profitable. Rentre la taille du pot et la mise adverse, obtiens instantanément la réponse.</p>
+              <div class="tool-tags">
+                <span class="tag tag--cash">Cash Game</span>
+                <span class="tag tag--mtt">MTT</span>
+              </div>
+            </div>
+          </a>
+
+          <!-- EV -->
+          <a class="tool-card" href="https://app.nutsiq.com/tools/ev" data-cat="both">
+            <div class="tool-card-img">
+              <img src="/screenshots/ev.png" alt="Calculateur EV — expected value par action avec comparaison visuelle" loading="lazy" />
+            </div>
+            <div class="tool-card-body">
+              <div class="tool-card-head">
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg>
+                </div>
+                <h3>Espérance de gain (EV)</h3>
+              </div>
+              <p>Calcule l'expected value d'une décision : fold, call ou raise. Rentre les probabilités et les montants, vois quelle action maximise ton EV.</p>
+              <div class="tool-tags">
+                <span class="tag tag--cash">Cash Game</span>
+                <span class="tag tag--mtt">MTT</span>
+              </div>
             </div>
           </a>
 
           <!-- M-Ratio -->
           <a class="tool-card" href="https://app.nutsiq.com/tools/m-ratio" data-cat="mtt">
-            <div class="tool-card-head">
-              <div class="tool-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
-              </div>
-              <h3>M-Ratio</h3>
+            <div class="tool-card-img">
+              <img src="/screenshots/m-ratio.png" alt="Calculateur M-Ratio — zone Harrington et stratégie associée" loading="lazy" />
             </div>
-            <p>Calcule ton M-Ratio (Harrington) et la zone dans laquelle tu te trouves (verte, orange, rouge). Adapte ta stratégie selon ton urgence d'agir.</p>
-            <div class="tool-tags">
-              <span class="tag tag--mtt">MTT</span>
+            <div class="tool-card-body">
+              <div class="tool-card-head">
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+                </div>
+                <h3>M-Ratio</h3>
+              </div>
+              <p>Calcule ton M-Ratio (Harrington) et la zone dans laquelle tu te trouves (verte, orange, rouge). Adapte ta stratégie selon ton urgence d'agir.</p>
+              <div class="tool-tags">
+                <span class="tag tag--mtt">MTT</span>
+              </div>
             </div>
           </a>
 
           <!-- Bounty -->
           <a class="tool-card" href="https://app.nutsiq.com/tools/bounty" data-cat="mtt">
-            <div class="tool-card-head">
-              <div class="tool-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg>
-              </div>
-              <h3>Bounty Calculator</h3>
+            <div class="tool-card-img">
+              <img src="/screenshots/bounty.png" alt="Calculateur de bounty PKO — ajustement de ranges avec bonus de cote" loading="lazy" />
             </div>
-            <p>Ajuste tes ranges d'appel en fonction de la valeur du bounty en PKO (progressive knockout). Calcule le bonus de cote apporté par le bounty.</p>
-            <div class="tool-tags">
-              <span class="tag tag--mtt">MTT</span>
+            <div class="tool-card-body">
+              <div class="tool-card-head">
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg>
+                </div>
+                <h3>Bounty Calculator</h3>
+              </div>
+              <p>Ajuste tes ranges d'appel en fonction de la valeur du bounty en PKO (progressive knockout). Calcule le bonus de cote apporté par le bounty.</p>
+              <div class="tool-tags">
+                <span class="tag tag--mtt">MTT</span>
+              </div>
             </div>
           </a>
 
           <!-- Risk of Ruin & Kelly -->
           <a class="tool-card" href="https://app.nutsiq.com/tools/cash-variance" data-cat="cash">
-            <div class="tool-card-head">
-              <div class="tool-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
-              </div>
-              <h3>Risk of Ruin & Kelly</h3>
+            <div class="tool-card-img">
+              <img src="/screenshots/cash-variance.png" alt="Risk of Ruin et Kelly criterion — probabilité de ruine et bankroll optimale" loading="lazy" />
             </div>
-            <p>Calcule ta probabilité de ruine selon ta bankroll et ton winrate (formule de Malmuth). Le critère de Kelly te donne le buy-in optimal pour maximiser ta croissance.</p>
-            <div class="tool-tags">
-              <span class="tag tag--cash">Cash Game</span>
-              <span class="tag tag--new">Nouveau</span>
+            <div class="tool-card-body">
+              <div class="tool-card-head">
+                <div class="tool-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                </div>
+                <h3>Risk of Ruin & Kelly</h3>
+              </div>
+              <p>Calcule ta probabilité de ruine selon ta bankroll et ton winrate (formule de Malmuth). Le critère de Kelly te donne le buy-in optimal pour maximiser ta croissance.</p>
+              <div class="tool-tags">
+                <span class="tag tag--cash">Cash Game</span>
+                <span class="tag tag--new">Nouveau</span>
+              </div>
             </div>
           </a>
 
