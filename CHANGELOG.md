@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- Reorder cbet mocks for Playwright LIFO priority
+
 ## [2026.11.01-eef2815] — 2026-11-01
 
 ### Fonctionnalités
