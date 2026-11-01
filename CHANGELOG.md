@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.01-eef2815] — 2026-11-01
+
+### Fonctionnalités
+
+- Add screenshots to tools landing page and extend screenshot script
+
 ## [2026.11.01-3467658] — 2026-11-01
 
 ### Fonctionnalités

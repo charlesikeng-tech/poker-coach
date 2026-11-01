@@ -480,11 +480,12 @@ const API_MOCKS: MockEntry[] = [
   { pattern: /\/api\/tools\/icm$/, body: ICM_RESPONSE },
   { pattern: /\/api\/tools\/bubble-factor$/, body: BUBBLE_FACTOR_RESPONSE },
   { pattern: /\/api\/tools\/equity/, body: EQUITY_RESPONSE },
-  // C-bet drill
-  { pattern: /\/api\/training\/cbet\/spot/, body: CBET_SPOT },
-  { pattern: /\/api\/training\/cbet\/answers/, body: CBET_RESULT },
+  // Fallbacks (registered early → lowest priority in LIFO)
   { pattern: /\/api\/training/, body: null, status: 404 },
   { pattern: /\/api\/ranges/, body: null, status: 404 },
+  // C-bet drill (registered after fallback → higher priority in LIFO)
+  { pattern: /\/api\/training\/cbet\/spot/, body: CBET_SPOT },
+  { pattern: /\/api\/training\/cbet\/answers/, body: CBET_RESULT },
 ];
 
 async function installMocks(page: Page): Promise<void> {
