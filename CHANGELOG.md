@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.01-ea6e551] — 2026-11-01
+
+### Correctifs
+
+- **i18n**: Add missing translations for handCommentary and opponentCoaching AI tasks
+
 ## [2026.11.01-dcefb9f] — 2026-11-01
 
 ### Correctifs

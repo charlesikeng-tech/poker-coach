@@ -39,6 +39,11 @@ services:
       Billing__Stripe__Prices__Pro__Yearly: ${STRIPE_PRICE_PRO_YEARLY:-}
       Billing__Stripe__Prices__Elite__Monthly: ${STRIPE_PRICE_ELITE_MONTHLY:-}
       Billing__Stripe__Prices__Elite__Yearly: ${STRIPE_PRICE_ELITE_YEARLY:-}
+      Billing__Stripe__Prices__Ultimate__Monthly: ${STRIPE_PRICE_ULTIMATE_MONTHLY:-}
+      Billing__Stripe__Prices__Ultimate__Yearly: ${STRIPE_PRICE_ULTIMATE_YEARLY:-}
+      Billing__Stripe__TopUpPacks__Recharge: ${STRIPE_PRICE_TOPUP_RECHARGE:-}
+      Billing__Stripe__TopUpPacks__Session: ${STRIPE_PRICE_TOPUP_SESSION:-}
+      Billing__Stripe__TopUpPacks__Series: ${STRIPE_PRICE_TOPUP_SERIES:-}
       Admin__Emails__0: ${ADMIN_EMAIL:-}
       App__PublicUrl: http://localhost:8080
     depends_on:
