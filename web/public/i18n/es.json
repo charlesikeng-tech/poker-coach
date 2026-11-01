@@ -2532,7 +2532,9 @@
           "monthlyReport": "Informe mensual",
           "tournamentSelection": "Selección de torneos",
           "strategyPlan": "Plan estratégico",
-          "playerProfile": "Perfil de jugador"
+          "playerProfile": "Perfil de jugador",
+          "handCommentary": "Comentario de mano",
+          "opponentCoaching": "Coaching de oponente"
         }
       },
       "invite": {

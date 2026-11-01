@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.01-dcefb9f] — 2026-11-01
+
+### Correctifs
+
+- **replayer**: Display opponent screen names instead of positions
+
 ## [2026.11.01-2bb6b4d] — 2026-11-01
 
 ### Correctifs

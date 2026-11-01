@@ -2532,7 +2532,9 @@
           "monthlyReport": "Monthly report",
           "tournamentSelection": "Tournament selection",
           "strategyPlan": "Strategy plan",
-          "playerProfile": "Player profile"
+          "playerProfile": "Player profile",
+          "handCommentary": "Hand commentary",
+          "opponentCoaching": "Opponent coaching"
         }
       },
       "invite": {
