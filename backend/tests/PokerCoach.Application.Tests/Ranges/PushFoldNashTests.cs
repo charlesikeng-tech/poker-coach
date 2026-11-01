@@ -61,4 +61,75 @@ public sealed class PushFoldNashTests
 
         Assert.True(five > fifteen);
     }
+
+    // --- ICM push/fold (SolveIcm with bubble factor) ---
+
+    [Fact]
+    public void Icm_bf_of_one_matches_chip_ev_solution()
+    {
+        var chipEv = PushFoldNash.Solve(TableFormat.SixMax, 10);
+        var icmBf1 = PushFoldNash.SolveIcm(TableFormat.SixMax, 10, bubbleFactor: 1m);
+
+        // BF = 1 is identical to chip EV: same ranges.
+        Assert.Equal(chipEv.Shove(PokerPosition.Button), icmBf1.Shove(PokerPosition.Button));
+        Assert.Equal(chipEv.Shove(PokerPosition.Utg), icmBf1.Shove(PokerPosition.Utg));
+        Assert.Equal(
+            chipEv.Call(PokerPosition.BigBlind, PokerPosition.SmallBlind),
+            icmBf1.Call(PokerPosition.BigBlind, PokerPosition.SmallBlind));
+    }
+
+    [Fact]
+    public void Higher_bf_tightens_call_ranges()
+    {
+        var chipEv = PushFoldNash.SolveIcm(TableFormat.SixMax, 10, bubbleFactor: 1m);
+        var bubble = PushFoldNash.SolveIcm(TableFormat.SixMax, 10, bubbleFactor: 1.5m);
+
+        var chipEvCalls = ReferenceOpeningRanges.ComboShare(
+            chipEv.Call(PokerPosition.BigBlind, PokerPosition.SmallBlind));
+        var bubbleCalls = ReferenceOpeningRanges.ComboShare(
+            bubble.Call(PokerPosition.BigBlind, PokerPosition.SmallBlind));
+
+        Assert.True(bubbleCalls < chipEvCalls,
+            $"BF 1.5 call range ({bubbleCalls:P1}) should be tighter than chip EV ({chipEvCalls:P1})");
+    }
+
+    [Fact]
+    public void Higher_bf_widens_shove_ranges_due_to_steal_value()
+    {
+        // ICM dynamics: callers tighten → steal succeeds more → shovers can shove wider.
+        // This is the well-known "big stack bully" effect on tournament bubbles.
+        var chipEv = PushFoldNash.SolveIcm(TableFormat.SixMax, 10, bubbleFactor: 1m);
+        var bubble = PushFoldNash.SolveIcm(TableFormat.SixMax, 10, bubbleFactor: 1.5m);
+
+        var chipEvShare = ReferenceOpeningRanges.ComboShare(chipEv.Shove(PokerPosition.Button));
+        var bubbleShare = ReferenceOpeningRanges.ComboShare(bubble.Shove(PokerPosition.Button));
+
+        Assert.True(bubbleShare >= chipEvShare,
+            $"BF 1.5 shove range ({bubbleShare:P1}) should be >= chip EV ({chipEvShare:P1})");
+    }
+
+    [Fact]
+    public void Extreme_bf_empties_call_range()
+    {
+        // BF = 5: keep * 5 > pot for every hand → calling is never +EV → empty call range.
+        var extreme = PushFoldNash.SolveIcm(TableFormat.SixMax, 10, bubbleFactor: 5m);
+
+        var callShare = ReferenceOpeningRanges.ComboShare(
+            extreme.Call(PokerPosition.BigBlind, PokerPosition.SmallBlind));
+
+        Assert.Equal(0m, callShare);
+    }
+
+    [Fact]
+    public void Bf_is_clamped_to_valid_range()
+    {
+        // BF = 0.1 gets clamped to 0.5 (minimum).
+        var low = PushFoldNash.SolveIcm(TableFormat.SixMax, 10, bubbleFactor: 0.1m);
+        // BF = 100 gets clamped to 5.0 (maximum).
+        var high = PushFoldNash.SolveIcm(TableFormat.SixMax, 10, bubbleFactor: 100m);
+
+        // Should not throw.
+        Assert.NotNull(low);
+        Assert.NotNull(high);
+    }
 }

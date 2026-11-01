@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.10.31-f6efa02] — 2026-10-31
+
+### Correctifs
+
+- Parse Betclic tournament ante header and post actions
+
 ## [2026.10.31-5e86e54] — 2026-10-31
 
 ### Fonctionnalités

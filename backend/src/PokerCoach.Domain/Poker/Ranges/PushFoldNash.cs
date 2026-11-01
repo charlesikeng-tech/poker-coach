@@ -54,7 +54,19 @@ public static class PushFoldNash
         return Cache.GetOrAdd((format, stack, ante), key => new Lazy<PushFoldChart>(() => Compute(key.Item1, key.Item2, (double)key.Item3))).Value;
     }
 
-    private static PushFoldChart Compute(TableFormat format, int stack, double ante)
+    /// <summary>
+    /// ICM-adjusted push/fold: <paramref name="bubbleFactor"/> scales the cost of losing (BF &gt; 1 tightens ranges).
+    /// Not cached — the caller should cache or store the result when the same parameters are reused.
+    /// </summary>
+    /// <param name="bubbleFactor">1.0 = chip EV (identical to <see cref="Solve"/>). 1.5 = typical bubble pressure.</param>
+    public static PushFoldChart SolveIcm(TableFormat format, int stackBigBlinds, decimal bubbleFactor, decimal ante = Ante)
+    {
+        var stack = Math.Clamp(stackBigBlinds, MinStack, MaxStack);
+        var bf = Math.Max(0.5, Math.Min(5.0, (double)bubbleFactor));
+        return Compute(format, stack, (double)ante, bf);
+    }
+
+    private static PushFoldChart Compute(TableFormat format, int stack, double ante, double bubbleFactor = 1.0)
     {
         const int n = PreflopEquity.Hands;
         var seats = Seats(format);
@@ -82,6 +94,7 @@ public static class PushFoldNash
         for (var t = 1; t <= Iterations; t++)
         {
             // Callers: call when the equity against the shoving range wins more than folding keeps.
+            // With ICM (BF > 1), the cost of losing is amplified: keep * BF.
             foreach (var ((caller, shover), frequency) in call)
             {
                 var range = push[shover];
@@ -97,13 +110,15 @@ public static class PushFoldNash
                         equity += w * PreflopEquity.Of(x, h);
                     }
 
-                    best[x] = weight > 0 && equity / weight * pot > keep ? 1 : 0;
+                    // ICM adjustment: losing costs BF times more than chip EV suggests.
+                    best[x] = weight > 0 && equity / weight * pot > keep * bubbleFactor ? 1 : 0;
                 }
 
                 Average(frequency, best, t);
             }
 
             // Shovers: chips won against folding, over who calls first behind.
+            // With ICM (BF > 1), the cost of losing the all-in is amplified.
             for (var s = 0; s < shovers.Count; s++)
             {
                 var shover = shovers[s];
@@ -129,7 +144,8 @@ public static class PushFoldNash
                         var called = calling / all;
                         if (calling > 0)
                         {
-                            gain[h] += noCall[h] * called * ((equity / calling * pot) - keep);
+                            // ICM adjustment: losing the all-in costs BF times more.
+                            gain[h] += noCall[h] * called * ((equity / calling * pot) - (keep * bubbleFactor));
                         }
 
                         noCall[h] *= 1 - called;
