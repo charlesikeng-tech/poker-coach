@@ -107,6 +107,13 @@ export class RangesPage {
   protected readonly pushStack = signal(10);
   /** Push band: ICM bubble factor (1 = chip EV). */
   protected readonly bubbleFactor = signal(1);
+  /** Visual color cue: green ≈ 1, orange ≈ 2, red ≥ 3. */
+  protected readonly bfColor = computed(() => {
+    const bf = this.bubbleFactor();
+    if (bf <= 1.2) return 'var(--success)';
+    if (bf <= 2.5) return '#f59e0b';
+    return 'var(--danger)';
+  });
   protected readonly state = signal<LoadState>('loading');
   /** The feature this view needs and the offer lacks (ADR-0016); null when open. */
   protected readonly locked = computed<Feature | null>(() =>
@@ -303,7 +310,7 @@ export class RangesPage {
     band: StackBand,
     pushStack: number,
     gameType: GameType = 'tournament',
-    bubbleFactor: number = 1,
+    bubbleFactor = 1,
   ): Promise<void> {
     clearTimeout(this.refreshTimer);
     const request = ++this.request;

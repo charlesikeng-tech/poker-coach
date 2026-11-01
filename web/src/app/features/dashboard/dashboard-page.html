@@ -114,6 +114,12 @@
                   {{ formats().share(v.profitProbability500) }}
                 </span>
                 <span class="variance-stat__label">{{ t('variance.profitProb') }}</span>
+                <div class="variance-bar" aria-hidden="true">
+                  <div
+                    class="variance-bar__fill"
+                    [style.width.%]="v.profitProbability500 * 100"
+                  ></div>
+                </div>
               </div>
               <div class="variance-stat">
                 <span class="variance-stat__value numeric">

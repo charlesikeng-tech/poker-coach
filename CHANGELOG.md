@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- Add Angular UI for bubble factor, variance, c-bet drill
+
 ## [2026.11.01-ee2b851] — 2026-11-01
 
 ### Fonctionnalités

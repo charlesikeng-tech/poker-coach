@@ -73,18 +73,66 @@
 .bubble-factor {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
 
   input[type='range'] {
-    width: 10rem;
-    accent-color: var(--accent-primary);
+    width: 12rem;
+    height: 6px;
+    appearance: none;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--success) 0%, #f59e0b 50%, var(--danger) 100%);
+    outline: none;
+    cursor: pointer;
+
+    &::-webkit-slider-thumb {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--bf-color, var(--accent-primary));
+      border-radius: 50%;
+      background: var(--surface-primary, #1a1a2e);
+      box-shadow: 0 0 10px var(--bf-color, var(--accent-primary));
+      cursor: pointer;
+      transition: box-shadow var(--motion-fast) var(--easing-standard);
+    }
+
+    &::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--bf-color, var(--accent-primary));
+      border-radius: 50%;
+      background: var(--surface-primary, #1a1a2e);
+      box-shadow: 0 0 10px var(--bf-color, var(--accent-primary));
+      cursor: pointer;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 4px;
+    }
   }
 
   output {
-    font-size: var(--font-size-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 3.5rem;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--bf-color, var(--accent-primary)) 15%, transparent);
+    color: var(--bf-color, var(--accent-primary));
+    font-family: var(--font-display);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 12px
+      color-mix(in srgb, var(--bf-color, var(--accent-primary)) 40%, transparent);
+    transition:
+      color var(--motion-fast) var(--easing-standard),
+      background-color var(--motion-fast) var(--easing-standard),
+      text-shadow var(--motion-fast) var(--easing-standard);
   }
 }
 
