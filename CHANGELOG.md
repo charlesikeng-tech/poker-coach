@@ -5,6 +5,7 @@
 ### Correctifs
 
 - Correct brand logo links on EN/ES homepages and #tarifs anchor on outils
+- Make c-bet drill expected answer deterministic instead of random
 
 ## [2026.11.01-e2bdcea] — 2026-11-01
 

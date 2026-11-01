@@ -73,6 +73,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IOpponentStatsReader, OpponentStatsReader>();
         services.AddScoped<ITrainingStore, TrainingStore>();
         services.AddScoped<ISizingTrainingStore, SizingTrainingStore>();
+        services.AddScoped<ICbetTrainingStore, CbetTrainingStore>();
         services.AddScoped<IBankrollStore, BankrollStore>();
         services.AddScoped<IWeeklyPlanStore, WeeklyPlanStore>();
         services.AddScoped<IWeeklyNotificationStore, WeeklyNotificationStore>();

@@ -167,11 +167,14 @@ internal sealed class TrainingStore(PokerCoachDbContext db) : ITrainingStore
 
     public async Task<(int Attempts, int Correct)> CountSinceAsync(Guid userId, DateTimeOffset since, DateTimeOffset? until, CancellationToken cancellationToken)
     {
-        // Every drill counts toward the weekly goal: range drills and sizing drills (ADR-0020).
+        // Every drill counts toward the weekly goal: range drills, sizing drills (ADR-0020) and c-bet drills.
         var outcomes = db.Set<OpeningAttemptRecord>().AsNoTracking()
             .Where(a => a.UserId == userId && a.CreatedAt >= since && (until == null || a.CreatedAt < until))
             .Select(a => a.Correct)
             .Concat(db.Set<SizingAttemptRecord>().AsNoTracking()
+                .Where(a => a.UserId == userId && a.CreatedAt >= since && (until == null || a.CreatedAt < until))
+                .Select(a => a.Correct))
+            .Concat(db.Set<CbetAttemptRecord>().AsNoTracking()
                 .Where(a => a.UserId == userId && a.CreatedAt >= since && (until == null || a.CreatedAt < until))
                 .Select(a => a.Correct));
         var counts = await outcomes

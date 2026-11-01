@@ -3042,6 +3042,28 @@
         "Medium": "Moyen (½ pot)",
         "Large": "Gros (¾ pot)"
       },
+      "explanation": {
+        "Dry": {
+          "ip": "Board sec + position : ton range domine, c-bet petit et souvent.",
+          "oop": "Board sec : peu de tirages possibles, ton avantage de range justifie un c-bet fréquent même hors position."
+        },
+        "Paired": {
+          "ip": "Board pairé : le caller connecte rarement, c-bet petit avec un fort range advantage en position.",
+          "oop": "Board pairé : réduit les tirages, le range du raiser preflop domine malgré l'absence de position."
+        },
+        "Trips": {
+          "ip": "Board triplé : presque personne ne connecte, c-bet quasi systématique avec la position.",
+          "oop": "Board triplé : l'avantage de range est maximal, c-bet très fréquent même OOP."
+        },
+        "SemiWet": {
+          "ip": "Board semi-connecté : quelques tirages mais la position aide à gérer le pot. C-bet modéré.",
+          "oop": "Board semi-connecté : des tirages existent mais ton range reste favorable. C-bet avec prudence."
+        },
+        "Wet": {
+          "ip": "Board très connecté : le caller touche souvent, check pour préserver ton équité et bet sélectivement.",
+          "oop": "Board très connecté hors position : ton avantage de range se réduit, check fréquemment."
+        }
+      },
       "next": "Main suivante",
       "keyboardHint": "Clavier : B = Bet · C = Check · Entrée = Main suivante"
     },

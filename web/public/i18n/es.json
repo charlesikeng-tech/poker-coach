@@ -3042,6 +3042,28 @@
         "Medium": "Mediano (½ bote)",
         "Large": "Grande (¾ bote)"
       },
+      "explanation": {
+        "Dry": {
+          "ip": "Board seco + posición: tu rango domina, c-bet pequeño y frecuente.",
+          "oop": "Board seco: pocos proyectos posibles, tu ventaja de rango justifica c-bet frecuente incluso fuera de posición."
+        },
+        "Paired": {
+          "ip": "Board pareado: el caller rara vez conecta, c-bet pequeño con fuerte ventaja de rango en posición.",
+          "oop": "Board pareado: reduce los proyectos, el rango del raiser preflop domina a pesar de estar fuera de posición."
+        },
+        "Trips": {
+          "ip": "Board triplicado: casi nadie conecta, c-bet casi siempre con posición.",
+          "oop": "Board triplicado: la ventaja de rango es máxima, c-bet muy frecuente incluso OOP."
+        },
+        "SemiWet": {
+          "ip": "Board semi-conectado: algunos proyectos pero la posición ayuda a controlar el bote. C-bet moderado.",
+          "oop": "Board semi-conectado: existen proyectos pero tu rango sigue siendo favorable. C-bet con prudencia."
+        },
+        "Wet": {
+          "ip": "Board muy conectado: el caller conecta a menudo, check para preservar tu equidad y bet selectivamente.",
+          "oop": "Board muy conectado fuera de posición: tu ventaja de rango se reduce, check frecuentemente."
+        }
+      },
       "next": "Siguiente mano",
       "keyboardHint": "Teclado: B = Bet · C = Check · Enter = Siguiente mano"
     },

@@ -1869,6 +1869,49 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                     b.ToTable("tournament_coverage", "poker");
                 });
 
+            modelBuilder.Entity("PokerCoach.Infrastructure.Training.CbetAttemptRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Answer")
+                        .HasColumnType("integer")
+                        .HasColumnName("answer");
+
+                    b.Property<bool>("Correct")
+                        .HasColumnType("boolean")
+                        .HasColumnName("correct");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("Format")
+                        .HasColumnType("integer")
+                        .HasColumnName("format");
+
+                    b.Property<bool>("IsInPosition")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_in_position");
+
+                    b.Property<int>("Texture")
+                        .HasColumnType("integer")
+                        .HasColumnName("texture");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_cbet_attempts");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_cbet_attempts_user_id_created_at");
+
+                    b.ToTable("cbet_attempts", "training");
+                });
+
             modelBuilder.Entity("PokerCoach.Infrastructure.Training.DrillCardRecord", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -2375,6 +2418,16 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_tournament_coverage_tournaments_tournament_id");
+                });
+
+            modelBuilder.Entity("PokerCoach.Infrastructure.Training.CbetAttemptRecord", b =>
+                {
+                    b.HasOne("PokerCoach.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_cbet_attempts_users_user_id");
                 });
 
             modelBuilder.Entity("PokerCoach.Infrastructure.Training.DrillCardRecord", b =>

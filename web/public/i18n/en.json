@@ -3042,6 +3042,28 @@
         "Medium": "Medium (½ pot)",
         "Large": "Large (¾ pot)"
       },
+      "explanation": {
+        "Dry": {
+          "ip": "Dry board + position: your range dominates, c-bet small and often.",
+          "oop": "Dry board: few possible draws, your range advantage justifies frequent c-bets even out of position."
+        },
+        "Paired": {
+          "ip": "Paired board: the caller rarely connects, c-bet small with a strong range advantage in position.",
+          "oop": "Paired board: reduces draws, the preflop raiser's range dominates despite being out of position."
+        },
+        "Trips": {
+          "ip": "Trips board: almost nobody connects, c-bet nearly always with position.",
+          "oop": "Trips board: range advantage is maximal, c-bet very frequently even OOP."
+        },
+        "SemiWet": {
+          "ip": "Semi-wet board: some draws but position helps control the pot. Moderate c-bet.",
+          "oop": "Semi-wet board: draws exist but your range still favors you. C-bet with caution."
+        },
+        "Wet": {
+          "ip": "Very connected board: the caller hits often, check to preserve equity and bet selectively.",
+          "oop": "Very connected board out of position: your range advantage shrinks, check frequently."
+        }
+      },
       "next": "Next hand",
       "keyboardHint": "Keyboard: B = Bet · C = Check · Enter = Next hand"
     },

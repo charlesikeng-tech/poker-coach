@@ -5,6 +5,7 @@ import { Check, CircleAlert, Flame, X } from 'lucide';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { FormatToggle, TableFormat } from '../../shared/ui/format-toggle/format-toggle';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { PlayingCard } from '../../shared/ui/playing-card/playing-card';
@@ -17,7 +18,7 @@ type LoadState = 'loading' | 'ready' | 'answered' | 'error';
   templateUrl: './cbet-drill-page.html',
   styleUrl: './cbet-drill-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, PageHeader, EmptyState, Button, Icon, PlayingCard],
+  imports: [TranslocoDirective, PageHeader, EmptyState, Button, Icon, PlayingCard, FormatToggle],
   host: { class: 'page-enter', '(window:keydown)': 'onKey($event)' },
 })
 export class CbetDrillPage {
@@ -25,6 +26,7 @@ export class CbetDrillPage {
   private readonly language = inject(LanguageService);
   private readonly locale = computed(() => this.language.current());
 
+  protected readonly format = signal<TableFormat>('sixMax');
   protected readonly state = signal<LoadState>('loading');
   protected readonly spot = signal<CbetSpot | null>(null);
   protected readonly answer = signal<CbetDecision | null>(null);
@@ -76,6 +78,13 @@ export class CbetDrillPage {
     }
   }
 
+  protected changeFormat(format: TableFormat): void {
+    this.format.set(format);
+    this.session.set({ answered: 0, correct: 0 });
+    this.streak.set(0);
+    void this.nextSpot();
+  }
+
   protected nextHand(): void {
     void this.nextSpot();
   }
@@ -107,7 +116,7 @@ export class CbetDrillPage {
     this.answer.set(null);
     this.result.set(null);
     try {
-      const spot = await this.api.spot();
+      const spot = await this.api.spot(this.format());
       this.spot.set(spot);
       this.state.set('ready');
     } catch {

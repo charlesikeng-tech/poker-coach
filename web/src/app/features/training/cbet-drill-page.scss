@@ -12,6 +12,13 @@
   margin: 0 auto;
 }
 
+// ── Format toggle ───────────────────────────────────────────────────
+
+.format-row {
+  display: flex;
+  justify-content: center;
+}
+
 // ── Session bar ──────────────────────────────────────────────────────
 
 .session-bar {
@@ -315,6 +322,15 @@
     font-weight: var(--font-weight-semibold);
     color: var(--text-primary);
   }
+}
+
+.result-explanation {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-sm);
+  color: rgb(255 255 255 / 0.7);
+  line-height: 1.5;
+  text-align: center;
+  animation: stagger-in 0.4s var(--easing-emphasized) 0.35s both;
 }
 
 .result .next-btn {

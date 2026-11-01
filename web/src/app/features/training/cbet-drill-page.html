@@ -11,6 +11,11 @@
     </app-empty-state>
   } @else if (spot(); as s) {
     <div class="drill-layout">
+      <!-- Format toggle -->
+      <div class="format-row">
+        <app-format-toggle [value]="format()" (changed)="changeFormat($event)" />
+      </div>
+
       <!-- Session stats -->
       <div class="session-bar glass">
         <span class="session-stat">
@@ -116,6 +121,9 @@
                 <dd>{{ t('sizing.' + r.recommendedSize) }}</dd>
               </div>
             </dl>
+            <p class="result-explanation">
+              {{ t('explanation.' + s.texture + '.' + (s.isInPosition ? 'ip' : 'oop')) }}
+            </p>
             <button appButton type="button" variant="primary" class="next-btn" (click)="nextHand()">
               {{ t('next') }}
               <kbd>⏎</kbd>

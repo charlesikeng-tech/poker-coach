@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using PokerCoach.Api.Authentication;
 using PokerCoach.Api.Errors;
 using PokerCoach.Api.Statistics;
+using PokerCoach.Application.Training;
 using PokerCoach.Domain.Poker.Analysis;
 using PokerCoach.Domain.Poker.Ranges;
 using PokerCoach.Domain.Training;
@@ -71,8 +72,18 @@ public static class CbetEndpoints
             spot.RecommendedSize.ToString()));
     }
 
-    private static Results<Ok<CbetResultResponse>, ProblemHttpResult> Answer(CbetAnswerRequest request)
+    private static async Task<Results<Ok<CbetResultResponse>, ProblemHttpResult, UnauthorizedHttpResult>> Answer(
+        CbetAnswerRequest request,
+        HttpContext context,
+        ICbetTrainingStore store,
+        TimeProvider time,
+        CancellationToken cancellationToken)
     {
+        if (!context.User.TryGetUserId(out var userId))
+        {
+            return TypedResults.Unauthorized();
+        }
+
         if (request.Format is not { } format)
         {
             return ApiProblems.Validation("format", "Required.");
@@ -97,10 +108,13 @@ public static class CbetEndpoints
 
         // The expected answer is the majority play for this texture/position (deterministic).
         var expected = frequency >= 0.5m ? CbetDecision.Bet : CbetDecision.Check;
+        var correct = answer == expected;
+
+        await store.RecordAsync(userId, new CbetAttempt(format, texture, isIp, answer, correct, time.GetUtcNow()), cancellationToken);
 
         return TypedResults.Ok(new CbetResultResponse(
             expected,
-            answer == expected,
+            correct,
             frequency,
             size.ToString()));
     }
