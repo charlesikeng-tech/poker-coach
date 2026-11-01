@@ -253,7 +253,11 @@
                       (click)="goToAction(item.index)"
                     >
                       <span class="log__who">{{
-                        who?.isHero ? t('you') : who ? positionLabel(who) : '?'
+                        who?.isHero
+                          ? t('you')
+                          : who
+                            ? who.opponentName || positionLabel(who) || '?'
+                            : '?'
                       }}</span>
                       @if (who && who.opponentType; as opType) {
                         @if (opType !== 'unknown') {

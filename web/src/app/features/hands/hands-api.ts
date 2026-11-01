@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs';
 
 import { PokerPosition } from '../statistics/statistics-api';
 
-// Mirrors backend/src/PokerCoach.Api/Hands. Amounts are chips; no player name is ever sent.
+// Mirrors backend/src/PokerCoach.Api/Hands. Amounts are chips.
 
 export type Street = 'preflop' | 'flop' | 'turn' | 'river';
 

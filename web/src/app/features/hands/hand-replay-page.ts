@@ -163,13 +163,9 @@ export class HandReplayPage {
         label: seat.isHero
           ? t('you')
           : seat.isDealt
-            ? this.positionLabel(seat) || t('player')
+            ? seat.opponentName || this.positionLabel(seat) || t('player')
             : t('sittingOut'),
-        sublabel: seat.isHero
-          ? this.positionLabel(seat)
-          : seat.opponentType && seat.opponentType !== 'unknown'
-            ? t('playerTypes.' + seat.opponentType)
-            : '',
+        sublabel: seat.isHero ? this.positionLabel(seat) : this.positionLabel(seat),
         isHero: seat.isHero,
         out: !seat.isDealt,
         stack: state?.stack ?? seat.stack,

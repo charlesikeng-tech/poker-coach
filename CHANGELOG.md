@@ -1,11 +1,15 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.01-2bb6b4d] — 2026-11-01
 
 ### Correctifs
 
 - Correct brand logo links on EN/ES homepages and #tarifs anchor on outils
 - Make c-bet drill expected answer deterministic instead of random
+
+### Fonctionnalités
+
+- **cbet-drill**: Add format toggle, persistence, progress integration and contextual explanations
 
 ## [2026.11.01-e2bdcea] — 2026-11-01
 
