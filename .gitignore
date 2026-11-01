@@ -10,6 +10,7 @@ TestResults/
 
 # IDEs / OS
 .idea/
+.claude/
 .DS_Store
 Thumbs.db
 
