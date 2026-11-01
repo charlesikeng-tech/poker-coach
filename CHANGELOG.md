@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.01-e2bdcea] — 2026-11-01
+
+### Fonctionnalités
+
+- **seo**: Add 12 individual tool landing pages for long-tail SEO
+
 ## [2026.11.01-e6cc25a] — 2026-11-01
 
 ### Correctifs
