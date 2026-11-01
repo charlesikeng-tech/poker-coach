@@ -149,6 +149,7 @@ public static class RangeEndpoints
     /// <param name="band">push (below 15 BB, computed equilibrium), short (15–25 BB), mid (25–40 BB) or deep (40 BB and more).</param>
     /// <param name="stack">Push band only: stack in big blinds for the equilibrium (3–15, default 10).</param>
     /// <param name="to">Exclusive upper bound on the hand start time.</param>
+    /// <param name="bubbleFactor">Push band only: ICM bubble factor (0.5–5, default: chip EV). Adjusts shove and call ranges.</param>
     private static async Task<Results<Ok<OpeningRangesResponse>, ProblemHttpResult, UnauthorizedHttpResult>> GetOpeningAsync(
         HttpContext context,
         PlanAccess plans,
@@ -160,7 +161,8 @@ public static class RangeEndpoints
         int? stack = null,
         DateTimeOffset? from = null,
         DateTimeOffset? to = null,
-        string? gameType = null)
+        string? gameType = null,
+        decimal? bubbleFactor = null)
     {
         if (!context.User.TryGetUserId(out var userId))
         {
@@ -192,6 +194,11 @@ public static class RangeEndpoints
             return ApiProblems.Validation("gameType", "Must be tournament or cashGame.");
         }
 
+        if (bubbleFactor is not null and (< 0.5m or > 5m))
+        {
+            return ApiProblems.Validation("bubbleFactor", "Must be between 0.5 and 5.");
+        }
+
         // The push/fold equilibrium is an Elite feature (ADR-0016).
         if (stackBand == StackBand.Push && !(await plans.GetPlanAsync(userId, cancellationToken)).Allows(Feature.PushFoldRanges))
         {
@@ -201,7 +208,7 @@ public static class RangeEndpoints
         // Free plan: history window (ADR-0014). Data is kept, only not shown.
         from = await plans.ClampFromAsync(userId, from, cancellationToken);
         var stakesLevel = (await users.FindByIdAsync(userId, cancellationToken))?.StakesLevel ?? StakesLevel.Low;
-        var result = await ranges.GetOpeningAsync(userId, tableFormat, stackBand, stack, from, to, stakesLevel, cancellationToken, parsedGameType);
+        var result = await ranges.GetOpeningAsync(userId, tableFormat, stackBand, stack, from, to, stakesLevel, cancellationToken, parsedGameType, bubbleFactor);
         return TypedResults.Ok(new OpeningRangesResponse(
             result.Format,
             result.Band,

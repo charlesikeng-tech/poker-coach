@@ -5,6 +5,7 @@
 ### Fonctionnalités
 
 - Add variance analysis, bubble factor, ICM push/fold and c-bet drills
+- Add API endpoints for bubble factor, variance and c-bet drills
 
 ## [2026.10.31-f6efa02] — 2026-10-31
 

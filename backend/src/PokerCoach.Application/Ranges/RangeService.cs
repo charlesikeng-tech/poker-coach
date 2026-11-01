@@ -135,7 +135,8 @@ public sealed class RangeService(IRangeReadStore ranges, IStatisticsReadStore st
         DateTimeOffset? to,
         StakesLevel stakesLevel,
         CancellationToken cancellationToken,
-        GameType? gameType = null)
+        GameType? gameType = null,
+        decimal? bubbleFactor = null)
     {
         var (min, max) = ReferenceOpeningRanges.Bounds(band);
         var counts = await ranges.CountOpeningsAsync(userId, new StatisticsFilter(from, to, min > 0 ? min : null, max, GameType: gameType), HeroHandFacts.Version, cancellationToken);
@@ -146,7 +147,7 @@ public sealed class RangeService(IRangeReadStore ranges, IStatisticsReadStore st
             f => counts.Where(c => TableFormats.Of(c.MaxSeats) == f).Sum(c => c.Dealt));
         var shown = format ?? (spots[TableFormat.FullRing] > spots[TableFormat.SixMax] ? TableFormat.FullRing : TableFormat.SixMax);
         var stack = band == StackBand.Push ? pushStack ?? ReferenceOpeningRanges.DefaultPushStack : (int?)null;
-        var callRanges = stack is { } s ? BuildCallRanges(shown, s) : [];
+        var callRanges = stack is { } s ? BuildCallRanges(shown, s, bubbleFactor) : [];
 
         var customs = gameType is { } gt
             ? await customRanges.ListOpeningsAsync(userId, shown, band, gt, cancellationToken)
@@ -155,12 +156,14 @@ public sealed class RangeService(IRangeReadStore ranges, IStatisticsReadStore st
             ? customs.ToDictionary(r => r.Position, r => r.ToHandClassSet())
             : null;
 
-        return new OpeningRanges(shown, band, stack, spots, Build(shown, band, counts, stakesLevel, stack, customByPosition), callRanges, pending, ReferenceOpeningRanges.Version);
+        return new OpeningRanges(shown, band, stack, spots, Build(shown, band, counts, stakesLevel, stack, customByPosition, bubbleFactor), callRanges, pending, ReferenceOpeningRanges.Version);
     }
 
-    internal static List<PushCallRange> BuildCallRanges(TableFormat format, int stackBb)
+    internal static List<PushCallRange> BuildCallRanges(TableFormat format, int stackBb, decimal? bubbleFactor = null)
     {
-        var chart = PushFoldNash.Solve(format, stackBb);
+        var chart = bubbleFactor is { } bf and not 1m
+            ? PushFoldNash.SolveIcm(format, stackBb, bf)
+            : PushFoldNash.Solve(format, stackBb);
         var seats = PushFoldNash.Seats(format);
         var result = new List<PushCallRange>();
         for (var i = 0; i < seats.Count - 1; i++) // shover: UTG through SB
@@ -180,7 +183,8 @@ public sealed class RangeService(IRangeReadStore ranges, IStatisticsReadStore st
 
     internal static List<PositionRange> Build(
         TableFormat format, StackBand band, IEnumerable<OpeningHoldingCount> counts, StakesLevel stakesLevel, int? pushStack = null,
-        IReadOnlyDictionary<PokerPosition, IReadOnlySet<HandClass>>? customRanges = null)
+        IReadOnlyDictionary<PokerPosition, IReadOnlySet<HandClass>>? customRanges = null,
+        decimal? bubbleFactor = null)
     {
         var byPosition = counts
             .Where(c => TableFormats.Of(c.MaxSeats) == format)
@@ -198,7 +202,11 @@ public sealed class RangeService(IRangeReadStore ranges, IStatisticsReadStore st
                         h => (Dealt: h.Sum(x => x.Count.Dealt), Opens: h.Sum(x => x.Count.Opens), Limps: h.Sum(x => x.Count.Limps)));
                 IReadOnlySet<HandClass>? custom = null;
                 var isCustom = customRanges is not null && customRanges.TryGetValue(position, out custom);
-                var reference = isCustom ? custom : ReferenceOpeningRanges.For(band, format, position, pushStack, stakesLevel);
+                var reference = isCustom
+                    ? custom
+                    : band == StackBand.Push && bubbleFactor is { } bf and not 1m && pushStack is { } ps
+                        ? PushFoldNash.SolveIcm(format, ps, bf).Shove(position)
+                        : ReferenceOpeningRanges.For(band, format, position, pushStack, stakesLevel);
                 var cells = HandClass.All
                     .Select(hand =>
                     {
