@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Maintenance
+
+- **billing**: Add Ultimate plan and top-up pack env vars, update CGV
+
 ## [2026.11.01-ea6e551] — 2026-11-01
 
 ### Correctifs
