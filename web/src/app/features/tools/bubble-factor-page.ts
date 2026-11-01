@@ -47,6 +47,35 @@ export class BubbleFactorPage {
   protected readonly canAddPayout = computed(() => this.payouts().length < this.stacks().length);
   protected readonly canRemovePayout = computed(() => this.payouts().length > 1);
 
+  /** 0–1 where the BF sits on the 0.5–5.0 scale, for the gauge arc. */
+  protected readonly bfPercent = computed(() => {
+    const r = this.result();
+    if (!r) return 0;
+    return Math.min(1, Math.max(0, (r.bubbleFactor - 0.5) / 4.5));
+  });
+
+  /** Dynamic color: green (BF ≈ 1) → orange (≈ 2) → red (≈ 3+). */
+  protected readonly bfColor = computed(() => {
+    const r = this.result();
+    if (!r) return 'var(--accent-primary)';
+    const bf = r.bubbleFactor;
+    if (bf <= 1.2) return '#22c55e';
+    if (bf <= 2) return '#f59e0b';
+    return '#ef4444';
+  });
+
+  /** Equity bar widths as percentages for visual comparison. */
+  protected readonly equityBars = computed(() => {
+    const r = this.result();
+    if (!r) return null;
+    const max = Math.max(r.icmEquityBefore, r.icmEquityAfterWin, r.icmEquityAfterLoss, 1);
+    return {
+      before: (r.icmEquityBefore / max) * 100,
+      win: (r.icmEquityAfterWin / max) * 100,
+      loss: (r.icmEquityAfterLoss / max) * 100,
+    };
+  });
+
   protected addPlayer(): void {
     this.stacks.update((s) => [...s, 1000]);
     this.reset();

@@ -28,6 +28,14 @@ input[type='number'] {
 
 .panel {
   padding: var(--space-5);
+  animation: panel-in var(--motion-base) var(--easing-emphasized) both;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 
 // ── Layout ────────────────────────────────────────────────────────────
@@ -43,6 +51,18 @@ input[type='number'] {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+
+  > :nth-child(1) {
+    animation-delay: 0ms;
+  }
+
+  > :nth-child(2) {
+    animation-delay: 80ms;
+  }
+
+  > :nth-child(3) {
+    animation-delay: 160ms;
+  }
 }
 
 // ── Section header ────────────────────────────────────────────────────
@@ -80,6 +100,20 @@ input[type='number'] {
   align-items: center;
   color: var(--text-secondary);
   font-size: var(--font-size-sm);
+  animation: row-in 0.35s var(--easing-emphasized) both;
+}
+
+@for $i from 1 through 10 {
+  .player-row:nth-child(#{$i}) {
+    animation-delay: #{($i - 1) * 40}ms;
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
 }
 
 .player-label {
@@ -98,7 +132,8 @@ input[type='number'] {
   cursor: pointer;
   transition:
     border-color var(--motion-fast) var(--easing-standard),
-    background-color var(--motion-fast) var(--easing-standard);
+    background-color var(--motion-fast) var(--easing-standard),
+    box-shadow var(--motion-fast) var(--easing-standard);
 
   &:hover {
     border-color: var(--border-default);
@@ -107,8 +142,21 @@ input[type='number'] {
   &--active {
     border-color: var(--accent-primary);
     background: color-mix(in srgb, var(--accent-primary) 10%, transparent);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent-primary) 20%, transparent);
     color: var(--accent-primary);
     font-weight: var(--font-weight-medium);
+    animation: hero-glow 2s ease-in-out infinite;
+  }
+}
+
+@keyframes hero-glow {
+  0%,
+  100% {
+    box-shadow: 0 0 8px color-mix(in srgb, var(--accent-primary) 15%, transparent);
+  }
+
+  50% {
+    box-shadow: 0 0 18px color-mix(in srgb, var(--accent-primary) 35%, transparent);
   }
 }
 
@@ -154,19 +202,105 @@ input[type='number'] {
 .error {
   color: var(--danger);
   font-size: var(--font-size-sm);
+  animation: shake 0.4s ease-out;
 }
 
-// ── Results ───────────────────────────────────────────────────────────
+@keyframes shake {
+  10%,
+  90% {
+    transform: translateX(-1px);
+  }
+
+  20%,
+  80% {
+    transform: translateX(2px);
+  }
+
+  30%,
+  50%,
+  70% {
+    transform: translateX(-3px);
+  }
+
+  40%,
+  60% {
+    transform: translateX(3px);
+  }
+}
+
+// ── Results panel ────────────────────────────────────────────────────
 
 .results-panel {
+  animation: result-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both !important;
+  border-color: color-mix(in srgb, var(--bf-color, var(--accent-primary)) 30%, transparent);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--bf-color, var(--accent-primary)) 12%, transparent);
+
   h2 {
     margin-bottom: var(--space-4);
   }
 }
 
+@keyframes result-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(16px);
+  }
+}
+
+// ── SVG Gauge ────────────────────────────────────────────────────────
+
+.bf-gauge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: var(--space-4);
+}
+
+.gauge-svg {
+  width: 100%;
+  max-width: 240px;
+  margin-bottom: calc(-1 * var(--space-3));
+}
+
+.gauge-fill {
+  // The semicircular arc length is ~251; stroke-dasharray fills to the BF proportion.
+  stroke-dasharray: calc(251 * var(--gauge-pct, 0)), 251;
+  transition:
+    stroke-dasharray 800ms var(--easing-emphasized),
+    stroke 400ms ease;
+  animation: gauge-draw 1s var(--easing-emphasized) 200ms both;
+}
+
+@keyframes gauge-draw {
+  from {
+    stroke-dasharray: 0, 251;
+  }
+}
+
+.gauge-needle {
+  transform-origin: 100px 100px;
+  // Rotates from -90° (left, BF 0.5) to +90° (right, BF 5.0).
+  transform: rotate(calc(-90deg + 180deg * var(--needle-angle, 0)));
+  transition: transform 800ms var(--easing-emphasized);
+  animation: needle-sweep 1s var(--easing-emphasized) 200ms both;
+}
+
+@keyframes needle-sweep {
+  from {
+    transform: rotate(-90deg);
+  }
+}
+
+.gauge-label {
+  fill: var(--text-muted);
+  font-size: 10px;
+  text-anchor: middle;
+}
+
+// ── BF Result (inside gauge) ────────────────────────────────────────
+
 .bf-result {
   text-align: center;
-  margin-bottom: var(--space-5);
 }
 
 .bf-value {
@@ -174,9 +308,9 @@ input[type='number'] {
   font-family: var(--font-display);
   font-size: 3rem;
   font-weight: var(--font-weight-bold);
-  color: var(--accent-primary);
   line-height: 1;
-  text-shadow: 0 0 24px color-mix(in srgb, var(--accent-primary) 25%, transparent);
+  text-shadow: 0 0 30px color-mix(in srgb, var(--bf-color, var(--accent-primary)) 35%, transparent);
+  transition: color 400ms ease;
 }
 
 .bf-label {
@@ -185,35 +319,109 @@ input[type='number'] {
   font-size: var(--font-size-sm);
 }
 
-.bf-details {
+// ── Equity bars ─────────────────────────────────────────────────────
+
+.equity-bars {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   padding-top: var(--space-4);
   border-top: 1px solid var(--border-subtle);
+}
 
-  div {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
+.equity-bar {
+  display: grid;
+  grid-template-columns: 7rem 1fr 4rem;
+  gap: var(--space-3);
+  align-items: center;
+  animation: bar-row-in 0.45s var(--easing-emphasized) both;
+
+  &:nth-child(1) {
+    animation-delay: 400ms;
   }
 
-  dt {
-    color: var(--text-secondary);
-    font-size: var(--font-size-sm);
+  &:nth-child(2) {
+    animation-delay: 500ms;
   }
 
-  dd {
-    font-size: var(--font-size-md);
-    font-weight: var(--font-weight-semibold);
-    font-variant-numeric: tabular-nums;
+  &:nth-child(3) {
+    animation-delay: 600ms;
+  }
+}
+
+@keyframes bar-row-in {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+}
+
+.equity-bar__label {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.equity-bar__track {
+  height: 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.equity-bar__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transition: width 700ms var(--easing-emphasized);
+  animation: bar-fill-in 800ms var(--easing-emphasized) 500ms both;
+
+  &--before {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--accent-primary) 60%, transparent),
+      var(--accent-primary)
+    );
+    box-shadow: 0 0 8px color-mix(in srgb, var(--accent-primary) 25%, transparent);
   }
 
-  .positive {
+  &--win {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--success) 60%, transparent),
+      var(--success)
+    );
+    box-shadow: 0 0 8px color-mix(in srgb, var(--success) 25%, transparent);
+  }
+
+  &--loss {
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--danger) 60%, transparent),
+      var(--danger)
+    );
+    box-shadow: 0 0 8px color-mix(in srgb, var(--danger) 25%, transparent);
+  }
+}
+
+@keyframes bar-fill-in {
+  from {
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+}
+
+.equity-bar__value {
+  text-align: right;
+  font-family: var(--font-display);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+
+  &.positive {
     color: var(--success);
   }
 
-  .negative {
+  &.negative {
     color: var(--danger);
   }
 }
@@ -235,6 +443,27 @@ input[type='number'] {
     flex-direction: column;
     align-items: flex-start;
   }
+
+  .equity-bar {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
+
+  .equity-bar__value {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .player-row,
+  .equity-bar,
+  .equity-bar__fill,
+  .gauge-fill,
+  .gauge-needle,
+  .results-panel {
+    animation: none !important;
+  }
 }
 
 // ── Insights ─────────────────────────────────────────────────────────
@@ -243,6 +472,7 @@ input[type='number'] {
   margin-top: var(--space-5);
   padding: var(--space-4) var(--space-5);
   border-left: 3px solid var(--accent-primary);
+  animation: panel-in var(--motion-base) var(--easing-emphasized) 240ms both;
 }
 
 .insights-head {
