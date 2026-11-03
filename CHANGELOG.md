@@ -29,6 +29,7 @@
 - **hud**: Per-room hand history directory configuration
 - **hud**: Configurable overlay stats from settings panel
 - **hud**: Settings panel with menu navigation (Companion/Overlay/Fichiers)
+- **hud**: Configurable alerts — type toggles, cooldown slider, notification sound
 
 ## [2026.11.03-73afb16] — 2026-11-03
 

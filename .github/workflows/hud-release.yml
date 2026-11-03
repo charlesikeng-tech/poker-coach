@@ -1,0 +1,151 @@
+name: HUD Release
+
+on:
+  push:
+    tags:
+      - 'hud-v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version (e.g. 0.2.0)'
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hud-release
+  cancel-in-progress: false
+
+env:
+  HUD_APP_DIR: hud/app
+  DOTNET_NOLOGO: 1
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+
+jobs:
+  # ─── macOS (arm64) ───
+  build-mac:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: hud/app
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: hud/app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build sidecar (osx-arm64)
+        run: node scripts/build-sidecar.js
+
+      - name: Package (.dmg)
+        run: npx electron-builder --mac --publish never
+        env:
+          # Disable code signing in CI (no Apple cert).
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: hud-mac
+          path: |
+            hud/app/dist/*.dmg
+            hud/app/dist/*.zip
+          if-no-files-found: error
+
+  # ─── Windows (x64) ───
+  build-win:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: hud/app
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: backend/global.json
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: hud/app/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build sidecar (win-x64)
+        run: node scripts/build-sidecar.js
+
+      - name: Package (.exe)
+        run: npx electron-builder --win --publish never
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: hud-win
+          path: |
+            hud/app/dist/*.exe
+          if-no-files-found: error
+
+  # ─── GitHub Release ───
+  release:
+    needs: [build-mac, build-win]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Compute version
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "VERSION=${{ inputs.version }}" >> "$GITHUB_ENV"
+            echo "TAG=hud-v${{ inputs.version }}" >> "$GITHUB_ENV"
+          else
+            TAG="${GITHUB_REF#refs/tags/}"
+            echo "TAG=$TAG" >> "$GITHUB_ENV"
+            echo "VERSION=${TAG#hud-v}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: List artifacts
+        run: find artifacts -type f
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ env.TAG }}"
+          # Create tag if triggered manually.
+          if ! git rev-parse "$TAG" >/dev/null 2>&1; then
+            git tag "$TAG"
+            git push origin "$TAG"
+          fi
+          # Collect all distributable files.
+          FILES=$(find artifacts -type f \( -name '*.dmg' -o -name '*.zip' -o -name '*.exe' \))
+          gh release create "$TAG" \
+            --title "NutsIQ HUD v${{ env.VERSION }}" \
+            --notes "## NutsIQ HUD v${{ env.VERSION }}
+
+### Downloads
+- **macOS** (Apple Silicon): \`.dmg\`
+- **Windows** (x64): \`.exe\`
+
+### What's new
+See [commits since last release](https://github.com/${{ github.repository }}/compare/main...$TAG)." \
+            --latest=false \
+            $FILES
