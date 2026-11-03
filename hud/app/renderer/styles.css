@@ -295,8 +295,8 @@ body::after {
   padding: 10px 16px;
   border: none;
   border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--text-secondary);
+  background: rgb(255 255 255 / 0.04);
+  color: #a9b8b0;
   font: inherit;
   font-family: var(--font-display);
   font-size: var(--fs-base);
@@ -309,15 +309,15 @@ body::after {
 }
 
 .table-tab:hover {
-  color: var(--text-primary);
-  background: rgb(255 255 255 / 0.06);
+  color: #ecf2ee;
+  background: rgb(255 255 255 / 0.08);
 }
 
 .table-tab.active {
-  background: var(--accent-subtle);
-  color: var(--accent);
+  background: rgb(233 185 73 / 0.12);
+  color: #e9b949;
   font-weight: var(--fw-bold);
-  box-shadow: 0 0 16px rgb(233 185 73 / 0.12), inset 0 1px 0 rgb(233 185 73 / 0.1);
+  box-shadow: 0 0 16px rgb(233 185 73 / 0.15), inset 0 1px 0 rgb(233 185 73 / 0.12);
 }
 
 /* Players grid */
