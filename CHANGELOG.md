@@ -8,6 +8,7 @@
 - **hud**: Skip partial hand residue in incremental file reads
 - **hud**: Handle undefined stats values (NaN display)
 - **hud**: Populate tableLastSeen on init so multi-table tabs show immediately
+- **hud**: Close overlays when companion window is hidden to tray
 
 ### Fonctionnalités
 
