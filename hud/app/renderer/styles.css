@@ -1487,6 +1487,23 @@ body::after {
   color: var(--text-muted);
 }
 
+/* ── Alert sound toggle ── */
+.alert-sound-toggle {
+  padding: 6px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--glass-fill);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--motion-fast);
+}
+
+.alert-sound-toggle:hover { border-color: var(--accent); }
+.alert-sound-toggle.off { color: var(--text-muted); opacity: 0.6; }
+
 /* ── Overlay settings ── */
 .overlay-settings {
   display: flex;

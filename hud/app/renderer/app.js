@@ -4,7 +4,7 @@
 /** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null, threeBet: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, af: number|null, seatNumber: number|null }} PlayerStats */
 /** @typedef {{ table: string, players: PlayerStats[] }} TableSnapshot */
 /** @typedef {{ key: string, label: string, field: keyof PlayerStats, color?: (v: number|null) => string, isRatio?: boolean }} StatDef */
-/** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number, overlayStats: string[], hhDirectories: Record<string, string> }} HudConfig */
+/** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number, overlayStats: string[], hhDirectories: Record<string, string>, alertTypes: Record<string, boolean>, alertCooldown: number, alertSound: boolean }} HudConfig */
 
 const WS_URL = 'ws://localhost:9876/';
 const RECONNECT_DELAY = 2000;
@@ -69,7 +69,8 @@ const PROFILE_ORDER = ['essentiel', 'standard', 'complet', 'tournoi', 'custom'];
 // ────────────────────────────────────────────
 /** @type {HudConfig} */
 const DEFAULT_OVERLAY_STATS = ['vpip', 'pfr', '3bet', 'af'];
-let hudConfig = { profile: 'standard', customStats: ALL_STATS.map((s) => s.key), notes: /** @type {Record<string, string>} */ ({}), overlayFontSize: 12, overlayOpacity: 82, overlayStats: [...DEFAULT_OVERLAY_STATS], hhDirectories: /** @type {Record<string, string>} */ ({}) };
+const DEFAULT_ALERT_TYPES = { fish: true, tilt: true, 'score-up': true, 'score-down': true, steal: true };
+let hudConfig = { profile: 'standard', customStats: ALL_STATS.map((s) => s.key), notes: /** @type {Record<string, string>} */ ({}), overlayFontSize: 12, overlayOpacity: 82, overlayStats: [...DEFAULT_OVERLAY_STATS], hhDirectories: /** @type {Record<string, string>} */ ({}), alertTypes: { ...DEFAULT_ALERT_TYPES }, alertCooldown: 60, alertSound: true };
 
 async function loadConfig() {
   try {
@@ -102,6 +103,15 @@ async function loadConfig() {
     } else if (saved && typeof saved.hhDirectory === 'string' && saved.hhDirectory) {
       // Migrate old single hhDirectory → per-room map (Winamax).
       hudConfig.hhDirectories = { winamax: saved.hhDirectory };
+    }
+    if (saved && typeof saved.alertTypes === 'object' && saved.alertTypes !== null) {
+      hudConfig.alertTypes = { ...DEFAULT_ALERT_TYPES, ...saved.alertTypes };
+    }
+    if (saved && typeof saved.alertCooldown === 'number') {
+      hudConfig.alertCooldown = saved.alertCooldown;
+    }
+    if (saved && typeof saved.alertSound === 'boolean') {
+      hudConfig.alertSound = saved.alertSound;
     }
   } catch (e) {
     console.warn('[config] Load failed, using defaults:', e);
@@ -157,7 +167,7 @@ let alertIdCounter = 0;
 const alertCooldowns = new Map();
 const MAX_ALERTS = 3;
 const ALERT_DURATION = 8000;
-const ALERT_COOLDOWN = 60000;
+const ALERT_COOLDOWN_DEFAULT = 60000;
 /** @type {{ icon: string, title: string, desc: string, colorType: string, time: number }[]} */
 const alertHistory = [];
 let unreadAlertCount = 0;
@@ -190,6 +200,10 @@ const notifPanel = /** @type {HTMLElement} */ (document.getElementById('notifPan
 const notifList = /** @type {HTMLElement} */ (document.getElementById('notifList'));
 const notifClearBtn = /** @type {HTMLElement} */ (document.getElementById('notifClearBtn'));
 const hhRoomsContainer = /** @type {HTMLElement} */ (document.getElementById('hhRoomsContainer'));
+const alertTypeTogglesEl = /** @type {HTMLElement} */ (document.getElementById('alertTypeToggles'));
+const alertCooldownEl = /** @type {HTMLInputElement} */ (document.getElementById('alertCooldown'));
+const alertCooldownVal = /** @type {HTMLElement} */ (document.getElementById('alertCooldownVal'));
+const alertSoundToggle = /** @type {HTMLElement} */ (document.getElementById('alertSoundToggle'));
 const overlayStatTogglesEl = /** @type {HTMLElement} */ (document.getElementById('overlayStatToggles'));
 const coachingModal = /** @type {HTMLElement} */ (document.getElementById('coachingModal'));
 const coachingTitle = /** @type {HTMLElement} */ (document.getElementById('coachingTitle'));
@@ -605,6 +619,7 @@ function openSettings() {
   renderStatToggles();
   renderOverlayStatToggles();
   initOverlaySettings();
+  renderAlertSettings();
   renderHhRooms();
   settingsPanel.classList.add('open');
 }
@@ -711,6 +726,57 @@ function renderOverlayStatToggles() {
     overlayStatTogglesEl.appendChild(btn);
   }
 }
+
+// ────────────────────────────────────────────
+// Alert settings
+// ────────────────────────────────────────────
+/** @type {{ key: string, icon: string, label: string }[]} */
+const ALERT_TYPE_DEFS = [
+  { key: 'fish',       icon: '🐟', label: 'Fish / Whale détecté' },
+  { key: 'tilt',       icon: '🔥', label: 'Joueur en tilt' },
+  { key: 'score-up',   icon: '📈', label: 'Table s\'adoucit' },
+  { key: 'score-down', icon: '📉', label: 'Table se durcit' },
+  { key: 'steal',      icon: '🎯', label: 'Steal profitable' },
+];
+
+function renderAlertSettings() {
+  // Alert type toggles.
+  alertTypeTogglesEl.innerHTML = '';
+  for (const def of ALERT_TYPE_DEFS) {
+    const isOn = hudConfig.alertTypes[def.key] !== false;
+    const btn = document.createElement('button');
+    btn.className = `stat-toggle${isOn ? ' on' : ''}`;
+    btn.innerHTML = `<span class="check">✓</span> ${def.icon} ${esc(def.label)}`;
+    btn.onclick = () => {
+      hudConfig.alertTypes[def.key] = !isOn;
+      saveConfig();
+      renderAlertSettings();
+    };
+    alertTypeTogglesEl.appendChild(btn);
+  }
+
+  // Cooldown slider.
+  alertCooldownEl.value = String(hudConfig.alertCooldown);
+  alertCooldownVal.textContent = `${hudConfig.alertCooldown}s`;
+
+  // Sound toggle.
+  alertSoundToggle.textContent = hudConfig.alertSound ? '🔔 Activé' : '🔕 Désactivé';
+  alertSoundToggle.classList.toggle('off', !hudConfig.alertSound);
+}
+
+alertCooldownEl.addEventListener('input', () => {
+  hudConfig.alertCooldown = Number(alertCooldownEl.value);
+  alertCooldownVal.textContent = `${hudConfig.alertCooldown}s`;
+  saveConfig();
+});
+
+alertSoundToggle.addEventListener('click', () => {
+  hudConfig.alertSound = !hudConfig.alertSound;
+  saveConfig();
+  renderAlertSettings();
+  // Play a sample beep if just enabled.
+  if (hudConfig.alertSound) playAlertSound();
+});
 
 // ────────────────────────────────────────────
 // Overlay toggle
@@ -1166,9 +1232,13 @@ function checkAlerts(tableName, players) {
  * @param {string} colorType
  */
 function pushAlert(key, icon, title, desc, colorType) {
+  // Check if this alert type is enabled.
+  if (hudConfig.alertTypes[colorType] === false) return;
+
   const now = Date.now();
+  const cooldownMs = hudConfig.alertCooldown * 1000;
   const last = alertCooldowns.get(key);
-  if (last && now - last < ALERT_COOLDOWN) return;
+  if (last && now - last < cooldownMs) return;
   alertCooldowns.set(key, now);
 
   // Store in history for the notification panel.
@@ -1176,6 +1246,9 @@ function pushAlert(key, icon, title, desc, colorType) {
   if (alertHistory.length > 50) alertHistory.pop(); // cap history
   unreadAlertCount++;
   updateNotifBadge();
+
+  // Play notification sound.
+  if (hudConfig.alertSound) playAlertSound();
 
   while (activeAlerts.length >= MAX_ALERTS) {
     const old = activeAlerts.shift();
@@ -1233,6 +1306,28 @@ function renderAlerts() {
     /** @type {HTMLElement} */ (el.querySelector('.alert-close')).addEventListener('click', () => dismissAlert(a.id));
     alertsContainer.appendChild(el);
   }
+}
+
+// ────────────────────────────────────────────
+// Alert sound
+// ────────────────────────────────────────────
+/** @type {AudioContext|null} */
+let audioCtx = null;
+
+function playAlertSound() {
+  try {
+    if (!audioCtx) audioCtx = new AudioContext();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(880, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(440, audioCtx.currentTime + 0.15);
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.2);
+  } catch { /* audio not available */ }
 }
 
 // ────────────────────────────────────────────
