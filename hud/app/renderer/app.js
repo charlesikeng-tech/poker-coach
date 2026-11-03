@@ -4,7 +4,7 @@
 /** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null, threeBet: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, af: number|null, seatNumber: number|null }} PlayerStats */
 /** @typedef {{ table: string, players: PlayerStats[] }} TableSnapshot */
 /** @typedef {{ key: string, label: string, field: keyof PlayerStats, color?: (v: number|null) => string, isRatio?: boolean }} StatDef */
-/** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number, hhDirectories: Record<string, string> }} HudConfig */
+/** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number, overlayStats: string[], hhDirectories: Record<string, string> }} HudConfig */
 
 const WS_URL = 'ws://localhost:9876/';
 const RECONNECT_DELAY = 2000;
@@ -68,7 +68,8 @@ const PROFILE_ORDER = ['essentiel', 'standard', 'complet', 'tournoi', 'custom'];
 // Config — active profile + custom stat selection
 // ────────────────────────────────────────────
 /** @type {HudConfig} */
-let hudConfig = { profile: 'standard', customStats: ALL_STATS.map((s) => s.key), notes: /** @type {Record<string, string>} */ ({}), overlayFontSize: 12, overlayOpacity: 82, hhDirectories: /** @type {Record<string, string>} */ ({}) };
+const DEFAULT_OVERLAY_STATS = ['vpip', 'pfr', '3bet', 'af'];
+let hudConfig = { profile: 'standard', customStats: ALL_STATS.map((s) => s.key), notes: /** @type {Record<string, string>} */ ({}), overlayFontSize: 12, overlayOpacity: 82, overlayStats: [...DEFAULT_OVERLAY_STATS], hhDirectories: /** @type {Record<string, string>} */ ({}) };
 
 async function loadConfig() {
   try {
@@ -90,6 +91,11 @@ async function loadConfig() {
     }
     if (saved && typeof saved.overlayOpacity === 'number') {
       hudConfig.overlayOpacity = saved.overlayOpacity;
+    }
+    if (saved && Array.isArray(saved.overlayStats) && saved.overlayStats.length > 0) {
+      hudConfig.overlayStats = saved.overlayStats.filter((/** @type {string} */ k) =>
+        ALL_STATS.some((s) => s.key === k)
+      );
     }
     if (saved && typeof saved.hhDirectories === 'object' && saved.hhDirectories !== null) {
       hudConfig.hhDirectories = saved.hhDirectories;
@@ -184,6 +190,7 @@ const notifPanel = /** @type {HTMLElement} */ (document.getElementById('notifPan
 const notifList = /** @type {HTMLElement} */ (document.getElementById('notifList'));
 const notifClearBtn = /** @type {HTMLElement} */ (document.getElementById('notifClearBtn'));
 const hhRoomsContainer = /** @type {HTMLElement} */ (document.getElementById('hhRoomsContainer'));
+const overlayStatTogglesEl = /** @type {HTMLElement} */ (document.getElementById('overlayStatToggles'));
 const coachingModal = /** @type {HTMLElement} */ (document.getElementById('coachingModal'));
 const coachingTitle = /** @type {HTMLElement} */ (document.getElementById('coachingTitle'));
 const coachingBody = /** @type {HTMLElement} */ (document.getElementById('coachingBody'));
@@ -594,6 +601,7 @@ function afColor(v) {
 function openSettings() {
   renderProfileList();
   renderStatToggles();
+  renderOverlayStatToggles();
   initOverlaySettings();
   renderHhRooms();
   settingsPanel.classList.add('open');
@@ -660,6 +668,28 @@ function renderStatToggles() {
       renderPlayers();
     };
     statTogglesEl.appendChild(btn);
+  }
+}
+
+function renderOverlayStatToggles() {
+  overlayStatTogglesEl.innerHTML = '';
+  for (const stat of ALL_STATS) {
+    const isOn = hudConfig.overlayStats.includes(stat.key);
+    const btn = document.createElement('button');
+    btn.className = `stat-toggle${isOn ? ' on' : ''}`;
+    btn.innerHTML = `<span class="check">✓</span> ${esc(stat.label)}`;
+    btn.onclick = () => {
+      if (isOn) {
+        if (hudConfig.overlayStats.length <= 2) return; // min 2 stats
+        hudConfig.overlayStats = hudConfig.overlayStats.filter((k) => k !== stat.key);
+      } else {
+        if (hudConfig.overlayStats.length >= 6) return; // max 6 for compactness
+        hudConfig.overlayStats.push(stat.key);
+      }
+      saveConfig();
+      renderOverlayStatToggles();
+    };
+    overlayStatTogglesEl.appendChild(btn);
   }
 }
 

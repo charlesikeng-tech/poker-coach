@@ -12,6 +12,7 @@
 - **hud**: Make multi-table tabs larger and more visible
 - **hud**: Use explicit bright colors for table tabs text
 - **hud**: Fix invisible tab text — remove broken font:inherit and --fs-base
+- **hud**: Keep only Winamax in hand history room list
 
 ### Fonctionnalités
 

@@ -7,6 +7,26 @@ const WS_URL = 'ws://localhost:9876/';
 const RECONNECT_DELAY = 2000;
 const MIN_HANDS_FOR_TYPE = 15;
 
+// ── Overlay stat catalog ──
+/** @type {{ key: string, short: string, field: string, isRatio?: boolean, color?: (v: number|null) => string }[]} */
+const OVERLAY_STATS = [
+  { key: 'vpip', short: 'V',    field: 'vpip',           color: vpipColor },
+  { key: 'pfr',  short: 'P',    field: 'pfr',            color: pfrColor },
+  { key: '3bet', short: '3B',   field: 'threeBet',       color: threeBetColor },
+  { key: 'af',   short: 'AF',   field: 'af',   isRatio: true, color: afColor },
+  { key: 'f3b',  short: 'F3B',  field: 'foldToThreeBet', color: foldToThreeBetColor },
+  { key: 'rfi',  short: 'RFI',  field: 'rfi' },
+  { key: 'stl',  short: 'STL',  field: 'steal',          color: stealColor },
+  { key: 'cb',   short: 'CB',   field: 'cbetFlop',       color: cbetColor },
+  { key: 'fcb',  short: 'FCB',  field: 'foldToCbetFlop' },
+  { key: 'wtsd', short: 'WTSD', field: 'wtsd',           color: wtsdColor },
+  { key: 'wsd',  short: 'W$',   field: 'wsd' },
+];
+
+const DEFAULT_OVERLAY_STAT_KEYS = ['vpip', 'pfr', '3bet', 'af'];
+/** @type {string[]} */
+let activeOverlayStats = [...DEFAULT_OVERLAY_STAT_KEYS];
+
 // ── Multi-table filter ──
 // When this overlay is assigned to a specific Winamax window, only show the matching table.
 const urlParams = new URLSearchParams(window.location.search);
@@ -75,6 +95,12 @@ async function loadConfig() {
     if (cfg?.overlayPositions) customPositions = cfg.overlayPositions;
     if (cfg?.overlayLocked) isLocked = cfg.overlayLocked;
     if (cfg?.notes && typeof cfg.notes === 'object') playerNotes = cfg.notes;
+    if (Array.isArray(cfg?.overlayStats) && cfg.overlayStats.length > 0) {
+      activeOverlayStats = cfg.overlayStats.filter((/** @type {string} */ k) =>
+        OVERLAY_STATS.some((s) => s.key === k)
+      );
+      if (activeOverlayStats.length === 0) activeOverlayStats = [...DEFAULT_OVERLAY_STAT_KEYS];
+    }
     applyOverlayConfig(cfg);
   } catch { /* defaults */ }
   updateLockUI();
@@ -252,13 +278,6 @@ function createStatBox(p, isHero, offset) {
   box.style.top = `${pos.y}%`;
   box.style.transform = 'translate(-50%, -50%)';
 
-  // Core stats line: VPIP/PFR/3Bet
-  const vpip = p.vpip != null ? Math.round(p.vpip) : '-';
-  const pfr = p.pfr != null ? Math.round(p.pfr) : '-';
-  const tbet = p.threeBet != null ? Math.round(p.threeBet) : '-';
-  const af = p.af != null ? p.af.toFixed(1) : '-';
-  const coreColor = getCoreColor(p.vpip);
-
   const typeHtml = type !== 'unknown'
     ? `<span class="sb-type" data-type="${type}">${typeEmoji(type)}</span>`
     : '';
@@ -269,6 +288,17 @@ function createStatBox(p, isHero, offset) {
   const trendHtml = vpipDelta >= 5 ? '<span class="sb-trend sb-trend-up">↑</span>'
     : vpipDelta <= -5 ? '<span class="sb-trend sb-trend-down">↓</span>' : '';
 
+  // Build configurable stats line.
+  let statsHtml = '';
+  for (const key of activeOverlayStats) {
+    const def = OVERLAY_STATS.find(s => s.key === key);
+    if (!def) continue;
+    const raw = /** @type {number|null} */ (p[/** @type {keyof PlayerStats} */ (def.field)]);
+    const display = raw == null ? '-' : def.isRatio ? raw.toFixed(1) : String(Math.round(raw));
+    const color = def.color ? def.color(raw) : '';
+    statsHtml += `<span class="sb-stat${color ? ' ' + color : ''}">${def.short}:${display}</span>`;
+  }
+
   box.innerHTML = `
     <div class="sb-header">
       <span class="sb-name">${esc(p.playerName)}</span>
@@ -276,8 +306,7 @@ function createStatBox(p, isHero, offset) {
       <span class="sb-hands">${p.hands}h</span>
     </div>
     <div class="sb-stats">
-      <span class="sb-core ${coreColor}">${vpip}/${pfr}/${tbet}</span>
-      <span class="sb-af">AF:${af}</span>
+      ${statsHtml}
       ${trendHtml}
     </div>
   `;
@@ -702,6 +731,12 @@ if (window.nutsiq.onConfigChanged) {
   // @ts-ignore
   window.nutsiq.onConfigChanged((/** @type {any} */ config) => {
     if (config?.notes && typeof config.notes === 'object') playerNotes = config.notes;
+    if (Array.isArray(config?.overlayStats) && config.overlayStats.length > 0) {
+      activeOverlayStats = config.overlayStats.filter((/** @type {string} */ k) =>
+        OVERLAY_STATS.some((s) => s.key === k)
+      );
+      if (activeOverlayStats.length === 0) activeOverlayStats = [...DEFAULT_OVERLAY_STAT_KEYS];
+    }
     applyOverlayConfig(config);
     render(); // Re-render to apply visual changes.
   });
