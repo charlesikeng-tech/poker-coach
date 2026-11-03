@@ -817,25 +817,30 @@ function statsForPrompt(p) {
  * @param {boolean} [force] skip the "already generated" check
  */
 async function generateAiNote(p, force) {
-  if (!hudConfig.anthropicApiKey) return;
-  if (aiNoteInFlight.has(p.playerName)) return;
-  if (!force && aiNoteGenerated.has(p.playerName)) return;
+  if (!hudConfig.anthropicApiKey) { console.warn('[ai-note] generateAiNote: no API key'); return; }
+  if (aiNoteInFlight.has(p.playerName)) { console.log('[ai-note] generateAiNote: already in flight', p.playerName); return; }
+  if (!force && aiNoteGenerated.has(p.playerName)) { console.log('[ai-note] generateAiNote: already generated', p.playerName); return; }
 
+  console.log(`[ai-note] 🚀 calling API for ${p.playerName}…`);
   aiNoteInFlight.add(p.playerName);
-  // Update the card to show a spinner.
   renderPlayers();
 
   try {
     const stats = statsForPrompt(p);
+    console.log('[ai-note] prompt:', stats);
     // @ts-ignore
     const note = await window.nutsiq.generateAiNote(stats, hudConfig.anthropicApiKey);
+    console.log('[ai-note] response:', note);
     if (note && typeof note === 'string') {
       hudConfig.notes[p.playerName] = note;
       aiNoteGenerated.add(p.playerName);
       await saveConfig();
+      console.log(`[ai-note] ✅ note saved for ${p.playerName}`);
+    } else {
+      console.warn(`[ai-note] ⚠️ empty response for ${p.playerName}`);
     }
   } catch (e) {
-    console.error('[ai-note] Generation failed:', e);
+    console.error('[ai-note] ❌ Generation failed:', e);
   } finally {
     aiNoteInFlight.delete(p.playerName);
     renderPlayers();
@@ -847,11 +852,14 @@ async function generateAiNote(p, force) {
  * @param {PlayerStats} p
  */
 function maybeAutoNote(p) {
-  if (!hudConfig.aiAutoNote || !hudConfig.anthropicApiKey) return;
-  if (heroName && p.playerName === heroName) return;
-  if (p.hands < AI_NOTE_MIN_HANDS) return;
-  if (hudConfig.notes[p.playerName]) return; // already has a note
-  if (aiNoteGenerated.has(p.playerName) || aiNoteInFlight.has(p.playerName)) return;
+  if (!hudConfig.aiAutoNote) { console.log(`[ai-note] skip ${p.playerName}: aiAutoNote disabled`); return; }
+  if (!hudConfig.anthropicApiKey) { console.log(`[ai-note] skip ${p.playerName}: no API key`); return; }
+  if (heroName && p.playerName === heroName) return; // silent skip for hero
+  if (p.hands < AI_NOTE_MIN_HANDS) { console.log(`[ai-note] skip ${p.playerName}: ${p.hands}/${AI_NOTE_MIN_HANDS} hands`); return; }
+  if (hudConfig.notes[p.playerName]) { console.log(`[ai-note] skip ${p.playerName}: note exists`); return; }
+  if (aiNoteGenerated.has(p.playerName)) { console.log(`[ai-note] skip ${p.playerName}: already generated this session`); return; }
+  if (aiNoteInFlight.has(p.playerName)) { console.log(`[ai-note] skip ${p.playerName}: in flight`); return; }
+  console.log(`[ai-note] ✨ triggering for ${p.playerName} (${p.hands} hands)`);
   generateAiNote(p);
 }
 

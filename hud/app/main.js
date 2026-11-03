@@ -538,7 +538,8 @@ ipcMain.handle('install-update', () => {
 
 // --- AI note generation via Claude API ---
 ipcMain.handle('generate-ai-note', async (_event, statsText, apiKey) => {
-  if (!apiKey || !statsText) return null;
+  console.log('[ai-note] IPC received, key length:', apiKey?.length || 0, 'stats length:', statsText?.length || 0);
+  if (!apiKey || !statsText) { console.warn('[ai-note] IPC: missing apiKey or statsText'); return null; }
 
   const systemPrompt = `You are NutsIQ, a poker HUD assistant. You generate concise player notes from HUD statistics.
 
@@ -553,12 +554,14 @@ Rules:
 
   const body = {
     model: 'claude-haiku-5-5',
-    max_tokens: 200,
+    max_tokens: 2048,
+    thinking: { type: 'disabled' },
     system: [{ type: 'text', text: systemPrompt, cache_control: { type: 'ephemeral' } }],
     messages: [{ role: 'user', content: statsText }],
   };
 
   try {
+    console.log('[ai-note] calling Claude API (haiku)…');
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -570,15 +573,18 @@ Rules:
     });
 
     if (!response.ok) {
-      console.error('[ai-note] API error:', response.status);
+      const errBody = await response.text().catch(() => '(unreadable)');
+      console.error(`[ai-note] API error ${response.status}:`, errBody);
       return null;
     }
 
     const data = await response.json();
+    console.log('[ai-note] API response:', JSON.stringify(data).slice(0, 300));
     const text = data.content?.find((c) => c.type === 'text')?.text;
+    console.log('[ai-note] extracted text:', text?.slice(0, 200));
     return text?.trim() || null;
   } catch (e) {
-    console.error('[ai-note] Request failed:', e.message);
+    console.error('[ai-note] Request failed:', e.message, e.stack);
     return null;
   }
 });

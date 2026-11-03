@@ -5,6 +5,7 @@
 ### Correctifs
 
 - **hud**: Make settings nav tabs responsive for 5 tabs
+- **hud**: Silent in-place updates instead of full DOM rebuild
 
 ### Fonctionnalités
 
