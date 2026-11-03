@@ -316,6 +316,12 @@ body::after {
 
 /* Notification history panel */
 .notif-panel {
+  position: absolute;
+  top: 80px;
+  right: var(--space-4);
+  width: 280px;
+  max-height: 340px;
+  z-index: 20;
   background: var(--glass-fill);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -325,6 +331,8 @@ body::after {
   overflow: hidden;
   animation: rise var(--motion-fast) var(--ease-emph) both;
 }
+
+.notif-panel.hidden { display: none; }
 
 .notif-panel-header {
   display: flex;

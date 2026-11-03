@@ -25,6 +25,7 @@
 - **hud**: Add hand history directory selector in settings
 - **hud**: Per-room hand history directory configuration
 - **hud**: Configurable overlay stats from settings panel
+- **hud**: Settings panel with menu navigation (Companion/Overlay/Fichiers)
 
 ## [2026.11.03-73afb16] — 2026-11-03
 
