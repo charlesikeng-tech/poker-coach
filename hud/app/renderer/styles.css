@@ -917,13 +917,13 @@ body::after {
   -webkit-backdrop-filter: blur(20px) saturate(140%);
   border-top: 1px solid var(--border-subtle);
   padding: var(--space-4);
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
   transform: translateY(-100%);
   opacity: 0;
   pointer-events: none;
+  overflow: hidden;
   transition:
     transform var(--motion-base) var(--ease-emph),
     opacity var(--motion-fast) var(--ease-std);
@@ -965,6 +965,57 @@ body::after {
 }
 
 .settings-close:hover { color: var(--text-primary); background: var(--glass-highlight); }
+
+/* Settings nav tabs */
+.settings-nav {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  background: rgb(0 0 0 / 0.2);
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.settings-nav-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: calc(var(--radius-md) - 2px);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--motion-fast) var(--ease-std);
+  white-space: nowrap;
+}
+
+.settings-nav-btn:hover { color: var(--text-secondary); background: rgb(255 255 255 / 0.04); }
+
+.settings-nav-btn.active {
+  background: var(--glass-fill);
+  color: var(--accent);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.25);
+}
+
+.settings-nav-btn svg { opacity: 0.6; flex-shrink: 0; }
+.settings-nav-btn.active svg { opacity: 1; stroke: var(--accent); }
+
+/* Settings pages */
+.settings-page {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-5);
+  flex: 1;
+  overflow-y: auto;
+}
+
+.settings-page.active { display: flex; }
 
 .settings-section-title {
   font-family: var(--font-display);

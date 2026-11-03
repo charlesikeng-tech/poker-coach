@@ -48,41 +48,64 @@
         <button class="settings-close" id="settingsClose">✕</button>
       </div>
 
-      <div class="settings-section">
-        <div class="settings-section-title">Répertoires Hand History</div>
-        <div id="hhRoomsContainer"></div>
-        <div class="hh-dir-hint">Dossier contenant les fichiers d'historique. Laissez vide pour la détection automatique.</div>
+      <!-- Menu navigation -->
+      <nav class="settings-nav" id="settingsNav">
+        <button class="settings-nav-btn active" data-page="companion">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
+          Companion
+        </button>
+        <button class="settings-nav-btn" data-page="overlay">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Overlay
+        </button>
+        <button class="settings-nav-btn" data-page="files">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          Fichiers
+        </button>
+      </nav>
+
+      <!-- Page: Companion -->
+      <div class="settings-page active" data-page="companion">
+        <div class="settings-section">
+          <div class="settings-section-title">Profil HUD</div>
+          <div class="profile-list" id="profileList"></div>
+        </div>
+        <div class="settings-section" id="customSection" style="display:none;">
+          <div class="settings-section-title">Stats affichées</div>
+          <div class="stat-toggles" id="statToggles"></div>
+        </div>
       </div>
 
-      <div class="settings-section">
-        <div class="settings-section-title">Profil HUD</div>
-        <div class="profile-list" id="profileList"></div>
-      </div>
-
-      <div class="settings-section" id="customSection" style="display:none;">
-        <div class="settings-section-title">Stats affichées</div>
-        <div class="stat-toggles" id="statToggles"></div>
-      </div>
-
-      <div class="settings-section">
-        <div class="settings-section-title">Overlay</div>
-        <div class="overlay-settings">
-          <div class="os-row">
-            <label class="os-label">Taille texte</label>
-            <input type="range" id="osFontSize" class="os-slider" min="8" max="18" step="1" value="12" />
-            <span class="os-value" id="osFontSizeVal">12px</span>
-          </div>
-          <div class="os-row">
-            <label class="os-label">Opacité fond</label>
-            <input type="range" id="osOpacity" class="os-slider" min="30" max="100" step="5" value="82" />
-            <span class="os-value" id="osOpacityVal">82%</span>
+      <!-- Page: Overlay -->
+      <div class="settings-page" data-page="overlay">
+        <div class="settings-section">
+          <div class="settings-section-title">Stats sur l'overlay</div>
+          <div class="stat-toggles" id="overlayStatToggles"></div>
+        </div>
+        <div class="settings-section">
+          <div class="settings-section-title">Apparence</div>
+          <div class="overlay-settings">
+            <div class="os-row">
+              <label class="os-label">Taille texte</label>
+              <input type="range" id="osFontSize" class="os-slider" min="8" max="18" step="1" value="12" />
+              <span class="os-value" id="osFontSizeVal">12px</span>
+            </div>
+            <div class="os-row">
+              <label class="os-label">Opacité fond</label>
+              <input type="range" id="osOpacity" class="os-slider" min="30" max="100" step="5" value="82" />
+              <span class="os-value" id="osOpacityVal">82%</span>
+            </div>
           </div>
         </div>
       </div>
 
-      <div class="settings-section">
-        <div class="settings-section-title">Stats affichées sur l'overlay</div>
-        <div class="stat-toggles" id="overlayStatToggles"></div>
+      <!-- Page: Fichiers -->
+      <div class="settings-page" data-page="files">
+        <div class="settings-section">
+          <div class="settings-section-title">Répertoire Hand History</div>
+          <div id="hhRoomsContainer"></div>
+          <div class="hh-dir-hint">Dossier contenant les fichiers d'historique. Laissez vide pour la détection automatique.</div>
+        </div>
       </div>
     </div>
 

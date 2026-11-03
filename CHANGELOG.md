@@ -24,6 +24,7 @@
 - **hud**: Add notification bell with alert history panel
 - **hud**: Add hand history directory selector in settings
 - **hud**: Per-room hand history directory configuration
+- **hud**: Configurable overlay stats from settings panel
 
 ## [2026.11.03-73afb16] — 2026-11-03
 

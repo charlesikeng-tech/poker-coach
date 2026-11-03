@@ -596,8 +596,10 @@ function afColor(v) {
 }
 
 // ────────────────────────────────────────────
-// Settings panel
+// Settings panel — menu/page navigation
 // ────────────────────────────────────────────
+const settingsNav = /** @type {HTMLElement} */ (document.getElementById('settingsNav'));
+
 function openSettings() {
   renderProfileList();
   renderStatToggles();
@@ -610,6 +612,23 @@ function openSettings() {
 function closeSettings() {
   settingsPanel.classList.remove('open');
 }
+
+/** @param {string} pageId */
+function switchSettingsPage(pageId) {
+  for (const btn of settingsNav.querySelectorAll('.settings-nav-btn')) {
+    btn.classList.toggle('active', btn.getAttribute('data-page') === pageId);
+  }
+  for (const page of settingsPanel.querySelectorAll('.settings-page')) {
+    page.classList.toggle('active', page.getAttribute('data-page') === pageId);
+  }
+}
+
+settingsNav.addEventListener('click', (e) => {
+  const btn = /** @type {HTMLElement} */ (e.target).closest('.settings-nav-btn');
+  if (!btn) return;
+  const page = btn.getAttribute('data-page');
+  if (page) switchSettingsPage(page);
+});
 
 settingsBtn.addEventListener('click', () => {
   if (settingsPanel.classList.contains('open')) {
