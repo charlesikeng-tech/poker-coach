@@ -81,17 +81,37 @@ Console.WriteLine($"Saved stats for {finalSnapshots.Count} players. Goodbye.");
 
 static string DefaultHandHistoryDirectory()
 {
-    // Winamax default directories per platform.
-    if (OperatingSystem.IsWindows())
-    {
-        var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-        return Path.Combine(appData, "Winamax Poker", "history");
-    }
+    // Winamax stores hand histories under:
+    //   macOS: ~/Library/Application Support/winamax/documents/accounts/{pseudo}/history/
+    //   Windows: %LOCALAPPDATA%\winamax\documents\accounts\{pseudo}\history\
+    // We search for the first account directory that contains a history folder.
 
+    string winamaxBase;
     if (OperatingSystem.IsMacOS())
     {
         var home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        return Path.Combine(home, "Library", "Application Support", "Winamax Poker", "history");
+        winamaxBase = Path.Combine(home, "Library", "Application Support", "winamax", "documents", "accounts");
+    }
+    else if (OperatingSystem.IsWindows())
+    {
+        var appData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        winamaxBase = Path.Combine(appData, "winamax", "documents", "accounts");
+    }
+    else
+    {
+        return Path.Combine(Directory.GetCurrentDirectory(), "hand-histories");
+    }
+
+    if (Directory.Exists(winamaxBase))
+    {
+        foreach (var accountDir in Directory.EnumerateDirectories(winamaxBase))
+        {
+            var historyDir = Path.Combine(accountDir, "history");
+            if (Directory.Exists(historyDir))
+            {
+                return historyDir;
+            }
+        }
     }
 
     // Fallback: current directory.
