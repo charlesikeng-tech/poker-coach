@@ -240,8 +240,9 @@ function handleMessage(msg) {
       tableLastSeen.clear();
       for (const t of msg.tables || []) {
         tables.set(t.table, t.players);
+        tableLastSeen.set(t.table, Date.now());
       }
-      activeTable = null;
+      activeTable = tables.size > 0 ? tables.keys().next().value : null;
       userPinnedTable = false;
       updateInfo();
       renderTabs();
