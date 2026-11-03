@@ -19,6 +19,8 @@ contextBridge.exposeInMainWorld('nutsiq', {
   onConfigChanged: (/** @type {(config: any) => void} */ cb) => {
     ipcRenderer.on('config-changed', (_event, config) => cb(config));
   },
+  generateAiNote: (/** @type {string} */ statsText, /** @type {string} */ apiKey) =>
+    ipcRenderer.invoke('generate-ai-note', statsText, apiKey),
   onUpdateStatus: (/** @type {(status: string, version?: string) => void} */ cb) => {
     ipcRenderer.on('update-status', (_event, status, version) => cb(status, version));
   },

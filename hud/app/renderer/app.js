@@ -4,7 +4,7 @@
 /** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null, threeBet: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, af: number|null, seatNumber: number|null }} PlayerStats */
 /** @typedef {{ table: string, players: PlayerStats[] }} TableSnapshot */
 /** @typedef {{ key: string, label: string, field: keyof PlayerStats, color?: (v: number|null) => string, isRatio?: boolean }} StatDef */
-/** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number, overlayStats: string[], hhDirectories: Record<string, string>, alertTypes: Record<string, boolean>, alertCooldown: number, alertSound: boolean }} HudConfig */
+/** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number, overlayStats: string[], hhDirectories: Record<string, string>, alertTypes: Record<string, boolean>, alertCooldown: number, alertSound: boolean, anthropicApiKey: string, aiAutoNote: boolean }} HudConfig */
 
 const WS_URL = 'ws://localhost:9876/';
 const RECONNECT_DELAY = 2000;
@@ -70,7 +70,7 @@ const PROFILE_ORDER = ['essentiel', 'standard', 'complet', 'tournoi', 'custom'];
 /** @type {HudConfig} */
 const DEFAULT_OVERLAY_STATS = ['vpip', 'pfr', '3bet', 'af'];
 const DEFAULT_ALERT_TYPES = { fish: true, tilt: true, 'score-up': true, 'score-down': true, steal: true };
-let hudConfig = { profile: 'standard', customStats: ALL_STATS.map((s) => s.key), notes: /** @type {Record<string, string>} */ ({}), overlayFontSize: 12, overlayOpacity: 82, overlayStats: [...DEFAULT_OVERLAY_STATS], hhDirectories: /** @type {Record<string, string>} */ ({}), alertTypes: { ...DEFAULT_ALERT_TYPES }, alertCooldown: 60, alertSound: true };
+let hudConfig = { profile: 'standard', customStats: ALL_STATS.map((s) => s.key), notes: /** @type {Record<string, string>} */ ({}), overlayFontSize: 12, overlayOpacity: 82, overlayStats: [...DEFAULT_OVERLAY_STATS], hhDirectories: /** @type {Record<string, string>} */ ({}), alertTypes: { ...DEFAULT_ALERT_TYPES }, alertCooldown: 60, alertSound: true, anthropicApiKey: '', aiAutoNote: true };
 
 async function loadConfig() {
   try {
@@ -112,6 +112,12 @@ async function loadConfig() {
     }
     if (saved && typeof saved.alertSound === 'boolean') {
       hudConfig.alertSound = saved.alertSound;
+    }
+    if (saved && typeof saved.anthropicApiKey === 'string') {
+      hudConfig.anthropicApiKey = saved.anthropicApiKey;
+    }
+    if (saved && typeof saved.aiAutoNote === 'boolean') {
+      hudConfig.aiAutoNote = saved.aiAutoNote;
     }
   } catch (e) {
     console.warn('[config] Load failed, using defaults:', e);
@@ -476,13 +482,23 @@ function createPlayerCard(p) {
 
   // Note section.
   const note = hudConfig.notes[p.playerName] || '';
-  const noteHtml = note
+  const isGenerating = aiNoteInFlight.has(p.playerName);
+  const canGenAi = !isHero && hudConfig.anthropicApiKey && p.hands >= AI_NOTE_MIN_HANDS;
+  const aiBtn = canGenAi && !isGenerating
+    ? `<button class="ai-note-btn" title="Générer note IA">✨</button>` : '';
+  const spinnerHtml = isGenerating
+    ? `<div class="ai-note-spinner"><span class="spinner-dot"></span> Génération IA…</div>` : '';
+  const noteHtml = isGenerating ? spinnerHtml : note
     ? `<div class="player-note">
          <span class="note-icon">📝</span>
          <span class="note-text">${esc(note)}</span>
+         ${aiBtn}
          <button class="note-edit-btn" title="Modifier">✎</button>
        </div>`
-    : `<button class="note-add-btn"><span>📝</span> Ajouter une note</button>`;
+    : `<div class="player-note-empty">
+         ${aiBtn}
+         <button class="note-add-btn"><span>📝</span> Ajouter une note</button>
+       </div>`;
 
   card.innerHTML = `
     <div class="player-header">
@@ -506,6 +522,13 @@ function createPlayerCard(p) {
   // Note add/edit.
   const noteBtn = card.querySelector('.note-add-btn') || card.querySelector('.note-edit-btn');
   if (noteBtn) noteBtn.addEventListener('click', (e) => { e.stopPropagation(); openNoteEditor(p.playerName, card); });
+
+  // AI note generation.
+  const aiNoteBtn = card.querySelector('.ai-note-btn');
+  if (aiNoteBtn) aiNoteBtn.addEventListener('click', (e) => { e.stopPropagation(); generateAiNote(p, true); });
+
+  // Auto-note trigger.
+  if (!isHero) maybeAutoNote(p);
 
   // Spotlight: update CSS custom properties on pointer move.
   card.addEventListener('mousemove', (e) => {
@@ -620,6 +643,82 @@ function afColor(v) {
 }
 
 // ────────────────────────────────────────────
+// AI auto-note
+// ────────────────────────────────────────────
+const AI_NOTE_MIN_HANDS = 30;
+/** @type {Set<string>} players currently being generated */
+const aiNoteInFlight = new Set();
+/** @type {Set<string>} players already auto-noted this session (avoid repeat) */
+const aiNoteGenerated = new Set();
+
+/**
+ * Build a stats summary string for the AI prompt.
+ * @param {PlayerStats} p
+ */
+function statsForPrompt(p) {
+  const parts = [];
+  parts.push(`Player: ${p.playerName}, ${p.hands} hands`);
+  if (p.vpip != null) parts.push(`VPIP: ${Math.round(p.vpip)}%`);
+  if (p.pfr != null) parts.push(`PFR: ${Math.round(p.pfr)}%`);
+  if (p.threeBet != null) parts.push(`3-Bet: ${Math.round(p.threeBet)}%`);
+  if (p.foldToThreeBet != null) parts.push(`Fold to 3-Bet: ${Math.round(p.foldToThreeBet)}%`);
+  if (p.rfi != null) parts.push(`RFI: ${Math.round(p.rfi)}%`);
+  if (p.steal != null) parts.push(`Steal: ${Math.round(p.steal)}%`);
+  if (p.cbetFlop != null) parts.push(`C-Bet Flop: ${Math.round(p.cbetFlop)}%`);
+  if (p.foldToCbetFlop != null) parts.push(`Fold to C-Bet: ${Math.round(p.foldToCbetFlop)}%`);
+  if (p.wtsd != null) parts.push(`WTSD: ${Math.round(p.wtsd)}%`);
+  if (p.wsd != null) parts.push(`W$SD: ${Math.round(p.wsd)}%`);
+  if (p.af != null) parts.push(`AF: ${p.af.toFixed(1)}`);
+  const type = classifyPlayer(p);
+  if (type !== 'unknown') parts.push(`Archetype: ${type}`);
+  return parts.join(', ');
+}
+
+/**
+ * Request an AI-generated note for a player.
+ * @param {PlayerStats} p
+ * @param {boolean} [force] skip the "already generated" check
+ */
+async function generateAiNote(p, force) {
+  if (!hudConfig.anthropicApiKey) return;
+  if (aiNoteInFlight.has(p.playerName)) return;
+  if (!force && aiNoteGenerated.has(p.playerName)) return;
+
+  aiNoteInFlight.add(p.playerName);
+  // Update the card to show a spinner.
+  renderPlayers();
+
+  try {
+    const stats = statsForPrompt(p);
+    // @ts-ignore
+    const note = await window.nutsiq.generateAiNote(stats, hudConfig.anthropicApiKey);
+    if (note && typeof note === 'string') {
+      hudConfig.notes[p.playerName] = note;
+      aiNoteGenerated.add(p.playerName);
+      await saveConfig();
+    }
+  } catch (e) {
+    console.error('[ai-note] Generation failed:', e);
+  } finally {
+    aiNoteInFlight.delete(p.playerName);
+    renderPlayers();
+  }
+}
+
+/**
+ * Check if a player should get an auto-generated note.
+ * @param {PlayerStats} p
+ */
+function maybeAutoNote(p) {
+  if (!hudConfig.aiAutoNote || !hudConfig.anthropicApiKey) return;
+  if (heroName && p.playerName === heroName) return;
+  if (p.hands < AI_NOTE_MIN_HANDS) return;
+  if (hudConfig.notes[p.playerName]) return; // already has a note
+  if (aiNoteGenerated.has(p.playerName) || aiNoteInFlight.has(p.playerName)) return;
+  generateAiNote(p);
+}
+
+// ────────────────────────────────────────────
 // Settings panel — menu/page navigation
 // ────────────────────────────────────────────
 const settingsNav = /** @type {HTMLElement} */ (document.getElementById('settingsNav'));
@@ -630,6 +729,7 @@ function openSettings() {
   renderOverlayStatToggles();
   initOverlaySettings();
   renderAlertSettings();
+  initAiSettings();
   renderHhRooms();
   settingsPanel.classList.add('open');
 }
@@ -786,6 +886,34 @@ alertSoundToggle.addEventListener('click', () => {
   renderAlertSettings();
   // Play a sample beep if just enabled.
   if (hudConfig.alertSound) playAlertSound();
+});
+
+// ────────────────────────────────────────────
+// AI settings
+// ────────────────────────────────────────────
+const aiApiKeyInput = /** @type {HTMLInputElement} */ (document.getElementById('aiApiKeyInput'));
+const aiKeyToggle = /** @type {HTMLElement} */ (document.getElementById('aiKeyToggle'));
+const aiAutoNoteToggle = /** @type {HTMLElement} */ (document.getElementById('aiAutoNoteToggle'));
+
+function initAiSettings() {
+  aiApiKeyInput.value = hudConfig.anthropicApiKey || '';
+  aiAutoNoteToggle.textContent = hudConfig.aiAutoNote ? '✨ Activé' : '✨ Désactivé';
+  aiAutoNoteToggle.classList.toggle('off', !hudConfig.aiAutoNote);
+}
+
+aiApiKeyInput.addEventListener('change', () => {
+  hudConfig.anthropicApiKey = aiApiKeyInput.value.trim();
+  saveConfig();
+});
+
+aiKeyToggle.addEventListener('click', () => {
+  aiApiKeyInput.type = aiApiKeyInput.type === 'password' ? 'text' : 'password';
+});
+
+aiAutoNoteToggle.addEventListener('click', () => {
+  hudConfig.aiAutoNote = !hudConfig.aiAutoNote;
+  saveConfig();
+  initAiSettings();
 });
 
 // ────────────────────────────────────────────

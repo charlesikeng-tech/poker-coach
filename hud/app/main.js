@@ -536,6 +536,53 @@ ipcMain.handle('install-update', () => {
   autoUpdater.quitAndInstall();
 });
 
+// --- AI note generation via Claude API ---
+ipcMain.handle('generate-ai-note', async (_event, statsText, apiKey) => {
+  if (!apiKey || !statsText) return null;
+
+  const systemPrompt = `You are NutsIQ, a poker HUD assistant. You generate concise player notes from HUD statistics.
+
+Rules:
+- Use only the stats provided. Never invent data.
+- Write in French, informal ("tu" tone), 2-3 short lines max.
+- Line 1: archetype + key tendency (e.g. "🐟 Fish passif — limp/call trop large")
+- Line 2: main exploit (e.g. "Value bet large, ne bluff pas")
+- Line 3 (optional): secondary read (e.g. "Fold to 3-bet 72% → 3-bet light rentable")
+- Use standard English poker terms (fold, call, raise, c-bet, 3-bet, etc.)
+- Be concise and actionable. No intro, no filler.`;
+
+  const body = {
+    model: 'claude-haiku-5-5',
+    max_tokens: 200,
+    system: [{ type: 'text', text: systemPrompt, cache_control: { type: 'ephemeral' } }],
+    messages: [{ role: 'user', content: statsText }],
+  };
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      console.error('[ai-note] API error:', response.status);
+      return null;
+    }
+
+    const data = await response.json();
+    const text = data.content?.find((c) => c.type === 'text')?.text;
+    return text?.trim() || null;
+  } catch (e) {
+    console.error('[ai-note] Request failed:', e.message);
+    return null;
+  }
+});
+
 // --- HUD config persistence ---
 const CONFIG_DIR = path.join(app.getPath('appData'), 'NutsIQ');
 const CONFIG_PATH = path.join(CONFIG_DIR, 'hud-config.json');
