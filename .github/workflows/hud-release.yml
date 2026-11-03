@@ -130,6 +130,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="${{ env.TAG }}"
+          VERSION="${{ env.VERSION }}"
           # Create tag if triggered manually.
           if ! git rev-parse "$TAG" >/dev/null 2>&1; then
             git tag "$TAG"
@@ -137,15 +138,19 @@ jobs:
           fi
           # Collect all distributable files.
           FILES=$(find artifacts -type f \( -name '*.dmg' -o -name '*.zip' -o -name '*.exe' \))
+          # Write release notes to a temp file (avoids shell quoting issues).
+          cat > /tmp/release-notes.md <<NOTES
+          ## NutsIQ HUD v${VERSION}
+
+          ### Downloads
+          - **macOS** (Apple Silicon): \`.dmg\`
+          - **Windows** (x64): \`.exe\`
+
+          ### What's new
+          See [commits since last release](https://github.com/${{ github.repository }}/compare/main...${TAG}).
+          NOTES
           gh release create "$TAG" \
-            --title "NutsIQ HUD v${{ env.VERSION }}" \
-            --notes "## NutsIQ HUD v${{ env.VERSION }}
-
-### Downloads
-- **macOS** (Apple Silicon): \`.dmg\`
-- **Windows** (x64): \`.exe\`
-
-### What's new
-See [commits since last release](https://github.com/${{ github.repository }}/compare/main...$TAG)." \
+            --title "NutsIQ HUD v${VERSION}" \
+            --notes-file /tmp/release-notes.md \
             --latest=false \
             $FILES

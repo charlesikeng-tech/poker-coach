@@ -1,6 +1,6 @@
 # Changelog
 
-## [Non publié]
+## [hud-v0.1.0] — 2026-11-03
 
 ### CI/CD
 
@@ -34,6 +34,7 @@
 - **hud**: Configurable overlay stats from settings panel
 - **hud**: Settings panel with menu navigation (Companion/Overlay/Fichiers)
 - **hud**: Configurable alerts — type toggles, cooldown slider, notification sound
+- **hud**: Auto-restart sidecar on crash with circuit breaker
 
 ## [2026.11.03-73afb16] — 2026-11-03
 
