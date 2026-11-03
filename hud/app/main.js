@@ -33,10 +33,13 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
 
   // Hide to tray instead of quitting when the user closes the window.
+  // Also close overlays — user can reopen from tray.
   mainWindow.on('close', (e) => {
     if (!isQuitting) {
       e.preventDefault();
       mainWindow.hide();
+      closeAllOverlays();
+      stopTracking();
     }
   });
 
@@ -64,6 +67,7 @@ function createTray() {
       click: () => {
         if (mainWindow) { mainWindow.show(); mainWindow.focus(); }
         else createWindow();
+        startTracking();
       },
     },
     {
@@ -82,10 +86,11 @@ function createTray() {
 
   tray.setContextMenu(contextMenu);
 
-  // Click on tray icon shows the main window.
+  // Click on tray icon shows the main window and restarts overlay tracking.
   tray.on('click', () => {
     if (mainWindow) { mainWindow.show(); mainWindow.focus(); }
     else createWindow();
+    startTracking();
   });
 }
 
