@@ -914,9 +914,6 @@ osOpacity.addEventListener('input', () => {
 /** @type {{ key: string, name: string, icon: string, active: boolean }[]} */
 const HH_ROOMS = [
   { key: 'winamax',    name: 'Winamax',     icon: '🃏', active: true },
-  { key: 'pmu',        name: 'PMU Poker',   icon: '🐎', active: false },
-  { key: 'pokerstars', name: 'PokerStars',  icon: '⭐', active: false },
-  { key: 'unibet',     name: 'Unibet',      icon: '🟢', active: false },
 ];
 
 function renderHhRooms() {
@@ -924,25 +921,18 @@ function renderHhRooms() {
   for (const room of HH_ROOMS) {
     const dir = hudConfig.hhDirectories[room.key] || '';
     const el = document.createElement('div');
-    el.className = `hh-room${room.active ? '' : ' hh-room--disabled'}`;
+    el.className = 'hh-room';
 
     el.innerHTML = `
       <div class="hh-room-header">
         <span class="hh-room-icon">${room.icon}</span>
         <span>${esc(room.name)}</span>
-        ${!room.active ? '<span class="hh-room-badge">Bientôt</span>' : ''}
       </div>
-      ${room.active ? `
-        <div class="hh-dir-row">
-          <div class="hh-dir-path" title="${esc(dir)}">${dir || 'Auto-détecté'}</div>
-          <button class="hh-dir-btn" data-room="${room.key}">Parcourir</button>
-        </div>
-        ${dir ? `<button class="hh-dir-reset" data-room-reset="${room.key}">↩ Réinitialiser</button>` : ''}
-      ` : `
-        <div class="hh-dir-row">
-          <div class="hh-dir-path" style="opacity:0.5">—</div>
-        </div>
-      `}
+      <div class="hh-dir-row">
+        <div class="hh-dir-path" title="${esc(dir)}">${dir || 'Auto-détecté'}</div>
+        <button class="hh-dir-btn" data-room="${room.key}">Parcourir</button>
+      </div>
+      ${dir ? `<button class="hh-dir-reset" data-room-reset="${room.key}">↩ Réinitialiser</button>` : ''}
     `;
 
     // Wire browse button.
