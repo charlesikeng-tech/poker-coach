@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Correctifs
+
+- **hud**: Detect actual Winamax HH path on macOS and Windows
+
 ### Fonctionnalités
 
 - **hud**: Add sidecar service — file watcher, stats engine, WebSocket server

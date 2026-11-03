@@ -59,6 +59,12 @@ public sealed class HandHistoryWatcher : IDisposable
 
     private void OnFileChanged(object sender, FileSystemEventArgs e) => ProcessFile(e.FullPath);
 
+    /// <summary>
+    /// Winamax hand headers always start with this prefix (both tournament and cash game).
+    /// Used to skip partial hand content at the start of an incremental read.
+    /// </summary>
+    private const string HandHeaderMarker = "Winamax Poker - ";
+
     private void ProcessFile(string filePath)
     {
         if (_disposed) return;
@@ -74,12 +80,36 @@ public sealed class HandHistoryWatcher : IDisposable
             var content = state.ReadIncremental();
             if (content is null) return;
 
+            // When reading incrementally, the content may start with the tail of a partial hand
+            // (Winamax was still writing when the previous read ran). The parser rejects all content
+            // if the first non-empty line isn't a hand header, so we skip to the first header.
+            content = SkipToFirstHeader(content);
+            if (content is null) return;
+
             var result = _parser.Parse(content);
             if (result.Hands.Count > 0)
             {
                 HandsParsed?.Invoke(filePath, result.Hands);
             }
         }
+    }
+
+    /// <summary>
+    /// Returns the content starting from the first Winamax hand header line, or null if none found.
+    /// This safely skips any partial hand residue from the previous incremental read.
+    /// </summary>
+    private static string? SkipToFirstHeader(string content)
+    {
+        // Fast path: content already starts with a header.
+        var trimmed = content.AsSpan().TrimStart('\n').TrimStart('\r');
+        if (trimmed.StartsWith(HandHeaderMarker))
+            return content;
+
+        // Find the first line that starts a hand.
+        var index = content.IndexOf('\n' + HandHeaderMarker, StringComparison.Ordinal);
+        if (index < 0) return null;
+
+        return content[(index + 1)..]; // +1 to skip the \n before the header.
     }
 
     private void PollAll()
