@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src ws://localhost:9876; style-src 'self'; script-src 'self'" />
+  <title>NutsIQ HUD</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <div class="titlebar">NutsIQ HUD</div>
+
+    <div class="content">
+      <div class="status-bar">
+        <span class="status-dot" id="statusDot" data-state="connecting"></span>
+        <span id="statusText">Connecting…</span>
+        <span class="status-info" id="statusInfo"></span>
+      </div>
+
+      <div id="tableTabs" class="table-tabs" style="display: none;"></div>
+
+      <div id="playersContainer">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">♠</div>
+          <div class="empty-title">Waiting for hands…</div>
+          <div class="empty-desc">
+            Open a table on Winamax and play a hand.
+            Stats will appear here in real time.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

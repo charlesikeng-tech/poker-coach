@@ -1,0 +1,17 @@
+{
+  "name": "nutsiq-hud",
+  "version": "0.1.0",
+  "description": "NutsIQ HUD — Poker companion panel",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dev": "NODE_ENV=development electron ."
+  },
+  "devDependencies": {
+    "electron": "^36.4.0"
+  },
+  "allowScripts": {
+    "electron@36.9.5": true
+  }
+}

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **hud**: Add sidecar service — file watcher, stats engine, WebSocket server
+
 ## [2026.11.03-73afb16] — 2026-11-03
 
 ### Fonctionnalités
