@@ -146,6 +146,9 @@ const alertCooldowns = new Map();
 const MAX_ALERTS = 3;
 const ALERT_DURATION = 8000;
 const ALERT_COOLDOWN = 60000;
+/** @type {{ icon: string, title: string, desc: string, colorType: string, time: number }[]} */
+const alertHistory = [];
+let unreadAlertCount = 0;
 /** @type {Map<string, Record<string, number|null>>} playerName → previous stat values for trends */
 const prevStatValues = new Map();
 
@@ -169,6 +172,11 @@ const tsNumber = /** @type {HTMLElement} */ (document.getElementById('tsNumber')
 const tsTag = /** @type {HTMLElement} */ (document.getElementById('tsTag'));
 const tsGaugeFill = /** @type {HTMLElement} */ (document.getElementById('tsGaugeFill'));
 const alertsContainer = /** @type {HTMLElement} */ (document.getElementById('alertsContainer'));
+const notifBtn = /** @type {HTMLElement} */ (document.getElementById('notifBtn'));
+const notifBadge = /** @type {HTMLElement} */ (document.getElementById('notifBadge'));
+const notifPanel = /** @type {HTMLElement} */ (document.getElementById('notifPanel'));
+const notifList = /** @type {HTMLElement} */ (document.getElementById('notifList'));
+const notifClearBtn = /** @type {HTMLElement} */ (document.getElementById('notifClearBtn'));
 const coachingModal = /** @type {HTMLElement} */ (document.getElementById('coachingModal'));
 const coachingTitle = /** @type {HTMLElement} */ (document.getElementById('coachingTitle'));
 const coachingBody = /** @type {HTMLElement} */ (document.getElementById('coachingBody'));
@@ -1038,6 +1046,12 @@ function pushAlert(key, icon, title, desc, colorType) {
   if (last && now - last < ALERT_COOLDOWN) return;
   alertCooldowns.set(key, now);
 
+  // Store in history for the notification panel.
+  alertHistory.unshift({ icon, title, desc, colorType, time: now });
+  if (alertHistory.length > 50) alertHistory.pop(); // cap history
+  unreadAlertCount++;
+  updateNotifBadge();
+
   while (activeAlerts.length >= MAX_ALERTS) {
     const old = activeAlerts.shift();
     if (old && old.timer) clearTimeout(old.timer);
@@ -1095,6 +1109,81 @@ function renderAlerts() {
     alertsContainer.appendChild(el);
   }
 }
+
+// ────────────────────────────────────────────
+// Notification history panel
+// ────────────────────────────────────────────
+function updateNotifBadge() {
+  if (unreadAlertCount > 0) {
+    notifBadge.textContent = unreadAlertCount > 9 ? '9+' : String(unreadAlertCount);
+    notifBadge.classList.remove('hidden');
+    notifBtn.classList.add('has-unread');
+  } else {
+    notifBadge.classList.add('hidden');
+    notifBtn.classList.remove('has-unread');
+  }
+}
+
+/** @param {number} ts */
+function timeAgo(ts) {
+  const s = Math.floor((Date.now() - ts) / 1000);
+  if (s < 60) return 'à l\'instant';
+  const m = Math.floor(s / 60);
+  if (m < 60) return `il y a ${m}min`;
+  const h = Math.floor(m / 60);
+  return `il y a ${h}h`;
+}
+
+function renderNotifPanel() {
+  if (alertHistory.length === 0) {
+    notifList.innerHTML = '<div class="notif-empty">Aucune alerte</div>';
+    return;
+  }
+  notifList.innerHTML = '';
+  for (const a of alertHistory) {
+    const item = document.createElement('div');
+    item.className = 'notif-item';
+    item.innerHTML = `
+      <span class="notif-item-icon">${a.icon}</span>
+      <div class="notif-item-body">
+        <div class="notif-item-title">${esc(a.title)}</div>
+        <div class="notif-item-desc">${esc(a.desc)}</div>
+      </div>
+      <span class="notif-item-time">${timeAgo(a.time)}</span>
+    `;
+    notifList.appendChild(item);
+  }
+}
+
+function toggleNotifPanel() {
+  const isOpen = !notifPanel.classList.contains('hidden');
+  if (isOpen) {
+    notifPanel.classList.add('hidden');
+  } else {
+    unreadAlertCount = 0;
+    updateNotifBadge();
+    renderNotifPanel();
+    notifPanel.classList.remove('hidden');
+  }
+}
+
+notifBtn.addEventListener('click', toggleNotifPanel);
+
+notifClearBtn.addEventListener('click', () => {
+  alertHistory.length = 0;
+  unreadAlertCount = 0;
+  updateNotifBadge();
+  renderNotifPanel();
+});
+
+// Close panel on click outside.
+document.addEventListener('mousedown', (e) => {
+  if (!notifPanel.classList.contains('hidden') &&
+      !notifPanel.contains(/** @type {Node} */ (e.target)) &&
+      !notifBtn.contains(/** @type {Node} */ (e.target))) {
+    notifPanel.classList.add('hidden');
+  }
+});
 
 // ────────────────────────────────────────────
 // Init
