@@ -1,0 +1,115 @@
+<ng-container *transloco="let t; prefix: 'coach'">
+  <section class="coach-panel glass" aria-live="polite" [attr.aria-busy]="writing()">
+    <header class="coach-head">
+      <h3><app-icon [icon]="icons.Sparkles" />{{ t('phaseStrategy.title') }}</h3>
+      <span class="ai-tag">{{ t('aiTag') }}</span>
+    </header>
+
+    @switch (state().kind) {
+      @case ('loading') {
+        <span class="skeleton" role="status" [attr.aria-label]="t('loading')"></span>
+      }
+      @case ('ready') {
+        @let a = $any(state()).advice;
+        @if (a.stale) {
+          <p class="stale">
+            <span>{{ t('phaseStrategy.stale') }}</span>
+            <button appButton variant="ghost" [disabled]="writing()" (click)="write()">
+              <app-icon [icon]="icons.RefreshCw" [class.spin]="writing()" />{{ t('update') }}
+            </button>
+          </p>
+        }
+        <p class="headline">{{ a.title }}</p>
+
+        <!-- Phase tabs -->
+        <nav class="segmented" role="tablist" aria-label="Tournament phase">
+          @for (phase of ['early', 'middle', 'late']; track phase) {
+            <button
+              role="tab"
+              [class.active]="activePhase() === phase"
+              [attr.aria-selected]="activePhase() === phase"
+              (click)="setPhase($any(phase))"
+            >
+              {{ t('phaseStrategy.phase.' + phase) }}
+            </button>
+          }
+        </nav>
+
+        <!-- Active phase content -->
+        @for (phase of a.phases; track phase.phase) {
+          @if (phase.phase === activePhase()) {
+            <div class="phase-card" role="tabpanel">
+              <p class="phase-context">{{ phase.stackContext }}</p>
+              <p class="phase-headline">{{ phase.headline }}</p>
+
+              @if (phase.instructions.length > 0) {
+                <ul class="phase-instructions">
+                  @for (instruction of phase.instructions; track $index) {
+                    <li>{{ instruction }}</li>
+                  }
+                </ul>
+              }
+
+              @if (phase.leaksCited.length > 0) {
+                <div class="phase-leaks">
+                  <h4>{{ t('phaseStrategy.leaks') }}</h4>
+                  <div class="leak-tags">
+                    @for (leak of phase.leaksCited; track $index) {
+                      <span class="leak-tag">{{ leak }}</span>
+                    }
+                  </div>
+                </div>
+              }
+
+              @if (phase.rangeAdvice) {
+                <div class="phase-range">
+                  <h4>{{ t('phaseStrategy.rangeAdvice') }}</h4>
+                  <p>{{ phase.rangeAdvice }}</p>
+                </div>
+              }
+            </div>
+          }
+        }
+
+        <!-- Cross-phase summary -->
+        @if (a.summary) {
+          <div class="columns">
+            <div>
+              <h4>{{ t('phaseStrategy.summary') }}</h4>
+              <p class="story">{{ a.summary }}</p>
+            </div>
+          </div>
+        }
+
+        <p class="disclaimer">{{ t('disclaimer', { date: date(a.createdAt) }) }}</p>
+      }
+      @default {
+        <p class="intro">
+          {{ state().kind === 'failed' ? t('loadFailed') : t('phaseStrategy.intro') }}
+        </p>
+        @if (!billing.allows('phaseStrategy')) {
+          <app-plan-lock feature="phaseStrategy" [compact]="true" />
+        } @else {
+          <div class="write">
+            <button appButton variant="secondary" [disabled]="writing()" (click)="write()">
+              <app-icon
+                [class.spin]="writing()"
+                [icon]="writing() ? icons.LoaderCircle : icons.Sparkles"
+              />
+              {{ writing() ? t('phaseStrategy.writing') : t('phaseStrategy.action') }}
+            </button>
+          </div>
+        }
+      }
+    }
+
+    @if (writeError(); as code) {
+      <p class="coach-error" role="alert">
+        {{ t('errors.' + code) }}
+        @if (code === 'PLAN_REQUIRED') {
+          <a routerLink="/subscription">{{ t('upgrade') }}</a>
+        }
+      </p>
+    }
+  </section>
+</ng-container>

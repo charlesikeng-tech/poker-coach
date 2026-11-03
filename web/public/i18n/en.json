@@ -2534,7 +2534,8 @@
           "strategyPlan": "Strategy plan",
           "playerProfile": "Player profile",
           "handCommentary": "Hand commentary",
-          "opponentCoaching": "Opponent coaching"
+          "opponentCoaching": "Opponent coaching",
+          "phaseStrategy": "Phase Strategy"
         }
       },
       "invite": {
@@ -3258,6 +3259,21 @@
         "unknown": "An unexpected error occurred."
       },
       "upgrade": "Go Pro"
+    },
+    "phaseStrategy": {
+      "title": "Phase Strategy",
+      "intro": "The coach analyses your leaks phase by phase (early, middle, late) and gives you concrete instructions for each stage of the tournament.",
+      "action": "Generate my strategy",
+      "writing": "The coach is analysing your phases…",
+      "stale": "New data has been imported since this analysis.",
+      "summary": "Summary",
+      "leaks": "Targeted leaks",
+      "rangeAdvice": "Range advice",
+      "phase": {
+        "early": "Early game",
+        "middle": "Middle game",
+        "late": "Late game"
+      }
     }
   },
   "planLock": {
@@ -3315,6 +3331,10 @@
       "handCommentary": {
         "title": "AI hand commentary",
         "description": "The coach analyses each hand and tells you what to improve."
+      },
+      "phaseStrategy": {
+        "title": "Phase Strategy",
+        "description": "Analyse your leaks by tournament phase and get personalised instructions for each stage."
       }
     }
   }

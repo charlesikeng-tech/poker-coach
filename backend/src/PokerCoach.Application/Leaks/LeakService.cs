@@ -42,8 +42,8 @@ public sealed record LeakCounts(TableFormat Format, HeroStatCounts Overall, IRea
 
 public interface ILeakService
 {
-    Task<LeakAnalysis> GetAsync(Guid userId, TableFormat? format, DateTimeOffset? from, DateTimeOffset? to, StakesLevel stakesLevel, CancellationToken cancellationToken, GameType? gameType = null, TournamentSubFormat? subFormat = null);
-    Task<LeakCounts> CountAsync(Guid userId, TableFormat format, DateTimeOffset? from, DateTimeOffset? to, CancellationToken cancellationToken, GameType? gameType = null, TournamentSubFormat? subFormat = null);
+    Task<LeakAnalysis> GetAsync(Guid userId, TableFormat? format, DateTimeOffset? from, DateTimeOffset? to, StakesLevel stakesLevel, CancellationToken cancellationToken, GameType? gameType = null, TournamentSubFormat? subFormat = null, TournamentPhase? phase = null);
+    Task<LeakCounts> CountAsync(Guid userId, TableFormat format, DateTimeOffset? from, DateTimeOffset? to, CancellationToken cancellationToken, GameType? gameType = null, TournamentSubFormat? subFormat = null, TournamentPhase? phase = null);
 
     /// <summary>Counts grouped by ISO week (Monday), for batch progress measurement over several weeks.</summary>
     Task<IReadOnlyDictionary<DateOnly, LeakCounts>> CountByWeekAsync(Guid userId, TableFormat format, DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken, GameType? gameType = null, TournamentSubFormat? subFormat = null);
@@ -53,9 +53,9 @@ public sealed class LeakService(IStatisticsReadStore store) : ILeakService
 {
     /// <summary>Counts of one format over a period (15+ BB hands), for measuring statistics outside a full analysis.</summary>
     /// <param name="to">Exclusive upper bound.</param>
-    public async Task<LeakCounts> CountAsync(Guid userId, TableFormat format, DateTimeOffset? from, DateTimeOffset? to, CancellationToken cancellationToken, GameType? gameType = null, TournamentSubFormat? subFormat = null)
+    public async Task<LeakCounts> CountAsync(Guid userId, TableFormat format, DateTimeOffset? from, DateTimeOffset? to, CancellationToken cancellationToken, GameType? gameType = null, TournamentSubFormat? subFormat = null, TournamentPhase? phase = null)
     {
-        var filter = new StatisticsFilter(from, to, ReferenceRanges.MinStackBigBlinds, null, Format: format, GameType: gameType, SubFormat: subFormat);
+        var filter = new StatisticsFilter(from, to, ReferenceRanges.MinStackBigBlinds, null, Format: format, GameType: gameType, SubFormat: subFormat, Phase: phase);
         var groups = await store.CountByPositionAsync(userId, filter, HeroHandFacts.Version, cancellationToken);
         var (overall, byPosition) = Aggregate(groups, format);
         return new LeakCounts(format, overall, byPosition);
@@ -71,9 +71,10 @@ public sealed class LeakService(IStatisticsReadStore store) : ILeakService
         StakesLevel stakesLevel,
         CancellationToken cancellationToken,
         GameType? gameType = null,
-        TournamentSubFormat? subFormat = null)
+        TournamentSubFormat? subFormat = null,
+        TournamentPhase? phase = null)
     {
-        var filter = new StatisticsFilter(from, to, ReferenceRanges.MinStackBigBlinds, null, GameType: gameType, SubFormat: subFormat);
+        var filter = new StatisticsFilter(from, to, ReferenceRanges.MinStackBigBlinds, null, GameType: gameType, SubFormat: subFormat, Phase: phase);
         var formats = await store.CountByFormatAsync(userId, filter, HeroHandFacts.Version, cancellationToken);
         var shown = format ?? formats.Busiest;
         filter = filter with { Format = shown };

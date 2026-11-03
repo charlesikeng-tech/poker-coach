@@ -249,6 +249,9 @@ public enum Feature
 
     /// <summary>AI-generated coaching advice against a specific opponent.</summary>
     OpponentCoaching,
+
+    /// <summary>AI-generated tournament strategy by phase (early/middle/late) based on the player's leaks.</summary>
+    PhaseStrategy,
 }
 
 /// <summary>The offer matrix (ADR-0016): the lowest plan that opens each feature.</summary>

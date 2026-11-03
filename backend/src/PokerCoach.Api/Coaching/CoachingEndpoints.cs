@@ -159,6 +159,26 @@ public sealed record MonthlyReportResponse(
     string Model,
     DateTimeOffset CreatedAt);
 
+public sealed record GeneratePhaseStrategyRequest(string? Language);
+
+/// <summary>One tournament phase's AI-generated strategy advice.</summary>
+public sealed record PhaseAdviceResponse(
+    string Phase,
+    string StackContext,
+    string Headline,
+    IReadOnlyList<string> Instructions,
+    IReadOnlyList<string> LeaksCited,
+    string? RangeAdvice);
+
+/// <summary>AI-written tournament strategy by phase (early/middle/late).</summary>
+public sealed record PhaseStrategyResponse(
+    string Title,
+    IReadOnlyList<PhaseAdviceResponse> Phases,
+    string Summary,
+    bool Stale,
+    string Model,
+    DateTimeOffset CreatedAt);
+
 public sealed record GeneratePlayerProfileRequest(string? Language, string? GameType);
 
 public sealed record PlayerProfileResponse(
@@ -197,6 +217,9 @@ public static class CoachingEndpoints
             .AddEndpointFilter<AntiforgeryValidationFilter>();
         endpoints.MapGet("/api/coaching/strategy-plan", GetStrategyPlanAsync).WithTags("Coaching");
         endpoints.MapPost("/api/coaching/strategy-plan", GenerateStrategyPlanAsync).WithTags("Coaching")
+            .AddEndpointFilter<AntiforgeryValidationFilter>();
+        endpoints.MapGet("/api/coaching/phase-strategy", GetPhaseStrategyAsync).WithTags("Coaching");
+        endpoints.MapPost("/api/coaching/phase-strategy", GeneratePhaseStrategyAsync).WithTags("Coaching")
             .AddEndpointFilter<AntiforgeryValidationFilter>();
         endpoints.MapGet("/api/statistics/profile", GetPlayerProfileAsync).WithTags("Coaching");
         endpoints.MapPost("/api/statistics/profile", GeneratePlayerProfileAsync).WithTags("Coaching")
@@ -493,6 +516,50 @@ public static class CoachingEndpoints
             a.Bands.Select(b => new StrategyPlanBandResponse(b.Band, b.Approach, b.Rationale, b.Adjustments, b.PriorityLeak)).ToList(),
             a.Progression,
             a.KeyFocus,
+            view.Stale,
+            view.Model,
+            view.CreatedAt);
+    }
+
+    private static async Task<Results<Ok<PhaseStrategyResponse>, ProblemHttpResult, UnauthorizedHttpResult>> GetPhaseStrategyAsync(
+        string? language,
+        HttpContext context,
+        PhaseStrategyService phaseStrategy,
+        UserProfileService profiles,
+        CancellationToken cancellationToken)
+    {
+        var (user, validationError) = await ResolveUserAsync(language, context, profiles, cancellationToken);
+        if (validationError is not null) return validationError;
+        if (user is not { } u) return TypedResults.Unauthorized();
+
+        var view = await phaseStrategy.GetAsync(u.UserId, u.Language, u.StakesLevel, cancellationToken);
+        return view is null
+            ? ApiProblems.WithCode(StatusCodes.Status404NotFound, "PHASE_STRATEGY_NOT_FOUND", "No phase strategy written yet.")
+            : TypedResults.Ok(ToPhaseStrategyResponse(view));
+    }
+
+    private static async Task<Results<Ok<PhaseStrategyResponse>, ProblemHttpResult, UnauthorizedHttpResult>> GeneratePhaseStrategyAsync(
+        GeneratePhaseStrategyRequest? request,
+        HttpContext context,
+        PhaseStrategyService phaseStrategy,
+        UserProfileService profiles,
+        CancellationToken cancellationToken)
+    {
+        var (user, validationError) = await ResolveUserAsync(request?.Language, context, profiles, cancellationToken);
+        if (validationError is not null) return validationError;
+        if (user is not { } u) return TypedResults.Unauthorized();
+
+        var outcome = await phaseStrategy.GenerateAsync(u.UserId, u.Language, u.StakesLevel, cancellationToken);
+        return outcome.View is { } view ? TypedResults.Ok(ToPhaseStrategyResponse(view)) : Problem(outcome.Failure!.Value, "NO_TOURNAMENTS");
+    }
+
+    private static PhaseStrategyResponse ToPhaseStrategyResponse(ReportView<PhaseStrategyAdvice> view)
+    {
+        var a = view.Report;
+        return new PhaseStrategyResponse(
+            a.Title,
+            a.Phases.Select(p => new PhaseAdviceResponse(p.Phase, p.StackContext, p.Headline, p.Instructions, p.LeaksCited, p.RangeAdvice)).ToList(),
+            a.Summary,
             view.Stale,
             view.Model,
             view.CreatedAt);

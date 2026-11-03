@@ -881,6 +881,69 @@ internal sealed partial class AnthropicCoachingModel(
 
     private const int OpponentCoachingMaxOutputTokens = 1_500;
 
+    private const string PhaseStrategyInstructions = MttContext + """
+        You receive the player's leak analysis broken down by tournament phase (early, middle, late),
+        all computed by the software over the player's entire tournament history.
+
+        Your task is to build a concrete playing strategy for each phase of a tournament, based on the
+        player's specific leaks in that phase. The player wants to know HOW to play at each stage,
+        not which tournaments to enter.
+
+        Rules:
+        - Use only the figures given. Never compute, estimate or invent a statistic or a percentage.
+        - For each phase, tie the instructions directly to the player's leaks in that phase.
+        - If a phase has no leaks, give strategic advice appropriate for that stack depth and blind level.
+        - If a phase has a small sample warning, mention the uncertainty.
+        - Be concrete: name the leak stats, the positions, and the specific adjustments.
+        - stack_context: describe the typical stack depth and blind structure for this phase.
+        - instructions: 2-3 actionable playing instructions, each one sentence.
+        - leaks_cited: the leak stat names that motivate the instructions (empty if no leaks).
+        - range_advice: optional range guidance for this phase; null when not applicable.
+
+        Fill the fields:
+        - title: one sentence on the overall tournament strategy recommendation.
+        - phases: exactly three entries, one per phase (early, middle, late), each with:
+          - phase: "early", "middle", or "late".
+          - stack_context: one sentence on typical stack depth and blind structure.
+          - headline: one sentence summarising the key recommendation for this phase.
+          - instructions: two or three actionable sentences.
+          - leaks_cited: list of leak stat names that motivated the instructions.
+          - range_advice: one sentence of range guidance; null if not applicable.
+        - summary: two or three sentences of cross-phase synthesis — the overall progression and priority.
+
+        """ + MonthlyTone + Voice;
+
+    private static readonly JsonObject PhaseAdviceSchema = new()
+    {
+        ["type"] = "object",
+        ["additionalProperties"] = false,
+        ["required"] = new JsonArray("phase", "stack_context", "headline", "instructions", "leaks_cited"),
+        ["properties"] = new JsonObject
+        {
+            ["phase"] = new JsonObject { ["type"] = "string", ["enum"] = new JsonArray("early", "middle", "late") },
+            ["stack_context"] = Text.DeepClone(),
+            ["headline"] = HeadlineField,
+            ["instructions"] = Texts.DeepClone(),
+            ["leaks_cited"] = Texts.DeepClone(),
+            ["range_advice"] = new JsonObject { ["type"] = "string" },
+        },
+    };
+
+    private static readonly JsonObject PhaseStrategySchema = new()
+    {
+        ["type"] = "object",
+        ["additionalProperties"] = false,
+        ["required"] = new JsonArray("title", "phases", "summary"),
+        ["properties"] = new JsonObject
+        {
+            ["title"] = HeadlineField,
+            ["phases"] = new JsonObject { ["type"] = "array", ["items"] = PhaseAdviceSchema.DeepClone() },
+            ["summary"] = Text.DeepClone(),
+        },
+    };
+
+    private const int PhaseStrategyMaxOutputTokens = 2_500;
+
     private const int MaxCorrectionAttempts = 1;
 
     /// <summary>Thinking and answer share this cap: room for the reasoning on eight hands plus the text.</summary>
@@ -929,6 +992,7 @@ internal sealed partial class AnthropicCoachingModel(
             AiTask.PlayerProfile => PlayerProfileMaxOutputTokens,
             AiTask.HandCommentary => HandCommentaryMaxOutputTokens,
             AiTask.OpponentCoaching => OpponentCoachingMaxOutputTokens,
+            AiTask.PhaseStrategy => PhaseStrategyMaxOutputTokens,
             _ => settings.MaxOutputTokens,
         };
     }
@@ -988,6 +1052,9 @@ internal sealed partial class AnthropicCoachingModel(
 
     public Task<ModelAnswer<OpponentCoachingAdvice>> CoachAgainstOpponentAsync(OpponentCoachingPrompt prompt, CancellationToken cancellationToken) =>
         LoggedAsync("opponent-coaching", () => OpponentCoachingCoreAsync(prompt, ModelFor(AiTask.OpponentCoaching), cancellationToken));
+
+    public Task<ModelAnswer<PhaseStrategyAdvice>> AdvisePhaseStrategyAsync(PhaseStrategyPrompt prompt, CancellationToken cancellationToken) =>
+        LoggedAsync("phase-strategy", () => PhaseStrategyCoreAsync(prompt, ModelFor(AiTask.PhaseStrategy), cancellationToken));
 
     /// <summary>Every rejected answer is logged with its reason: otherwise the player sees "try again" and nobody knows why.</summary>
     private async Task<T> LoggedAsync<T>(string task, Func<Task<T>> call)
@@ -1525,6 +1592,38 @@ internal sealed partial class AnthropicCoachingModel(
 
         return new ModelAnswer<OpponentCoachingAdvice>(
             new OpponentCoachingAdvice(answer.Summary.Trim(), adjustments, Clean(answer.KeyTips, 3)),
+            usage);
+    }
+
+    private sealed record PhaseAdviceAnswer(string? Phase, string? StackContext, string? Headline, IReadOnlyList<string>? Instructions, IReadOnlyList<string>? LeaksCited, string? RangeAdvice);
+
+    private sealed record PhaseStrategyAnswer(string? Title, IReadOnlyList<PhaseAdviceAnswer>? Phases, string? Summary);
+
+    private async Task<ModelAnswer<PhaseStrategyAdvice>> PhaseStrategyCoreAsync(PhaseStrategyPrompt prompt, string model, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(prompt);
+        var user = $"Answer language: {prompt.Language}.\n\n{prompt.Facts}";
+        var (answer, usage) = await CallAsync<PhaseStrategyAnswer>(
+            PhaseStrategyInstructions, PhaseStrategySchema, user,
+            MaxOutputTokensFor(AiTask.PhaseStrategy), Reasoning.Writing, cancellationToken, model: model);
+        if (string.IsNullOrWhiteSpace(answer.Title) || string.IsNullOrWhiteSpace(answer.Summary))
+        {
+            throw new CoachingModelException("The model answer misses required fields.", usage);
+        }
+
+        var phases = (answer.Phases ?? [])
+            .Where(p => !string.IsNullOrWhiteSpace(p.Phase) && !string.IsNullOrWhiteSpace(p.Headline))
+            .Select(p => new PhaseAdvice(
+                p.Phase!.Trim(),
+                p.StackContext?.Trim() ?? string.Empty,
+                p.Headline!.Trim(),
+                Clean(p.Instructions, 3),
+                Clean(p.LeaksCited, 5),
+                string.IsNullOrWhiteSpace(p.RangeAdvice) ? null : p.RangeAdvice!.Trim()))
+            .ToList();
+
+        return new ModelAnswer<PhaseStrategyAdvice>(
+            new PhaseStrategyAdvice(answer.Title.Trim(), phases, answer.Summary.Trim()),
             usage);
     }
 }

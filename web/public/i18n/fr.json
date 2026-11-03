@@ -2534,7 +2534,8 @@
           "strategyPlan": "Plan stratégique",
           "playerProfile": "Profil joueur",
           "handCommentary": "Commentaire de main",
-          "opponentCoaching": "Coaching adversaire"
+          "opponentCoaching": "Coaching adversaire",
+          "phaseStrategy": "Stratégie par phase"
         }
       },
       "invite": {
@@ -3258,6 +3259,21 @@
         "unknown": "Une erreur inattendue est survenue."
       },
       "upgrade": "Passer Pro"
+    },
+    "phaseStrategy": {
+      "title": "Stratégie par phase",
+      "intro": "Le coach analyse tes leaks phase par phase (early, middle, late) et te donne des instructions concrètes pour chaque étape du tournoi.",
+      "action": "Générer ma stratégie",
+      "writing": "Le coach analyse tes phases…",
+      "stale": "De nouvelles données ont été importées depuis cette analyse.",
+      "summary": "Synthèse",
+      "leaks": "Leaks ciblés",
+      "rangeAdvice": "Conseil ranges",
+      "phase": {
+        "early": "Early game",
+        "middle": "Middle game",
+        "late": "Late game"
+      }
     }
   },
   "planLock": {
@@ -3315,6 +3331,10 @@
       "handCommentary": {
         "title": "Commentaire IA des mains",
         "description": "Le coach analyse chaque main et vous dit quoi améliorer."
+      },
+      "phaseStrategy": {
+        "title": "Stratégie par phase",
+        "description": "Analyse tes leaks par phase de tournoi et obtiens des instructions personnalisées pour chaque étape."
       }
     }
   }

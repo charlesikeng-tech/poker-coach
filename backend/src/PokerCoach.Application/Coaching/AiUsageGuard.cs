@@ -17,6 +17,7 @@ public enum AiTask
     PlayerProfile,
     HandCommentary,
     OpponentCoaching,
+    PhaseStrategy,
 }
 
 public static class AiTasks
@@ -34,6 +35,7 @@ public static class AiTasks
         AiTask.PlayerProfile => "player-profile",
         AiTask.HandCommentary => "hand-commentary",
         AiTask.OpponentCoaching => "opponent-coaching",
+        AiTask.PhaseStrategy => "phase-strategy",
         _ => "leak-explanation",
     };
 
@@ -50,6 +52,7 @@ public static class AiTasks
         AiTask.PlayerProfile => 1,
         AiTask.HandCommentary => 3,
         AiTask.OpponentCoaching => 2,
+        AiTask.PhaseStrategy => 3,
         _ => 1,
     };
 
@@ -62,6 +65,7 @@ public static class AiTasks
         AiTask.MonthlyReport => Domain.Subscriptions.Feature.MonthlyReport,
         AiTask.StrategyPlan => Domain.Subscriptions.Feature.StrategyPlan,
         AiTask.OpponentCoaching => Domain.Subscriptions.Feature.OpponentCoaching,
+        AiTask.PhaseStrategy => Domain.Subscriptions.Feature.PhaseStrategy,
         _ => null,
     };
 }

@@ -1,6 +1,6 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.02-2d5c186] — 2026-11-01
 
 ### Fonctionnalités
 
@@ -9,6 +9,7 @@
 ### Maintenance
 
 - **billing**: Add Ultimate plan and top-up pack env vars, update CGV
+- **brand**: Add complete brand kit for social media and stream overlays
 
 ## [2026.11.01-ea6e551] — 2026-11-01
 

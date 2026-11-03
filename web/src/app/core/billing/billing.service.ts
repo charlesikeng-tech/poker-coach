@@ -22,6 +22,7 @@ export type Feature =
   | 'monthlyReport'
   | 'customRanges'
   | 'strategyPlan'
+  | 'phaseStrategy'
   | 'handCommentary';
 
 const PLAN_ORDER: readonly Plan[] = ['starter', 'pro', 'elite', 'ultimate'];
@@ -40,6 +41,7 @@ export const MINIMUM_PLAN: Readonly<Record<Feature, PaidPlan>> = {
   tournamentDebrief: 'elite',
   customRanges: 'elite',
   strategyPlan: 'elite',
+  phaseStrategy: 'elite',
   handCommentary: 'pro',
 };
 

@@ -31,6 +31,7 @@ import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { ImportApi, PokerAccount } from '../import/import-api';
 import { PERIOD_FILTERS, PeriodFilter, toQuery } from '../tournaments/filters';
 import { CashDebriefPanel } from '../coaching/cash-debrief-panel';
+import { PhaseStrategyPanel } from '../coaching/phase-strategy-panel';
 import { StrategyPlanPanel } from '../coaching/strategy-plan-panel';
 import { TournamentSelectionPanel } from '../coaching/tournament-selection-panel';
 import { GameTypeService } from '../../core/game-type/game-type.service';
@@ -62,6 +63,7 @@ const KNOWN_SPEEDS = new Set(['normal', 'semiturbo', 'turbo', 'hyperturbo']);
     CashDebriefPanel,
     TournamentSelectionPanel,
     StrategyPlanPanel,
+    PhaseStrategyPanel,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-enter' },

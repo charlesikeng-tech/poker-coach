@@ -140,6 +140,24 @@ export interface StrategyPlan {
   readonly createdAt: string;
 }
 
+export interface PhaseAdvice {
+  readonly phase: 'early' | 'middle' | 'late';
+  readonly stackContext: string;
+  readonly headline: string;
+  readonly instructions: readonly string[];
+  readonly leaksCited: readonly string[];
+  readonly rangeAdvice: string | null;
+}
+
+export interface PhaseStrategy {
+  readonly title: string;
+  readonly phases: readonly PhaseAdvice[];
+  readonly summary: string;
+  readonly stale: boolean;
+  readonly model: string;
+  readonly createdAt: string;
+}
+
 export type PlayerArchetype = 'nit' | 'tag' | 'lag' | 'calling_station' | 'maniac' | 'shark';
 
 export interface PlayerProfile {
@@ -196,6 +214,7 @@ export function notWrittenYet(error: unknown): boolean {
     code === 'MONTHLY_REPORT_NOT_FOUND' ||
     code === 'TOURNAMENT_SELECTION_NOT_FOUND' ||
     code === 'STRATEGY_PLAN_NOT_FOUND' ||
+    code === 'PHASE_STRATEGY_NOT_FOUND' ||
     code === 'PLAYER_PROFILE_NOT_FOUND'
   );
 }
@@ -279,6 +298,20 @@ export class CoachingApi {
   writeTournamentSelection(language: string): Promise<TournamentSelection> {
     return firstValueFrom(
       this.http.post<TournamentSelection>('/api/coaching/tournament-selection', { language }),
+    );
+  }
+
+  phaseStrategy(language: string): Promise<PhaseStrategy> {
+    return firstValueFrom(
+      this.http.get<PhaseStrategy>('/api/coaching/phase-strategy', {
+        params: new HttpParams().set('language', language),
+      }),
+    );
+  }
+
+  writePhaseStrategy(language: string): Promise<PhaseStrategy> {
+    return firstValueFrom(
+      this.http.post<PhaseStrategy>('/api/coaching/phase-strategy', { language }),
     );
   }
 

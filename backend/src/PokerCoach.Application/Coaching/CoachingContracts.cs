@@ -128,6 +128,21 @@ public sealed record OpponentAdjustment(string Spot, string Action, string Why);
 /// <param name="KeyTips">2–3 one-line reminders for the HUD or notes.</param>
 public sealed record OpponentCoachingAdvice(string Summary, IReadOnlyList<OpponentAdjustment> Adjustments, IReadOnlyList<string> KeyTips);
 
+/// <summary>What the model is asked for the phase strategy. No player name or id.</summary>
+public sealed record PhaseStrategyPrompt(string Language, string Facts);
+
+/// <summary>One tournament phase's strategic recommendation based on the player's leaks.</summary>
+/// <param name="Phase">"early", "middle", or "late".</param>
+/// <param name="StackContext">Typical stack depth and blind structure for this phase.</param>
+/// <param name="Headline">One-line summary of the key recommendation.</param>
+/// <param name="Instructions">2–3 actionable playing instructions for this phase.</param>
+/// <param name="LeaksCited">Leak names motivating the instructions.</param>
+/// <param name="RangeAdvice">Optional range guidance relevant to this phase; null when not applicable.</param>
+public sealed record PhaseAdvice(string Phase, string StackContext, string Headline, IReadOnlyList<string> Instructions, IReadOnlyList<string> LeaksCited, string? RangeAdvice);
+
+/// <summary>The model's phase strategy: one advice block per tournament phase, plus a cross-phase synthesis.</summary>
+public sealed record PhaseStrategyAdvice(string Title, IReadOnlyList<PhaseAdvice> Phases, string Summary);
+
 /// <summary>Port to the language model (Infrastructure adapter per provider).</summary>
 public interface ICoachingModel
 {
@@ -172,6 +187,9 @@ public interface ICoachingModel
 
     /// <exception cref="CoachingModelException">The provider failed or answered outside the schema.</exception>
     Task<ModelAnswer<OpponentCoachingAdvice>> CoachAgainstOpponentAsync(OpponentCoachingPrompt prompt, CancellationToken cancellationToken);
+
+    /// <exception cref="CoachingModelException">The provider failed or answered outside the schema.</exception>
+    Task<ModelAnswer<PhaseStrategyAdvice>> AdvisePhaseStrategyAsync(PhaseStrategyPrompt prompt, CancellationToken cancellationToken);
 }
 
 /// <summary>The provider failed or answered outside the schema.</summary>
