@@ -207,8 +207,8 @@ function createPlayerCard(p) {
  * @param {boolean} [isRatio]
  */
 function statCell(label, value, color, isRatio) {
-  if (!label && value === null) return '<div class="stat"></div>';
-  const display = value === null ? '—' : (isRatio ? value.toFixed(1) : Math.round(value).toString());
+  if (!label && value == null) return '<div class="stat"></div>';
+  const display = value == null ? '—' : (isRatio ? value.toFixed(1) : Math.round(value).toString());
   const colorAttr = color ? ` data-color="${color}"` : '';
   const naClass = value === null ? ' na' : '';
   return `
@@ -223,8 +223,8 @@ function statCell(label, value, color, isRatio) {
 /** @param {PlayerStats} p @returns {string} */
 function classifyPlayer(p) {
   if (p.hands < MIN_HANDS_FOR_TYPE) return 'unknown';
-  const vpip = p.vpip ?? 0;
-  const pfr = p.pfr ?? 0;
+  const vpip = p.vpip != null ? p.vpip : 0;
+  const pfr = p.pfr != null ? p.pfr : 0;
   const gap = vpip - pfr;
 
   if (vpip > 50 && pfr < 15) return 'whale';
@@ -249,7 +249,7 @@ function typeLabel(type) {
 // --- Color helpers ---
 /** @param {number|null} v */
 function vpipColor(v) {
-  if (v === null) return '';
+  if (v == null) return '';
   if (v > 40) return 'hot';
   if (v > 30) return 'warm';
   if (v < 15) return 'cold';
@@ -258,7 +258,7 @@ function vpipColor(v) {
 
 /** @param {number|null} v */
 function pfrColor(v) {
-  if (v === null) return '';
+  if (v == null) return '';
   if (v > 25) return 'warm';
   if (v < 10) return 'cool';
   return '';
@@ -266,7 +266,7 @@ function pfrColor(v) {
 
 /** @param {number|null} v */
 function threeBetColor(v) {
-  if (v === null) return '';
+  if (v == null) return '';
   if (v > 12) return 'warm';
   if (v < 4) return 'cool';
   return '';
@@ -274,7 +274,7 @@ function threeBetColor(v) {
 
 /** @param {number|null} v */
 function stealColor(v) {
-  if (v === null) return '';
+  if (v == null) return '';
   if (v > 40) return 'warm';
   if (v < 20) return 'cool';
   return '';
@@ -282,7 +282,7 @@ function stealColor(v) {
 
 /** @param {number|null} v */
 function afColor(v) {
-  if (v === null) return '';
+  if (v == null) return '';
   if (v > 3) return 'warm';
   if (v < 1) return 'cool';
   return '';
