@@ -4,6 +4,12 @@
 
 ### Fonctionnalités
 
+- **hud**: AI auto-note via Claude API (Haiku)
+
+## [2026.11.03-37768ef] — 2026-11-03
+
+### Fonctionnalités
+
 - **hud**: Persistent logs, auto-update, onboarding, WS feedback, E2E tests
 
 ## [hud-v0.1.0] — 2026-11-03
