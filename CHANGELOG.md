@@ -14,6 +14,7 @@
 - **hud**: Fix invisible tab text — remove broken font:inherit and --fs-base
 - **hud**: Keep only Winamax in hand history room list
 - **hud**: Notification panel not showing — add positioning, z-index and hidden rule
+- **hud**: Include table name in all alert descriptions
 
 ### Fonctionnalités
 
