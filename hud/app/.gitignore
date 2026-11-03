@@ -2,3 +2,6 @@ node_modules/
 dist/
 out/
 *.db
+
+# Published sidecar binaries (built via npm run build:sidecar)
+sidecar-bin/

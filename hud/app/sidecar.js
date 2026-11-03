@@ -1,14 +1,27 @@
 // @ts-check
 const { spawn, execSync } = require('child_process');
 const path = require('path');
+const fs = require('fs');
+const { app } = require('electron');
 
 /** @type {import('child_process').ChildProcess | null} */
 let sidecarProcess = null;
 
-/** Path to the HUD service project. */
+/** Path to the HUD service project (dev mode only). */
 const SERVICE_PROJECT = path.join(__dirname, '..', 'src', 'NutsIQ.Hud.Service', 'NutsIQ.Hud.Service.csproj');
 
 const SIDECAR_PORT = 9876;
+
+/**
+ * Returns the path to the published sidecar binary when running in a packaged app,
+ * or null when running in development (uses `dotnet run` instead).
+ * @returns {string | null}
+ */
+function getPackagedSidecarPath() {
+  if (!app.isPackaged) return null;
+  const ext = process.platform === 'win32' ? '.exe' : '';
+  return path.join(process.resourcesPath, 'sidecar', `NutsIQ.Hud.Service${ext}`);
+}
 
 /**
  * Kill any process occupying the sidecar port.
@@ -37,7 +50,9 @@ function killPortOccupant() {
 }
 
 /**
- * Starts the .NET sidecar process. In development, runs via `dotnet run`.
+ * Starts the .NET sidecar process.
+ * - In packaged mode: spawns the published self-contained binary from resources.
+ * - In development: runs via `dotnet run`.
  * @param {string} [hhDirectory] - Optional hand history directory override.
  */
 async function startSidecar(hhDirectory) {
@@ -49,14 +64,28 @@ async function startSidecar(hhDirectory) {
   // Small delay to let the OS release the port after kill.
   await new Promise((resolve) => setTimeout(resolve, 500));
 
-  const args = ['run', '--project', SERVICE_PROJECT, '--no-launch-profile'];
-  if (hhDirectory) {
-    args.push('--', hhDirectory);
+  const sidecarPath = getPackagedSidecarPath();
+  let command, args;
+
+  if (sidecarPath) {
+    // Packaged mode: run the published binary directly.
+    command = sidecarPath;
+    args = hhDirectory ? [hhDirectory] : [];
+
+    // Ensure executable permission on macOS/Linux.
+    if (process.platform !== 'win32') {
+      try { fs.chmodSync(sidecarPath, 0o755); } catch { /* ignore */ }
+    }
+  } else {
+    // Development mode: use dotnet run.
+    command = 'dotnet';
+    args = ['run', '--project', SERVICE_PROJECT, '--no-launch-profile'];
+    if (hhDirectory) args.push('--', hhDirectory);
   }
 
-  console.log('[sidecar] Starting:', 'dotnet', args.join(' '));
+  console.log('[sidecar] Starting:', command, args.join(' '));
 
-  sidecarProcess = spawn('dotnet', args, {
+  sidecarProcess = spawn(command, args, {
     stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, DOTNET_NOLOGO: '1' },
   });

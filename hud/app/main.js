@@ -1,5 +1,5 @@
 // @ts-check
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { execFile } = require('child_process');
@@ -9,6 +9,8 @@ const { startSidecar, stopSidecar, stopSidecarSync, isSidecarRunning } = require
 let mainWindow = null;
 /** @type {BrowserWindow | null} */
 let overlayWindow = null;
+/** @type {Tray | null} */
+let tray = null;
 let isQuitting = false;
 
 function createWindow() {
@@ -30,6 +32,14 @@ function createWindow() {
 
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
 
+  // Hide to tray instead of quitting when the user closes the window.
+  mainWindow.on('close', (e) => {
+    if (!isQuitting) {
+      e.preventDefault();
+      mainWindow.hide();
+    }
+  });
+
   mainWindow.on('closed', () => {
     mainWindow = null;
     closeOverlay();
@@ -41,24 +51,62 @@ function createWindow() {
   }
 }
 
+// ── Tray icon ──
+function createTray() {
+  const trayIconPath = path.join(__dirname, 'build', 'tray-icon.png');
+  const icon = nativeImage.createFromPath(trayIconPath).resize({ width: 18, height: 18 });
+  tray = new Tray(icon);
+  tray.setToolTip('NutsIQ HUD');
+
+  const contextMenu = Menu.buildFromTemplate([
+    {
+      label: 'Show NutsIQ HUD',
+      click: () => {
+        if (mainWindow) { mainWindow.show(); mainWindow.focus(); }
+        else createWindow();
+      },
+    },
+    {
+      label: 'Toggle Overlay',
+      click: () => { if (overlayWindow) closeOverlay(); else createOverlay(); },
+    },
+    { type: 'separator' },
+    {
+      label: 'Quit',
+      click: () => { isQuitting = true; app.quit(); },
+    },
+  ]);
+
+  tray.setContextMenu(contextMenu);
+
+  // Click on tray icon shows the main window.
+  tray.on('click', () => {
+    if (mainWindow) { mainWindow.show(); mainWindow.focus(); }
+    else createWindow();
+  });
+}
+
 app.whenReady().then(async () => {
   await startSidecar();
+  createTray();
   createWindow();
   // Auto-open the overlay on launch.
   createOverlay();
 
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) createWindow();
+    if (mainWindow) { mainWindow.show(); mainWindow.focus(); }
+    else createWindow();
   });
 });
 
-// Primary shutdown path: all windows closed.
-app.on('window-all-closed', async () => {
-  if (!isQuitting) {
+// With a tray icon, keep running when all windows are closed.
+// Quit only happens via tray > Quit, Cmd+Q, or signal.
+app.on('window-all-closed', () => {
+  // On non-macOS without tray, quit.
+  if (process.platform !== 'darwin' && !tray) {
     isQuitting = true;
-    await stopSidecar();
+    stopSidecar().then(() => app.quit());
   }
-  app.quit();
 });
 
 // Safety net: before-quit fires on Cmd+Q, dock quit, etc.
@@ -187,12 +235,29 @@ const DETECT_SWIFT_SRC = path.join(__dirname, 'detect-window.swift');
 let detectBinPath = null;
 
 /**
- * Compile the Swift helper once, then cache the binary path.
+ * Ensure the Swift detect-window helper binary is available.
+ * - Packaged mode: pre-compiled binary in resources.
+ * - Dev mode: compile from source, cache in userData.
  * @param {(ready: boolean) => void} cb
  */
 function ensureDetectBinary(cb) {
   if (detectBinPath) { cb(true); return; }
 
+  // In packaged mode, use the pre-compiled binary from resources.
+  if (app.isPackaged) {
+    const bundledBin = path.join(process.resourcesPath, 'sidecar', 'detect-window');
+    if (fs.existsSync(bundledBin)) {
+      try { fs.chmodSync(bundledBin, 0o755); } catch { /* ignore */ }
+      detectBinPath = bundledBin;
+      cb(true);
+    } else {
+      console.warn('[tracking] Bundled detect-window not found in resources.');
+      cb(false);
+    }
+    return;
+  }
+
+  // Dev mode: compile from source.
   const binDir = app.getPath('userData');
   const binPath = path.join(binDir, 'detect-window');
 

@@ -1,15 +1,76 @@
 {
   "name": "nutsiq-hud",
   "version": "0.1.0",
-  "description": "NutsIQ HUD — Poker companion panel",
+  "description": "NutsIQ HUD — Poker HUD with overlay, coaching and analytics",
   "main": "main.js",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "dev": "NODE_ENV=development electron ."
+    "dev": "NODE_ENV=development electron .",
+    "build:sidecar": "node scripts/build-sidecar.js",
+    "dist": "npm run build:sidecar && electron-builder",
+    "dist:mac": "npm run build:sidecar && electron-builder --mac",
+    "dist:win": "npm run build:sidecar && electron-builder --win"
+  },
+  "build": {
+    "appId": "com.nutsiq.hud",
+    "productName": "NutsIQ HUD",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "sidecar.js",
+      "detect-window.swift",
+      "build/tray-icon.png",
+      "renderer/**"
+    ],
+    "mac": {
+      "target": [
+        { "target": "dmg", "arch": ["arm64"] }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.utilities",
+      "darkModeSupport": true,
+      "extraResources": [
+        {
+          "from": "sidecar-bin/osx-arm64/",
+          "to": "sidecar",
+          "filter": ["**/*"]
+        }
+      ]
+    },
+    "dmg": {
+      "title": "NutsIQ HUD",
+      "iconSize": 80,
+      "contents": [
+        { "x": 130, "y": 220 },
+        { "x": 410, "y": 220, "type": "link", "path": "/Applications" }
+      ]
+    },
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] }
+      ],
+      "icon": "build/icon.png",
+      "extraResources": [
+        {
+          "from": "sidecar-bin/win-x64/",
+          "to": "sidecar",
+          "filter": ["**/*"]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
   },
   "devDependencies": {
-    "electron": "^36.4.0"
+    "electron": "^36.4.0",
+    "electron-builder": "^26.0.0"
   },
   "allowScripts": {
     "electron@36.9.5": true
