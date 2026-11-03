@@ -1103,6 +1103,7 @@ function renderTableScore() {
 function checkAlerts(tableName, players) {
   if (tableName !== activeTable) return;
 
+  const shortTable = shortenTableName(tableName);
   const prev = prevPlayerState.get(tableName) || new Map();
   const now = new Map();
 
@@ -1118,16 +1119,16 @@ function checkAlerts(tableName, players) {
       if (!prevP || (prevP.type !== 'fish' && prevP.type !== 'whale')) {
         const icon = type === 'whale' ? '🐳' : '🐟';
         const label = type === 'whale' ? 'Whale' : 'Fish';
-        pushAlert(`fish:${p.playerName}`, icon, `Nouveau ${label} détecté`,
-          `${p.playerName} — VPIP ${Math.round(p.vpip ?? 0)}`, 'fish');
+        pushAlert(`fish:${tableName}:${p.playerName}`, icon, `Nouveau ${label} détecté`,
+          `${p.playerName} — VPIP ${Math.round(p.vpip ?? 0)} · ${shortTable}`, 'fish');
       }
     }
 
     // Player tilt — VPIP jump ≥15pp between updates
     if (prevP && prevP.vpip != null && p.vpip != null && p.hands >= 10) {
       if (/** @type {number} */ (p.vpip) - /** @type {number} */ (prevP.vpip) >= 15) {
-        pushAlert(`tilt:${p.playerName}`, '🔥', 'Joueur en tilt ?',
-          `${p.playerName} — VPIP ${Math.round(/** @type {number} */ (prevP.vpip))} → ${Math.round(/** @type {number} */ (p.vpip))}`, 'tilt');
+        pushAlert(`tilt:${tableName}:${p.playerName}`, '🔥', 'Joueur en tilt ?',
+          `${p.playerName} — VPIP ${Math.round(/** @type {number} */ (prevP.vpip))} → ${Math.round(/** @type {number} */ (p.vpip))} · ${shortTable}`, 'tilt');
       }
     }
   }
@@ -1139,9 +1140,9 @@ function checkAlerts(tableName, players) {
   if (score != null && prevTableScoreValue != null) {
     const delta = score - prevTableScoreValue;
     if (delta >= 15) {
-      pushAlert('score-up', '📈', 'Table s\'adoucit', `Score ${prevTableScoreValue} → ${score}`, 'score-up');
+      pushAlert(`score-up:${tableName}`, '📈', 'Table s\'adoucit', `${shortTable} — Score ${prevTableScoreValue} → ${score}`, 'score-up');
     } else if (delta <= -15) {
-      pushAlert('score-down', '📉', 'Table se durcit', `Score ${prevTableScoreValue} → ${score}`, 'score-down');
+      pushAlert(`score-down:${tableName}`, '📉', 'Table se durcit', `${shortTable} — Score ${prevTableScoreValue} → ${score}`, 'score-down');
     }
   }
   prevTableScoreValue = score;
@@ -1153,7 +1154,7 @@ function checkAlerts(tableName, players) {
     return t === 'nit' || t === 'rock';
   }).length;
   if (tightCount >= 3) {
-    pushAlert('steal', '🎯', 'Steal profitable', `${tightCount} joueurs tight — vol de blinds +EV`, 'steal');
+    pushAlert(`steal:${tableName}`, '🎯', 'Steal profitable', `${tightCount} joueurs tight · ${shortTable}`, 'steal');
   }
 }
 
