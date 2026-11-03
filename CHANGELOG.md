@@ -20,6 +20,7 @@
 - **hud**: Add overlay, table score, alerts, notes, coaching and customization
 - **hud**: Add Electron packaging, tray icon and production sidecar support
 - **hud**: Multi-table overlay — one overlay per Winamax window
+- **hud**: Add notification bell with alert history panel
 
 ## [2026.11.03-73afb16] — 2026-11-03
 

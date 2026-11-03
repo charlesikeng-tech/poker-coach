@@ -4,7 +4,7 @@
 /** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null, threeBet: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, af: number|null, seatNumber: number|null }} PlayerStats */
 /** @typedef {{ table: string, players: PlayerStats[] }} TableSnapshot */
 /** @typedef {{ key: string, label: string, field: keyof PlayerStats, color?: (v: number|null) => string, isRatio?: boolean }} StatDef */
-/** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number }} HudConfig */
+/** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number, hhDirectory: string }} HudConfig */
 
 const WS_URL = 'ws://localhost:9876/';
 const RECONNECT_DELAY = 2000;
@@ -68,7 +68,7 @@ const PROFILE_ORDER = ['essentiel', 'standard', 'complet', 'tournoi', 'custom'];
 // Config — active profile + custom stat selection
 // ────────────────────────────────────────────
 /** @type {HudConfig} */
-let hudConfig = { profile: 'standard', customStats: ALL_STATS.map((s) => s.key), notes: /** @type {Record<string, string>} */ ({}), overlayFontSize: 12, overlayOpacity: 82 };
+let hudConfig = { profile: 'standard', customStats: ALL_STATS.map((s) => s.key), notes: /** @type {Record<string, string>} */ ({}), overlayFontSize: 12, overlayOpacity: 82, hhDirectory: '' };
 
 async function loadConfig() {
   try {
@@ -90,6 +90,9 @@ async function loadConfig() {
     }
     if (saved && typeof saved.overlayOpacity === 'number') {
       hudConfig.overlayOpacity = saved.overlayOpacity;
+    }
+    if (saved && typeof saved.hhDirectory === 'string') {
+      hudConfig.hhDirectory = saved.hhDirectory;
     }
   } catch (e) {
     console.warn('[config] Load failed, using defaults:', e);
@@ -177,6 +180,9 @@ const notifBadge = /** @type {HTMLElement} */ (document.getElementById('notifBad
 const notifPanel = /** @type {HTMLElement} */ (document.getElementById('notifPanel'));
 const notifList = /** @type {HTMLElement} */ (document.getElementById('notifList'));
 const notifClearBtn = /** @type {HTMLElement} */ (document.getElementById('notifClearBtn'));
+const hhDirPath = /** @type {HTMLElement} */ (document.getElementById('hhDirPath'));
+const hhDirBtn = /** @type {HTMLElement} */ (document.getElementById('hhDirBtn'));
+const hhDirReset = /** @type {HTMLElement} */ (document.getElementById('hhDirReset'));
 const coachingModal = /** @type {HTMLElement} */ (document.getElementById('coachingModal'));
 const coachingTitle = /** @type {HTMLElement} */ (document.getElementById('coachingTitle'));
 const coachingBody = /** @type {HTMLElement} */ (document.getElementById('coachingBody'));
@@ -588,6 +594,7 @@ function openSettings() {
   renderProfileList();
   renderStatToggles();
   initOverlaySettings();
+  initHhDirDisplay();
   settingsPanel.classList.add('open');
 }
 
@@ -898,6 +905,46 @@ osOpacity.addEventListener('input', () => {
   hudConfig.overlayOpacity = Number(osOpacity.value);
   osOpacityVal.textContent = `${hudConfig.overlayOpacity}%`;
   saveConfig();
+});
+
+// ────────────────────────────────────────────
+// Hand history directory selector
+// ────────────────────────────────────────────
+function initHhDirDisplay() {
+  if (hudConfig.hhDirectory) {
+    hhDirPath.textContent = hudConfig.hhDirectory;
+    hhDirPath.title = hudConfig.hhDirectory;
+    hhDirReset.classList.remove('hidden');
+  } else {
+    hhDirPath.textContent = 'Auto-détecté';
+    hhDirPath.title = '';
+    hhDirReset.classList.add('hidden');
+  }
+}
+
+hhDirBtn.addEventListener('click', async () => {
+  try {
+    // @ts-ignore — exposed via preload
+    const dir = await window.nutsiq.selectDirectory();
+    if (!dir) return; // user cancelled
+    hudConfig.hhDirectory = dir;
+    await saveConfig();
+    initHhDirDisplay();
+    // Restart sidecar with the new directory.
+    // @ts-ignore
+    await window.nutsiq.restartSidecar(dir);
+  } catch (e) {
+    console.error('[hh-dir] Browse failed:', e);
+  }
+});
+
+hhDirReset.addEventListener('click', async () => {
+  hudConfig.hhDirectory = '';
+  await saveConfig();
+  initHhDirDisplay();
+  // Restart sidecar with auto-detection.
+  // @ts-ignore
+  await window.nutsiq.restartSidecar('');
 });
 
 // ────────────────────────────────────────────

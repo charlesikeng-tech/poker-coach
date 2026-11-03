@@ -1,5 +1,5 @@
 // @ts-check
-const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain } = require('electron');
+const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { execFile } = require('child_process');
@@ -142,6 +142,25 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
     app.quit();
   });
 }
+
+// Allow renderer to pick a hand-history directory via native dialog.
+ipcMain.handle('select-directory', async () => {
+  const result = await dialog.showOpenDialog({
+    title: 'Sélectionner le répertoire Hand History',
+    properties: ['openDirectory'],
+    buttonLabel: 'Sélectionner',
+  });
+  if (result.canceled || result.filePaths.length === 0) return null;
+  return result.filePaths[0];
+});
+
+// Restart the sidecar with a new hand-history directory.
+ipcMain.handle('restart-sidecar', async (_event, hhDirectory) => {
+  console.log('[sidecar] Restarting with directory:', hhDirectory);
+  await stopSidecar();
+  await startSidecar(hhDirectory || undefined);
+  return true;
+});
 
 // Allow renderer to query sidecar status.
 ipcMain.handle('sidecar-status', () => {
