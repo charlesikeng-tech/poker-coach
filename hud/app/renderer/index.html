@@ -232,6 +232,37 @@
     </div>
   </div>
 
+  <!-- Onboarding modal (first run) -->
+  <div class="onboarding-modal hidden" id="onboardingModal">
+    <div class="onboarding-panel">
+      <svg class="onboarding-logo" viewBox="-3 -3 28 28" width="56" height="56">
+        <g fill="#e9b949">
+          <rect x="16" y="0"  width="6" height="6" rx="1.25"/>
+          <rect x="8"  y="8"  width="6" height="6" rx="1.25"/>
+          <rect x="16" y="8"  width="6" height="6" rx="1.25"/>
+          <rect x="0"  y="16" width="6" height="6" rx="1.25"/>
+          <rect x="8"  y="16" width="6" height="6" rx="1.25"/>
+          <rect x="16" y="16" width="6" height="6" rx="1.25"/>
+        </g>
+        <g fill="#ecf2ee" fill-opacity="0.18">
+          <rect x="0" y="0" width="6" height="6" rx="1.25"/>
+          <rect x="8" y="0" width="6" height="6" rx="1.25"/>
+          <rect x="0" y="8" width="6" height="6" rx="1.25"/>
+        </g>
+      </svg>
+      <h2 class="onboarding-title">Bienvenue sur NutsIQ</h2>
+      <p class="onboarding-desc">Pour commencer, sélectionne le dossier où Winamax enregistre tes historiques de mains.</p>
+      <p class="onboarding-hint">Généralement :
+        <code>~/Library/Containers/com.winamax.poker/Data/.wine/…/HandHistory</code> (macOS)
+        ou <code>C:\Users\…\AppData\Local\Winamax Poker\…\HandHistory</code> (Windows)</p>
+      <button class="onboarding-btn" id="onboardingSelectBtn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        Sélectionner le dossier
+      </button>
+      <button class="onboarding-skip" id="onboardingSkipBtn">Passer — détection automatique</button>
+    </div>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>

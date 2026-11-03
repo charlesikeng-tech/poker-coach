@@ -155,6 +155,8 @@ let heroName = /** @type {string|null} */ (null);
 /** @type {WebSocket|null} */
 let ws = null;
 let reconnectTimer = /** @type {number|null} */ (null);
+let wsReconnectAttempt = 0;
+let wsWasConnected = false;
 
 // Alert detection state
 /** @type {Map<string, Map<string, { type: string, vpip: number|null }>>} */
@@ -224,7 +226,10 @@ function connect() {
   ws = new WebSocket(WS_URL);
 
   ws.onopen = () => {
-    setStatus('connected', 'Connecté');
+    const wasReconnect = wsWasConnected;
+    wsReconnectAttempt = 0;
+    wsWasConnected = true;
+    setStatus('connected', wasReconnect ? 'Reconnecté ✓' : 'Connecté');
     if (reconnectTimer) {
       clearTimeout(reconnectTimer);
       reconnectTimer = null;
@@ -241,7 +246,12 @@ function connect() {
   };
 
   ws.onclose = () => {
-    setStatus('error', 'Déconnecté');
+    wsReconnectAttempt++;
+    if (wsReconnectAttempt <= 1) {
+      setStatus('error', 'Déconnecté — reconnexion…');
+    } else {
+      setStatus('error', `Déconnecté — tentative ${wsReconnectAttempt}…`);
+    }
     scheduleReconnect();
   };
 
@@ -1423,9 +1433,79 @@ if (window.nutsiq.onSidecarStatus) {
 }
 
 // ────────────────────────────────────────────
+// Auto-update banner
+// ────────────────────────────────────────────
+// @ts-ignore
+if (window.nutsiq.onUpdateStatus) {
+  // @ts-ignore
+  window.nutsiq.onUpdateStatus((/** @type {string} */ status, /** @type {string|undefined} */ version) => {
+    if (status === 'downloaded') {
+      showUpdateBanner(version || '');
+    }
+  });
+}
+
+function showUpdateBanner(/** @type {string} */ version) {
+  // Don't duplicate.
+  if (document.getElementById('updateBanner')) return;
+  const banner = document.createElement('div');
+  banner.id = 'updateBanner';
+  banner.className = 'update-banner';
+  banner.innerHTML = `
+    <span>🚀 NutsIQ <strong>v${version}</strong> prêt — </span>
+    <button class="update-banner-btn" id="updateInstallBtn">Installer & redémarrer</button>
+    <button class="update-banner-dismiss" id="updateDismissBtn">✕</button>
+  `;
+  document.body.prepend(banner);
+  /** @type {HTMLElement} */ (document.getElementById('updateInstallBtn')).addEventListener('click', () => {
+    // @ts-ignore
+    window.nutsiq.installUpdate();
+  });
+  /** @type {HTMLElement} */ (document.getElementById('updateDismissBtn')).addEventListener('click', () => {
+    banner.remove();
+  });
+}
+
+// ────────────────────────────────────────────
+// Onboarding (first run)
+// ────────────────────────────────────────────
+const onboardingModal = /** @type {HTMLElement} */ (document.getElementById('onboardingModal'));
+const onboardingSelectBtn = /** @type {HTMLElement} */ (document.getElementById('onboardingSelectBtn'));
+const onboardingSkipBtn = /** @type {HTMLElement} */ (document.getElementById('onboardingSkipBtn'));
+
+function showOnboarding() {
+  onboardingModal.classList.remove('hidden');
+}
+
+function hideOnboarding() {
+  onboardingModal.classList.add('hidden');
+}
+
+onboardingSelectBtn.addEventListener('click', async () => {
+  // @ts-ignore
+  const dir = await window.nutsiq.selectDirectory();
+  if (dir) {
+    hudConfig.hhDirectories = { winamax: dir };
+    await saveConfig();
+    // @ts-ignore
+    await window.nutsiq.restartSidecar(dir);
+  }
+  hideOnboarding();
+});
+
+onboardingSkipBtn.addEventListener('click', () => {
+  hideOnboarding();
+});
+
+// ────────────────────────────────────────────
 // Init
 // ────────────────────────────────────────────
 (async () => {
   await loadConfig();
+  // Show onboarding if no HH directory is configured (first run).
+  const hasHhDir = Object.values(hudConfig.hhDirectories).some((d) => d && d.trim());
+  if (!hasHhDir) {
+    showOnboarding();
+  }
   connect();
 })();

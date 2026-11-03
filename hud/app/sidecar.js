@@ -7,6 +7,34 @@ const { app } = require('electron');
 /** @type {import('child_process').ChildProcess | null} */
 let sidecarProcess = null;
 
+// ── Persistent log file ──
+const LOG_DIR = path.join(app.getPath('appData'), 'NutsIQ', 'logs');
+const MAX_LOG_SIZE = 5 * 1024 * 1024; // 5 MB — rotate when exceeded
+/** @type {fs.WriteStream | null} */
+let logStream = null;
+
+function ensureLogStream() {
+  if (logStream) return;
+  if (!fs.existsSync(LOG_DIR)) fs.mkdirSync(LOG_DIR, { recursive: true });
+  const logPath = path.join(LOG_DIR, 'sidecar.log');
+  // Rotate if too large.
+  try {
+    const stat = fs.statSync(logPath);
+    if (stat.size > MAX_LOG_SIZE) {
+      const prev = path.join(LOG_DIR, 'sidecar.prev.log');
+      if (fs.existsSync(prev)) fs.unlinkSync(prev);
+      fs.renameSync(logPath, prev);
+    }
+  } catch { /* file doesn't exist yet */ }
+  logStream = fs.createWriteStream(logPath, { flags: 'a' });
+}
+
+function logToFile(/** @type {string} */ level, /** @type {string} */ text) {
+  ensureLogStream();
+  const ts = new Date().toISOString();
+  logStream?.write(`${ts} [${level}] ${text}\n`);
+}
+
 // Auto-restart state.
 let intentionalStop = false;
 /** @type {string|undefined} */
@@ -111,6 +139,7 @@ async function startSidecar(hhDirectory) {
   }
 
   console.log('[sidecar] Starting:', command, args.join(' '));
+  logToFile('SYS', `Starting: ${command} ${args.join(' ')}`);
 
   sidecarProcess = spawn(command, args, {
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -119,16 +148,23 @@ async function startSidecar(hhDirectory) {
 
   sidecarProcess.stdout?.on('data', (data) => {
     const text = data.toString().trim();
-    if (text) console.log('[sidecar]', text);
+    if (text) {
+      console.log('[sidecar]', text);
+      logToFile('OUT', text);
+    }
   });
 
   sidecarProcess.stderr?.on('data', (data) => {
     const text = data.toString().trim();
-    if (text) console.error('[sidecar:err]', text);
+    if (text) {
+      console.error('[sidecar:err]', text);
+      logToFile('ERR', text);
+    }
   });
 
   sidecarProcess.on('exit', (code) => {
     console.log(`[sidecar] Exited with code ${code}`);
+    logToFile('SYS', `Exited with code ${code}`);
     sidecarProcess = null;
 
     if (intentionalStop) {

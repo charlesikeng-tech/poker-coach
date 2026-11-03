@@ -2,6 +2,12 @@
 
 ## [hud-v0.1.0] — 2026-11-03
 
+### Correctifs
+
+- **ci**: Fix YAML syntax in release notes heredoc
+
+## [2026.11.03-1be0897] — 2026-11-03
+
 ### CI/CD
 
 - **hud**: Add cross-platform build workflow (macOS + Windows)

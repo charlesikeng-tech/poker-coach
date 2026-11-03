@@ -19,4 +19,8 @@ contextBridge.exposeInMainWorld('nutsiq', {
   onConfigChanged: (/** @type {(config: any) => void} */ cb) => {
     ipcRenderer.on('config-changed', (_event, config) => cb(config));
   },
+  onUpdateStatus: (/** @type {(status: string, version?: string) => void} */ cb) => {
+    ipcRenderer.on('update-status', (_event, status, version) => cb(status, version));
+  },
+  installUpdate: () => ipcRenderer.invoke('install-update'),
 });

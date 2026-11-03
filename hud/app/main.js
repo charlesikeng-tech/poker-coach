@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const { execFile } = require('child_process');
 const { startSidecar, stopSidecar, stopSidecarSync, isSidecarRunning, onSidecarStatus } = require('./sidecar');
+const { autoUpdater } = require('electron-updater');
 
 /** @type {BrowserWindow | null} */
 let mainWindow = null;
@@ -100,6 +101,35 @@ app.whenReady().then(async () => {
   createWindow();
   // Start tracking — overlays appear automatically when Winamax table windows are detected.
   startTracking();
+
+  // ── Auto-update (only in packaged mode) ──
+  if (app.isPackaged) {
+    autoUpdater.autoDownload = true;
+    autoUpdater.autoInstallOnAppQuit = true;
+    autoUpdater.logger = console;
+
+    autoUpdater.on('update-available', (info) => {
+      console.log('[updater] Update available:', info.version);
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('update-status', 'available', info.version);
+      }
+    });
+
+    autoUpdater.on('update-downloaded', (info) => {
+      console.log('[updater] Update downloaded:', info.version);
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('update-status', 'downloaded', info.version);
+      }
+    });
+
+    autoUpdater.on('error', (err) => {
+      console.error('[updater] Error:', err.message);
+    });
+
+    autoUpdater.checkForUpdatesAndNotify().catch((e) => {
+      console.warn('[updater] Check failed:', e.message);
+    });
+  }
 
   // Forward sidecar lifecycle events to the companion renderer.
   onSidecarStatus((event, detail) => {
@@ -500,6 +530,11 @@ function detectWinamaxWindowsWin(cb) {
     }
   });
 }
+
+// Allow renderer to trigger update install.
+ipcMain.handle('install-update', () => {
+  autoUpdater.quitAndInstall();
+});
 
 // --- HUD config persistence ---
 const CONFIG_DIR = path.join(app.getPath('appData'), 'NutsIQ');
