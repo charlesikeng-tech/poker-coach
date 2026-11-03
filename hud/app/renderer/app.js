@@ -1406,6 +1406,23 @@ document.addEventListener('mousedown', (e) => {
 });
 
 // ────────────────────────────────────────────
+// Sidecar status listener
+// ────────────────────────────────────────────
+// @ts-ignore
+if (window.nutsiq.onSidecarStatus) {
+  // @ts-ignore
+  window.nutsiq.onSidecarStatus((/** @type {string} */ event, /** @type {string|undefined} */ detail) => {
+    if (event === 'crashed') {
+      setStatus('error', 'Sidecar crash — redémarrage…');
+    } else if (event === 'restarting') {
+      setStatus('connecting', `Redémarrage sidecar (${detail || ''})`);
+    } else if (event === 'failed') {
+      setStatus('error', 'Sidecar arrêté — redémarrez le HUD');
+    }
+  });
+}
+
+// ────────────────────────────────────────────
 // Init
 // ────────────────────────────────────────────
 (async () => {

@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### CI/CD
+
+- **hud**: Add cross-platform build workflow (macOS + Windows)
+
 ### Correctifs
 
 - **hud**: Detect actual Winamax HH path on macOS and Windows

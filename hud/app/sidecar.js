@@ -7,6 +7,30 @@ const { app } = require('electron');
 /** @type {import('child_process').ChildProcess | null} */
 let sidecarProcess = null;
 
+// Auto-restart state.
+let intentionalStop = false;
+/** @type {string|undefined} */
+let lastHhDirectory;
+/** @type {number[]} */
+const restartTimestamps = [];
+const MAX_RESTARTS = 5;
+const RESTART_WINDOW_MS = 5 * 60 * 1000;
+const RESTART_DELAY_MS = 3000;
+/** @type {((event: string, detail?: string) => void) | null} */
+let statusCallback = null;
+
+/**
+ * Register a callback for sidecar lifecycle events.
+ * @param {(event: string, detail?: string) => void} cb
+ */
+function onSidecarStatus(cb) {
+  statusCallback = cb;
+}
+
+function emitStatus(/** @type {string} */ event, /** @type {string} */ detail) {
+  if (statusCallback) statusCallback(event, detail);
+}
+
 /** Path to the HUD service project (dev mode only). */
 const SERVICE_PROJECT = path.join(__dirname, '..', 'src', 'NutsIQ.Hud.Service', 'NutsIQ.Hud.Service.csproj');
 
@@ -58,6 +82,9 @@ function killPortOccupant() {
 async function startSidecar(hhDirectory) {
   if (sidecarProcess) return;
 
+  intentionalStop = false;
+  lastHhDirectory = hhDirectory;
+
   // Clean up any orphaned sidecar from a previous crash.
   killPortOccupant();
 
@@ -103,6 +130,37 @@ async function startSidecar(hhDirectory) {
   sidecarProcess.on('exit', (code) => {
     console.log(`[sidecar] Exited with code ${code}`);
     sidecarProcess = null;
+
+    if (intentionalStop) {
+      emitStatus('stopped');
+      return;
+    }
+
+    // Unexpected crash — attempt auto-restart with circuit breaker.
+    emitStatus('crashed', `Exit code ${code}`);
+    const now = Date.now();
+    restartTimestamps.push(now);
+    // Keep only timestamps within the window.
+    while (restartTimestamps.length > 0 && now - restartTimestamps[0] > RESTART_WINDOW_MS) {
+      restartTimestamps.shift();
+    }
+
+    if (restartTimestamps.length > MAX_RESTARTS) {
+      console.error(`[sidecar] Too many restarts (${MAX_RESTARTS} in ${RESTART_WINDOW_MS / 1000}s) — giving up.`);
+      emitStatus('failed', 'Too many restarts');
+      return;
+    }
+
+    console.log(`[sidecar] Auto-restarting in ${RESTART_DELAY_MS}ms (attempt ${restartTimestamps.length}/${MAX_RESTARTS})…`);
+    emitStatus('restarting', `Attempt ${restartTimestamps.length}/${MAX_RESTARTS}`);
+    setTimeout(() => {
+      if (!intentionalStop && !sidecarProcess) {
+        startSidecar(lastHhDirectory).catch((e) => {
+          console.error('[sidecar] Auto-restart failed:', e);
+          emitStatus('failed', e.message);
+        });
+      }
+    }, RESTART_DELAY_MS);
   });
 
   // Wait for the sidecar to start its WebSocket server.
@@ -114,6 +172,7 @@ async function startSidecar(hhDirectory) {
  * Also kills any process on the port as a safety net for `dotnet run` children.
  */
 async function stopSidecar() {
+  intentionalStop = true;
   const proc = sidecarProcess;
   sidecarProcess = null;
 
@@ -146,6 +205,7 @@ async function stopSidecar() {
  * Synchronous emergency kill — used in process 'exit' where async is not possible.
  */
 function stopSidecarSync() {
+  intentionalStop = true;
   const proc = sidecarProcess;
   sidecarProcess = null;
   if (proc && !proc.killed) {
@@ -158,4 +218,4 @@ function isSidecarRunning() {
   return sidecarProcess !== null && !sidecarProcess.killed;
 }
 
-module.exports = { startSidecar, stopSidecar, stopSidecarSync, isSidecarRunning };
+module.exports = { startSidecar, stopSidecar, stopSidecarSync, isSidecarRunning, onSidecarStatus };

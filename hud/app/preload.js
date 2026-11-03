@@ -13,6 +13,9 @@ contextBridge.exposeInMainWorld('nutsiq', {
   onTrackingError: (/** @type {(reason: string) => void} */ cb) => {
     ipcRenderer.on('tracking-error', (_event, reason) => cb(reason));
   },
+  onSidecarStatus: (/** @type {(event: string, detail?: string) => void} */ cb) => {
+    ipcRenderer.on('sidecar-status', (_event, status, detail) => cb(status, detail));
+  },
   onConfigChanged: (/** @type {(config: any) => void} */ cb) => {
     ipcRenderer.on('config-changed', (_event, config) => cb(config));
   },

@@ -3,7 +3,7 @@ const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, dialog } = require
 const path = require('path');
 const fs = require('fs');
 const { execFile } = require('child_process');
-const { startSidecar, stopSidecar, stopSidecarSync, isSidecarRunning } = require('./sidecar');
+const { startSidecar, stopSidecar, stopSidecarSync, isSidecarRunning, onSidecarStatus } = require('./sidecar');
 
 /** @type {BrowserWindow | null} */
 let mainWindow = null;
@@ -100,6 +100,14 @@ app.whenReady().then(async () => {
   createWindow();
   // Start tracking — overlays appear automatically when Winamax table windows are detected.
   startTracking();
+
+  // Forward sidecar lifecycle events to the companion renderer.
+  onSidecarStatus((event, detail) => {
+    console.log(`[sidecar-status] ${event}${detail ? ': ' + detail : ''}`);
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.webContents.send('sidecar-status', event, detail);
+    }
+  });
 
   app.on('activate', () => {
     if (mainWindow) { mainWindow.show(); mainWindow.focus(); }
