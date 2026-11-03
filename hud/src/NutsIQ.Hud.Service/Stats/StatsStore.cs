@@ -95,6 +95,36 @@ public sealed class StatsStore : IDisposable
         row.PostflopDecisions = counts.PostflopDecisions;
     }
 
+    // --- File offset persistence ---
+
+    /// <summary>Loads all persisted file read offsets.</summary>
+    public IReadOnlyDictionary<string, long> LoadFileOffsets()
+    {
+        return _db.FileOffsets
+            .AsNoTracking()
+            .ToDictionary(f => f.FilePath, f => f.Offset, StringComparer.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Saves all file read offsets (upsert).</summary>
+    public void SaveFileOffsets(IReadOnlyDictionary<string, long> offsets)
+    {
+        var existing = _db.FileOffsets.ToDictionary(f => f.FilePath, StringComparer.OrdinalIgnoreCase);
+
+        foreach (var (path, offset) in offsets)
+        {
+            if (existing.TryGetValue(path, out var row))
+            {
+                row.Offset = offset;
+            }
+            else
+            {
+                _db.FileOffsets.Add(new FileOffsetRow { FilePath = path, Offset = offset });
+            }
+        }
+
+        _db.SaveChanges();
+    }
+
     public void Dispose() => _db.Dispose();
 }
 
@@ -105,6 +135,7 @@ internal sealed class StatsDbContext : DbContext
     public StatsDbContext(string dbPath) => _dbPath = dbPath;
 
     public DbSet<PlayerStatsRow> Players => Set<PlayerStatsRow>();
+    public DbSet<FileOffsetRow> FileOffsets => Set<FileOffsetRow>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder options) =>
         options.UseSqlite($"Data Source={_dbPath}");
@@ -137,6 +168,14 @@ internal sealed class StatsDbContext : DbContext
             e.Property(p => p.PostflopAggressive).HasColumnName("postflop_aggressive");
             e.Property(p => p.PostflopDecisions).HasColumnName("postflop_decisions");
         });
+
+        model.Entity<FileOffsetRow>(e =>
+        {
+            e.ToTable("file_offsets");
+            e.HasKey(f => f.FilePath);
+            e.Property(f => f.FilePath).HasColumnName("file_path").HasMaxLength(512);
+            e.Property(f => f.Offset).HasColumnName("offset");
+        });
     }
 }
 
@@ -163,4 +202,10 @@ internal sealed class PlayerStatsRow
     public int WonAtShowdown { get; set; }
     public int PostflopAggressive { get; set; }
     public int PostflopDecisions { get; set; }
+}
+
+internal sealed class FileOffsetRow
+{
+    public required string FilePath { get; set; }
+    public long Offset { get; set; }
 }

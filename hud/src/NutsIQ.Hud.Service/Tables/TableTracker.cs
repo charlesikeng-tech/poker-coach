@@ -67,27 +67,46 @@ public sealed class TableTracker
                 var opponentFacts = OpponentFactsExtractor.Extract(analysis);
                 foreach (var (playerName, facts) in opponentFacts)
                 {
-                    if (!_accumulators.TryGetValue(playerName, out var acc))
-                    {
-                        acc = new PlayerStatsAccumulator(playerName);
-                        _accumulators[playerName] = acc;
-                    }
+                    AccumulateFacts(playerName, facts);
+                }
 
-                    acc.Add(facts);
+                // Extract hero facts: re-run the extractor with a dummy hero so the
+                // real hero is treated as an opponent. This reuses all the preflop/postflop
+                // logic without duplicating it.
+                if (analysis.Hero is not null)
+                {
+                    const string dummyHero = "__hud_dummy__";
+                    var heroAnalysis = analysis with { Hero = dummyHero };
+                    var heroFacts = OpponentFactsExtractor.Extract(heroAnalysis);
+                    if (heroFacts.TryGetValue(analysis.Hero, out var hf))
+                    {
+                        AccumulateFacts(analysis.Hero, hf);
+                    }
                 }
             }
 
             // Notify with the updated stats for the table's current players.
             if (updatedTable is not null)
             {
-                var stats = updatedTable.Seats.Keys
-                    .Where(p => p != _heroName && _accumulators.ContainsKey(p))
-                    .Select(p => _accumulators[p].ToStats())
+                var stats = updatedTable.Seats
+                    .Where(kv => _accumulators.ContainsKey(kv.Key))
+                    .Select(kv => _accumulators[kv.Key].ToStats() with { SeatNumber = kv.Value })
                     .ToList();
 
                 TableUpdated?.Invoke(updatedTable, stats);
             }
         }
+    }
+
+    private void AccumulateFacts(string playerName, OpponentHandFacts facts)
+    {
+        if (!_accumulators.TryGetValue(playerName, out var acc))
+        {
+            acc = new PlayerStatsAccumulator(playerName);
+            _accumulators[playerName] = acc;
+        }
+
+        acc.Add(facts);
     }
 
     /// <summary>Gets computed stats for a specific player, or null if unknown.</summary>

@@ -1,39 +1,194 @@
 // @ts-check
 'use strict';
 
-/** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null, threeBet: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, af: number|null }} PlayerStats */
+/** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null, threeBet: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, af: number|null, seatNumber: number|null }} PlayerStats */
 /** @typedef {{ table: string, players: PlayerStats[] }} TableSnapshot */
+/** @typedef {{ key: string, label: string, field: keyof PlayerStats, color?: (v: number|null) => string, isRatio?: boolean }} StatDef */
+/** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number }} HudConfig */
 
 const WS_URL = 'ws://localhost:9876/';
 const RECONNECT_DELAY = 2000;
 const MIN_HANDS_FOR_TYPE = 15;
+/** Tables active in the last N ms are shown in tabs. */
+const ACTIVE_TABLE_TTL = 10 * 60 * 1000; // 10 minutes
 
-// --- State ---
+// ────────────────────────────────────────────
+// Stats catalog — single source of truth
+// ────────────────────────────────────────────
+/** @type {StatDef[]} */
+const ALL_STATS = [
+  { key: 'vpip',  label: 'VPIP', field: 'vpip',           color: vpipColor },
+  { key: 'pfr',   label: 'PFR',  field: 'pfr',            color: pfrColor },
+  { key: '3bet',  label: '3Bet', field: 'threeBet',        color: threeBetColor },
+  { key: 'f3b',   label: 'F3B',  field: 'foldToThreeBet' },
+  { key: 'rfi',   label: 'RFI',  field: 'rfi' },
+  { key: 'stl',   label: 'STL',  field: 'steal',           color: stealColor },
+  { key: 'cb',    label: 'CB',   field: 'cbetFlop' },
+  { key: 'fcb',   label: 'FCB',  field: 'foldToCbetFlop' },
+  { key: 'wtsd',  label: 'WTSD', field: 'wtsd' },
+  { key: 'wsd',   label: 'W$SD', field: 'wsd' },
+  { key: 'af',    label: 'AF',   field: 'af',              color: afColor, isRatio: true },
+];
+
+// ────────────────────────────────────────────
+// HUD profiles
+// ────────────────────────────────────────────
+/** @type {Record<string, { name: string, desc: string, stats: string[] }>} */
+const PROFILES = {
+  essentiel: {
+    name: 'Essentiel',
+    desc: 'VPIP · PFR · 3Bet · AF — vue rapide',
+    stats: ['vpip', 'pfr', '3bet', 'af'],
+  },
+  standard: {
+    name: 'Standard',
+    desc: 'VPIP · PFR · 3Bet · F3B · Steal · CB · AF',
+    stats: ['vpip', 'pfr', '3bet', 'f3b', 'stl', 'cb', 'af'],
+  },
+  complet: {
+    name: 'Complet',
+    desc: 'Les 12 stats — analyse détaillée',
+    stats: ALL_STATS.map((s) => s.key),
+  },
+  tournoi: {
+    name: 'Tournoi',
+    desc: 'VPIP · PFR · RFI · Steal · 3Bet · F3B · WTSD · AF',
+    stats: ['vpip', 'pfr', 'rfi', 'stl', '3bet', 'f3b', 'wtsd', 'af'],
+  },
+  custom: {
+    name: 'Personnalisé',
+    desc: 'Choisis tes stats',
+    stats: ALL_STATS.map((s) => s.key), // default: all
+  },
+};
+
+const PROFILE_ORDER = ['essentiel', 'standard', 'complet', 'tournoi', 'custom'];
+
+// ────────────────────────────────────────────
+// Config — active profile + custom stat selection
+// ────────────────────────────────────────────
+/** @type {HudConfig} */
+let hudConfig = { profile: 'standard', customStats: ALL_STATS.map((s) => s.key), notes: /** @type {Record<string, string>} */ ({}), overlayFontSize: 12, overlayOpacity: 82 };
+
+async function loadConfig() {
+  try {
+    // @ts-ignore — exposed via preload
+    const saved = await window.nutsiq.loadConfig();
+    if (saved && saved.profile && PROFILES[saved.profile]) {
+      hudConfig.profile = saved.profile;
+    }
+    if (saved && Array.isArray(saved.customStats) && saved.customStats.length > 0) {
+      hudConfig.customStats = saved.customStats.filter((/** @type {string} */ k) =>
+        ALL_STATS.some((s) => s.key === k)
+      );
+    }
+    if (saved && typeof saved.notes === 'object' && saved.notes !== null) {
+      hudConfig.notes = saved.notes;
+    }
+    if (saved && typeof saved.overlayFontSize === 'number') {
+      hudConfig.overlayFontSize = saved.overlayFontSize;
+    }
+    if (saved && typeof saved.overlayOpacity === 'number') {
+      hudConfig.overlayOpacity = saved.overlayOpacity;
+    }
+  } catch (e) {
+    console.warn('[config] Load failed, using defaults:', e);
+  }
+}
+
+async function saveConfig() {
+  try {
+    // @ts-ignore
+    await window.nutsiq.saveConfig(hudConfig);
+  } catch (e) {
+    console.warn('[config] Save failed:', e);
+  }
+}
+
+/** Returns the stat keys for the active profile. */
+function getActiveStats() {
+  if (hudConfig.profile === 'custom') return hudConfig.customStats;
+  return PROFILES[hudConfig.profile]?.stats ?? PROFILES.standard.stats;
+}
+
+/** Returns the grid column count based on stat count. */
+function getGridColumns() {
+  const count = getActiveStats().length;
+  if (count <= 4) return 2;
+  if (count <= 6) return 3;
+  return 4;
+}
+
+// ────────────────────────────────────────────
+// State
+// ────────────────────────────────────────────
 /** @type {Map<string, PlayerStats[]>} table name → players */
 const tables = new Map();
+/** @type {Map<string, number>} table name → last update timestamp */
+const tableLastSeen = new Map();
 let activeTable = /** @type {string|null} */ (null);
+/** true when the user manually clicked a tab — disables auto-switch on tableUpdate. */
+let userPinnedTable = false;
 let heroName = /** @type {string|null} */ (null);
 /** @type {WebSocket|null} */
 let ws = null;
 let reconnectTimer = /** @type {number|null} */ (null);
 
-// --- DOM refs ---
+// Alert detection state
+/** @type {Map<string, Map<string, { type: string, vpip: number|null }>>} */
+const prevPlayerState = new Map();
+let prevTableScoreValue = /** @type {number|null} */ (null);
+/** @type {{ id: number, icon: string, title: string, desc: string, colorType: string, timer: ReturnType<typeof setTimeout>|null }[]} */
+const activeAlerts = [];
+let alertIdCounter = 0;
+/** @type {Map<string, number>} alert key → last fire timestamp */
+const alertCooldowns = new Map();
+const MAX_ALERTS = 3;
+const ALERT_DURATION = 8000;
+const ALERT_COOLDOWN = 60000;
+/** @type {Map<string, Record<string, number|null>>} playerName → previous stat values for trends */
+const prevStatValues = new Map();
+
+// ────────────────────────────────────────────
+// DOM refs
+// ────────────────────────────────────────────
 const statusDot = /** @type {HTMLElement} */ (document.getElementById('statusDot'));
 const statusText = /** @type {HTMLElement} */ (document.getElementById('statusText'));
 const statusInfo = /** @type {HTMLElement} */ (document.getElementById('statusInfo'));
 const tableTabsEl = /** @type {HTMLElement} */ (document.getElementById('tableTabs'));
 const playersContainer = /** @type {HTMLElement} */ (document.getElementById('playersContainer'));
 const emptyState = /** @type {HTMLElement} */ (document.getElementById('emptyState'));
+const settingsPanel = /** @type {HTMLElement} */ (document.getElementById('settingsPanel'));
+const settingsBtn = /** @type {HTMLElement} */ (document.getElementById('settingsBtn'));
+const settingsClose = /** @type {HTMLElement} */ (document.getElementById('settingsClose'));
+const profileListEl = /** @type {HTMLElement} */ (document.getElementById('profileList'));
+const customSection = /** @type {HTMLElement} */ (document.getElementById('customSection'));
+const statTogglesEl = /** @type {HTMLElement} */ (document.getElementById('statToggles'));
+const tableScoreEl = /** @type {HTMLElement} */ (document.getElementById('tableScore'));
+const tsNumber = /** @type {HTMLElement} */ (document.getElementById('tsNumber'));
+const tsTag = /** @type {HTMLElement} */ (document.getElementById('tsTag'));
+const tsGaugeFill = /** @type {HTMLElement} */ (document.getElementById('tsGaugeFill'));
+const alertsContainer = /** @type {HTMLElement} */ (document.getElementById('alertsContainer'));
+const coachingModal = /** @type {HTMLElement} */ (document.getElementById('coachingModal'));
+const coachingTitle = /** @type {HTMLElement} */ (document.getElementById('coachingTitle'));
+const coachingBody = /** @type {HTMLElement} */ (document.getElementById('coachingBody'));
+const coachingClose = /** @type {HTMLElement} */ (document.getElementById('coachingClose'));
+const osFontSize = /** @type {HTMLInputElement} */ (document.getElementById('osFontSize'));
+const osFontSizeVal = /** @type {HTMLElement} */ (document.getElementById('osFontSizeVal'));
+const osOpacity = /** @type {HTMLInputElement} */ (document.getElementById('osOpacity'));
+const osOpacityVal = /** @type {HTMLElement} */ (document.getElementById('osOpacityVal'));
 
-// --- WebSocket ---
+// ────────────────────────────────────────────
+// WebSocket
+// ────────────────────────────────────────────
 function connect() {
   if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
 
-  setStatus('connecting', 'Connecting…');
+  setStatus('connecting', 'Connexion…');
   ws = new WebSocket(WS_URL);
 
   ws.onopen = () => {
-    setStatus('connected', 'Connected');
+    setStatus('connected', 'Connecté');
     if (reconnectTimer) {
       clearTimeout(reconnectTimer);
       reconnectTimer = null;
@@ -50,7 +205,7 @@ function connect() {
   };
 
   ws.onclose = () => {
-    setStatus('error', 'Disconnected');
+    setStatus('error', 'Déconnecté');
     scheduleReconnect();
   };
 
@@ -73,70 +228,141 @@ function setStatus(state, text) {
   statusText.textContent = text;
 }
 
-// --- Message handling ---
+// ────────────────────────────────────────────
+// Message handling
+// ────────────────────────────────────────────
 /** @param {any} msg */
 function handleMessage(msg) {
   switch (msg.type) {
     case 'init':
       heroName = msg.hero;
       tables.clear();
+      tableLastSeen.clear();
       for (const t of msg.tables || []) {
         tables.set(t.table, t.players);
       }
-      if (!activeTable && tables.size > 0) {
-        activeTable = tables.keys().next().value ?? null;
-      }
+      activeTable = null;
+      userPinnedTable = false;
       updateInfo();
       renderTabs();
       renderPlayers();
+      renderTableScore();
+      // Seed alert tracking so first tableUpdate doesn't fire false positives.
+      prevPlayerState.clear();
+      for (const t of msg.tables || []) {
+        const m = new Map();
+        for (const p of t.players) {
+          if (p.playerName !== heroName) m.set(p.playerName, { type: classifyPlayer(p), vpip: p.vpip });
+        }
+        prevPlayerState.set(t.table, m);
+      }
+      if (activeTable) {
+        const ap = tables.get(activeTable);
+        if (ap) prevTableScoreValue = computeTableScore(ap);
+      }
       break;
 
-    case 'tableUpdate':
+    case 'tableUpdate': {
+      const isNewTable = !tableLastSeen.has(msg.table);
+      // Save previous stats for trend indicators.
+      const prevPlayers = tables.get(msg.table);
+      if (prevPlayers) {
+        for (const pp of prevPlayers) {
+          /** @type {Record<string, number|null>} */
+          const snap = {};
+          for (const def of ALL_STATS) snap[def.field] = /** @type {number|null} */ (pp[def.field]);
+          prevStatValues.set(pp.playerName, snap);
+        }
+      }
       tables.set(msg.table, msg.players);
-      if (!activeTable) activeTable = msg.table;
+      tableLastSeen.set(msg.table, Date.now());
+
+      // Auto-switch only if: no table selected, or user hasn't pinned, or it's a brand-new table.
+      if (!activeTable || !userPinnedTable || isNewTable) {
+        activeTable = msg.table;
+        userPinnedTable = false;
+      }
+
       updateInfo();
       renderTabs();
-      if (msg.table === activeTable) renderPlayers();
+      if (msg.table === activeTable) {
+        renderPlayers(true);
+        renderTableScore();
+      }
+      checkAlerts(msg.table, msg.players);
       break;
+    }
   }
+}
+
+/** @returns {string[]} table names updated within ACTIVE_TABLE_TTL */
+function getActiveTables() {
+  const now = Date.now();
+  const active = [];
+  for (const [name, ts] of tableLastSeen) {
+    if (now - ts < ACTIVE_TABLE_TTL) active.push(name);
+  }
+  return active;
 }
 
 function updateInfo() {
+  const active = getActiveTables();
   const totalPlayers = new Set();
-  for (const players of tables.values()) {
-    for (const p of players) totalPlayers.add(p.playerName);
+  for (const name of active) {
+    const players = tables.get(name);
+    if (players) for (const p of players) totalPlayers.add(p.playerName);
   }
-  statusInfo.textContent = `${tables.size} table${tables.size !== 1 ? 's' : ''} · ${totalPlayers.size} player${totalPlayers.size !== 1 ? 's' : ''}`;
+  statusInfo.textContent = `${active.length} table${active.length !== 1 ? 's' : ''} · ${totalPlayers.size} joueur${totalPlayers.size !== 1 ? 's' : ''}`;
 }
 
-// --- Render ---
+// ────────────────────────────────────────────
+// Render — tabs
+// ────────────────────────────────────────────
 function renderTabs() {
-  if (tables.size <= 1) {
+  const active = getActiveTables();
+
+  // If the pinned table is no longer active, unpin and auto-select.
+  if (userPinnedTable && activeTable && !active.includes(activeTable)) {
+    userPinnedTable = false;
+    activeTable = active.length > 0 ? active[0] : null;
+  }
+
+  if (active.length <= 1) {
     tableTabsEl.style.display = 'none';
+    // Single table: unpin so it auto-follows.
+    if (active.length === 1 && !activeTable) {
+      activeTable = active[0];
+      userPinnedTable = false;
+    }
     return;
   }
 
   tableTabsEl.style.display = 'flex';
   tableTabsEl.innerHTML = '';
-  for (const name of tables.keys()) {
+  for (const name of active) {
     const btn = document.createElement('button');
     btn.className = `table-tab${name === activeTable ? ' active' : ''}`;
     btn.textContent = shortenTableName(name);
     btn.onclick = () => {
       activeTable = name;
+      userPinnedTable = true;
       renderTabs();
       renderPlayers();
+      renderTableScore();
     };
     tableTabsEl.appendChild(btn);
   }
 }
 
-function renderPlayers() {
+// ────────────────────────────────────────────
+// Render — player cards
+// ────────────────────────────────────────────
+/** @param {boolean} [isUpdate] true when triggered by a live tableUpdate (not init). */
+function renderPlayers(isUpdate) {
   const players = activeTable ? tables.get(activeTable) : null;
 
   if (!players || players.length === 0) {
     emptyState.style.display = 'flex';
-    // Remove old player cards but keep empty state.
     for (const el of [...playersContainer.children]) {
       if (el !== emptyState) el.remove();
     }
@@ -145,21 +371,30 @@ function renderPlayers() {
 
   emptyState.style.display = 'none';
 
-  // Sort: most hands first.
-  const sorted = [...players].sort((a, b) => b.hands - a.hands);
+  // Hero first, then opponents sorted by most hands.
+  const sorted = [...players].sort((a, b) => {
+    const aHero = heroName && a.playerName === heroName ? 1 : 0;
+    const bHero = heroName && b.playerName === heroName ? 1 : 0;
+    if (aHero !== bHero) return bHero - aHero;
+    return b.hands - a.hands;
+  });
 
-  // Build new HTML.
   const fragment = document.createDocumentFragment();
   const grid = document.createElement('div');
   grid.className = 'players-grid';
 
   for (const p of sorted) {
-    grid.appendChild(createPlayerCard(p));
+    const card = createPlayerCard(p);
+    // 4. Pulse flash on live update.
+    if (isUpdate) {
+      card.classList.add('pulse');
+      card.addEventListener('animationend', () => card.classList.remove('pulse'), { once: true });
+    }
+    grid.appendChild(card);
   }
 
   fragment.appendChild(grid);
 
-  // Replace content (keep empty state).
   for (const el of [...playersContainer.children]) {
     if (el !== emptyState) el.remove();
   }
@@ -168,34 +403,69 @@ function renderPlayers() {
 
 /** @param {PlayerStats} p @returns {HTMLElement} */
 function createPlayerCard(p) {
+  const isHero = heroName != null && p.playerName === heroName;
   const card = document.createElement('div');
-  card.className = 'player-card';
+  card.className = `player-card${isHero ? ' player-card--hero' : ''}`;
 
   const type = classifyPlayer(p);
+  const activeStats = getActiveStats();
+  const cols = getGridColumns();
+
+  // Build stats HTML with trend arrows.
+  let statsHtml = '';
+  for (const key of activeStats) {
+    const def = ALL_STATS.find((s) => s.key === key);
+    if (!def) continue;
+    const value = /** @type {number|null} */ (p[def.field]);
+    const color = def.color ? def.color(value) : '';
+    const trend = getTrend(p.playerName, def.field, value, !!def.isRatio);
+    statsHtml += statCell(def.label, value, color, def.isRatio, trend);
+  }
+  // Pad to fill the grid row.
+  const remainder = activeStats.length % cols;
+  if (remainder > 0) {
+    for (let i = 0; i < cols - remainder; i++) statsHtml += '<div class="stat"></div>';
+  }
+
+  // Note section.
+  const note = hudConfig.notes[p.playerName] || '';
+  const noteHtml = note
+    ? `<div class="player-note">
+         <span class="note-icon">📝</span>
+         <span class="note-text">${esc(note)}</span>
+         <button class="note-edit-btn" title="Modifier">✎</button>
+       </div>`
+    : `<button class="note-add-btn"><span>📝</span> Ajouter une note</button>`;
 
   card.innerHTML = `
     <div class="player-header">
-      <span class="player-name">${esc(p.playerName)}</span>
-      <div style="display:flex;align-items:center;gap:6px;">
+      <span class="player-name">${esc(p.playerName)}${isHero ? '<span class="hero-badge">YOU</span>' : ''}</span>
+      <div class="player-meta">
+        ${!isHero ? '<button class="coaching-btn" title="Coaching IA">🤖</button>' : ''}
         ${type !== 'unknown' ? `<span class="player-type" data-type="${type}">${typeLabel(type)}</span>` : ''}
         <span class="player-hands">${p.hands}h</span>
       </div>
     </div>
-    <div class="stats-grid">
-      ${statCell('VPIP', p.vpip, vpipColor(p.vpip))}
-      ${statCell('PFR', p.pfr, pfrColor(p.pfr))}
-      ${statCell('3Bet', p.threeBet, threeBetColor(p.threeBet))}
-      ${statCell('F3B', p.foldToThreeBet)}
-      ${statCell('RFI', p.rfi)}
-      ${statCell('STL', p.steal, stealColor(p.steal))}
-      ${statCell('CB', p.cbetFlop)}
-      ${statCell('FCB', p.foldToCbetFlop)}
-      ${statCell('WTSD', p.wtsd)}
-      ${statCell('W$SD', p.wsd)}
-      ${statCell('AF', p.af, afColor(p.af), true)}
-      ${statCell('', null)}
+    <div class="stats-grid" style="grid-template-columns: repeat(${cols}, 1fr);">
+      ${statsHtml}
     </div>
+    <div class="player-note-section">${noteHtml}</div>
   `;
+
+  // Coaching button.
+  const coachBtn = card.querySelector('.coaching-btn');
+  if (coachBtn) coachBtn.addEventListener('click', (e) => { e.stopPropagation(); openCoachingModal(p); });
+
+  // Note add/edit.
+  const noteBtn = card.querySelector('.note-add-btn') || card.querySelector('.note-edit-btn');
+  if (noteBtn) noteBtn.addEventListener('click', (e) => { e.stopPropagation(); openNoteEditor(p.playerName, card); });
+
+  // Spotlight: update CSS custom properties on pointer move.
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
+    card.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
+  });
 
   return card;
 }
@@ -205,21 +475,33 @@ function createPlayerCard(p) {
  * @param {number|null} value
  * @param {string} [color]
  * @param {boolean} [isRatio]
+ * @param {number} [trend] 1=up, -1=down, 0=none
  */
-function statCell(label, value, color, isRatio) {
+function statCell(label, value, color, isRatio, trend) {
   if (!label && value == null) return '<div class="stat"></div>';
   const display = value == null ? '—' : (isRatio ? value.toFixed(1) : Math.round(value).toString());
   const colorAttr = color ? ` data-color="${color}"` : '';
-  const naClass = value === null ? ' na' : '';
+  const naClass = value == null ? ' na' : '';
+  const trendHtml = trend && trend > 0 ? '<span class="trend trend-up">↑</span>'
+    : trend && trend < 0 ? '<span class="trend trend-down">↓</span>' : '';
+  // Gauge bar for percentage stats (not ratio, not N/A).
+  const showGauge = !isRatio && value != null;
+  const pct = showGauge ? Math.min(100, Math.max(0, Math.round(/** @type {number} */ (value)))) : 0;
+  const gaugeHtml = showGauge
+    ? `<div class="stat-gauge"><div class="stat-gauge-fill" data-color="${color || ''}" style="width:${pct}%"></div></div>`
+    : '';
   return `
     <div class="stat">
       <span class="stat-label">${esc(label)}</span>
-      <span class="stat-value${naClass}"${colorAttr}>${display}</span>
+      <span class="stat-value${naClass}"${colorAttr}>${display}${trendHtml}</span>
+      ${gaugeHtml}
     </div>
   `;
 }
 
-// --- Player classification (simplified) ---
+// ────────────────────────────────────────────
+// Player classification
+// ────────────────────────────────────────────
 /** @param {PlayerStats} p @returns {string} */
 function classifyPlayer(p) {
   if (p.hands < MIN_HANDS_FOR_TYPE) return 'unknown';
@@ -240,14 +522,16 @@ function classifyPlayer(p) {
 /** @param {string} type */
 function typeLabel(type) {
   const labels = {
-    fish: 'Fish', whale: 'Whale', nit: 'Nit', rock: 'Rock',
-    tag: 'TAG', lag: 'LAG', maniac: 'Maniac', unknown: '?',
+    fish: '🐟 Fish', whale: '🐳 Whale', nit: '🧊 Nit', rock: '🪨 Rock',
+    tag: '🎯 TAG', lag: '🔥 LAG', maniac: '💀 Maniac', unknown: '?',
   };
   return labels[type] || type;
 }
 
-// --- Color helpers ---
-/** @param {number|null} v */
+// ────────────────────────────────────────────
+// Color helpers
+// ────────────────────────────────────────────
+/** @param {number|null} v @returns {string} */
 function vpipColor(v) {
   if (v == null) return '';
   if (v > 40) return 'hot';
@@ -256,7 +540,7 @@ function vpipColor(v) {
   return '';
 }
 
-/** @param {number|null} v */
+/** @param {number|null} v @returns {string} */
 function pfrColor(v) {
   if (v == null) return '';
   if (v > 25) return 'warm';
@@ -264,7 +548,7 @@ function pfrColor(v) {
   return '';
 }
 
-/** @param {number|null} v */
+/** @param {number|null} v @returns {string} */
 function threeBetColor(v) {
   if (v == null) return '';
   if (v > 12) return 'warm';
@@ -272,7 +556,7 @@ function threeBetColor(v) {
   return '';
 }
 
-/** @param {number|null} v */
+/** @param {number|null} v @returns {string} */
 function stealColor(v) {
   if (v == null) return '';
   if (v > 40) return 'warm';
@@ -280,7 +564,7 @@ function stealColor(v) {
   return '';
 }
 
-/** @param {number|null} v */
+/** @param {number|null} v @returns {string} */
 function afColor(v) {
   if (v == null) return '';
   if (v > 3) return 'warm';
@@ -288,7 +572,94 @@ function afColor(v) {
   return '';
 }
 
-// --- Utilities ---
+// ────────────────────────────────────────────
+// Settings panel
+// ────────────────────────────────────────────
+function openSettings() {
+  renderProfileList();
+  renderStatToggles();
+  initOverlaySettings();
+  settingsPanel.classList.add('open');
+}
+
+function closeSettings() {
+  settingsPanel.classList.remove('open');
+}
+
+settingsBtn.addEventListener('click', () => {
+  if (settingsPanel.classList.contains('open')) {
+    closeSettings();
+  } else {
+    openSettings();
+  }
+});
+
+settingsClose.addEventListener('click', closeSettings);
+
+function renderProfileList() {
+  profileListEl.innerHTML = '';
+  for (const id of PROFILE_ORDER) {
+    const profile = PROFILES[id];
+    const btn = document.createElement('button');
+    btn.className = `profile-option${hudConfig.profile === id ? ' active' : ''}`;
+    btn.innerHTML = `
+      <div class="profile-radio"></div>
+      <div class="profile-info">
+        <div class="profile-name">${esc(profile.name)}</div>
+        <div class="profile-desc">${esc(profile.desc)}</div>
+      </div>
+    `;
+    btn.onclick = () => {
+      hudConfig.profile = id;
+      saveConfig();
+      renderProfileList();
+      renderStatToggles();
+      renderPlayers();
+    };
+    profileListEl.appendChild(btn);
+  }
+}
+
+function renderStatToggles() {
+  customSection.style.display = hudConfig.profile === 'custom' ? '' : 'none';
+  if (hudConfig.profile !== 'custom') return;
+
+  statTogglesEl.innerHTML = '';
+  for (const stat of ALL_STATS) {
+    const isOn = hudConfig.customStats.includes(stat.key);
+    const btn = document.createElement('button');
+    btn.className = `stat-toggle${isOn ? ' on' : ''}`;
+    btn.innerHTML = `<span class="check">✓</span> ${esc(stat.label)}`;
+    btn.onclick = () => {
+      if (isOn) {
+        // Don't allow removing the last stat.
+        if (hudConfig.customStats.length <= 1) return;
+        hudConfig.customStats = hudConfig.customStats.filter((k) => k !== stat.key);
+      } else {
+        hudConfig.customStats.push(stat.key);
+      }
+      saveConfig();
+      renderStatToggles();
+      renderPlayers();
+    };
+    statTogglesEl.appendChild(btn);
+  }
+}
+
+// ────────────────────────────────────────────
+// Overlay toggle
+// ────────────────────────────────────────────
+const overlayBtn = document.getElementById('overlayBtn');
+if (overlayBtn) {
+  overlayBtn.addEventListener('click', () => {
+    // @ts-ignore
+    window.nutsiq.toggleOverlay();
+  });
+}
+
+// ────────────────────────────────────────────
+// Utilities
+// ────────────────────────────────────────────
 /** @param {string} name */
 function shortenTableName(name) {
   // "ACCELERATOR(1169257027)#0026" → "ACCELERATOR #26"
@@ -302,5 +673,432 @@ function esc(s) {
   return d.innerHTML;
 }
 
-// --- Init ---
-connect();
+// ────────────────────────────────────────────
+// Trend indicators
+// ────────────────────────────────────────────
+/**
+ * @param {string} playerName
+ * @param {string} field
+ * @param {number|null} currentValue
+ * @param {boolean} isRatio
+ * @returns {number} 1=up, -1=down, 0=none
+ */
+function getTrend(playerName, field, currentValue, isRatio) {
+  const prev = prevStatValues.get(playerName);
+  if (!prev || prev[field] == null || currentValue == null) return 0;
+  const delta = /** @type {number} */ (currentValue) - /** @type {number} */ (prev[field]);
+  const threshold = isRatio ? 0.5 : 5;
+  if (delta >= threshold) return 1;
+  if (delta <= -threshold) return -1;
+  return 0;
+}
+
+// ────────────────────────────────────────────
+// Player notes
+// ────────────────────────────────────────────
+/** @param {string} playerName @param {HTMLElement} card */
+function openNoteEditor(playerName, card) {
+  const section = card.querySelector('.player-note-section');
+  if (!section) return;
+  const current = hudConfig.notes[playerName] || '';
+  section.innerHTML = `
+    <div class="note-editor">
+      <textarea class="note-textarea" placeholder="Note sur ce joueur…" maxlength="200">${esc(current)}</textarea>
+      <div class="note-actions">
+        <button class="note-save" title="Enregistrer">✓</button>
+        <button class="note-cancel" title="Annuler">✕</button>
+      </div>
+    </div>
+  `;
+  const textarea = /** @type {HTMLTextAreaElement} */ (section.querySelector('.note-textarea'));
+  textarea.focus();
+  textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+
+  const save = () => {
+    const text = textarea.value.trim();
+    if (text) { hudConfig.notes[playerName] = text; } else { delete hudConfig.notes[playerName]; }
+    saveConfig();
+    renderPlayers();
+  };
+
+  /** @type {HTMLElement} */ (section.querySelector('.note-save')).addEventListener('click', save);
+  /** @type {HTMLElement} */ (section.querySelector('.note-cancel')).addEventListener('click', () => renderPlayers());
+  textarea.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); save(); }
+    if (e.key === 'Escape') renderPlayers();
+  });
+}
+
+// ────────────────────────────────────────────
+// Coaching engine — comprehensive analysis
+// ────────────────────────────────────────────
+/** @param {PlayerStats} p */
+function openCoachingModal(p) {
+  const type = classifyPlayer(p);
+  const vpip = p.vpip ?? 0;
+  const pfr = p.pfr ?? 0;
+  const gap = vpip - pfr;
+  const af = p.af ?? 1.5;
+
+  // Strengths
+  const strengths = [];
+  if (vpip >= 18 && vpip <= 28 && pfr >= 15 && pfr <= 22) strengths.push('Range preflop équilibré');
+  if (af >= 1.5 && af <= 3) strengths.push('Agressivité postflop correcte');
+  if (p.threeBet != null && p.threeBet >= 5 && p.threeBet <= 10) strengths.push('Fréquence de 3-bet raisonnable');
+  if (p.wtsd != null && p.wtsd >= 22 && p.wtsd <= 30) strengths.push('Bon ratio showdown');
+  if (p.steal != null && p.steal >= 25 && p.steal <= 40) strengths.push('Steal efficace sans excès');
+  if (p.cbetFlop != null && p.cbetFlop >= 50 && p.cbetFlop <= 70) strengths.push('C-bet fréquence saine');
+
+  // Weaknesses
+  const weaknesses = [];
+  if (vpip > 35) weaknesses.push(`Joue trop de mains preflop (VPIP ${Math.round(vpip)})`);
+  if (vpip < 15) weaknesses.push(`Trop serré preflop (VPIP ${Math.round(vpip)})`);
+  if (pfr < 10 && vpip > 25) weaknesses.push(`Ne relance presque jamais (PFR ${Math.round(pfr)})`);
+  if (gap > 15) weaknesses.push(`Calling station — écart VPIP-PFR de ${Math.round(gap)} pts`);
+  if (af < 0.8) weaknesses.push(`Très passif postflop (AF ${af.toFixed(1)})`);
+  if (af > 4) weaknesses.push(`Hyper agressif — sur-bluff fréquent (AF ${af.toFixed(1)})`);
+  if (p.foldToThreeBet != null && p.foldToThreeBet > 70) weaknesses.push(`Fold trop aux 3-bets (${Math.round(p.foldToThreeBet)}%)`);
+  if (p.foldToThreeBet != null && p.foldToThreeBet < 30) weaknesses.push(`Ne fold jamais aux 3-bets (${Math.round(p.foldToThreeBet)}%)`);
+  if (p.cbetFlop != null && p.cbetFlop > 80) weaknesses.push(`C-bet trop fréquent (${Math.round(p.cbetFlop)}%)`);
+  if (p.wtsd != null && p.wtsd > 35) weaknesses.push(`Showdown monkey (WTSD ${Math.round(p.wtsd)}%)`);
+  if (p.wtsd != null && p.wtsd < 18) weaknesses.push(`Fold trop facilement postflop (WTSD ${Math.round(p.wtsd)}%)`);
+
+  // Exploits by type
+  const exploits = [];
+  if (type === 'fish' || type === 'whale') {
+    exploits.push('Value bet large et fréquent — il call trop');
+    exploits.push('Ne bluff pas ou très rarement');
+    exploits.push('Isoler en position avec un range large');
+    if (af < 1) exploits.push('C-bet à haute fréquence — il fold flop ou call passivement');
+    if (p.foldToCbetFlop != null && p.foldToCbetFlop > 55) exploits.push('C-bet 75%+ pot — il fold trop au flop');
+  } else if (type === 'nit' || type === 'rock') {
+    exploits.push('Voler ses blinds systématiquement');
+    exploits.push('Respecter ses raises — c\'est toujours fort');
+    exploits.push('Barrel les boards dynamiques — il fold tout sauf les nuts');
+    if (p.foldToThreeBet != null && p.foldToThreeBet > 65) exploits.push('3-bet light très profitable');
+  } else if (type === 'tag') {
+    exploits.push('Jouer en position — il est compétent mais prévisible');
+    if (p.foldToThreeBet != null && p.foldToThreeBet > 60) exploits.push('4-bet bluff occasionnel — il fold trop aux 3-bets');
+    if (p.cbetFlop != null && p.cbetFlop > 70) exploits.push('Float ses c-bets IP — il abandonne souvent au turn');
+  } else if (type === 'lag') {
+    exploits.push('Élargir les calls preflop en position');
+    exploits.push('Check-raise les boards qui connectent avec ton range');
+    exploits.push('Ne pas le 4-bet light sans reads solides');
+  } else if (type === 'maniac') {
+    exploits.push('Resserrer les bluffs — il ne fold pas');
+    exploits.push('Élargir significativement les calls');
+    exploits.push('Trap et slowplay les monstres — let him hang himself');
+    exploits.push('Pot control avec les mains moyennes');
+  }
+  if (exploits.length === 0) {
+    if (p.foldToThreeBet != null && p.foldToThreeBet > 65) exploits.push('3-bet light profitable');
+    if (p.foldToCbetFlop != null && p.foldToCbetFlop > 60) exploits.push('C-bet fréquent — il fold souvent');
+    if (p.steal != null && p.steal > 40) exploits.push('3-bet défensif en BB vs ses steals');
+  }
+
+  // Suggested ranges
+  /** @type {{ label: string, value: string, detail: string }[]} */
+  const ranges = [];
+  if (type === 'fish' || type === 'whale') {
+    ranges.push({ label: 'Open vs ce joueur', value: 'Top 30-40%', detail: 'Élargir pour isoler' });
+    ranges.push({ label: '3-bet value', value: 'Top 4-6%', detail: 'QQ+, AKs, AKo' });
+    ranges.push({ label: 'Call ses raises', value: 'Top 15%', detail: 'Ses raises sont larges' });
+  } else if (type === 'nit' || type === 'rock') {
+    ranges.push({ label: 'Open standard', value: 'Top 20%', detail: 'Pas besoin d\'élargir' });
+    ranges.push({ label: '3-bet value', value: 'Top 3%', detail: 'KK+, AKs seulement' });
+    ranges.push({ label: 'Fold vs 3-bet', value: 'Tout sauf AA-QQ', detail: 'Il a toujours premium' });
+  } else if (type === 'tag') {
+    ranges.push({ label: 'Open', value: 'Top 22-25%', detail: 'Standard, dépend position' });
+    ranges.push({ label: '3-bet', value: 'Top 5-8%', detail: 'Mix value/bluff' });
+    ranges.push({ label: 'Call sa 3-bet', value: 'Top 8-12%', detail: 'En position uniquement' });
+  } else if (type === 'lag' || type === 'maniac') {
+    ranges.push({ label: 'Call preflop', value: 'Top 25-35%', detail: 'Élargir en position' });
+    ranges.push({ label: '4-bet value', value: 'Top 3-4%', detail: 'JJ+, AKs' });
+    ranges.push({ label: 'Call sa 3-bet', value: 'Top 12-18%', detail: 'Ses 3-bets sont larges' });
+  } else {
+    ranges.push({ label: 'Open', value: 'Top 20-25%', detail: 'Standard' });
+    ranges.push({ label: '3-bet', value: 'Top 5-7%', detail: 'Value standard' });
+  }
+
+  // Render
+  const strengthsHtml = strengths.length > 0
+    ? strengths.map(s => `<li>${esc(s)}</li>`).join('') : '<li class="none">Aucune identifiée</li>';
+  const weaknessesHtml = weaknesses.length > 0
+    ? weaknesses.map(w => `<li>${esc(w)}</li>`).join('') : '<li class="none">Aucune identifiée</li>';
+  const exploitsHtml = exploits.length > 0
+    ? exploits.map(e => `<li>${e}</li>`).join('') : '<li class="none">Pas assez de données</li>';
+  const rangesHtml = ranges.map(r => `
+    <div class="range-item">
+      <span class="range-label">${esc(r.label)}</span>
+      <span class="range-value">${esc(r.value)}</span>
+      <span class="range-detail">${esc(r.detail)}</span>
+    </div>
+  `).join('');
+
+  coachingTitle.textContent = `🤖 Coaching — ${p.playerName}`;
+  coachingBody.innerHTML = `
+    <div class="coaching-section">
+      <div class="coaching-section-title">📋 Profil</div>
+      <div class="coaching-profile">
+        <span class="coaching-type">${typeLabel(type)}</span>
+        <span class="coaching-stats">VPIP ${Math.round(vpip)} / PFR ${Math.round(pfr)} / AF ${af.toFixed(1)} · ${p.hands} mains</span>
+      </div>
+    </div>
+    <div class="coaching-section">
+      <div class="coaching-section-title">✅ Forces</div>
+      <ul class="coaching-list coaching-list--strengths">${strengthsHtml}</ul>
+    </div>
+    <div class="coaching-section">
+      <div class="coaching-section-title">❌ Faiblesses</div>
+      <ul class="coaching-list coaching-list--weaknesses">${weaknessesHtml}</ul>
+    </div>
+    <div class="coaching-section">
+      <div class="coaching-section-title">🎯 Exploits recommandés</div>
+      <ul class="coaching-list coaching-list--exploits">${exploitsHtml}</ul>
+    </div>
+    <div class="coaching-section">
+      <div class="coaching-section-title">📊 Ranges suggérés</div>
+      <div class="coaching-ranges">${rangesHtml}</div>
+    </div>
+  `;
+  coachingModal.classList.remove('hidden');
+}
+
+function closeCoachingModal() { coachingModal.classList.add('hidden'); }
+
+coachingClose.addEventListener('click', closeCoachingModal);
+coachingModal.addEventListener('click', (e) => { if (e.target === coachingModal) closeCoachingModal(); });
+
+// ────────────────────────────────────────────
+// Overlay settings
+// ────────────────────────────────────────────
+function initOverlaySettings() {
+  osFontSize.value = String(hudConfig.overlayFontSize);
+  osFontSizeVal.textContent = `${hudConfig.overlayFontSize}px`;
+  osOpacity.value = String(hudConfig.overlayOpacity);
+  osOpacityVal.textContent = `${hudConfig.overlayOpacity}%`;
+}
+
+osFontSize.addEventListener('input', () => {
+  hudConfig.overlayFontSize = Number(osFontSize.value);
+  osFontSizeVal.textContent = `${hudConfig.overlayFontSize}px`;
+  saveConfig();
+});
+
+osOpacity.addEventListener('input', () => {
+  hudConfig.overlayOpacity = Number(osOpacity.value);
+  osOpacityVal.textContent = `${hudConfig.overlayOpacity}%`;
+  saveConfig();
+});
+
+// ────────────────────────────────────────────
+// Table Score — softness gauge (0-100)
+// ────────────────────────────────────────────
+/** @param {PlayerStats[]} players @returns {number|null} */
+function computeTableScore(players) {
+  const opponents = players.filter(p => p.playerName !== heroName && p.hands >= 5);
+  if (opponents.length < 2) return null;
+
+  // Average VPIP → 0-40 pts (higher VPIP = softer table)
+  const avgVpip = opponents.reduce((s, p) => s + (p.vpip ?? 22), 0) / opponents.length;
+  const vpipScore = Math.min(40, Math.max(0, (avgVpip - 15) * (40 / 35)));
+
+  // Fish/Whale proportion → 0-30 pts
+  const fishCount = opponents.filter(p => {
+    const t = classifyPlayer(p);
+    return t === 'fish' || t === 'whale';
+  }).length;
+  const fishScore = Math.min(30, (fishCount / opponents.length) * 60);
+
+  // Average AF — low = passive = softer → 0-15 pts
+  const afPlayers = opponents.filter(p => p.af != null);
+  let passiveScore = 7.5;
+  if (afPlayers.length >= 2) {
+    const avgAf = afPlayers.reduce((s, p) => s + /** @type {number} */ (p.af), 0) / afPlayers.length;
+    passiveScore = avgAf < 1 ? 15 : avgAf < 1.5 ? 12 : avgAf < 2 ? 8 : avgAf < 3 ? 5 : 2;
+  }
+
+  // VPIP-PFR gap — large gap = calling stations → 0-15 pts
+  const gaps = opponents
+    .filter(p => p.vpip != null && p.pfr != null)
+    .map(p => /** @type {number} */ (p.vpip) - /** @type {number} */ (p.pfr));
+  let gapScore = 7.5;
+  if (gaps.length >= 2) {
+    const avgGap = gaps.reduce((s, g) => s + g, 0) / gaps.length;
+    gapScore = Math.min(15, Math.max(0, avgGap * 0.75));
+  }
+
+  return Math.round(Math.min(100, Math.max(0, vpipScore + fishScore + passiveScore + gapScore)));
+}
+
+/** @param {number} score @returns {{ text: string, colorType: string }} */
+function getScoreInfo(score) {
+  if (score >= 80) return { text: 'Jackpot 🎰', colorType: 'jackpot' };
+  if (score >= 65) return { text: 'Très soft', colorType: 'soft-high' };
+  if (score >= 50) return { text: 'Soft', colorType: 'soft' };
+  if (score >= 35) return { text: 'Standard', colorType: 'neutral' };
+  if (score >= 20) return { text: 'Tough', colorType: 'tough' };
+  return { text: 'Nit city 🧊', colorType: 'tough-high' };
+}
+
+function renderTableScore() {
+  const players = activeTable ? tables.get(activeTable) : null;
+  if (!players) { tableScoreEl.classList.add('hidden'); return; }
+
+  const score = computeTableScore(players);
+  if (score == null) { tableScoreEl.classList.add('hidden'); return; }
+
+  const info = getScoreInfo(score);
+  tableScoreEl.classList.remove('hidden');
+
+  tsNumber.textContent = score.toString();
+  tsNumber.dataset.score = info.colorType;
+  tsTag.textContent = info.text;
+  tsTag.dataset.score = info.colorType;
+  tsGaugeFill.style.width = `${score}%`;
+  tsGaugeFill.dataset.score = info.colorType;
+}
+
+// ────────────────────────────────────────────
+// Dynamic Alerts
+// ────────────────────────────────────────────
+/**
+ * Detect notable events from a table update and push alerts.
+ * @param {string} tableName
+ * @param {PlayerStats[]} players
+ */
+function checkAlerts(tableName, players) {
+  if (tableName !== activeTable) return;
+
+  const prev = prevPlayerState.get(tableName) || new Map();
+  const now = new Map();
+
+  for (const p of players) {
+    if (p.playerName === heroName) continue;
+    const type = classifyPlayer(p);
+    now.set(p.playerName, { type, vpip: p.vpip });
+
+    const prevP = prev.get(p.playerName);
+
+    // New fish/whale detected
+    if ((type === 'fish' || type === 'whale') && p.hands >= MIN_HANDS_FOR_TYPE) {
+      if (!prevP || (prevP.type !== 'fish' && prevP.type !== 'whale')) {
+        const icon = type === 'whale' ? '🐳' : '🐟';
+        const label = type === 'whale' ? 'Whale' : 'Fish';
+        pushAlert(`fish:${p.playerName}`, icon, `Nouveau ${label} détecté`,
+          `${p.playerName} — VPIP ${Math.round(p.vpip ?? 0)}`, 'fish');
+      }
+    }
+
+    // Player tilt — VPIP jump ≥15pp between updates
+    if (prevP && prevP.vpip != null && p.vpip != null && p.hands >= 10) {
+      if (/** @type {number} */ (p.vpip) - /** @type {number} */ (prevP.vpip) >= 15) {
+        pushAlert(`tilt:${p.playerName}`, '🔥', 'Joueur en tilt ?',
+          `${p.playerName} — VPIP ${Math.round(/** @type {number} */ (prevP.vpip))} → ${Math.round(/** @type {number} */ (p.vpip))}`, 'tilt');
+      }
+    }
+  }
+
+  prevPlayerState.set(tableName, now);
+
+  // Table score significant change
+  const score = computeTableScore(players);
+  if (score != null && prevTableScoreValue != null) {
+    const delta = score - prevTableScoreValue;
+    if (delta >= 15) {
+      pushAlert('score-up', '📈', 'Table s\'adoucit', `Score ${prevTableScoreValue} → ${score}`, 'score-up');
+    } else if (delta <= -15) {
+      pushAlert('score-down', '📉', 'Table se durcit', `Score ${prevTableScoreValue} → ${score}`, 'score-down');
+    }
+  }
+  prevTableScoreValue = score;
+
+  // Steal opportunity — 3+ tight opponents
+  const tightCount = players.filter(p => {
+    if (p.playerName === heroName) return false;
+    const t = classifyPlayer(p);
+    return t === 'nit' || t === 'rock';
+  }).length;
+  if (tightCount >= 3) {
+    pushAlert('steal', '🎯', 'Steal profitable', `${tightCount} joueurs tight — vol de blinds +EV`, 'steal');
+  }
+}
+
+/**
+ * @param {string} key  dedup key (cooldown per key)
+ * @param {string} icon
+ * @param {string} title
+ * @param {string} desc
+ * @param {string} colorType
+ */
+function pushAlert(key, icon, title, desc, colorType) {
+  const now = Date.now();
+  const last = alertCooldowns.get(key);
+  if (last && now - last < ALERT_COOLDOWN) return;
+  alertCooldowns.set(key, now);
+
+  while (activeAlerts.length >= MAX_ALERTS) {
+    const old = activeAlerts.shift();
+    if (old && old.timer) clearTimeout(old.timer);
+  }
+
+  const id = ++alertIdCounter;
+  /** @type {ReturnType<typeof setTimeout>|null} */
+  const timer = setTimeout(() => dismissAlert(id), ALERT_DURATION);
+  activeAlerts.push({ id, icon, title, desc, colorType, timer });
+  renderAlerts();
+}
+
+/** @param {number} id */
+function dismissAlert(id) {
+  const idx = activeAlerts.findIndex(a => a.id === id);
+  if (idx === -1) return;
+  if (activeAlerts[idx].timer) clearTimeout(activeAlerts[idx].timer);
+  activeAlerts.splice(idx, 1);
+
+  const el = alertsContainer.querySelector(`[data-alert-id="${id}"]`);
+  if (el) {
+    el.classList.add('alert-out');
+    el.addEventListener('animationend', () => el.remove(), { once: true });
+  } else {
+    renderAlerts();
+  }
+}
+
+function renderAlerts() {
+  const existing = new Set();
+  for (const el of [...alertsContainer.children]) {
+    const elId = Number(el.getAttribute('data-alert-id'));
+    if (activeAlerts.some(a => a.id === elId) || el.classList.contains('alert-out')) {
+      existing.add(elId);
+    } else {
+      el.remove();
+    }
+  }
+
+  for (const a of activeAlerts) {
+    if (existing.has(a.id)) continue;
+    const el = document.createElement('div');
+    el.className = `alert alert--${a.colorType}`;
+    el.setAttribute('data-alert-id', String(a.id));
+    el.innerHTML = `
+      <span class="alert-icon">${a.icon}</span>
+      <div class="alert-body">
+        <span class="alert-title">${esc(a.title)}</span>
+        <span class="alert-desc">${esc(a.desc)}</span>
+      </div>
+      <button class="alert-close" title="Fermer">✕</button>
+      <div class="alert-timer"><div class="alert-timer-fill"></div></div>
+    `;
+    /** @type {HTMLElement} */ (el.querySelector('.alert-close')).addEventListener('click', () => dismissAlert(a.id));
+    alertsContainer.appendChild(el);
+  }
+}
+
+// ────────────────────────────────────────────
+// Init
+// ────────────────────────────────────────────
+(async () => {
+  await loadConfig();
+  connect();
+})();

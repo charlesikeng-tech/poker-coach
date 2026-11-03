@@ -17,4 +17,5 @@ public sealed record PlayerStats(
     double? FoldToCbetFlop,
     double? Wtsd,
     double? Wsd,
-    double? Af);
+    double? Af,
+    int? SeatNumber = null);

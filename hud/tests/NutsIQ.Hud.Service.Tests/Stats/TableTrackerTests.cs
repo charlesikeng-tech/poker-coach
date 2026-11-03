@@ -102,16 +102,20 @@ public sealed class TableTrackerTests
     }
 
     [Fact]
-    public void ProcessHands_excludes_hero_from_stats()
+    public void ProcessHands_includes_hero_in_stats()
     {
         var tracker = new TableTracker();
         tracker.ProcessHands("/fake/file.txt", [MakeHand()]);
 
-        Assert.Null(tracker.GetPlayerStats("Hero"));
+        var heroStats = tracker.GetPlayerStats("Hero");
+        Assert.NotNull(heroStats);
+        Assert.Equal(1, heroStats.Hands);
+        Assert.Equal(100.0, heroStats.Vpip); // Raised preflop.
+        Assert.Equal(100.0, heroStats.Pfr);
     }
 
     [Fact]
-    public void TableUpdated_event_fires_with_opponent_stats()
+    public void TableUpdated_event_fires_with_all_player_stats()
     {
         var tracker = new TableTracker();
         ActiveTable? eventTable = null;
@@ -126,8 +130,11 @@ public sealed class TableTrackerTests
 
         Assert.NotNull(eventTable);
         Assert.NotNull(eventStats);
-        Assert.True(eventStats.Count > 0);
-        Assert.DoesNotContain(eventStats, s => s.PlayerName == "Hero");
+        // All 3 players: Hero + VillainA + VillainB.
+        Assert.Equal(3, eventStats.Count);
+        Assert.Contains(eventStats, s => s.PlayerName == "Hero");
+        Assert.Contains(eventStats, s => s.PlayerName == "VillainA");
+        Assert.Contains(eventStats, s => s.PlayerName == "VillainB");
     }
 
     [Fact]

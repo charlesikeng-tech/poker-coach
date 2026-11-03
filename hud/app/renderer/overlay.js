@@ -1,0 +1,695 @@
+// @ts-check
+'use strict';
+
+/** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, threeBet: number|null, af: number|null, rfi: number|null, steal: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, seatNumber: number|null }} PlayerStats */
+
+const WS_URL = 'ws://localhost:9876/';
+const RECONNECT_DELAY = 2000;
+const MIN_HANDS_FOR_TYPE = 15;
+
+// ────────────────────────────────────────────
+// Visual seat positions (% of overlay window) for Winamax 6-max
+// Indexed by relative offset from the hero (0 = hero, 1 = next seat clockwise, …).
+// Winamax shows: hero bottom-center, then counterclockwise on screen:
+//   bottom-left → top-left → top-center → top-right → bottom-right
+// ────────────────────────────────────────────
+/** @type {Record<number, { x: number, y: number }>} */
+const WINAMAX_SEATS_6MAX = {
+  0: { x: 50, y: 88 },   // Hero — bottom center
+  1: { x: 20, y: 80 },   // Bottom left  (AphelionEV on screenshot)
+  2: { x: 20, y: 33 },   // Top left     (GICusto)
+  3: { x: 50, y: 23 },   // Top center   (MewPrincesse)
+  4: { x: 80, y: 33 },   // Top right    (Jarzzzz)
+  5: { x: 80, y: 80 },   // Bottom right (PokoTeyko)
+};
+
+// ────────────────────────────────────────────
+// State
+// ────────────────────────────────────────────
+/** @type {Map<string, PlayerStats[]>} */
+const tables = new Map();
+/** @type {Map<string, number>} */
+const tableLastSeen = new Map();
+let activeTable = /** @type {string|null} */ (null);
+let heroName = /** @type {string|null} */ (null);
+let isLocked = false;
+/** @type {Record<string, { x: number, y: number }>} saved custom positions by player name */
+let customPositions = {};
+/** @type {Map<string, Record<string, number|null>>} previous stats for trend arrows */
+const prevOverlayStats = new Map();
+/** @type {Record<string, string>} cached player notes from config */
+let playerNotes = {};
+
+/** @type {WebSocket|null} */
+let ws = null;
+let reconnectTimer = /** @type {number|null} */ (null);
+
+const overlayEl = /** @type {HTMLElement} */ (document.getElementById('overlay'));
+const lockBtn = /** @type {HTMLElement} */ (document.getElementById('lockBtn'));
+const closeBtn = /** @type {HTMLElement} */ (document.getElementById('closeBtn'));
+const overlayBadge = /** @type {HTMLElement} */ (document.getElementById('overlayBadge'));
+
+// ────────────────────────────────────────────
+// Config persistence via IPC
+// ────────────────────────────────────────────
+async function loadConfig() {
+  try {
+    // @ts-ignore
+    const cfg = await window.nutsiq.loadConfig();
+    if (cfg?.overlayPositions) customPositions = cfg.overlayPositions;
+    if (cfg?.overlayLocked) isLocked = cfg.overlayLocked;
+    if (cfg?.notes && typeof cfg.notes === 'object') playerNotes = cfg.notes;
+    applyOverlayConfig(cfg);
+  } catch { /* defaults */ }
+  updateLockUI();
+}
+
+/** @param {any} cfg */
+function applyOverlayConfig(cfg) {
+  if (cfg?.overlayFontSize) {
+    document.documentElement.style.setProperty('--overlay-font-size', `${cfg.overlayFontSize}px`);
+  }
+  if (cfg?.overlayOpacity) {
+    document.documentElement.style.setProperty('--overlay-bg-alpha', `${cfg.overlayOpacity / 100}`);
+  }
+}
+
+async function savePositions() {
+  try {
+    // @ts-ignore
+    const cfg = (await window.nutsiq.loadConfig()) || {};
+    cfg.overlayPositions = customPositions;
+    cfg.overlayLocked = isLocked;
+    // @ts-ignore
+    await window.nutsiq.saveConfig(cfg);
+  } catch { /* best effort */ }
+}
+
+// ────────────────────────────────────────────
+// WebSocket
+// ────────────────────────────────────────────
+function connect() {
+  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+  ws = new WebSocket(WS_URL);
+
+  ws.onopen = () => {
+    if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
+  };
+
+  ws.onmessage = (event) => {
+    try { handleMessage(JSON.parse(event.data)); } catch { /* ignore */ }
+  };
+
+  ws.onclose = () => {
+    if (!reconnectTimer) {
+      reconnectTimer = /** @type {any} */ (setTimeout(() => { reconnectTimer = null; connect(); }, RECONNECT_DELAY));
+    }
+  };
+
+  ws.onerror = () => {};
+}
+
+/** @param {any} msg */
+function handleMessage(msg) {
+  switch (msg.type) {
+    case 'init':
+      heroName = msg.hero;
+      tables.clear();
+      tableLastSeen.clear();
+      for (const t of msg.tables || []) tables.set(t.table, t.players);
+      activeTable = null;
+      render();
+      break;
+
+    case 'tableUpdate': {
+      const isNew = !tableLastSeen.has(msg.table);
+      // Save previous stats for trend arrows.
+      const prevP = tables.get(msg.table);
+      if (prevP) {
+        for (const pl of prevP) {
+          prevOverlayStats.set(pl.playerName, { vpip: pl.vpip, pfr: pl.pfr, threeBet: pl.threeBet, af: pl.af });
+        }
+      }
+      tables.set(msg.table, msg.players);
+      tableLastSeen.set(msg.table, Date.now());
+      if (!activeTable || isNew) activeTable = msg.table;
+      render(true);
+      break;
+    }
+  }
+}
+
+// ────────────────────────────────────────────
+// Seat assignment — uses real seat numbers from the backend
+// Winamax rotates the view so hero is always at the bottom.
+// We compute a relative offset: (playerSeat - heroSeat + maxSeats) % maxSeats
+// offset 0 = hero, offset 1 = next seat counterclockwise on screen, etc.
+// ────────────────────────────────────────────
+
+/**
+ * Returns players mapped to visual positions (offset 0–5).
+ * @param {PlayerStats[]} players
+ * @returns {{ offset: number, player: PlayerStats, isHero: boolean }[]}
+ */
+function assignSeats(players) {
+  const hero = players.find(p => heroName && p.playerName === heroName);
+  const heroSeat = hero?.seatNumber ?? null;
+  // Detect max seats from the highest seat number present (usually 6 or 9).
+  const maxSeats = Math.max(6, ...players.map(p => p.seatNumber ?? 0));
+
+  /** @type {{ offset: number, player: PlayerStats, isHero: boolean }[]} */
+  const result = [];
+
+  for (const p of players) {
+    const isHero = heroName != null && p.playerName === heroName;
+    let offset;
+
+    if (p.seatNumber != null && heroSeat != null) {
+      // Relative offset: how many seats clockwise from hero.
+      offset = (p.seatNumber - heroSeat + maxSeats) % maxSeats;
+    } else {
+      // Fallback: hero = 0, others sequential.
+      offset = isHero ? 0 : (result.length || 1);
+    }
+
+    result.push({ offset, player: p, isHero });
+  }
+
+  return result;
+}
+
+// ────────────────────────────────────────────
+// Render
+// ────────────────────────────────────────────
+/** @param {boolean} [isUpdate] */
+function render(isUpdate) {
+  const players = activeTable ? tables.get(activeTable) : null;
+
+  if (!players || players.length === 0) {
+    overlayEl.innerHTML = '';
+    overlayBadge.classList.remove('hidden');
+    return;
+  }
+
+  // Data is flowing — hide the waiting badge.
+  overlayBadge.classList.add('hidden');
+
+  const seats = assignSeats(players);
+
+  // Close popup on re-render (data refresh).
+  closePopup();
+
+  // Clear and rebuild.
+  overlayEl.innerHTML = '';
+
+  for (const { offset, player, isHero } of seats) {
+    const box = createStatBox(player, isHero, offset);
+    if (isUpdate) {
+      box.classList.add('pulse');
+      box.addEventListener('animationend', () => box.classList.remove('pulse'), { once: true });
+    }
+    overlayEl.appendChild(box);
+  }
+}
+
+/**
+ * @param {PlayerStats} p
+ * @param {boolean} isHero
+ * @param {number} offset — relative offset from hero (0 = hero)
+ */
+function createStatBox(p, isHero, offset) {
+  const box = document.createElement('div');
+  const type = classifyPlayer(p);
+  box.className = `stat-box${isHero ? ' hero' : ''}${isLocked ? ' locked' : ''}`;
+  box.dataset.type = type;
+  box.dataset.player = p.playerName;
+  box.dataset.seat = String(offset);
+
+  // Position: custom saved position, or Winamax layout by relative offset.
+  const pos = customPositions[p.playerName] || WINAMAX_SEATS_6MAX[offset] || { x: 50, y: 50 };
+  box.style.left = `${pos.x}%`;
+  box.style.top = `${pos.y}%`;
+  box.style.transform = 'translate(-50%, -50%)';
+
+  // Core stats line: VPIP/PFR/3Bet
+  const vpip = p.vpip != null ? Math.round(p.vpip) : '-';
+  const pfr = p.pfr != null ? Math.round(p.pfr) : '-';
+  const tbet = p.threeBet != null ? Math.round(p.threeBet) : '-';
+  const af = p.af != null ? p.af.toFixed(1) : '-';
+  const coreColor = getCoreColor(p.vpip);
+
+  const typeHtml = type !== 'unknown'
+    ? `<span class="sb-type" data-type="${type}">${typeEmoji(type)}</span>`
+    : '';
+
+  // Trend arrow on VPIP (most meaningful stat for table dynamics).
+  const vpipPrev = prevOverlayStats.get(p.playerName)?.vpip;
+  const vpipDelta = (vpipPrev != null && p.vpip != null) ? p.vpip - vpipPrev : 0;
+  const trendHtml = vpipDelta >= 5 ? '<span class="sb-trend sb-trend-up">↑</span>'
+    : vpipDelta <= -5 ? '<span class="sb-trend sb-trend-down">↓</span>' : '';
+
+  box.innerHTML = `
+    <div class="sb-header">
+      <span class="sb-name">${esc(p.playerName)}</span>
+      ${typeHtml}
+      <span class="sb-hands">${p.hands}h</span>
+    </div>
+    <div class="sb-stats">
+      <span class="sb-core ${coreColor}">${vpip}/${pfr}/${tbet}</span>
+      <span class="sb-af">AF:${af}</span>
+      ${trendHtml}
+    </div>
+  `;
+
+  // Click-through toggle: capture mouse only when hovering a stat box.
+  box.addEventListener('mouseenter', () => {
+    // @ts-ignore
+    window.nutsiq.setIgnoreMouse(false);
+  });
+  box.addEventListener('mouseleave', () => {
+    // Only re-enable click-through if popup is not open.
+    if (!openPopupPlayer) {
+      // @ts-ignore
+      window.nutsiq.setIgnoreMouse(true);
+    }
+  });
+
+  // Click → open popup (distinguish from drag via distance threshold).
+  let downX = 0, downY = 0;
+  box.addEventListener('mousedown', (e) => { downX = e.clientX; downY = e.clientY; });
+  box.addEventListener('mouseup', (e) => {
+    const dist = Math.abs(e.clientX - downX) + Math.abs(e.clientY - downY);
+    if (dist < 5) openPopup(p, box);
+  });
+
+  // Dragging (when not locked).
+  if (!isLocked) {
+    setupDrag(box, p.playerName);
+  }
+
+  return box;
+}
+
+// ────────────────────────────────────────────
+// Drag & drop
+// ────────────────────────────────────────────
+/** @param {HTMLElement} box @param {string} playerName */
+function setupDrag(box, playerName) {
+  let startX = 0, startY = 0, startLeft = 0, startTop = 0;
+
+  box.addEventListener('mousedown', (e) => {
+    if (isLocked) return;
+    e.preventDefault();
+    box.classList.add('dragging');
+
+    const rect = overlayEl.getBoundingClientRect();
+    startX = e.clientX;
+    startY = e.clientY;
+    startLeft = parseFloat(box.style.left) / 100 * rect.width;
+    startTop = parseFloat(box.style.top) / 100 * rect.height;
+
+    const onMove = (/** @type {MouseEvent} */ ev) => {
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      const newX = Math.max(0, Math.min(rect.width, startLeft + dx));
+      const newY = Math.max(0, Math.min(rect.height, startTop + dy));
+      box.style.left = `${(newX / rect.width) * 100}%`;
+      box.style.top = `${(newY / rect.height) * 100}%`;
+    };
+
+    const onUp = () => {
+      box.classList.remove('dragging');
+      document.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseup', onUp);
+
+      // Save position.
+      const rect2 = overlayEl.getBoundingClientRect();
+      customPositions[playerName] = {
+        x: Math.round(parseFloat(box.style.left) * 10) / 10,
+        y: Math.round(parseFloat(box.style.top) * 10) / 10,
+      };
+      savePositions();
+    };
+
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup', onUp);
+  });
+}
+
+// ────────────────────────────────────────────
+// Lock / Close controls
+// ────────────────────────────────────────────
+function updateLockUI() {
+  lockBtn.textContent = isLocked ? '🔒' : '🔓';
+  lockBtn.title = isLocked ? 'Déverrouiller les positions' : 'Verrouiller les positions';
+}
+
+lockBtn.addEventListener('click', () => {
+  isLocked = !isLocked;
+  updateLockUI();
+  savePositions();
+  render(); // re-render to toggle drag
+});
+
+closeBtn.addEventListener('click', () => {
+  // @ts-ignore
+  window.nutsiq.closeOverlay();
+});
+
+// Click-through toggle for the controls pill.
+const controlsEl = /** @type {HTMLElement} */ (document.getElementById('controls'));
+controlsEl.addEventListener('mouseenter', () => {
+  // @ts-ignore
+  window.nutsiq.setIgnoreMouse(false);
+});
+controlsEl.addEventListener('mouseleave', () => {
+  // @ts-ignore
+  window.nutsiq.setIgnoreMouse(true);
+});
+
+// ────────────────────────────────────────────
+// Player popup — detailed stats + exploit tips
+// ────────────────────────────────────────────
+const popupEl = /** @type {HTMLElement} */ (document.getElementById('popup'));
+/** @type {string|null} */
+let openPopupPlayer = null;
+
+function closePopup() {
+  popupEl.classList.add('hidden');
+  openPopupPlayer = null;
+}
+
+/** @param {PlayerStats} p @param {HTMLElement} anchor */
+function openPopup(p, anchor) {
+  if (openPopupPlayer === p.playerName) { closePopup(); return; }
+  openPopupPlayer = p.playerName;
+
+  const type = classifyPlayer(p);
+  const typeText = typeFullLabel(type);
+
+  // ── Header ──
+  const headerHtml = `
+    <div class="popup-header">
+      <div class="popup-avatar" data-type="${type}">${typeEmoji(type) || '👤'}</div>
+      <div class="popup-info">
+        <div class="popup-name">${esc(p.playerName)}</div>
+        <div class="popup-meta">
+          ${type !== 'unknown' ? `<span class="popup-type" data-type="${type}">${typeText}</span>` : ''}
+          <span class="popup-hands">${p.hands} mains</span>
+        </div>
+      </div>
+      <button class="popup-close" id="popupClose">✕</button>
+    </div>
+  `;
+
+  // ── Stats grid ──
+  const statDefs = [
+    { label: 'VPIP',  value: p.vpip,           color: vpipColor,    unit: '%' },
+    { label: 'PFR',   value: p.pfr,            color: pfrColor,     unit: '%' },
+    { label: '3-Bet',  value: p.threeBet,       color: threeBetColor, unit: '%' },
+    { label: 'Fold 3B', value: p.foldToThreeBet, color: foldToThreeBetColor, unit: '%' },
+    { label: 'RFI',   value: p.rfi,            color: null,         unit: '%' },
+    { label: 'Steal',  value: p.steal,          color: stealColor,   unit: '%' },
+    { label: 'C-Bet',  value: p.cbetFlop,       color: cbetColor,    unit: '%' },
+    { label: 'Fold CB', value: p.foldToCbetFlop, color: null,        unit: '%' },
+    { label: 'WTSD',  value: p.wtsd,           color: wtsdColor,    unit: '%' },
+    { label: 'W$SD',  value: p.wsd,            color: null,         unit: '%' },
+    { label: 'AF',    value: p.af,             color: afColor,      isRatio: true },
+    { label: 'Mains', value: p.hands,          color: null,         isCount: true },
+  ];
+
+  let statsHtml = '<div class="popup-stats">';
+  for (const s of statDefs) {
+    const color = s.color ? s.color(s.value) : '';
+    const display = s.value == null ? '—'
+      : s.isRatio ? /** @type {number} */ (s.value).toFixed(1)
+      : s.isCount ? String(s.value)
+      : Math.round(/** @type {number} */ (s.value)).toString();
+    const na = s.value == null ? ' na' : '';
+    const pct = (!s.isRatio && !s.isCount && s.value != null)
+      ? Math.min(100, Math.max(0, Math.round(/** @type {number} */ (s.value)))) : -1;
+    const gaugeHtml = pct >= 0
+      ? `<div class="popup-gauge"><div class="popup-gauge-fill" data-color="${color}" style="width:${pct}%"></div></div>`
+      : '';
+
+    statsHtml += `
+      <div class="popup-stat">
+        <span class="popup-stat-label">${s.label}</span>
+        <div class="popup-stat-row">
+          <span class="popup-stat-value${na}"${color ? ` data-color="${color}"` : ''}>${display}</span>
+          ${!s.isRatio && !s.isCount ? '<span class="popup-stat-unit">%</span>' : ''}
+        </div>
+        ${gaugeHtml}
+      </div>
+    `;
+  }
+  statsHtml += '</div>';
+
+  // ── Exploit tips ──
+  const tips = generateExploitTips(p, type);
+  let tipsHtml = '';
+  if (tips.length > 0) {
+    tipsHtml = '<div class="popup-exploits">';
+    for (const tip of tips) {
+      tipsHtml += `
+        <div class="popup-exploit">
+          <span class="popup-exploit-icon">${tip.icon}</span>
+          <span class="popup-exploit-text">${tip.text}</span>
+        </div>
+      `;
+    }
+    tipsHtml += '</div>';
+  }
+
+  // Player note from config.
+  const note = playerNotes[p.playerName];
+  const noteHtml = note
+    ? `<div class="popup-note"><span class="popup-note-icon">📝</span><span class="popup-note-text">${esc(note)}</span></div>`
+    : '';
+
+  popupEl.innerHTML = headerHtml + statsHtml + noteHtml + tipsHtml;
+  popupEl.classList.remove('hidden');
+
+  // Position: next to the stat box, prefer right side, flip if off-screen.
+  const boxRect = anchor.getBoundingClientRect();
+  const winW = window.innerWidth;
+  const winH = window.innerHeight;
+  const popW = 260;
+  const popH = Math.min(380, popupEl.scrollHeight);
+  let left = boxRect.right + 8;
+  let top = boxRect.top;
+  // Flip left if it overflows right.
+  if (left + popW > winW - 8) left = boxRect.left - popW - 8;
+  // Clamp vertical.
+  if (top + popH > winH - 8) top = winH - popH - 8;
+  if (top < 8) top = 8;
+
+  popupEl.style.left = `${left}px`;
+  popupEl.style.top = `${top}px`;
+
+  // Close button.
+  const closeBtn2 = document.getElementById('popupClose');
+  if (closeBtn2) closeBtn2.addEventListener('click', closePopup, { once: true });
+}
+
+// Close popup on click outside.
+document.addEventListener('mousedown', (e) => {
+  if (openPopupPlayer && !popupEl.contains(/** @type {Node} */ (e.target))) {
+    const clickedBox = /** @type {HTMLElement} */ (e.target).closest('.stat-box');
+    if (!clickedBox) closePopup();
+  }
+});
+
+// Click-through toggle for popup.
+popupEl.addEventListener('mouseenter', () => {
+  // @ts-ignore
+  window.nutsiq.setIgnoreMouse(false);
+});
+popupEl.addEventListener('mouseleave', () => {
+  if (!openPopupPlayer) {
+    // @ts-ignore
+    window.nutsiq.setIgnoreMouse(true);
+  }
+});
+
+// ────────────────────────────────────────────
+// Exploit tips engine — rule-based, no AI
+// ────────────────────────────────────────────
+/** @param {PlayerStats} p @param {string} type @returns {{ icon: string, text: string }[]} */
+function generateExploitTips(p, type) {
+  /** @type {{ icon: string, text: string }[]} */
+  const tips = [];
+  if (p.hands < 10) return tips; // Not enough data.
+
+  // Fold to 3-bet exploits.
+  if (p.foldToThreeBet != null && p.foldToThreeBet >= 70) {
+    tips.push({ icon: '🎯', text: `Fold to 3-bet <strong>${Math.round(p.foldToThreeBet)}%</strong> → 3-bet light profitable` });
+  } else if (p.foldToThreeBet != null && p.foldToThreeBet <= 35) {
+    tips.push({ icon: '⚠️', text: `Fold to 3-bet <strong>${Math.round(p.foldToThreeBet)}%</strong> → 3-bet value only` });
+  }
+
+  // C-bet exploits.
+  if (p.cbetFlop != null && p.cbetFlop >= 75) {
+    tips.push({ icon: '🛡️', text: `C-bet <strong>${Math.round(p.cbetFlop)}%</strong> → raise ou float les flops secs` });
+  }
+  if (p.foldToCbetFlop != null && p.foldToCbetFlop >= 65) {
+    tips.push({ icon: '💰', text: `Fold to CB <strong>${Math.round(p.foldToCbetFlop)}%</strong> → c-bet large profitable` });
+  }
+
+  // VPIP/PFR gap (calling station).
+  if (p.vpip != null && p.pfr != null) {
+    const gap = p.vpip - p.pfr;
+    if (gap > 20 && p.vpip > 35) {
+      tips.push({ icon: '🐟', text: `Écart VPIP-PFR <strong>${Math.round(gap)}pts</strong> → calling station, value bet large` });
+    }
+  }
+
+  // Passive postflop.
+  if (p.af != null && p.af < 0.8 && p.hands >= 15) {
+    tips.push({ icon: '😴', text: `AF <strong>${p.af.toFixed(1)}</strong> très passif → ses raises = strong, fold face aux raises` });
+  } else if (p.af != null && p.af > 3.5 && p.hands >= 15) {
+    tips.push({ icon: '🔥', text: `AF <strong>${p.af.toFixed(1)}</strong> hyper agressif → trap et call down plus large` });
+  }
+
+  // Steal exploit.
+  if (p.steal != null && p.steal >= 45) {
+    tips.push({ icon: '🪖', text: `Steal <strong>${Math.round(p.steal)}%</strong> → 3-bet défensif en BB` });
+  }
+
+  // WTSD exploits.
+  if (p.wtsd != null && p.wtsd >= 35 && p.hands >= 15) {
+    tips.push({ icon: '👀', text: `WTSD <strong>${Math.round(p.wtsd)}%</strong> → showdown monkey, bluff peu, value bet thin` });
+  } else if (p.wtsd != null && p.wtsd <= 20 && p.hands >= 15) {
+    tips.push({ icon: '💨', text: `WTSD <strong>${Math.round(p.wtsd)}%</strong> → fold souvent postflop, multi-barrel profitable` });
+  }
+
+  // Nit/Rock advice.
+  if (type === 'nit' || type === 'rock') {
+    tips.push({ icon: '🧊', text: `Joueur serré → respecter ses raises, voler ses blinds` });
+  }
+
+  // Maniac advice.
+  if (type === 'maniac') {
+    tips.push({ icon: '💀', text: `Maniac → élargir les calls, resserrer les bluffs, le laisser se pendre` });
+  }
+
+  return tips.slice(0, 4); // Max 4 tips.
+}
+
+// ────────────────────────────────────────────
+// Color helpers for popup stats
+// ────────────────────────────────────────────
+/** @param {number|null} v @returns {string} */
+function vpipColor(v) { return v == null ? '' : v > 40 ? 'hot' : v > 30 ? 'warm' : v < 15 ? 'cold' : ''; }
+/** @param {number|null} v @returns {string} */
+function pfrColor(v) { return v == null ? '' : v > 25 ? 'warm' : v < 10 ? 'cool' : ''; }
+/** @param {number|null} v @returns {string} */
+function threeBetColor(v) { return v == null ? '' : v > 12 ? 'warm' : v < 4 ? 'cool' : ''; }
+/** @param {number|null} v @returns {string} */
+function foldToThreeBetColor(v) { return v == null ? '' : v > 70 ? 'hot' : v < 35 ? 'cool' : ''; }
+/** @param {number|null} v @returns {string} */
+function stealColor(v) { return v == null ? '' : v > 40 ? 'warm' : v < 20 ? 'cool' : ''; }
+/** @param {number|null} v @returns {string} */
+function cbetColor(v) { return v == null ? '' : v > 75 ? 'warm' : v < 40 ? 'cool' : ''; }
+/** @param {number|null} v @returns {string} */
+function wtsdColor(v) { return v == null ? '' : v > 35 ? 'warm' : v < 20 ? 'cool' : ''; }
+/** @param {number|null} v @returns {string} */
+function afColor(v) { return v == null ? '' : v > 3 ? 'warm' : v < 1 ? 'cool' : ''; }
+
+/** @param {string} type @returns {string} */
+function typeFullLabel(type) {
+  const labels = {
+    fish: '🐟 Fish', whale: '🐳 Whale', nit: '🧊 Nit', rock: '🪨 Rock',
+    tag: '🎯 TAG', lag: '🔥 LAG', maniac: '💀 Maniac',
+  };
+  return labels[type] || '';
+}
+
+// ────────────────────────────────────────────
+// Classification & colors (same as companion)
+// ────────────────────────────────────────────
+/** @param {PlayerStats} p @returns {string} */
+function classifyPlayer(p) {
+  if (p.hands < MIN_HANDS_FOR_TYPE) return 'unknown';
+  const vpip = p.vpip != null ? p.vpip : 0;
+  const pfr = p.pfr != null ? p.pfr : 0;
+  const gap = vpip - pfr;
+  if (vpip > 50 && pfr < 15) return 'whale';
+  if (vpip > 40 && pfr < 12) return 'fish';
+  if (vpip < 15 && pfr < 12) return 'nit';
+  if (vpip < 22 && pfr < 18) return 'rock';
+  if (vpip >= 22 && vpip <= 32 && pfr >= 18 && gap < 8) return 'tag';
+  if (vpip > 30 && pfr > 22 && gap < 10) return 'lag';
+  if (vpip > 40 && pfr > 25) return 'maniac';
+  return 'unknown';
+}
+
+/** @param {string} type */
+function typeEmoji(type) {
+  const map = { fish: '🐟', whale: '🐳', nit: '🧊', rock: '🪨', tag: '🎯', lag: '🔥', maniac: '💀' };
+  return map[type] || '';
+}
+
+/** @param {number|null} vpip @returns {string} */
+function getCoreColor(vpip) {
+  if (vpip == null) return '';
+  if (vpip > 40) return 'hot';
+  if (vpip > 30) return 'warm';
+  if (vpip < 15) return 'cold';
+  return '';
+}
+
+/** @param {string} s */
+function esc(s) {
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+// ────────────────────────────────────────────
+// Click-through for badge & alert
+// ────────────────────────────────────────────
+overlayBadge.addEventListener('mouseenter', () => {
+  // @ts-ignore
+  window.nutsiq.setIgnoreMouse(false);
+});
+overlayBadge.addEventListener('mouseleave', () => {
+  // @ts-ignore
+  window.nutsiq.setIgnoreMouse(true);
+});
+
+// ────────────────────────────────────────────
+// Tracking error (macOS Accessibility)
+// ────────────────────────────────────────────
+const accessAlert = /** @type {HTMLElement} */ (document.getElementById('accessAlert'));
+
+// @ts-ignore — exposed via preload
+if (window.nutsiq.onTrackingError) {
+  // @ts-ignore
+  window.nutsiq.onTrackingError((/** @type {string} */ reason) => {
+    if (reason === 'accessibility') {
+      accessAlert.classList.remove('hidden');
+    }
+  });
+}
+
+// ────────────────────────────────────────────
+// Config change listener (from companion settings)
+// ────────────────────────────────────────────
+// @ts-ignore
+if (window.nutsiq.onConfigChanged) {
+  // @ts-ignore
+  window.nutsiq.onConfigChanged((/** @type {any} */ config) => {
+    if (config?.notes && typeof config.notes === 'object') playerNotes = config.notes;
+    applyOverlayConfig(config);
+    render(); // Re-render to apply visual changes.
+  });
+}
+
+// ────────────────────────────────────────────
+// Init
+// ────────────────────────────────────────────
+(async () => {
+  await loadConfig();
+  connect();
+})();

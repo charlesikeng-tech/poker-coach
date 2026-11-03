@@ -48,6 +48,33 @@ public sealed class HandHistoryWatcher : IDisposable
         _pollTimer = new Timer(_ => PollAll(), null, pollIntervalMs, pollIntervalMs);
     }
 
+    /// <summary>
+    /// Restores file read offsets from a previous session so existing files aren't re-read.
+    /// Must be called before <see cref="ScanExisting"/>.
+    /// </summary>
+    public void RestoreOffsets(IReadOnlyDictionary<string, long> offsets)
+    {
+        lock (_lock)
+        {
+            foreach (var (filePath, offset) in offsets)
+            {
+                _fileStates[filePath] = new FileReadState(filePath, offset);
+            }
+        }
+    }
+
+    /// <summary>Returns current file read offsets for persistence.</summary>
+    public IReadOnlyDictionary<string, long> GetOffsets()
+    {
+        lock (_lock)
+        {
+            return _fileStates.ToDictionary(
+                kvp => kvp.Key,
+                kvp => kvp.Value.Offset,
+                StringComparer.OrdinalIgnoreCase);
+        }
+    }
+
     /// <summary>Scans all existing files once (e.g. on startup to catch up).</summary>
     public void ScanExisting()
     {

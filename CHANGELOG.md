@@ -6,6 +6,7 @@
 
 - **hud**: Detect actual Winamax HH path on macOS and Windows
 - **hud**: Skip partial hand residue in incremental file reads
+- **hud**: Handle undefined stats values (NaN display)
 
 ### Fonctionnalités
 

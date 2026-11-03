@@ -3,30 +3,151 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src ws://localhost:9876; style-src 'self'; script-src 'self'" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; connect-src ws://localhost:9876; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:" />
   <title>NutsIQ HUD</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="app">
-    <div class="titlebar">NutsIQ HUD</div>
+  <!-- Background layers -->
+  <div class="grid-pattern"></div>
 
-    <div class="content">
-      <div class="status-bar">
-        <span class="status-dot" id="statusDot" data-state="connecting"></span>
-        <span id="statusText">Connecting…</span>
-        <span class="status-info" id="statusInfo"></span>
+  <div class="app">
+    <!-- Title bar — draggable -->
+    <div class="titlebar">
+      <!-- Inline NutsIQ icon (range matrix) -->
+      <svg class="titlebar-logo" viewBox="-3 -3 28 28" width="24" height="24">
+        <g fill="#e9b949">
+          <rect x="16" y="0"  width="6" height="6" rx="1.25"/>
+          <rect x="8"  y="8"  width="6" height="6" rx="1.25"/>
+          <rect x="16" y="8"  width="6" height="6" rx="1.25"/>
+          <rect x="0"  y="16" width="6" height="6" rx="1.25"/>
+          <rect x="8"  y="16" width="6" height="6" rx="1.25"/>
+          <rect x="16" y="16" width="6" height="6" rx="1.25"/>
+        </g>
+        <g fill="#ecf2ee" fill-opacity="0.18">
+          <rect x="0" y="0" width="6" height="6" rx="1.25"/>
+          <rect x="8" y="0" width="6" height="6" rx="1.25"/>
+          <rect x="0" y="8" width="6" height="6" rx="1.25"/>
+        </g>
+      </svg>
+      <span class="titlebar-text">Nuts<span>IQ</span></span>
+      <span class="hud-badge">HUD</span>
+      <button class="settings-btn" id="settingsBtn" title="Configuration">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Settings panel (hidden by default) -->
+    <div class="settings-panel" id="settingsPanel">
+      <div class="settings-header">
+        <span class="settings-title">Configuration</span>
+        <button class="settings-close" id="settingsClose">✕</button>
       </div>
 
+      <div class="settings-section">
+        <div class="settings-section-title">Profil HUD</div>
+        <div class="profile-list" id="profileList"></div>
+      </div>
+
+      <div class="settings-section" id="customSection" style="display:none;">
+        <div class="settings-section-title">Stats affichées</div>
+        <div class="stat-toggles" id="statToggles"></div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-section-title">Overlay</div>
+        <div class="overlay-settings">
+          <div class="os-row">
+            <label class="os-label">Taille texte</label>
+            <input type="range" id="osFontSize" class="os-slider" min="8" max="18" step="1" value="12" />
+            <span class="os-value" id="osFontSizeVal">12px</span>
+          </div>
+          <div class="os-row">
+            <label class="os-label">Opacité fond</label>
+            <input type="range" id="osOpacity" class="os-slider" min="30" max="100" step="5" value="82" />
+            <span class="os-value" id="osOpacityVal">82%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Coaching modal -->
+    <div class="coaching-modal hidden" id="coachingModal">
+      <div class="coaching-panel">
+        <div class="coaching-header">
+          <span class="coaching-title" id="coachingTitle">🤖 Coaching</span>
+          <button class="coaching-close" id="coachingClose">✕</button>
+        </div>
+        <div class="coaching-body" id="coachingBody"></div>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- Status bar -->
+      <div class="status-bar">
+        <span class="status-dot" id="statusDot" data-state="connecting"></span>
+        <span id="statusText">Connexion…</span>
+        <span class="status-info" id="statusInfo"></span>
+        <button class="overlay-btn" id="overlayBtn" title="Overlay sur la table">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+            <line x1="8" y1="21" x2="16" y2="21"/>
+            <line x1="12" y1="17" x2="12" y2="21"/>
+          </svg>
+          Overlay
+        </button>
+      </div>
+
+      <!-- Table tabs (multi-table) -->
       <div id="tableTabs" class="table-tabs" style="display: none;"></div>
 
+      <!-- Table softness score -->
+      <div class="table-score hidden" id="tableScore">
+        <div class="ts-number" id="tsNumber">—</div>
+        <div class="ts-detail">
+          <div class="ts-top">
+            <span class="ts-heading">TABLE SCORE</span>
+            <span class="ts-tag" id="tsTag"></span>
+          </div>
+          <div class="ts-gauge-track">
+            <div class="ts-gauge-fill" id="tsGaugeFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic alerts -->
+      <div class="alerts-container" id="alertsContainer"></div>
+
+      <!-- Player cards -->
       <div id="playersContainer">
         <div class="empty-state" id="emptyState">
-          <div class="empty-icon">♠</div>
-          <div class="empty-title">Waiting for hands…</div>
+          <!-- Floating NutsIQ icon -->
+          <svg class="empty-logo" viewBox="-3 -3 28 28" width="64" height="64">
+            <g fill="#e9b949">
+              <rect x="16" y="0"  width="6" height="6" rx="1.25"/>
+              <rect x="8"  y="8"  width="6" height="6" rx="1.25"/>
+              <rect x="16" y="8"  width="6" height="6" rx="1.25"/>
+              <rect x="0"  y="16" width="6" height="6" rx="1.25"/>
+              <rect x="8"  y="16" width="6" height="6" rx="1.25"/>
+              <rect x="16" y="16" width="6" height="6" rx="1.25"/>
+            </g>
+            <g fill="#ecf2ee" fill-opacity="0.18">
+              <rect x="0" y="0" width="6" height="6" rx="1.25"/>
+              <rect x="8" y="0" width="6" height="6" rx="1.25"/>
+              <rect x="0" y="8" width="6" height="6" rx="1.25"/>
+            </g>
+          </svg>
+          <div class="empty-title">En attente de mains…</div>
           <div class="empty-desc">
-            Open a table on Winamax and play a hand.
-            Stats will appear here in real time.
+            Ouvre une table sur Winamax et joue une main.
+            Les stats apparaîtront ici en temps réel.
+          </div>
+          <div class="empty-hint">
+            ♠ Winamax détecté automatiquement
           </div>
         </div>
       </div>

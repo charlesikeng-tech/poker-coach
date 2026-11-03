@@ -79,9 +79,13 @@ public sealed class HudWebSocketServer : IDisposable
             var tables = _tracker.ActiveTables;
             var snapshots = tables.Select(t =>
             {
-                var stats = t.Seats.Keys
-                    .Where(p => p != _tracker.HeroName)
-                    .Select(p => _tracker.GetPlayerStats(p))
+                // Include all players (hero too) with their seat numbers.
+                var stats = t.Seats
+                    .Select(kv =>
+                    {
+                        var s = _tracker.GetPlayerStats(kv.Key);
+                        return s is not null ? s with { SeatNumber = kv.Value } : null;
+                    })
                     .Where(s => s is not null)
                     .Cast<PlayerStats>()
                     .ToList();

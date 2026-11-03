@@ -35,20 +35,6 @@ using var server = new HudWebSocketServer(port, tracker);
 server.Start();
 Console.WriteLine("  WebSocket server started.");
 
-// Periodic persistence (every 30 seconds).
-using var persistTimer = new Timer(_ =>
-{
-    try
-    {
-        var snapshots = tracker.GetAllSnapshots();
-        if (snapshots.Count > 0) store.SaveAll(snapshots);
-    }
-    catch (Exception ex)
-    {
-        Console.Error.WriteLine($"[persist] {ex.Message}");
-    }
-}, null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
-
 // Wire watcher → tracker.
 using var watcher = new HandHistoryWatcher(hhDirectory);
 watcher.HandsParsed += (filePath, hands) =>
@@ -57,11 +43,35 @@ watcher.HandsParsed += (filePath, hands) =>
     Console.WriteLine($"  [{DateTimeOffset.UtcNow:HH:mm:ss}] {hands.Count} hand(s) from {Path.GetFileName(filePath)}");
 };
 
-// Catch up with existing files.
+// Restore file offsets from the previous session so existing files aren't re-parsed.
+var savedOffsets = store.LoadFileOffsets();
+if (savedOffsets.Count > 0)
+{
+    watcher.RestoreOffsets(savedOffsets);
+    Console.WriteLine($"  Restored offsets for {savedOffsets.Count} files.");
+}
+
+// Catch up with existing files (only reads content appended since last shutdown).
 Console.WriteLine("  Scanning existing files...");
 watcher.ScanExisting();
 Console.WriteLine($"  Ready. Watching for new hands. Press Ctrl+C to stop.");
 Console.WriteLine();
+
+// Periodic persistence (every 30 seconds).
+using var persistTimer = new Timer(_ =>
+{
+    try
+    {
+        var snapshots = tracker.GetAllSnapshots();
+        if (snapshots.Count > 0) store.SaveAll(snapshots);
+        var offsets = watcher.GetOffsets();
+        if (offsets.Count > 0) store.SaveFileOffsets(offsets);
+    }
+    catch (Exception ex)
+    {
+        Console.Error.WriteLine($"[persist] {ex.Message}");
+    }
+}, null, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(30));
 
 // Graceful shutdown.
 var exitEvent = new ManualResetEventSlim(false);
@@ -77,7 +87,9 @@ Console.WriteLine("Shutting down...");
 // Final persistence.
 var finalSnapshots = tracker.GetAllSnapshots();
 if (finalSnapshots.Count > 0) store.SaveAll(finalSnapshots);
-Console.WriteLine($"Saved stats for {finalSnapshots.Count} players. Goodbye.");
+var finalOffsets = watcher.GetOffsets();
+if (finalOffsets.Count > 0) store.SaveFileOffsets(finalOffsets);
+Console.WriteLine($"Saved stats for {finalSnapshots.Count} players, {finalOffsets.Count} file offsets. Goodbye.");
 
 static string DefaultHandHistoryDirectory()
 {
