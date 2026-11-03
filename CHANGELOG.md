@@ -6,6 +6,8 @@
 
 - **hud**: Make settings nav tabs responsive for 5 tabs
 - **hud**: Silent in-place updates instead of full DOM rebuild
+- **hud**: Fix AI note — disable thinking, increase max_tokens
+- **web**: Display ∞ for breakeven when ROI is negative
 
 ### Fonctionnalités
 

@@ -105,7 +105,11 @@
               </div>
               <div class="variance-stat">
                 <span class="variance-stat__value numeric">
-                  {{ formats().integer(v.breakevenTournaments) }}
+                  {{
+                    v.breakevenTournaments >= 2147483647
+                      ? '∞'
+                      : formats().integer(v.breakevenTournaments)
+                  }}
                 </span>
                 <span class="variance-stat__label">{{ t('variance.breakeven') }}</span>
               </div>
