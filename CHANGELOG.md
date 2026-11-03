@@ -10,6 +10,7 @@
 - **hud**: Populate tableLastSeen on init so multi-table tabs show immediately
 - **hud**: Close overlays when companion window is hidden to tray
 - **hud**: Make multi-table tabs larger and more visible
+- **hud**: Use explicit bright colors for table tabs text
 
 ### Fonctionnalités
 
