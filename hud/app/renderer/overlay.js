@@ -7,6 +7,22 @@ const WS_URL = 'ws://localhost:9876/';
 const RECONNECT_DELAY = 2000;
 const MIN_HANDS_FOR_TYPE = 15;
 
+// ── Multi-table filter ──
+// When this overlay is assigned to a specific Winamax window, only show the matching table.
+const urlParams = new URLSearchParams(window.location.search);
+const windowTitle = urlParams.get('windowTitle') || '';
+
+/**
+ * Check if a WebSocket table name matches this overlay's Winamax window.
+ * @param {string} tableName - Table name from the sidecar (e.g. "CASSIOPEIA(1161415333)#0000").
+ * @returns {boolean}
+ */
+function matchesThisOverlay(tableName) {
+  if (!windowTitle) return true; // No filter — show all tables (single overlay fallback).
+  // The Winamax window title usually contains the table name from the HH file.
+  return windowTitle.includes(tableName) || tableName.includes(windowTitle);
+}
+
 // ────────────────────────────────────────────
 // Visual seat positions (% of overlay window) for Winamax 6-max
 // Indexed by relative offset from the hero (0 = hero, 1 = next seat clockwise, …).
@@ -116,12 +132,17 @@ function handleMessage(msg) {
       heroName = msg.hero;
       tables.clear();
       tableLastSeen.clear();
-      for (const t of msg.tables || []) tables.set(t.table, t.players);
-      activeTable = null;
+      for (const t of msg.tables || []) {
+        if (matchesThisOverlay(t.table)) tables.set(t.table, t.players);
+      }
+      activeTable = tables.size > 0 ? tables.keys().next().value : null;
       render();
       break;
 
     case 'tableUpdate': {
+      // Only process tables that match this overlay's window.
+      if (!matchesThisOverlay(msg.table)) break;
+
       const isNew = !tableLastSeen.has(msg.table);
       // Save previous stats for trend arrows.
       const prevP = tables.get(msg.table);

@@ -7,8 +7,8 @@ const { startSidecar, stopSidecar, stopSidecarSync, isSidecarRunning } = require
 
 /** @type {BrowserWindow | null} */
 let mainWindow = null;
-/** @type {BrowserWindow | null} */
-let overlayWindow = null;
+/** @type {Map<string, { window: BrowserWindow, bounds: { x: number, y: number, w: number, h: number } }>} */
+const overlayWindows = new Map();
 /** @type {Tray | null} */
 let tray = null;
 let isQuitting = false;
@@ -42,7 +42,7 @@ function createWindow() {
 
   mainWindow.on('closed', () => {
     mainWindow = null;
-    closeOverlay();
+    closeAllOverlays();
   });
 
   // Open DevTools in development.
@@ -68,7 +68,10 @@ function createTray() {
     },
     {
       label: 'Toggle Overlay',
-      click: () => { if (overlayWindow) closeOverlay(); else createOverlay(); },
+      click: () => {
+        if (overlayWindows.size > 0) { closeAllOverlays(); stopTracking(); }
+        else startTracking();
+      },
     },
     { type: 'separator' },
     {
@@ -90,8 +93,8 @@ app.whenReady().then(async () => {
   await startSidecar();
   createTray();
   createWindow();
-  // Auto-open the overlay on launch.
-  createOverlay();
+  // Start tracking — overlays appear automatically when Winamax table windows are detected.
+  startTracking();
 
   app.on('activate', () => {
     if (mainWindow) { mainWindow.show(); mainWindow.focus(); }
@@ -140,24 +143,35 @@ ipcMain.handle('sidecar-status', () => {
   return isSidecarRunning();
 });
 
-// --- Overlay window ---
-function createOverlay() {
-  if (overlayWindow) {
-    overlayWindow.focus();
-    return;
-  }
+// ─────────────────────────────────────────────────
+// Multi-table overlay management
+// One overlay window per detected Winamax table window.
+// Each overlay receives the window title via query param so
+// it can filter WebSocket updates to its own table.
+// ─────────────────────────────────────────────────
 
-  overlayWindow = new BrowserWindow({
-    width: 1000,
-    height: 700,
+/**
+ * Create an overlay window positioned on a Winamax table window.
+ * @param {string} windowKey  Unique key for this overlay (window title or fallback).
+ * @param {string} windowTitle  Window title used to match WebSocket table names.
+ * @param {{ x: number, y: number, w: number, h: number }} bounds
+ */
+function createOverlayForWindow(windowKey, windowTitle, bounds) {
+  if (overlayWindows.has(windowKey)) return;
+
+  const overlayWin = new BrowserWindow({
+    x: bounds.x,
+    y: bounds.y,
+    width: bounds.w,
+    height: bounds.h,
     transparent: true,
     frame: false,
     hasShadow: false,
     resizable: true,
     skipTaskbar: true,
     title: 'NutsIQ Overlay',
-    backgroundColor: '#00000000', // required for macOS transparency
-    show: false, // wait until ready-to-show
+    backgroundColor: '#00000000',
+    show: false,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -165,69 +179,73 @@ function createOverlay() {
     },
   });
 
-  overlayWindow.loadFile(path.join(__dirname, 'renderer', 'overlay.html'));
-
-  // Show only once content is ready.
-  overlayWindow.once('ready-to-show', () => {
-    overlayWindow.show();
-    // 'screen-saver' level: above fullscreen apps (e.g. Winamax).
-    overlayWindow.setAlwaysOnTop(true, 'screen-saver');
-    // Start tracking the Winamax table window position.
-    startTracking();
+  overlayWin.loadFile(path.join(__dirname, 'renderer', 'overlay.html'), {
+    query: { windowTitle },
   });
 
-  // Click-through by default: transparent areas pass clicks to Winamax.
-  // { forward: true } keeps mousemove events so the renderer can detect
-  // when the cursor enters a stat box and toggle interactivity via IPC.
-  overlayWindow.setIgnoreMouseEvents(true, { forward: true });
+  overlayWin.once('ready-to-show', () => {
+    overlayWin.show();
+    overlayWin.setAlwaysOnTop(true, 'screen-saver');
+  });
 
-  overlayWindow.on('closed', () => {
-    overlayWindow = null;
+  overlayWin.setIgnoreMouseEvents(true, { forward: true });
+
+  overlayWin.on('closed', () => {
+    overlayWindows.delete(windowKey);
   });
 
   if (process.env.NODE_ENV === 'development') {
-    overlayWindow.webContents.openDevTools({ mode: 'detach' });
+    overlayWin.webContents.openDevTools({ mode: 'detach' });
   }
+
+  overlayWindows.set(windowKey, { window: overlayWin, bounds });
+  console.log(`[overlay] Created overlay for "${windowKey}"`);
 }
 
-function closeOverlay() {
-  stopTracking();
-  if (overlayWindow) {
-    overlayWindow.close();
-    overlayWindow = null;
+/**
+ * Close all overlay windows and clear the map.
+ */
+function closeAllOverlays() {
+  for (const [key, entry] of overlayWindows) {
+    if (entry.window && !entry.window.isDestroyed()) {
+      entry.window.close();
+    }
   }
+  overlayWindows.clear();
 }
 
 ipcMain.handle('overlay-toggle', () => {
-  if (overlayWindow) {
-    closeOverlay();
+  if (overlayWindows.size > 0) {
+    closeAllOverlays();
+    stopTracking();
   } else {
-    createOverlay();
+    startTracking();
   }
 });
 
 ipcMain.handle('overlay-close', () => {
-  closeOverlay();
+  closeAllOverlays();
+  stopTracking();
 });
 
-// Toggle click-through: renderer calls this on mouseenter/mouseleave of stat boxes.
-ipcMain.on('overlay-ignore-mouse', (_event, ignore) => {
-  if (!overlayWindow || overlayWindow.isDestroyed()) return;
+// Toggle click-through: use event.sender to identify which overlay window.
+ipcMain.on('overlay-ignore-mouse', (event, ignore) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (!win || win.isDestroyed()) return;
   if (ignore) {
-    overlayWindow.setIgnoreMouseEvents(true, { forward: true });
+    win.setIgnoreMouseEvents(true, { forward: true });
   } else {
-    overlayWindow.setIgnoreMouseEvents(false);
+    win.setIgnoreMouseEvents(false);
   }
 });
 
 // ─────────────────────────────────────────────────
 // Winamax window auto-detection & overlay tracking
+// Polls for Winamax table windows and creates/updates/destroys overlays.
 // ─────────────────────────────────────────────────
 const TRACK_INTERVAL_MS = 1500;
 /** @type {ReturnType<typeof setInterval> | null} */
 let trackTimer = null;
-/** @type {{ x: number, y: number, w: number, h: number } | null} */
-let lastBounds = null;
 
 // Swift helper binary for macOS (CGWindowListCopyWindowInfo — no Accessibility permission).
 const DETECT_SWIFT_SRC = path.join(__dirname, 'detect-window.swift');
@@ -289,22 +307,19 @@ function ensureDetectBinary(cb) {
 
 function startTracking() {
   if (trackTimer) return;
-  lastBounds = null;
 
   if (process.platform === 'darwin') {
-    // Compile the Swift helper first, then start polling.
     ensureDetectBinary((ready) => {
       if (!ready) {
         console.warn('[tracking] Swift helper not available — overlay will not auto-track.');
         return;
       }
-      trackOnce();
-      trackTimer = setInterval(trackOnce, TRACK_INTERVAL_MS);
+      syncOverlays();
+      trackTimer = setInterval(syncOverlays, TRACK_INTERVAL_MS);
     });
   } else {
-    // Windows: no compilation needed.
-    trackOnce();
-    trackTimer = setInterval(trackOnce, TRACK_INTERVAL_MS);
+    syncOverlays();
+    trackTimer = setInterval(syncOverlays, TRACK_INTERVAL_MS);
   }
 }
 
@@ -313,63 +328,90 @@ function stopTracking() {
     clearInterval(trackTimer);
     trackTimer = null;
   }
-  lastBounds = null;
 }
 
-function trackOnce() {
-  if (!overlayWindow) { stopTracking(); return; }
-  detectWinamaxBounds((bounds) => {
-    if (!overlayWindow || !bounds) return;
-    // Only move/resize if the bounds actually changed.
-    if (
-      lastBounds &&
-      lastBounds.x === bounds.x &&
-      lastBounds.y === bounds.y &&
-      lastBounds.w === bounds.w &&
-      lastBounds.h === bounds.h
-    ) {
+/**
+ * Core tracking loop: detect all Winamax windows and sync overlays.
+ * - New window → create overlay.
+ * - Window moved/resized → update overlay bounds.
+ * - Window closed → destroy overlay.
+ */
+function syncOverlays() {
+  detectWinamaxWindows((windows) => {
+    if (!windows || windows.length === 0) {
+      // No Winamax windows — close all overlays.
+      if (overlayWindows.size > 0) closeAllOverlays();
       return;
     }
-    lastBounds = bounds;
-    overlayWindow.setBounds({ x: bounds.x, y: bounds.y, width: bounds.w, height: bounds.h });
+
+    const detectedKeys = new Set();
+
+    for (const win of windows) {
+      // Use window title as key; fall back to position-based key if no title.
+      const key = win.title || `untitled-${win.x}-${win.y}-${win.w}x${win.h}`;
+      detectedKeys.add(key);
+
+      const existing = overlayWindows.get(key);
+      if (existing) {
+        // Update bounds if they changed.
+        const b = existing.bounds;
+        if (b.x !== win.x || b.y !== win.y || b.w !== win.w || b.h !== win.h) {
+          existing.bounds = { x: win.x, y: win.y, w: win.w, h: win.h };
+          if (!existing.window.isDestroyed()) {
+            existing.window.setBounds({ x: win.x, y: win.y, width: win.w, height: win.h });
+          }
+        }
+      } else {
+        // New window — create an overlay.
+        createOverlayForWindow(key, win.title, { x: win.x, y: win.y, w: win.w, h: win.h });
+      }
+    }
+
+    // Close overlays whose Winamax window has disappeared.
+    for (const [key, entry] of overlayWindows) {
+      if (!detectedKeys.has(key)) {
+        console.log(`[overlay] Winamax window gone: "${key}" — closing overlay.`);
+        if (entry.window && !entry.window.isDestroyed()) {
+          entry.window.close();
+        }
+        overlayWindows.delete(key);
+      }
+    }
   });
 }
 
 /**
- * Detect the Winamax poker table window bounds.
- * @param {(bounds: { x: number, y: number, w: number, h: number } | null) => void} cb
+ * Detect all Winamax poker table windows with their titles and bounds.
+ * @param {(windows: { title: string, x: number, y: number, w: number, h: number }[]) => void} cb
  */
-function detectWinamaxBounds(cb) {
+function detectWinamaxWindows(cb) {
   if (process.platform === 'darwin') {
-    detectWinamaxBoundsMac(cb);
+    detectWinamaxWindowsMac(cb);
   } else if (process.platform === 'win32') {
-    detectWinamaxBoundsWin(cb);
+    detectWinamaxWindowsWin(cb);
   } else {
-    cb(null);
+    cb([]);
   }
 }
 
-// ── macOS: Swift binary using CGWindowListCopyWindowInfo (no permission needed) ──
-function detectWinamaxBoundsMac(cb) {
-  if (!detectBinPath) { cb(null); return; }
+// ── macOS: Swift binary using CGWindowListCopyWindowInfo ──
+function detectWinamaxWindowsMac(cb) {
+  if (!detectBinPath) { cb([]); return; }
 
   execFile(detectBinPath, [], { timeout: 3000 }, (err, stdout) => {
-    if (err) { cb(null); return; }
+    if (err) { cb([]); return; }
     try {
-      /** @type {{ x: number, y: number, w: number, h: number }[]} */
+      /** @type {{ title: string, x: number, y: number, w: number, h: number }[]} */
       const wins = JSON.parse(stdout.trim());
-      if (wins.length === 0) { cb(null); return; }
-      // Already sorted largest first by the Swift helper.
-      cb(wins[0]);
+      cb(wins);
     } catch {
-      cb(null);
+      cb([]);
     }
   });
 }
 
 // ── Windows: PowerShell + user32.dll ──
-function detectWinamaxBoundsWin(cb) {
-  // PowerShell script that finds the Winamax table window bounds.
+function detectWinamaxWindowsWin(cb) {
   const ps = `
     Add-Type @"
       using System;
@@ -405,21 +447,24 @@ function detectWinamaxBoundsWin(cb) {
 "@
     [WinFinder]::EnumWindows([WinFinder+EnumWindowsProc]{ param($h,$l) [WinFinder]::Callback($h,$l) }, [IntPtr]::Zero)
     if ([WinFinder]::Results.Count -gt 0) {
-      [WinFinder]::Results | Sort-Object { $_.Split('|')[1].Split(',') | ForEach-Object { [int]$_ } | Measure-Object -Sum | Select-Object -Expand Sum } -Descending | Select-Object -First 1
+      [WinFinder]::Results
     }
   `;
 
   execFile('powershell', ['-NoProfile', '-Command', ps], { timeout: 3000 }, (err, stdout) => {
-    if (err) { cb(null); return; }
+    if (err) { cb([]); return; }
     try {
-      const line = stdout.trim();
-      if (!line) { cb(null); return; }
-      const parts = line.split('|');
-      if (parts.length < 2) { cb(null); return; }
-      const [x, y, w, h] = parts[1].split(',').map(Number);
-      cb({ x, y, w, h });
+      const lines = stdout.trim().split('\n').filter(Boolean);
+      const results = lines.map((line) => {
+        const parts = line.trim().split('|');
+        if (parts.length < 2) return null;
+        const title = parts[0];
+        const [x, y, w, h] = parts[1].split(',').map(Number);
+        return { title, x, y, w, h };
+      }).filter(Boolean);
+      cb(results);
     } catch {
-      cb(null);
+      cb([]);
     }
   });
 }
@@ -443,9 +488,11 @@ ipcMain.handle('config-save', (_event, config) => {
   try {
     if (!fs.existsSync(CONFIG_DIR)) fs.mkdirSync(CONFIG_DIR, { recursive: true });
     fs.writeFileSync(CONFIG_PATH, JSON.stringify(config, null, 2), 'utf-8');
-    // Forward config changes to overlay window.
-    if (overlayWindow && !overlayWindow.isDestroyed()) {
-      overlayWindow.webContents.send('config-changed', config);
+    // Forward config changes to all overlay windows.
+    for (const entry of overlayWindows.values()) {
+      if (entry.window && !entry.window.isDestroyed()) {
+        entry.window.webContents.send('config-changed', config);
+      }
     }
     return true;
   } catch (e) {

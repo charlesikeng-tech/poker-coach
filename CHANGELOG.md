@@ -13,6 +13,7 @@
 - **hud**: Add sidecar service — file watcher, stats engine, WebSocket server
 - **hud**: Add Electron companion panel with live opponent stats
 - **hud**: Add overlay, table score, alerts, notes, coaching and customization
+- **hud**: Add Electron packaging, tray icon and production sidecar support
 
 ## [2026.11.03-73afb16] — 2026-11-03
 
