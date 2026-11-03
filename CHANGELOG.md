@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.03-73afb16] — 2026-11-03
+
+### Fonctionnalités
+
+- **coaching**: Add tournament phase strategy (early/middle/late)
+
 ## [2026.11.02-2d5c186] — 2026-11-01
 
 ### Fonctionnalités

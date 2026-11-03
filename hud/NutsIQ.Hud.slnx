@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NutsIQ.Hud.Service/NutsIQ.Hud.Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NutsIQ.Hud.Service.Tests/NutsIQ.Hud.Service.Tests.csproj" />
+  </Folder>
+</Solution>

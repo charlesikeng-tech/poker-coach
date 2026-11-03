@@ -1,0 +1,109 @@
+using PokerCoach.HandHistories;
+using PokerCoach.HandHistories.Winamax;
+
+namespace NutsIQ.Hud.Service.Watcher;
+
+/// <summary>
+/// Watches a directory for Winamax hand-history files and raises <see cref="HandsParsed"/> for
+/// every new batch of hands detected. Uses <see cref="FileSystemWatcher"/> for instant
+/// notification, backed by a periodic poll as a safety net (FSW can miss events on some OS/FS
+/// combinations).
+/// </summary>
+public sealed class HandHistoryWatcher : IDisposable
+{
+    private readonly string _directory;
+    private readonly IHandHistoryParser _parser = new WinamaxHandHistoryParser();
+    private readonly Dictionary<string, FileReadState> _fileStates = new(StringComparer.OrdinalIgnoreCase);
+    private readonly FileSystemWatcher? _fsWatcher;
+    private readonly Timer? _pollTimer;
+    private readonly object _lock = new();
+    private bool _disposed;
+
+    /// <summary>Raised on the watcher's internal thread when new hands are parsed from a file.</summary>
+    public event Action<string, IReadOnlyList<ParsedHand>>? HandsParsed;
+
+    /// <param name="directory">The directory to watch (e.g. ~/Documents/Winamax Poker/HandHistory/).</param>
+    /// <param name="pollIntervalMs">Fallback poll interval in milliseconds. Default 5 000 ms.</param>
+    public HandHistoryWatcher(string directory, int pollIntervalMs = 5_000)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(directory);
+        _directory = directory;
+
+        if (!Directory.Exists(directory))
+        {
+            Directory.CreateDirectory(directory);
+        }
+
+        // FileSystemWatcher for real-time notifications.
+        _fsWatcher = new FileSystemWatcher(directory, "*.txt")
+        {
+            NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size,
+            IncludeSubdirectories = true,
+            EnableRaisingEvents = true,
+        };
+        _fsWatcher.Changed += OnFileChanged;
+        _fsWatcher.Created += OnFileChanged;
+
+        // Safety-net poll: FSW can miss events on network drives or under heavy load.
+        _pollTimer = new Timer(_ => PollAll(), null, pollIntervalMs, pollIntervalMs);
+    }
+
+    /// <summary>Scans all existing files once (e.g. on startup to catch up).</summary>
+    public void ScanExisting()
+    {
+        foreach (var file in Directory.EnumerateFiles(_directory, "*.txt", SearchOption.AllDirectories))
+        {
+            ProcessFile(file);
+        }
+    }
+
+    private void OnFileChanged(object sender, FileSystemEventArgs e) => ProcessFile(e.FullPath);
+
+    private void ProcessFile(string filePath)
+    {
+        if (_disposed) return;
+
+        lock (_lock)
+        {
+            if (!_fileStates.TryGetValue(filePath, out var state))
+            {
+                state = new FileReadState(filePath);
+                _fileStates[filePath] = state;
+            }
+
+            var content = state.ReadIncremental();
+            if (content is null) return;
+
+            var result = _parser.Parse(content);
+            if (result.Hands.Count > 0)
+            {
+                HandsParsed?.Invoke(filePath, result.Hands);
+            }
+        }
+    }
+
+    private void PollAll()
+    {
+        if (_disposed) return;
+
+        try
+        {
+            foreach (var file in Directory.EnumerateFiles(_directory, "*.txt", SearchOption.AllDirectories))
+            {
+                ProcessFile(file);
+            }
+        }
+        catch (DirectoryNotFoundException)
+        {
+            // Directory may have been deleted while polling.
+        }
+    }
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        _disposed = true;
+        _fsWatcher?.Dispose();
+        _pollTimer?.Dispose();
+    }
+}

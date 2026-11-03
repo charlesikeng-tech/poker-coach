@@ -1,0 +1,160 @@
+using System.Collections.Concurrent;
+using System.Net;
+using System.Net.WebSockets;
+using System.Text;
+using NutsIQ.Hud.Service.Stats;
+using NutsIQ.Hud.Service.Tables;
+
+namespace NutsIQ.Hud.Service.Server;
+
+/// <summary>
+/// Minimal WebSocket server on localhost. Broadcasts table updates to all connected clients.
+/// No authentication — the server only listens on loopback.
+/// </summary>
+public sealed class HudWebSocketServer : IDisposable
+{
+    private readonly HttpListener _listener;
+    private readonly TableTracker _tracker;
+    private readonly ConcurrentDictionary<Guid, WebSocket> _clients = new();
+    private readonly CancellationTokenSource _cts = new();
+    private Task? _acceptLoop;
+
+    public int Port { get; }
+
+    public HudWebSocketServer(int port, TableTracker tracker)
+    {
+        ArgumentNullException.ThrowIfNull(tracker);
+        Port = port;
+        _tracker = tracker;
+        _listener = new HttpListener();
+        _listener.Prefixes.Add($"http://localhost:{port}/");
+    }
+
+    /// <summary>Starts accepting WebSocket connections.</summary>
+    public void Start()
+    {
+        _listener.Start();
+        _acceptLoop = AcceptLoopAsync(_cts.Token);
+        _tracker.TableUpdated += OnTableUpdated;
+    }
+
+    private async Task AcceptLoopAsync(CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            try
+            {
+                var context = await _listener.GetContextAsync().WaitAsync(ct);
+                if (context.Request.IsWebSocketRequest)
+                {
+                    _ = HandleClientAsync(context, ct);
+                }
+                else
+                {
+                    context.Response.StatusCode = 400;
+                    context.Response.Close();
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                break;
+            }
+            catch (HttpListenerException) when (ct.IsCancellationRequested)
+            {
+                break;
+            }
+        }
+    }
+
+    private async Task HandleClientAsync(HttpListenerContext httpContext, CancellationToken ct)
+    {
+        var wsContext = await httpContext.AcceptWebSocketAsync(null);
+        var ws = wsContext.WebSocket;
+        var id = Guid.NewGuid();
+        _clients[id] = ws;
+
+        try
+        {
+            // Send initial state.
+            var tables = _tracker.ActiveTables;
+            var snapshots = tables.Select(t =>
+            {
+                var stats = t.Seats.Keys
+                    .Where(p => p != _tracker.HeroName)
+                    .Select(p => _tracker.GetPlayerStats(p))
+                    .Where(s => s is not null)
+                    .Cast<PlayerStats>()
+                    .ToList();
+                return HudProtocol.ToSnapshot(t, stats);
+            }).ToList();
+
+            var init = HudProtocol.InitialState(_tracker.HeroName, snapshots);
+            await SendAsync(ws, init, ct);
+
+            // Keep connection alive, read client messages (ping/pong handled by the framework).
+            var buffer = new byte[256];
+            while (ws.State == WebSocketState.Open && !ct.IsCancellationRequested)
+            {
+                var result = await ws.ReceiveAsync(buffer, ct);
+                if (result.MessageType == WebSocketMessageType.Close)
+                    break;
+            }
+        }
+        catch (WebSocketException) { }
+        catch (OperationCanceledException) { }
+        finally
+        {
+            _clients.TryRemove(id, out _);
+            if (ws.State is WebSocketState.Open or WebSocketState.CloseReceived)
+            {
+                try { await ws.CloseAsync(WebSocketCloseStatus.NormalClosure, null, CancellationToken.None); }
+                catch { /* best effort */ }
+            }
+
+            ws.Dispose();
+        }
+    }
+
+    private void OnTableUpdated(ActiveTable table, IReadOnlyList<PlayerStats> stats)
+    {
+        var message = HudProtocol.TableUpdate(table, stats);
+        _ = BroadcastAsync(message);
+    }
+
+    private async Task BroadcastAsync(string message)
+    {
+        var dead = new List<Guid>();
+        foreach (var (id, ws) in _clients)
+        {
+            if (ws.State != WebSocketState.Open)
+            {
+                dead.Add(id);
+                continue;
+            }
+
+            try
+            {
+                await SendAsync(ws, message, _cts.Token);
+            }
+            catch
+            {
+                dead.Add(id);
+            }
+        }
+
+        foreach (var id in dead) _clients.TryRemove(id, out _);
+    }
+
+    private static Task SendAsync(WebSocket ws, string message, CancellationToken ct) =>
+        ws.SendAsync(Encoding.UTF8.GetBytes(message), WebSocketMessageType.Text, true, ct);
+
+    public void Dispose()
+    {
+        _tracker.TableUpdated -= OnTableUpdated;
+        _cts.Cancel();
+        _listener.Stop();
+        _acceptLoop?.GetAwaiter().GetResult();
+        foreach (var ws in _clients.Values) ws.Dispose();
+        _cts.Dispose();
+    }
+}
