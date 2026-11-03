@@ -4,7 +4,7 @@
 /** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null, threeBet: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, af: number|null, seatNumber: number|null }} PlayerStats */
 /** @typedef {{ table: string, players: PlayerStats[] }} TableSnapshot */
 /** @typedef {{ key: string, label: string, field: keyof PlayerStats, color?: (v: number|null) => string, isRatio?: boolean }} StatDef */
-/** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number, hhDirectory: string }} HudConfig */
+/** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number, hhDirectories: Record<string, string> }} HudConfig */
 
 const WS_URL = 'ws://localhost:9876/';
 const RECONNECT_DELAY = 2000;
@@ -68,7 +68,7 @@ const PROFILE_ORDER = ['essentiel', 'standard', 'complet', 'tournoi', 'custom'];
 // Config — active profile + custom stat selection
 // ────────────────────────────────────────────
 /** @type {HudConfig} */
-let hudConfig = { profile: 'standard', customStats: ALL_STATS.map((s) => s.key), notes: /** @type {Record<string, string>} */ ({}), overlayFontSize: 12, overlayOpacity: 82, hhDirectory: '' };
+let hudConfig = { profile: 'standard', customStats: ALL_STATS.map((s) => s.key), notes: /** @type {Record<string, string>} */ ({}), overlayFontSize: 12, overlayOpacity: 82, hhDirectories: /** @type {Record<string, string>} */ ({}) };
 
 async function loadConfig() {
   try {
@@ -91,8 +91,11 @@ async function loadConfig() {
     if (saved && typeof saved.overlayOpacity === 'number') {
       hudConfig.overlayOpacity = saved.overlayOpacity;
     }
-    if (saved && typeof saved.hhDirectory === 'string') {
-      hudConfig.hhDirectory = saved.hhDirectory;
+    if (saved && typeof saved.hhDirectories === 'object' && saved.hhDirectories !== null) {
+      hudConfig.hhDirectories = saved.hhDirectories;
+    } else if (saved && typeof saved.hhDirectory === 'string' && saved.hhDirectory) {
+      // Migrate old single hhDirectory → per-room map (Winamax).
+      hudConfig.hhDirectories = { winamax: saved.hhDirectory };
     }
   } catch (e) {
     console.warn('[config] Load failed, using defaults:', e);
@@ -180,9 +183,7 @@ const notifBadge = /** @type {HTMLElement} */ (document.getElementById('notifBad
 const notifPanel = /** @type {HTMLElement} */ (document.getElementById('notifPanel'));
 const notifList = /** @type {HTMLElement} */ (document.getElementById('notifList'));
 const notifClearBtn = /** @type {HTMLElement} */ (document.getElementById('notifClearBtn'));
-const hhDirPath = /** @type {HTMLElement} */ (document.getElementById('hhDirPath'));
-const hhDirBtn = /** @type {HTMLElement} */ (document.getElementById('hhDirBtn'));
-const hhDirReset = /** @type {HTMLElement} */ (document.getElementById('hhDirReset'));
+const hhRoomsContainer = /** @type {HTMLElement} */ (document.getElementById('hhRoomsContainer'));
 const coachingModal = /** @type {HTMLElement} */ (document.getElementById('coachingModal'));
 const coachingTitle = /** @type {HTMLElement} */ (document.getElementById('coachingTitle'));
 const coachingBody = /** @type {HTMLElement} */ (document.getElementById('coachingBody'));
@@ -594,7 +595,7 @@ function openSettings() {
   renderProfileList();
   renderStatToggles();
   initOverlaySettings();
-  initHhDirDisplay();
+  renderHhRooms();
   settingsPanel.classList.add('open');
 }
 
@@ -908,44 +909,81 @@ osOpacity.addEventListener('input', () => {
 });
 
 // ────────────────────────────────────────────
-// Hand history directory selector
+// Hand history directories — per room
 // ────────────────────────────────────────────
-function initHhDirDisplay() {
-  if (hudConfig.hhDirectory) {
-    hhDirPath.textContent = hudConfig.hhDirectory;
-    hhDirPath.title = hudConfig.hhDirectory;
-    hhDirReset.classList.remove('hidden');
-  } else {
-    hhDirPath.textContent = 'Auto-détecté';
-    hhDirPath.title = '';
-    hhDirReset.classList.add('hidden');
+/** @type {{ key: string, name: string, icon: string, active: boolean }[]} */
+const HH_ROOMS = [
+  { key: 'winamax',    name: 'Winamax',     icon: '🃏', active: true },
+  { key: 'pmu',        name: 'PMU Poker',   icon: '🐎', active: false },
+  { key: 'pokerstars', name: 'PokerStars',  icon: '⭐', active: false },
+  { key: 'unibet',     name: 'Unibet',      icon: '🟢', active: false },
+];
+
+function renderHhRooms() {
+  hhRoomsContainer.innerHTML = '';
+  for (const room of HH_ROOMS) {
+    const dir = hudConfig.hhDirectories[room.key] || '';
+    const el = document.createElement('div');
+    el.className = `hh-room${room.active ? '' : ' hh-room--disabled'}`;
+
+    el.innerHTML = `
+      <div class="hh-room-header">
+        <span class="hh-room-icon">${room.icon}</span>
+        <span>${esc(room.name)}</span>
+        ${!room.active ? '<span class="hh-room-badge">Bientôt</span>' : ''}
+      </div>
+      ${room.active ? `
+        <div class="hh-dir-row">
+          <div class="hh-dir-path" title="${esc(dir)}">${dir || 'Auto-détecté'}</div>
+          <button class="hh-dir-btn" data-room="${room.key}">Parcourir</button>
+        </div>
+        ${dir ? `<button class="hh-dir-reset" data-room-reset="${room.key}">↩ Réinitialiser</button>` : ''}
+      ` : `
+        <div class="hh-dir-row">
+          <div class="hh-dir-path" style="opacity:0.5">—</div>
+        </div>
+      `}
+    `;
+
+    // Wire browse button.
+    const browseBtn = el.querySelector(`.hh-dir-btn[data-room="${room.key}"]`);
+    if (browseBtn) {
+      browseBtn.addEventListener('click', async () => {
+        try {
+          // @ts-ignore — exposed via preload
+          const selected = await window.nutsiq.selectDirectory();
+          if (!selected) return;
+          hudConfig.hhDirectories[room.key] = selected;
+          await saveConfig();
+          renderHhRooms();
+          // Restart sidecar if it's the active room (Winamax).
+          if (room.key === 'winamax') {
+            // @ts-ignore
+            await window.nutsiq.restartSidecar(selected);
+          }
+        } catch (e) {
+          console.error(`[hh-dir] Browse failed for ${room.key}:`, e);
+        }
+      });
+    }
+
+    // Wire reset button.
+    const resetBtn = el.querySelector(`.hh-dir-reset[data-room-reset="${room.key}"]`);
+    if (resetBtn) {
+      resetBtn.addEventListener('click', async () => {
+        delete hudConfig.hhDirectories[room.key];
+        await saveConfig();
+        renderHhRooms();
+        if (room.key === 'winamax') {
+          // @ts-ignore
+          await window.nutsiq.restartSidecar('');
+        }
+      });
+    }
+
+    hhRoomsContainer.appendChild(el);
   }
 }
-
-hhDirBtn.addEventListener('click', async () => {
-  try {
-    // @ts-ignore — exposed via preload
-    const dir = await window.nutsiq.selectDirectory();
-    if (!dir) return; // user cancelled
-    hudConfig.hhDirectory = dir;
-    await saveConfig();
-    initHhDirDisplay();
-    // Restart sidecar with the new directory.
-    // @ts-ignore
-    await window.nutsiq.restartSidecar(dir);
-  } catch (e) {
-    console.error('[hh-dir] Browse failed:', e);
-  }
-});
-
-hhDirReset.addEventListener('click', async () => {
-  hudConfig.hhDirectory = '';
-  await saveConfig();
-  initHhDirDisplay();
-  // Restart sidecar with auto-detection.
-  // @ts-ignore
-  await window.nutsiq.restartSidecar('');
-});
 
 // ────────────────────────────────────────────
 // Table Score — softness gauge (0-100)
