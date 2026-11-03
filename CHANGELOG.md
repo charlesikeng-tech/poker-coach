@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Correctifs
+
+- **hud**: Make settings nav tabs responsive for 5 tabs
+
 ### Fonctionnalités
 
 - **hud**: AI auto-note via Claude API (Haiku)

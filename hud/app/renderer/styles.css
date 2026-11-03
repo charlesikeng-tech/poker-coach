@@ -666,16 +666,7 @@ body::after {
   -webkit-text-fill-color: var(--accent);
 }
 
-/* 4. Pulse flash on card update */
-@keyframes card-pulse {
-  0%   { box-shadow: inset 0 0 0 1px rgb(233 185 73 / 0), 0 0 0 rgb(233 185 73 / 0); }
-  30%  { box-shadow: inset 0 0 0 1px rgb(233 185 73 / 0.35), 0 0 24px rgb(233 185 73 / 0.08); }
-  100% { box-shadow: inset 0 0 0 1px rgb(233 185 73 / 0), 0 0 0 rgb(233 185 73 / 0); }
-}
-
-.player-card.pulse {
-  animation: card-pulse 0.7s ease-out;
-}
+/* 4. Pulse flash — removed: updates are now in-place and silent. */
 
 @keyframes rise {
   from {
@@ -776,18 +767,19 @@ body::after {
   100% { transform: scale(1); opacity: 1; }
 }
 
-.stat-value { animation: value-pop 0.5s var(--ease-emph) both; }
-.stat:nth-child(1)  .stat-value { animation-delay: 0ms; }
-.stat:nth-child(2)  .stat-value { animation-delay: 30ms; }
-.stat:nth-child(3)  .stat-value { animation-delay: 60ms; }
-.stat:nth-child(4)  .stat-value { animation-delay: 90ms; }
-.stat:nth-child(5)  .stat-value { animation-delay: 120ms; }
-.stat:nth-child(6)  .stat-value { animation-delay: 150ms; }
-.stat:nth-child(7)  .stat-value { animation-delay: 180ms; }
-.stat:nth-child(8)  .stat-value { animation-delay: 210ms; }
-.stat:nth-child(9)  .stat-value { animation-delay: 240ms; }
-.stat:nth-child(10) .stat-value { animation-delay: 270ms; }
-.stat:nth-child(11) .stat-value { animation-delay: 300ms; }
+/* value-pop plays only on initial card creation (data-init attribute). */
+.player-card[data-init] .stat-value { animation: value-pop 0.5s var(--ease-emph) both; }
+.player-card[data-init] .stat:nth-child(1)  .stat-value { animation-delay: 0ms; }
+.player-card[data-init] .stat:nth-child(2)  .stat-value { animation-delay: 30ms; }
+.player-card[data-init] .stat:nth-child(3)  .stat-value { animation-delay: 60ms; }
+.player-card[data-init] .stat:nth-child(4)  .stat-value { animation-delay: 90ms; }
+.player-card[data-init] .stat:nth-child(5)  .stat-value { animation-delay: 120ms; }
+.player-card[data-init] .stat:nth-child(6)  .stat-value { animation-delay: 150ms; }
+.player-card[data-init] .stat:nth-child(7)  .stat-value { animation-delay: 180ms; }
+.player-card[data-init] .stat:nth-child(8)  .stat-value { animation-delay: 210ms; }
+.player-card[data-init] .stat:nth-child(9)  .stat-value { animation-delay: 240ms; }
+.player-card[data-init] .stat:nth-child(10) .stat-value { animation-delay: 270ms; }
+.player-card[data-init] .stat:nth-child(11) .stat-value { animation-delay: 300ms; }
 
 .stat-value[data-color="warm"]   { color: var(--danger); }
 .stat-value[data-color="cool"]   { color: var(--info); }

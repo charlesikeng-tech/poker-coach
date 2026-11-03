@@ -408,8 +408,13 @@ function renderTabs() {
 }
 
 // ────────────────────────────────────────────
-// Render — player cards
+// Render — player cards (in-place update)
 // ────────────────────────────────────────────
+/** @type {Map<string, HTMLElement>} playerName → existing card element */
+const cardElements = new Map();
+/** @type {HTMLElement|null} */
+let currentGrid = null;
+
 /** @param {boolean} [isUpdate] true when triggered by a live tableUpdate (not init). */
 function renderPlayers(isUpdate) {
   const players = activeTable ? tables.get(activeTable) : null;
@@ -419,6 +424,8 @@ function renderPlayers(isUpdate) {
     for (const el of [...playersContainer.children]) {
       if (el !== emptyState) el.remove();
     }
+    cardElements.clear();
+    currentGrid = null;
     return;
   }
 
@@ -432,26 +439,153 @@ function renderPlayers(isUpdate) {
     return b.hands - a.hands;
   });
 
-  const fragment = document.createDocumentFragment();
-  const grid = document.createElement('div');
-  grid.className = 'players-grid';
-
-  for (const p of sorted) {
-    const card = createPlayerCard(p);
-    // 4. Pulse flash on live update.
-    if (isUpdate) {
-      card.classList.add('pulse');
-      card.addEventListener('animationend', () => card.classList.remove('pulse'), { once: true });
+  // Ensure grid exists.
+  if (!currentGrid || !currentGrid.parentNode) {
+    for (const el of [...playersContainer.children]) {
+      if (el !== emptyState) el.remove();
     }
-    grid.appendChild(card);
+    currentGrid = document.createElement('div');
+    currentGrid.className = 'players-grid';
+    playersContainer.appendChild(currentGrid);
+    cardElements.clear();
   }
 
-  fragment.appendChild(grid);
+  const sortedNames = sorted.map((p) => p.playerName);
 
-  for (const el of [...playersContainer.children]) {
-    if (el !== emptyState) el.remove();
+  if (isUpdate) {
+    // In-place update: patch existing cards, add new ones, remove gone ones.
+    for (const p of sorted) {
+      const existing = cardElements.get(p.playerName);
+      if (existing) {
+        updatePlayerCard(existing, p);
+      } else {
+        const card = createPlayerCard(p);
+        cardElements.set(p.playerName, card);
+        currentGrid.appendChild(card);
+      }
+    }
+    // Remove players who left the table.
+    for (const [name, el] of cardElements) {
+      if (!sortedNames.includes(name)) {
+        el.remove();
+        cardElements.delete(name);
+      }
+    }
+  } else {
+    // Full rebuild (init, tab switch, config change).
+    cardElements.clear();
+    currentGrid.innerHTML = '';
+    for (const p of sorted) {
+      const card = createPlayerCard(p);
+      cardElements.set(p.playerName, card);
+      currentGrid.appendChild(card);
+    }
   }
-  playersContainer.appendChild(fragment);
+
+  // Ensure correct order (only reorder DOM if needed).
+  let needsReorder = false;
+  const currentChildren = [...currentGrid.children];
+  if (currentChildren.length === sortedNames.length) {
+    for (let i = 0; i < sortedNames.length; i++) {
+      if (currentChildren[i] !== cardElements.get(sortedNames[i])) {
+        needsReorder = true;
+        break;
+      }
+    }
+  }
+  if (needsReorder) {
+    for (const name of sortedNames) {
+      const el = cardElements.get(name);
+      if (el) currentGrid.appendChild(el); // moves existing node
+    }
+  }
+}
+
+/**
+ * Patch an existing card in place — only text content and attributes that changed.
+ * @param {HTMLElement} card
+ * @param {PlayerStats} p
+ */
+function updatePlayerCard(card, p) {
+  const activeStats = getActiveStats();
+
+  // Update hands count.
+  const handsEl = card.querySelector('.player-hands');
+  if (handsEl) {
+    const newHands = `${p.hands}h`;
+    if (handsEl.textContent !== newHands) handsEl.textContent = newHands;
+  }
+
+  // Update player type.
+  const type = classifyPlayer(p);
+  const typeEl = card.querySelector('.player-type');
+  if (type !== 'unknown') {
+    const newLabel = typeLabel(type);
+    if (typeEl) {
+      if (typeEl.textContent !== newLabel) {
+        typeEl.textContent = newLabel;
+        /** @type {HTMLElement} */ (typeEl).dataset.type = type;
+      }
+    } else {
+      // Type appeared — insert before hands.
+      const meta = card.querySelector('.player-meta');
+      if (meta && handsEl) {
+        const span = document.createElement('span');
+        span.className = 'player-type';
+        span.dataset.type = type;
+        span.textContent = newLabel;
+        meta.insertBefore(span, handsEl);
+      }
+    }
+  } else if (typeEl) {
+    typeEl.remove();
+  }
+
+  // Update stat values in place.
+  const statEls = card.querySelectorAll('.stat');
+  for (let i = 0; i < activeStats.length && i < statEls.length; i++) {
+    const def = ALL_STATS.find((s) => s.key === activeStats[i]);
+    if (!def) continue;
+    const value = /** @type {number|null} */ (p[def.field]);
+    const display = value == null ? '—' : (def.isRatio ? value.toFixed(1) : Math.round(value).toString());
+    const color = def.color ? def.color(value) : '';
+
+    const valueEl = statEls[i].querySelector('.stat-value');
+    if (valueEl) {
+      // Update text (strip old trend arrow).
+      const currentText = valueEl.childNodes[0]?.textContent ?? '';
+      if (currentText !== display) {
+        valueEl.childNodes[0].textContent = display;
+      }
+      // Update color.
+      if (color) { /** @type {HTMLElement} */ (valueEl).dataset.color = color; }
+      else { delete /** @type {HTMLElement} */ (valueEl).dataset.color; }
+      // Update trend.
+      const trend = getTrend(p.playerName, def.field, value, !!def.isRatio);
+      const existingTrend = valueEl.querySelector('.trend');
+      if (trend > 0) {
+        if (existingTrend) { existingTrend.className = 'trend trend-up'; existingTrend.textContent = '↑'; }
+        else { valueEl.insertAdjacentHTML('beforeend', '<span class="trend trend-up">↑</span>'); }
+      } else if (trend < 0) {
+        if (existingTrend) { existingTrend.className = 'trend trend-down'; existingTrend.textContent = '↓'; }
+        else { valueEl.insertAdjacentHTML('beforeend', '<span class="trend trend-down">↓</span>'); }
+      } else if (existingTrend) {
+        existingTrend.remove();
+      }
+    }
+
+    // Update gauge.
+    const gaugeFill = statEls[i].querySelector('.stat-gauge-fill');
+    if (gaugeFill && value != null) {
+      const pct = Math.min(100, Math.max(0, Math.round(value)));
+      /** @type {HTMLElement} */ (gaugeFill).style.width = `${pct}%`;
+      if (color) /** @type {HTMLElement} */ (gaugeFill).dataset.color = color;
+    }
+  }
+
+  // Auto-note trigger (silent, no DOM change).
+  const isHero = heroName != null && p.playerName === heroName;
+  if (!isHero) maybeAutoNote(p);
 }
 
 /** @param {PlayerStats} p @returns {HTMLElement} */
@@ -459,6 +593,9 @@ function createPlayerCard(p) {
   const isHero = heroName != null && p.playerName === heroName;
   const card = document.createElement('div');
   card.className = `player-card${isHero ? ' player-card--hero' : ''}`;
+  // data-init triggers value-pop animation; removed after it plays.
+  card.dataset.init = '';
+  setTimeout(() => { delete card.dataset.init; }, 600);
 
   const type = classifyPlayer(p);
   const activeStats = getActiveStats();
