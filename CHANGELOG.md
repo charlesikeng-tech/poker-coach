@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **hud**: Use correct dev API port 5080
+
 ## [2026.11.04-f9592a7] — 2026-11-04
 
 ### Correctifs

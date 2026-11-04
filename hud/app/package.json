@@ -11,6 +11,9 @@
     "dist": "npm run build:sidecar && electron-builder",
     "dist:mac": "npm run build:sidecar && electron-builder --mac",
     "dist:win": "npm run build:sidecar && electron-builder --win",
+    "version:patch": "npm version patch --git-tag-version --tag-version-prefix=hud-v",
+    "version:minor": "npm version minor --git-tag-version --tag-version-prefix=hud-v",
+    "version:major": "npm version major --git-tag-version --tag-version-prefix=hud-v",
     "test": "npx playwright test",
     "test:headed": "npx playwright test --headed"
   },
