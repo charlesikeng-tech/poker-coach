@@ -16,7 +16,7 @@ export interface HudRelease {
   readonly htmlUrl: string;
 }
 
-const REPO = 'charlesikeng-tech/poker-coach';
+const REPO = 'charlesikeng-tech/nutsiq-hud-releases';
 const API = `https://api.github.com/repos/${REPO}/releases`;
 
 @Injectable({ providedIn: 'root' })
@@ -25,16 +25,11 @@ export class GitHubReleaseService {
 
   /** Cached latest HUD release (fetched once per app session). */
   readonly latest$: Observable<HudRelease | null> = this.http
-    .get<GitHubRelease[]>(API, {
-      params: { per_page: '20' },
+    .get<GitHubRelease>(`${API}/latest`, {
       headers: { Accept: 'application/vnd.github+json' },
     })
     .pipe(
-      map((releases) => {
-        const hudRelease = releases.find((r) => !r.draft && r.tag_name.startsWith('hud-v'));
-        if (!hudRelease) return null;
-        return toHudRelease(hudRelease);
-      }),
+      map((r) => toHudRelease(r)),
       shareReplay({ bufferSize: 1, refCount: false }),
     );
 }
