@@ -10,7 +10,7 @@ const path = require("path");
 
 /** @typedef {{ userId: string, displayName?: string, plan?: string, monthlyCredits?: number, creditsUsed?: number, purchasedCreditsBalance?: number }} AuthStatus */
 
-const API_BASE_DEV = "http://localhost:5000";
+const API_BASE_DEV = "http://localhost:5080";
 const API_BASE_PROD = "https://app.nutsiq.com";
 
 /** @type {BrowserWindow | null} */

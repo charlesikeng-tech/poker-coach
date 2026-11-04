@@ -1,6 +1,6 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.04-f9592a7] — 2026-11-04
 
 ### Correctifs
 
@@ -10,6 +10,7 @@
 
 - **hud**: Add Pro plan gate, account page with credits and plan badge
 - **hud**: Require authentication — login gate inspired by web sign-in page
+- **hud**: Add email/password login to auth gate
 
 ### Refactoring
 
