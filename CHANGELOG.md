@@ -5,6 +5,7 @@
 ### Fonctionnalités
 
 - **hud**: Add Pro plan gate, account page with credits and plan badge
+- **hud**: Require authentication — login gate inspired by web sign-in page
 
 ### Refactoring
 

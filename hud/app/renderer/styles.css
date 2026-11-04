@@ -80,6 +80,11 @@
   --ease-emph: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Utility */
+.hidden {
+  display: none !important;
+}
+
 /* Reset */
 *,
 *::before,
@@ -146,11 +151,8 @@ body::after {
   display: flex;
   align-items: center;
   justify-content: center;
+  background: var(--surface-bg);
   -webkit-app-region: drag;
-}
-
-.auth-gate.hidden {
-  display: none;
 }
 
 .auth-gate-bg {
