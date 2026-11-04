@@ -5,6 +5,7 @@
 ### Correctifs
 
 - **hud**: Use correct dev API port 5080
+- **web**: Remove unused HudRelease import in download page
 
 ### Fonctionnalités
 
