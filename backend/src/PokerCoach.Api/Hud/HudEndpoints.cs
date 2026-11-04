@@ -1,8 +1,11 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using PokerCoach.Api.Authentication;
+using PokerCoach.Api.Billing;
 using PokerCoach.Api.Coaching;
 using PokerCoach.Api.Errors;
 using PokerCoach.Application.Coaching;
+using PokerCoach.Application.Subscriptions;
+using PokerCoach.Domain.Subscriptions;
 
 namespace PokerCoach.Api.Hud;
 
@@ -10,15 +13,37 @@ public sealed record HudNoteRequest(string StatsText);
 
 public sealed record HudNoteResponse(string Note);
 
+public sealed record HudAccountResponse(string Plan, int MonthlyCredits, int CreditsUsed, int PurchasedCreditsBalance);
+
 public static class HudEndpoints
 {
     public static IEndpointRouteBuilder MapHudEndpoints(this IEndpointRouteBuilder endpoints)
     {
-        var group = endpoints.MapGroup("/api/hud").WithTags("HUD");
+        var group = endpoints.MapGroup("/api/hud").WithTags("HUD")
+            .RequiresFeature(Feature.Hud);
 
+        group.MapGet("/account", GetAccountAsync);
         group.MapPost("/ai-note", GenerateAiNoteAsync);
 
         return endpoints;
+    }
+
+    private static async Task<Results<Ok<HudAccountResponse>, UnauthorizedHttpResult>> GetAccountAsync(
+        HttpContext context,
+        SubscriptionService subscriptions,
+        CancellationToken cancellationToken)
+    {
+        if (!context.User.TryGetUserId(out var userId))
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        var s = await subscriptions.GetAsync(userId, cancellationToken);
+        return TypedResults.Ok(new HudAccountResponse(
+            s.Plan.ToString(),
+            s.MonthlyCredits,
+            s.CreditsUsedThisMonth,
+            s.PurchasedCreditsBalance));
     }
 
     private static async Task<Results<Ok<HudNoteResponse>, ProblemHttpResult, UnauthorizedHttpResult>> GenerateAiNoteAsync(

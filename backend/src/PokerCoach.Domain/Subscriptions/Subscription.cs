@@ -252,6 +252,9 @@ public enum Feature
 
     /// <summary>AI-generated tournament strategy by phase (early/middle/late) based on the player's leaks.</summary>
     PhaseStrategy,
+
+    /// <summary>The HUD desktop companion (overlay, AI notes, live stats).</summary>
+    Hud,
 }
 
 /// <summary>The offer matrix (ADR-0016): the lowest plan that opens each feature.</summary>
@@ -259,7 +262,7 @@ public static class PlanFeatures
 {
     public static Plan MinimumPlan(Feature feature) => feature switch
     {
-        Feature.OpeningRanges or Feature.DefenceRanges or Feature.VsThreeBetRanges or Feature.TrainingDrills or Feature.WeekReview or Feature.MonthlyReport or Feature.HandCommentary or Feature.OpponentCoaching => Plan.Pro,
+        Feature.OpeningRanges or Feature.DefenceRanges or Feature.VsThreeBetRanges or Feature.TrainingDrills or Feature.WeekReview or Feature.MonthlyReport or Feature.HandCommentary or Feature.OpponentCoaching or Feature.Hud => Plan.Pro,
         _ => Plan.Elite,
     };
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.04-1f5f0e4] — 2026-11-04
+
+### Fonctionnalités
+
+- **hud**: Authenticate HUD via NutsIQ account and route AI notes through backend
+
 ## [2026.11.03-0e3a701] — 2026-11-03
 
 ### Correctifs

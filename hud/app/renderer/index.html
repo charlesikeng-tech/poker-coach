@@ -1,315 +1,540 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; connect-src ws://localhost:9876; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:" />
-  <title>NutsIQ HUD</title>
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <!-- Background layers -->
-  <div class="grid-pattern"></div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src ws://localhost:9876; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:"
+    />
+    <title>NutsIQ HUD</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- Background layers -->
+    <div class="grid-pattern"></div>
 
-  <div class="app">
-    <!-- Title bar — draggable -->
-    <div class="titlebar">
-      <!-- Inline NutsIQ icon (range matrix) -->
-      <svg class="titlebar-logo" viewBox="-3 -3 28 28" width="24" height="24">
-        <g fill="#e9b949">
-          <rect x="16" y="0"  width="6" height="6" rx="1.25"/>
-          <rect x="8"  y="8"  width="6" height="6" rx="1.25"/>
-          <rect x="16" y="8"  width="6" height="6" rx="1.25"/>
-          <rect x="0"  y="16" width="6" height="6" rx="1.25"/>
-          <rect x="8"  y="16" width="6" height="6" rx="1.25"/>
-          <rect x="16" y="16" width="6" height="6" rx="1.25"/>
-        </g>
-        <g fill="#ecf2ee" fill-opacity="0.18">
-          <rect x="0" y="0" width="6" height="6" rx="1.25"/>
-          <rect x="8" y="0" width="6" height="6" rx="1.25"/>
-          <rect x="0" y="8" width="6" height="6" rx="1.25"/>
-        </g>
-      </svg>
-      <span class="titlebar-text">Nuts<span>IQ</span></span>
-      <span class="hud-badge">HUD</span>
-      <button class="settings-btn" id="settingsBtn" title="Configuration">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="3"/>
-          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    <div class="app">
+      <!-- Title bar — draggable -->
+      <div class="titlebar">
+        <!-- Inline NutsIQ icon (range matrix) -->
+        <svg class="titlebar-logo" viewBox="-3 -3 28 28" width="24" height="24">
+          <g fill="#e9b949">
+            <rect x="16" y="0" width="6" height="6" rx="1.25" />
+            <rect x="8" y="8" width="6" height="6" rx="1.25" />
+            <rect x="16" y="8" width="6" height="6" rx="1.25" />
+            <rect x="0" y="16" width="6" height="6" rx="1.25" />
+            <rect x="8" y="16" width="6" height="6" rx="1.25" />
+            <rect x="16" y="16" width="6" height="6" rx="1.25" />
+          </g>
+          <g fill="#ecf2ee" fill-opacity="0.18">
+            <rect x="0" y="0" width="6" height="6" rx="1.25" />
+            <rect x="8" y="0" width="6" height="6" rx="1.25" />
+            <rect x="0" y="8" width="6" height="6" rx="1.25" />
+          </g>
         </svg>
-      </button>
-    </div>
-
-    <!-- Settings panel (hidden by default) -->
-    <div class="settings-panel" id="settingsPanel">
-      <div class="settings-header">
-        <span class="settings-title">Configuration</span>
-        <button class="settings-close" id="settingsClose">✕</button>
-      </div>
-
-      <!-- Menu navigation -->
-      <nav class="settings-nav" id="settingsNav">
-        <button class="settings-nav-btn active" data-page="account">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-          Compte
-        </button>
-        <button class="settings-nav-btn" data-page="companion">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
-          Companion
-        </button>
-        <button class="settings-nav-btn" data-page="overlay">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-          Overlay
-        </button>
-        <button class="settings-nav-btn" data-page="alerts">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          Alertes
-        </button>
-        <button class="settings-nav-btn" data-page="ai">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 3 3v1a3 3 0 0 1-3 3h-1v4a4 4 0 0 1-8 0v-4H7a3 3 0 0 1-3-3v-1a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4z"/><circle cx="10" cy="10" r="1"/><circle cx="14" cy="10" r="1"/></svg>
-          IA
-        </button>
-        <button class="settings-nav-btn" data-page="files">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-          Fichiers
-        </button>
-      </nav>
-
-      <!-- Page: Account -->
-      <div class="settings-page active" data-page="account">
-        <div class="settings-section" id="accountLoggedOut">
-          <div class="settings-section-title">Compte NutsIQ</div>
-          <p class="hh-dir-hint" style="margin-bottom: 12px;">Connecte ton compte pour synchroniser l'IA, les crédits et ton historique.</p>
-          <button class="account-login-btn" id="accountLoginBtn">Se connecter avec Google</button>
-        </div>
-        <div class="settings-section" id="accountLoggedIn" style="display: none;">
-          <div class="settings-section-title">Compte NutsIQ</div>
-          <div class="account-info">
-            <span class="account-status-dot"></span>
-            <span class="account-user-name" id="accountUserName">—</span>
-          </div>
-          <button class="account-logout-btn" id="accountLogoutBtn">Se déconnecter</button>
-        </div>
-      </div>
-
-      <!-- Page: Companion -->
-      <div class="settings-page" data-page="companion">
-        <div class="settings-section">
-          <div class="settings-section-title">Profil HUD</div>
-          <div class="profile-list" id="profileList"></div>
-        </div>
-        <div class="settings-section" id="customSection" style="display:none;">
-          <div class="settings-section-title">Stats affichées</div>
-          <div class="stat-toggles" id="statToggles"></div>
-        </div>
-      </div>
-
-      <!-- Page: Overlay -->
-      <div class="settings-page" data-page="overlay">
-        <div class="settings-section">
-          <div class="settings-section-title">Stats sur l'overlay</div>
-          <div class="stat-toggles" id="overlayStatToggles"></div>
-        </div>
-        <div class="settings-section">
-          <div class="settings-section-title">Apparence</div>
-          <div class="overlay-settings">
-            <div class="os-row">
-              <label class="os-label">Taille texte</label>
-              <input type="range" id="osFontSize" class="os-slider" min="8" max="18" step="1" value="12" />
-              <span class="os-value" id="osFontSizeVal">12px</span>
-            </div>
-            <div class="os-row">
-              <label class="os-label">Opacité fond</label>
-              <input type="range" id="osOpacity" class="os-slider" min="30" max="100" step="5" value="82" />
-              <span class="os-value" id="osOpacityVal">82%</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Page: Alertes -->
-      <div class="settings-page" data-page="alerts">
-        <div class="settings-section">
-          <div class="settings-section-title">Types d'alertes</div>
-          <div class="stat-toggles" id="alertTypeToggles"></div>
-        </div>
-        <div class="settings-section">
-          <div class="settings-section-title">Options</div>
-          <div class="overlay-settings">
-            <div class="os-row">
-              <label class="os-label">Cooldown</label>
-              <input type="range" id="alertCooldown" class="os-slider" min="15" max="180" step="15" value="60" />
-              <span class="os-value" id="alertCooldownVal">60s</span>
-            </div>
-            <div class="os-row">
-              <label class="os-label">Son</label>
-              <button class="alert-sound-toggle" id="alertSoundToggle">🔔 Activé</button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Page: IA -->
-      <div class="settings-page" data-page="ai">
-        <div class="settings-section">
-          <div class="settings-section-title">Clé API Anthropic</div>
-          <div class="ai-key-row">
-            <input type="password" class="ai-key-input" id="aiApiKeyInput" placeholder="sk-ant-…" spellcheck="false" autocomplete="off" />
-            <button class="ai-key-toggle" id="aiKeyToggle" title="Afficher/masquer">👁</button>
-          </div>
-          <div class="hh-dir-hint">Clé API Claude pour la génération automatique de notes. Stockée localement, jamais transmise ailleurs.</div>
-        </div>
-        <div class="settings-section">
-          <div class="settings-section-title">Auto-note IA</div>
-          <div class="overlay-settings">
-            <div class="os-row">
-              <label class="os-label">Générer automatiquement</label>
-              <button class="alert-sound-toggle" id="aiAutoNoteToggle">✨ Activé</button>
-            </div>
-            <div class="hh-dir-hint">Génère une note IA automatiquement pour chaque adversaire après 30 mains.</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Page: Fichiers -->
-      <div class="settings-page" data-page="files">
-        <div class="settings-section">
-          <div class="settings-section-title">Répertoire Hand History</div>
-          <div id="hhRoomsContainer"></div>
-          <div class="hh-dir-hint">Dossier contenant les fichiers d'historique. Laissez vide pour la détection automatique.</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Coaching modal -->
-    <div class="coaching-modal hidden" id="coachingModal">
-      <div class="coaching-panel">
-        <div class="coaching-header">
-          <span class="coaching-title" id="coachingTitle">🤖 Coaching</span>
-          <button class="coaching-close" id="coachingClose">✕</button>
-        </div>
-        <div class="coaching-body" id="coachingBody"></div>
-      </div>
-    </div>
-
-    <div class="content">
-      <!-- Status bar -->
-      <div class="status-bar">
-        <span class="status-dot" id="statusDot" data-state="connecting"></span>
-        <span id="statusText">Connexion…</span>
-        <span class="status-info" id="statusInfo"></span>
-        <button class="notif-btn" id="notifBtn" title="Historique des alertes">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        <span class="titlebar-text">Nuts<span>IQ</span></span>
+        <span class="hud-badge">HUD</span>
+        <button class="settings-btn" id="settingsBtn" title="Configuration">
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+            />
           </svg>
-          <span class="notif-badge hidden" id="notifBadge">0</span>
-        </button>
-        <button class="overlay-btn" id="overlayBtn" title="Overlay sur la table">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
-            <line x1="8" y1="21" x2="16" y2="21"/>
-            <line x1="12" y1="17" x2="12" y2="21"/>
-          </svg>
-          Overlay
         </button>
       </div>
 
-      <!-- Notification history dropdown -->
-      <div class="notif-panel hidden" id="notifPanel">
-        <div class="notif-panel-header">
-          <span>Alertes</span>
-          <button class="notif-clear-btn" id="notifClearBtn">Effacer</button>
+      <!-- Settings panel (hidden by default) -->
+      <div class="settings-panel" id="settingsPanel">
+        <div class="settings-header">
+          <span class="settings-title">Configuration</span>
+          <button class="settings-close" id="settingsClose">✕</button>
         </div>
-        <div class="notif-panel-list" id="notifList">
-          <div class="notif-empty">Aucune alerte</div>
+
+        <!-- Menu navigation -->
+        <nav class="settings-nav" id="settingsNav">
+          <button class="settings-nav-btn active" data-page="account">
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            Compte
+          </button>
+          <button class="settings-nav-btn" data-page="companion">
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <path d="M3 9h18" />
+            </svg>
+            Companion
+          </button>
+          <button class="settings-nav-btn" data-page="overlay">
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <line x1="8" y1="21" x2="16" y2="21" />
+              <line x1="12" y1="17" x2="12" y2="21" />
+            </svg>
+            Overlay
+          </button>
+          <button class="settings-nav-btn" data-page="alerts">
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            Alertes
+          </button>
+          <button class="settings-nav-btn" data-page="ai">
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M12 2a4 4 0 0 1 4 4v1h1a3 3 0 0 1 3 3v1a3 3 0 0 1-3 3h-1v4a4 4 0 0 1-8 0v-4H7a3 3 0 0 1-3-3v-1a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4z"
+              />
+              <circle cx="10" cy="10" r="1" />
+              <circle cx="14" cy="10" r="1" />
+            </svg>
+            IA
+          </button>
+          <button class="settings-nav-btn" data-page="files">
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"
+              />
+            </svg>
+            Fichiers
+          </button>
+        </nav>
+
+        <!-- Page: Account -->
+        <div class="settings-page active" data-page="account">
+          <div class="settings-section" id="accountLoggedOut">
+            <div class="settings-section-title">Compte NutsIQ</div>
+            <p class="hh-dir-hint" style="margin-bottom: 12px">
+              Connecte ton compte pour synchroniser l'IA, les crédits et ton
+              historique.
+            </p>
+            <button class="account-login-btn" id="accountLoginBtn">
+              Se connecter avec Google
+            </button>
+          </div>
+          <div
+            class="settings-section"
+            id="accountLoggedIn"
+            style="display: none"
+          >
+            <div class="settings-section-title">Compte NutsIQ</div>
+            <div class="account-info">
+              <span class="account-status-dot"></span>
+              <span class="account-user-name" id="accountUserName">—</span>
+            </div>
+            <div class="account-plan-row" id="accountPlanRow">
+              <span class="account-plan-badge" id="accountPlanBadge">—</span>
+            </div>
+            <div class="account-credits" id="accountCredits">
+              <div class="account-credits-label">
+                <span>Crédits IA</span>
+                <span class="account-credits-count" id="accountCreditsCount"
+                  >—</span
+                >
+              </div>
+              <div class="account-credits-track">
+                <div class="account-credits-fill" id="accountCreditsFill"></div>
+              </div>
+            </div>
+            <div class="account-upgrade hidden" id="accountUpgrade">
+              <p class="account-upgrade-text">
+                Le HUD nécessite un plan <strong>Pro</strong> ou supérieur.
+              </p>
+              <a class="account-upgrade-link" id="accountUpgradeLink" href="#"
+                >Passer à Pro →</a
+              >
+            </div>
+            <button class="account-logout-btn" id="accountLogoutBtn">
+              Se déconnecter
+            </button>
+          </div>
+        </div>
+
+        <!-- Page: Companion -->
+        <div class="settings-page" data-page="companion">
+          <div class="settings-section">
+            <div class="settings-section-title">Profil HUD</div>
+            <div class="profile-list" id="profileList"></div>
+          </div>
+          <div
+            class="settings-section"
+            id="customSection"
+            style="display: none"
+          >
+            <div class="settings-section-title">Stats affichées</div>
+            <div class="stat-toggles" id="statToggles"></div>
+          </div>
+        </div>
+
+        <!-- Page: Overlay -->
+        <div class="settings-page" data-page="overlay">
+          <div class="settings-section">
+            <div class="settings-section-title">Stats sur l'overlay</div>
+            <div class="stat-toggles" id="overlayStatToggles"></div>
+          </div>
+          <div class="settings-section">
+            <div class="settings-section-title">Apparence</div>
+            <div class="overlay-settings">
+              <div class="os-row">
+                <label class="os-label">Taille texte</label>
+                <input
+                  type="range"
+                  id="osFontSize"
+                  class="os-slider"
+                  min="8"
+                  max="18"
+                  step="1"
+                  value="12"
+                />
+                <span class="os-value" id="osFontSizeVal">12px</span>
+              </div>
+              <div class="os-row">
+                <label class="os-label">Opacité fond</label>
+                <input
+                  type="range"
+                  id="osOpacity"
+                  class="os-slider"
+                  min="30"
+                  max="100"
+                  step="5"
+                  value="82"
+                />
+                <span class="os-value" id="osOpacityVal">82%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Page: Alertes -->
+        <div class="settings-page" data-page="alerts">
+          <div class="settings-section">
+            <div class="settings-section-title">Types d'alertes</div>
+            <div class="stat-toggles" id="alertTypeToggles"></div>
+          </div>
+          <div class="settings-section">
+            <div class="settings-section-title">Options</div>
+            <div class="overlay-settings">
+              <div class="os-row">
+                <label class="os-label">Cooldown</label>
+                <input
+                  type="range"
+                  id="alertCooldown"
+                  class="os-slider"
+                  min="15"
+                  max="180"
+                  step="15"
+                  value="60"
+                />
+                <span class="os-value" id="alertCooldownVal">60s</span>
+              </div>
+              <div class="os-row">
+                <label class="os-label">Son</label>
+                <button class="alert-sound-toggle" id="alertSoundToggle">
+                  🔔 Activé
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Page: IA -->
+        <div class="settings-page" data-page="ai">
+          <div class="settings-section">
+            <div class="settings-section-title">Clé API Anthropic</div>
+            <div class="ai-key-row">
+              <input
+                type="password"
+                class="ai-key-input"
+                id="aiApiKeyInput"
+                placeholder="sk-ant-…"
+                spellcheck="false"
+                autocomplete="off"
+              />
+              <button
+                class="ai-key-toggle"
+                id="aiKeyToggle"
+                title="Afficher/masquer"
+              >
+                👁
+              </button>
+            </div>
+            <div class="hh-dir-hint">
+              Clé API Claude pour la génération automatique de notes. Stockée
+              localement, jamais transmise ailleurs.
+            </div>
+          </div>
+          <div class="settings-section">
+            <div class="settings-section-title">Auto-note IA</div>
+            <div class="overlay-settings">
+              <div class="os-row">
+                <label class="os-label">Générer automatiquement</label>
+                <button class="alert-sound-toggle" id="aiAutoNoteToggle">
+                  ✨ Activé
+                </button>
+              </div>
+              <div class="hh-dir-hint">
+                Génère une note IA automatiquement pour chaque adversaire après
+                30 mains.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Page: Fichiers -->
+        <div class="settings-page" data-page="files">
+          <div class="settings-section">
+            <div class="settings-section-title">Répertoire Hand History</div>
+            <div id="hhRoomsContainer"></div>
+            <div class="hh-dir-hint">
+              Dossier contenant les fichiers d'historique. Laissez vide pour la
+              détection automatique.
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Table tabs (multi-table) -->
-      <div id="tableTabs" class="table-tabs" style="display: none;"></div>
-
-      <!-- Table softness score -->
-      <div class="table-score hidden" id="tableScore">
-        <div class="ts-number" id="tsNumber">—</div>
-        <div class="ts-detail">
-          <div class="ts-top">
-            <span class="ts-heading">TABLE SCORE</span>
-            <span class="ts-tag" id="tsTag"></span>
+      <!-- Coaching modal -->
+      <div class="coaching-modal hidden" id="coachingModal">
+        <div class="coaching-panel">
+          <div class="coaching-header">
+            <span class="coaching-title" id="coachingTitle">🤖 Coaching</span>
+            <button class="coaching-close" id="coachingClose">✕</button>
           </div>
-          <div class="ts-gauge-track">
-            <div class="ts-gauge-fill" id="tsGaugeFill"></div>
-          </div>
+          <div class="coaching-body" id="coachingBody"></div>
         </div>
       </div>
 
-      <!-- Dynamic alerts -->
-      <div class="alerts-container" id="alertsContainer"></div>
+      <div class="content">
+        <!-- Status bar -->
+        <div class="status-bar">
+          <span
+            class="status-dot"
+            id="statusDot"
+            data-state="connecting"
+          ></span>
+          <span id="statusText">Connexion…</span>
+          <span class="status-info" id="statusInfo"></span>
+          <button
+            class="notif-btn"
+            id="notifBtn"
+            title="Historique des alertes"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            <span class="notif-badge hidden" id="notifBadge">0</span>
+          </button>
+          <button
+            class="overlay-btn"
+            id="overlayBtn"
+            title="Overlay sur la table"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+              <line x1="8" y1="21" x2="16" y2="21" />
+              <line x1="12" y1="17" x2="12" y2="21" />
+            </svg>
+            Overlay
+          </button>
+        </div>
 
-      <!-- Player cards -->
-      <div id="playersContainer">
-        <div class="empty-state" id="emptyState">
-          <!-- Floating NutsIQ icon -->
-          <svg class="empty-logo" viewBox="-3 -3 28 28" width="64" height="64">
-            <g fill="#e9b949">
-              <rect x="16" y="0"  width="6" height="6" rx="1.25"/>
-              <rect x="8"  y="8"  width="6" height="6" rx="1.25"/>
-              <rect x="16" y="8"  width="6" height="6" rx="1.25"/>
-              <rect x="0"  y="16" width="6" height="6" rx="1.25"/>
-              <rect x="8"  y="16" width="6" height="6" rx="1.25"/>
-              <rect x="16" y="16" width="6" height="6" rx="1.25"/>
-            </g>
-            <g fill="#ecf2ee" fill-opacity="0.18">
-              <rect x="0" y="0" width="6" height="6" rx="1.25"/>
-              <rect x="8" y="0" width="6" height="6" rx="1.25"/>
-              <rect x="0" y="8" width="6" height="6" rx="1.25"/>
-            </g>
-          </svg>
-          <div class="empty-title">En attente de mains…</div>
-          <div class="empty-desc">
-            Ouvre une table sur Winamax et joue une main.
-            Les stats apparaîtront ici en temps réel.
+        <!-- Notification history dropdown -->
+        <div class="notif-panel hidden" id="notifPanel">
+          <div class="notif-panel-header">
+            <span>Alertes</span>
+            <button class="notif-clear-btn" id="notifClearBtn">Effacer</button>
           </div>
-          <div class="empty-hint">
-            ♠ Winamax détecté automatiquement
+          <div class="notif-panel-list" id="notifList">
+            <div class="notif-empty">Aucune alerte</div>
+          </div>
+        </div>
+
+        <!-- Table tabs (multi-table) -->
+        <div id="tableTabs" class="table-tabs" style="display: none"></div>
+
+        <!-- Table softness score -->
+        <div class="table-score hidden" id="tableScore">
+          <div class="ts-number" id="tsNumber">—</div>
+          <div class="ts-detail">
+            <div class="ts-top">
+              <span class="ts-heading">TABLE SCORE</span>
+              <span class="ts-tag" id="tsTag"></span>
+            </div>
+            <div class="ts-gauge-track">
+              <div class="ts-gauge-fill" id="tsGaugeFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic alerts -->
+        <div class="alerts-container" id="alertsContainer"></div>
+
+        <!-- Player cards -->
+        <div id="playersContainer">
+          <div class="empty-state" id="emptyState">
+            <!-- Floating NutsIQ icon -->
+            <svg
+              class="empty-logo"
+              viewBox="-3 -3 28 28"
+              width="64"
+              height="64"
+            >
+              <g fill="#e9b949">
+                <rect x="16" y="0" width="6" height="6" rx="1.25" />
+                <rect x="8" y="8" width="6" height="6" rx="1.25" />
+                <rect x="16" y="8" width="6" height="6" rx="1.25" />
+                <rect x="0" y="16" width="6" height="6" rx="1.25" />
+                <rect x="8" y="16" width="6" height="6" rx="1.25" />
+                <rect x="16" y="16" width="6" height="6" rx="1.25" />
+              </g>
+              <g fill="#ecf2ee" fill-opacity="0.18">
+                <rect x="0" y="0" width="6" height="6" rx="1.25" />
+                <rect x="8" y="0" width="6" height="6" rx="1.25" />
+                <rect x="0" y="8" width="6" height="6" rx="1.25" />
+              </g>
+            </svg>
+            <div class="empty-title">En attente de mains…</div>
+            <div class="empty-desc">
+              Ouvre une table sur Winamax et joue une main. Les stats
+              apparaîtront ici en temps réel.
+            </div>
+            <div class="empty-hint">♠ Winamax détecté automatiquement</div>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- Onboarding modal (first run) -->
-  <div class="onboarding-modal hidden" id="onboardingModal">
-    <div class="onboarding-panel">
-      <svg class="onboarding-logo" viewBox="-3 -3 28 28" width="56" height="56">
-        <g fill="#e9b949">
-          <rect x="16" y="0"  width="6" height="6" rx="1.25"/>
-          <rect x="8"  y="8"  width="6" height="6" rx="1.25"/>
-          <rect x="16" y="8"  width="6" height="6" rx="1.25"/>
-          <rect x="0"  y="16" width="6" height="6" rx="1.25"/>
-          <rect x="8"  y="16" width="6" height="6" rx="1.25"/>
-          <rect x="16" y="16" width="6" height="6" rx="1.25"/>
-        </g>
-        <g fill="#ecf2ee" fill-opacity="0.18">
-          <rect x="0" y="0" width="6" height="6" rx="1.25"/>
-          <rect x="8" y="0" width="6" height="6" rx="1.25"/>
-          <rect x="0" y="8" width="6" height="6" rx="1.25"/>
-        </g>
-      </svg>
-      <h2 class="onboarding-title">Bienvenue sur NutsIQ</h2>
-      <p class="onboarding-desc">Pour commencer, sélectionne le dossier où Winamax enregistre tes historiques de mains.</p>
-      <p class="onboarding-hint">Généralement :
-        <code>~/Library/Containers/com.winamax.poker/Data/.wine/…/HandHistory</code> (macOS)
-        ou <code>C:\Users\…\AppData\Local\Winamax Poker\…\HandHistory</code> (Windows)</p>
-      <button class="onboarding-btn" id="onboardingSelectBtn">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-        Sélectionner le dossier
-      </button>
-      <button class="onboarding-skip" id="onboardingSkipBtn">Passer — détection automatique</button>
+    <!-- Onboarding modal (first run) -->
+    <div class="onboarding-modal hidden" id="onboardingModal">
+      <div class="onboarding-panel">
+        <svg
+          class="onboarding-logo"
+          viewBox="-3 -3 28 28"
+          width="56"
+          height="56"
+        >
+          <g fill="#e9b949">
+            <rect x="16" y="0" width="6" height="6" rx="1.25" />
+            <rect x="8" y="8" width="6" height="6" rx="1.25" />
+            <rect x="16" y="8" width="6" height="6" rx="1.25" />
+            <rect x="0" y="16" width="6" height="6" rx="1.25" />
+            <rect x="8" y="16" width="6" height="6" rx="1.25" />
+            <rect x="16" y="16" width="6" height="6" rx="1.25" />
+          </g>
+          <g fill="#ecf2ee" fill-opacity="0.18">
+            <rect x="0" y="0" width="6" height="6" rx="1.25" />
+            <rect x="8" y="0" width="6" height="6" rx="1.25" />
+            <rect x="0" y="8" width="6" height="6" rx="1.25" />
+          </g>
+        </svg>
+        <h2 class="onboarding-title">Bienvenue sur NutsIQ</h2>
+        <p class="onboarding-desc">
+          Pour commencer, sélectionne le dossier où Winamax enregistre tes
+          historiques de mains.
+        </p>
+        <p class="onboarding-hint">
+          Généralement :
+          <code
+            >~/Library/Containers/com.winamax.poker/Data/.wine/…/HandHistory</code
+          >
+          (macOS) ou
+          <code>C:\Users\…\AppData\Local\Winamax Poker\…\HandHistory</code>
+          (Windows)
+        </p>
+        <button class="onboarding-btn" id="onboardingSelectBtn">
+          <svg
+            viewBox="0 0 24 24"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <path
+              d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"
+            />
+          </svg>
+          Sélectionner le dossier
+        </button>
+        <button class="onboarding-skip" id="onboardingSkipBtn">
+          Passer — détection automatique
+        </button>
+      </div>
     </div>
-  </div>
 
-  <script src="app.js"></script>
-</body>
+    <script src="app.js"></script>
+  </body>
 </html>

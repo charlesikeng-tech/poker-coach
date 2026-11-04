@@ -1,12 +1,12 @@
 // @ts-check
-'use strict';
+"use strict";
 
 /** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null, threeBet: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, af: number|null, seatNumber: number|null }} PlayerStats */
 /** @typedef {{ table: string, players: PlayerStats[] }} TableSnapshot */
 /** @typedef {{ key: string, label: string, field: keyof PlayerStats, color?: (v: number|null) => string, isRatio?: boolean }} StatDef */
 /** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number, overlayStats: string[], hhDirectories: Record<string, string>, alertTypes: Record<string, boolean>, alertCooldown: number, alertSound: boolean, anthropicApiKey: string, aiAutoNote: boolean }} HudConfig */
 
-const WS_URL = 'ws://localhost:9876/';
+const WS_URL = "ws://localhost:9876/";
 const RECONNECT_DELAY = 2000;
 const MIN_HANDS_FOR_TYPE = 15;
 /** Tables active in the last N ms are shown in tabs. */
@@ -17,17 +17,17 @@ const ACTIVE_TABLE_TTL = 10 * 60 * 1000; // 10 minutes
 // ────────────────────────────────────────────
 /** @type {StatDef[]} */
 const ALL_STATS = [
-  { key: 'vpip',  label: 'VPIP', field: 'vpip',           color: vpipColor },
-  { key: 'pfr',   label: 'PFR',  field: 'pfr',            color: pfrColor },
-  { key: '3bet',  label: '3Bet', field: 'threeBet',        color: threeBetColor },
-  { key: 'f3b',   label: 'F3B',  field: 'foldToThreeBet' },
-  { key: 'rfi',   label: 'RFI',  field: 'rfi' },
-  { key: 'stl',   label: 'STL',  field: 'steal',           color: stealColor },
-  { key: 'cb',    label: 'CB',   field: 'cbetFlop' },
-  { key: 'fcb',   label: 'FCB',  field: 'foldToCbetFlop' },
-  { key: 'wtsd',  label: 'WTSD', field: 'wtsd' },
-  { key: 'wsd',   label: 'W$SD', field: 'wsd' },
-  { key: 'af',    label: 'AF',   field: 'af',              color: afColor, isRatio: true },
+  { key: "vpip", label: "VPIP", field: "vpip", color: vpipColor },
+  { key: "pfr", label: "PFR", field: "pfr", color: pfrColor },
+  { key: "3bet", label: "3Bet", field: "threeBet", color: threeBetColor },
+  { key: "f3b", label: "F3B", field: "foldToThreeBet" },
+  { key: "rfi", label: "RFI", field: "rfi" },
+  { key: "stl", label: "STL", field: "steal", color: stealColor },
+  { key: "cb", label: "CB", field: "cbetFlop" },
+  { key: "fcb", label: "FCB", field: "foldToCbetFlop" },
+  { key: "wtsd", label: "WTSD", field: "wtsd" },
+  { key: "wsd", label: "W$SD", field: "wsd" },
+  { key: "af", label: "AF", field: "af", color: afColor, isRatio: true },
 ];
 
 // ────────────────────────────────────────────
@@ -36,41 +36,60 @@ const ALL_STATS = [
 /** @type {Record<string, { name: string, desc: string, stats: string[] }>} */
 const PROFILES = {
   essentiel: {
-    name: 'Essentiel',
-    desc: 'VPIP · PFR · 3Bet · AF — vue rapide',
-    stats: ['vpip', 'pfr', '3bet', 'af'],
+    name: "Essentiel",
+    desc: "VPIP · PFR · 3Bet · AF — vue rapide",
+    stats: ["vpip", "pfr", "3bet", "af"],
   },
   standard: {
-    name: 'Standard',
-    desc: 'VPIP · PFR · 3Bet · F3B · Steal · CB · AF',
-    stats: ['vpip', 'pfr', '3bet', 'f3b', 'stl', 'cb', 'af'],
+    name: "Standard",
+    desc: "VPIP · PFR · 3Bet · F3B · Steal · CB · AF",
+    stats: ["vpip", "pfr", "3bet", "f3b", "stl", "cb", "af"],
   },
   complet: {
-    name: 'Complet',
-    desc: 'Les 12 stats — analyse détaillée',
+    name: "Complet",
+    desc: "Les 12 stats — analyse détaillée",
     stats: ALL_STATS.map((s) => s.key),
   },
   tournoi: {
-    name: 'Tournoi',
-    desc: 'VPIP · PFR · RFI · Steal · 3Bet · F3B · WTSD · AF',
-    stats: ['vpip', 'pfr', 'rfi', 'stl', '3bet', 'f3b', 'wtsd', 'af'],
+    name: "Tournoi",
+    desc: "VPIP · PFR · RFI · Steal · 3Bet · F3B · WTSD · AF",
+    stats: ["vpip", "pfr", "rfi", "stl", "3bet", "f3b", "wtsd", "af"],
   },
   custom: {
-    name: 'Personnalisé',
-    desc: 'Choisis tes stats',
+    name: "Personnalisé",
+    desc: "Choisis tes stats",
     stats: ALL_STATS.map((s) => s.key), // default: all
   },
 };
 
-const PROFILE_ORDER = ['essentiel', 'standard', 'complet', 'tournoi', 'custom'];
+const PROFILE_ORDER = ["essentiel", "standard", "complet", "tournoi", "custom"];
 
 // ────────────────────────────────────────────
 // Config — active profile + custom stat selection
 // ────────────────────────────────────────────
 /** @type {HudConfig} */
-const DEFAULT_OVERLAY_STATS = ['vpip', 'pfr', '3bet', 'af'];
-const DEFAULT_ALERT_TYPES = { fish: true, tilt: true, 'score-up': true, 'score-down': true, steal: true };
-let hudConfig = { profile: 'standard', customStats: ALL_STATS.map((s) => s.key), notes: /** @type {Record<string, string>} */ ({}), overlayFontSize: 12, overlayOpacity: 82, overlayStats: [...DEFAULT_OVERLAY_STATS], hhDirectories: /** @type {Record<string, string>} */ ({}), alertTypes: { ...DEFAULT_ALERT_TYPES }, alertCooldown: 60, alertSound: true, anthropicApiKey: '', aiAutoNote: true };
+const DEFAULT_OVERLAY_STATS = ["vpip", "pfr", "3bet", "af"];
+const DEFAULT_ALERT_TYPES = {
+  fish: true,
+  tilt: true,
+  "score-up": true,
+  "score-down": true,
+  steal: true,
+};
+let hudConfig = {
+  profile: "standard",
+  customStats: ALL_STATS.map((s) => s.key),
+  notes: /** @type {Record<string, string>} */ ({}),
+  overlayFontSize: 12,
+  overlayOpacity: 82,
+  overlayStats: [...DEFAULT_OVERLAY_STATS],
+  hhDirectories: /** @type {Record<string, string>} */ ({}),
+  alertTypes: { ...DEFAULT_ALERT_TYPES },
+  alertCooldown: 60,
+  alertSound: true,
+  anthropicApiKey: "",
+  aiAutoNote: true,
+};
 
 async function loadConfig() {
   try {
@@ -79,48 +98,68 @@ async function loadConfig() {
     if (saved && saved.profile && PROFILES[saved.profile]) {
       hudConfig.profile = saved.profile;
     }
-    if (saved && Array.isArray(saved.customStats) && saved.customStats.length > 0) {
-      hudConfig.customStats = saved.customStats.filter((/** @type {string} */ k) =>
-        ALL_STATS.some((s) => s.key === k)
+    if (
+      saved &&
+      Array.isArray(saved.customStats) &&
+      saved.customStats.length > 0
+    ) {
+      hudConfig.customStats = saved.customStats.filter(
+        (/** @type {string} */ k) => ALL_STATS.some((s) => s.key === k),
       );
     }
-    if (saved && typeof saved.notes === 'object' && saved.notes !== null) {
+    if (saved && typeof saved.notes === "object" && saved.notes !== null) {
       hudConfig.notes = saved.notes;
     }
-    if (saved && typeof saved.overlayFontSize === 'number') {
+    if (saved && typeof saved.overlayFontSize === "number") {
       hudConfig.overlayFontSize = saved.overlayFontSize;
     }
-    if (saved && typeof saved.overlayOpacity === 'number') {
+    if (saved && typeof saved.overlayOpacity === "number") {
       hudConfig.overlayOpacity = saved.overlayOpacity;
     }
-    if (saved && Array.isArray(saved.overlayStats) && saved.overlayStats.length > 0) {
-      hudConfig.overlayStats = saved.overlayStats.filter((/** @type {string} */ k) =>
-        ALL_STATS.some((s) => s.key === k)
+    if (
+      saved &&
+      Array.isArray(saved.overlayStats) &&
+      saved.overlayStats.length > 0
+    ) {
+      hudConfig.overlayStats = saved.overlayStats.filter(
+        (/** @type {string} */ k) => ALL_STATS.some((s) => s.key === k),
       );
     }
-    if (saved && typeof saved.hhDirectories === 'object' && saved.hhDirectories !== null) {
+    if (
+      saved &&
+      typeof saved.hhDirectories === "object" &&
+      saved.hhDirectories !== null
+    ) {
       hudConfig.hhDirectories = saved.hhDirectories;
-    } else if (saved && typeof saved.hhDirectory === 'string' && saved.hhDirectory) {
+    } else if (
+      saved &&
+      typeof saved.hhDirectory === "string" &&
+      saved.hhDirectory
+    ) {
       // Migrate old single hhDirectory → per-room map (Winamax).
       hudConfig.hhDirectories = { winamax: saved.hhDirectory };
     }
-    if (saved && typeof saved.alertTypes === 'object' && saved.alertTypes !== null) {
+    if (
+      saved &&
+      typeof saved.alertTypes === "object" &&
+      saved.alertTypes !== null
+    ) {
       hudConfig.alertTypes = { ...DEFAULT_ALERT_TYPES, ...saved.alertTypes };
     }
-    if (saved && typeof saved.alertCooldown === 'number') {
+    if (saved && typeof saved.alertCooldown === "number") {
       hudConfig.alertCooldown = saved.alertCooldown;
     }
-    if (saved && typeof saved.alertSound === 'boolean') {
+    if (saved && typeof saved.alertSound === "boolean") {
       hudConfig.alertSound = saved.alertSound;
     }
-    if (saved && typeof saved.anthropicApiKey === 'string') {
+    if (saved && typeof saved.anthropicApiKey === "string") {
       hudConfig.anthropicApiKey = saved.anthropicApiKey;
     }
-    if (saved && typeof saved.aiAutoNote === 'boolean') {
+    if (saved && typeof saved.aiAutoNote === "boolean") {
       hudConfig.aiAutoNote = saved.aiAutoNote;
     }
   } catch (e) {
-    console.warn('[config] Load failed, using defaults:', e);
+    console.warn("[config] Load failed, using defaults:", e);
   }
 }
 
@@ -129,13 +168,13 @@ async function saveConfig() {
     // @ts-ignore
     await window.nutsiq.saveConfig(hudConfig);
   } catch (e) {
-    console.warn('[config] Save failed:', e);
+    console.warn("[config] Save failed:", e);
   }
 }
 
 /** Returns the stat keys for the active profile. */
 function getActiveStats() {
-  if (hudConfig.profile === 'custom') return hudConfig.customStats;
+  if (hudConfig.profile === "custom") return hudConfig.customStats;
   return PROFILES[hudConfig.profile]?.stats ?? PROFILES.standard.stats;
 }
 
@@ -185,57 +224,131 @@ const prevStatValues = new Map();
 // ────────────────────────────────────────────
 // DOM refs
 // ────────────────────────────────────────────
-const statusDot = /** @type {HTMLElement} */ (document.getElementById('statusDot'));
-const statusText = /** @type {HTMLElement} */ (document.getElementById('statusText'));
-const statusInfo = /** @type {HTMLElement} */ (document.getElementById('statusInfo'));
-const tableTabsEl = /** @type {HTMLElement} */ (document.getElementById('tableTabs'));
-const playersContainer = /** @type {HTMLElement} */ (document.getElementById('playersContainer'));
-const emptyState = /** @type {HTMLElement} */ (document.getElementById('emptyState'));
-const settingsPanel = /** @type {HTMLElement} */ (document.getElementById('settingsPanel'));
-const settingsBtn = /** @type {HTMLElement} */ (document.getElementById('settingsBtn'));
-const settingsClose = /** @type {HTMLElement} */ (document.getElementById('settingsClose'));
-const profileListEl = /** @type {HTMLElement} */ (document.getElementById('profileList'));
-const customSection = /** @type {HTMLElement} */ (document.getElementById('customSection'));
-const statTogglesEl = /** @type {HTMLElement} */ (document.getElementById('statToggles'));
-const tableScoreEl = /** @type {HTMLElement} */ (document.getElementById('tableScore'));
-const tsNumber = /** @type {HTMLElement} */ (document.getElementById('tsNumber'));
-const tsTag = /** @type {HTMLElement} */ (document.getElementById('tsTag'));
-const tsGaugeFill = /** @type {HTMLElement} */ (document.getElementById('tsGaugeFill'));
-const alertsContainer = /** @type {HTMLElement} */ (document.getElementById('alertsContainer'));
-const notifBtn = /** @type {HTMLElement} */ (document.getElementById('notifBtn'));
-const notifBadge = /** @type {HTMLElement} */ (document.getElementById('notifBadge'));
-const notifPanel = /** @type {HTMLElement} */ (document.getElementById('notifPanel'));
-const notifList = /** @type {HTMLElement} */ (document.getElementById('notifList'));
-const notifClearBtn = /** @type {HTMLElement} */ (document.getElementById('notifClearBtn'));
-const hhRoomsContainer = /** @type {HTMLElement} */ (document.getElementById('hhRoomsContainer'));
-const alertTypeTogglesEl = /** @type {HTMLElement} */ (document.getElementById('alertTypeToggles'));
-const alertCooldownEl = /** @type {HTMLInputElement} */ (document.getElementById('alertCooldown'));
-const alertCooldownVal = /** @type {HTMLElement} */ (document.getElementById('alertCooldownVal'));
-const alertSoundToggle = /** @type {HTMLElement} */ (document.getElementById('alertSoundToggle'));
-const overlayStatTogglesEl = /** @type {HTMLElement} */ (document.getElementById('overlayStatToggles'));
-const coachingModal = /** @type {HTMLElement} */ (document.getElementById('coachingModal'));
-const coachingTitle = /** @type {HTMLElement} */ (document.getElementById('coachingTitle'));
-const coachingBody = /** @type {HTMLElement} */ (document.getElementById('coachingBody'));
-const coachingClose = /** @type {HTMLElement} */ (document.getElementById('coachingClose'));
-const osFontSize = /** @type {HTMLInputElement} */ (document.getElementById('osFontSize'));
-const osFontSizeVal = /** @type {HTMLElement} */ (document.getElementById('osFontSizeVal'));
-const osOpacity = /** @type {HTMLInputElement} */ (document.getElementById('osOpacity'));
-const osOpacityVal = /** @type {HTMLElement} */ (document.getElementById('osOpacityVal'));
+const statusDot = /** @type {HTMLElement} */ (
+  document.getElementById("statusDot")
+);
+const statusText = /** @type {HTMLElement} */ (
+  document.getElementById("statusText")
+);
+const statusInfo = /** @type {HTMLElement} */ (
+  document.getElementById("statusInfo")
+);
+const tableTabsEl = /** @type {HTMLElement} */ (
+  document.getElementById("tableTabs")
+);
+const playersContainer = /** @type {HTMLElement} */ (
+  document.getElementById("playersContainer")
+);
+const emptyState = /** @type {HTMLElement} */ (
+  document.getElementById("emptyState")
+);
+const settingsPanel = /** @type {HTMLElement} */ (
+  document.getElementById("settingsPanel")
+);
+const settingsBtn = /** @type {HTMLElement} */ (
+  document.getElementById("settingsBtn")
+);
+const settingsClose = /** @type {HTMLElement} */ (
+  document.getElementById("settingsClose")
+);
+const profileListEl = /** @type {HTMLElement} */ (
+  document.getElementById("profileList")
+);
+const customSection = /** @type {HTMLElement} */ (
+  document.getElementById("customSection")
+);
+const statTogglesEl = /** @type {HTMLElement} */ (
+  document.getElementById("statToggles")
+);
+const tableScoreEl = /** @type {HTMLElement} */ (
+  document.getElementById("tableScore")
+);
+const tsNumber = /** @type {HTMLElement} */ (
+  document.getElementById("tsNumber")
+);
+const tsTag = /** @type {HTMLElement} */ (document.getElementById("tsTag"));
+const tsGaugeFill = /** @type {HTMLElement} */ (
+  document.getElementById("tsGaugeFill")
+);
+const alertsContainer = /** @type {HTMLElement} */ (
+  document.getElementById("alertsContainer")
+);
+const notifBtn = /** @type {HTMLElement} */ (
+  document.getElementById("notifBtn")
+);
+const notifBadge = /** @type {HTMLElement} */ (
+  document.getElementById("notifBadge")
+);
+const notifPanel = /** @type {HTMLElement} */ (
+  document.getElementById("notifPanel")
+);
+const notifList = /** @type {HTMLElement} */ (
+  document.getElementById("notifList")
+);
+const notifClearBtn = /** @type {HTMLElement} */ (
+  document.getElementById("notifClearBtn")
+);
+const hhRoomsContainer = /** @type {HTMLElement} */ (
+  document.getElementById("hhRoomsContainer")
+);
+const alertTypeTogglesEl = /** @type {HTMLElement} */ (
+  document.getElementById("alertTypeToggles")
+);
+const alertCooldownEl = /** @type {HTMLInputElement} */ (
+  document.getElementById("alertCooldown")
+);
+const alertCooldownVal = /** @type {HTMLElement} */ (
+  document.getElementById("alertCooldownVal")
+);
+const alertSoundToggle = /** @type {HTMLElement} */ (
+  document.getElementById("alertSoundToggle")
+);
+const overlayStatTogglesEl = /** @type {HTMLElement} */ (
+  document.getElementById("overlayStatToggles")
+);
+const coachingModal = /** @type {HTMLElement} */ (
+  document.getElementById("coachingModal")
+);
+const coachingTitle = /** @type {HTMLElement} */ (
+  document.getElementById("coachingTitle")
+);
+const coachingBody = /** @type {HTMLElement} */ (
+  document.getElementById("coachingBody")
+);
+const coachingClose = /** @type {HTMLElement} */ (
+  document.getElementById("coachingClose")
+);
+const osFontSize = /** @type {HTMLInputElement} */ (
+  document.getElementById("osFontSize")
+);
+const osFontSizeVal = /** @type {HTMLElement} */ (
+  document.getElementById("osFontSizeVal")
+);
+const osOpacity = /** @type {HTMLInputElement} */ (
+  document.getElementById("osOpacity")
+);
+const osOpacityVal = /** @type {HTMLElement} */ (
+  document.getElementById("osOpacityVal")
+);
 
 // ────────────────────────────────────────────
 // WebSocket
 // ────────────────────────────────────────────
 function connect() {
-  if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) return;
+  if (
+    ws &&
+    (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)
+  )
+    return;
 
-  setStatus('connecting', 'Connexion…');
+  setStatus("connecting", "Connexion…");
   ws = new WebSocket(WS_URL);
 
   ws.onopen = () => {
     const wasReconnect = wsWasConnected;
     wsReconnectAttempt = 0;
     wsWasConnected = true;
-    setStatus('connected', wasReconnect ? 'Reconnecté ✓' : 'Connecté');
+    setStatus("connected", wasReconnect ? "Reconnecté ✓" : "Connecté");
     if (reconnectTimer) {
       clearTimeout(reconnectTimer);
       reconnectTimer = null;
@@ -247,16 +360,16 @@ function connect() {
       const msg = JSON.parse(event.data);
       handleMessage(msg);
     } catch (e) {
-      console.error('[ws] Parse error:', e);
+      console.error("[ws] Parse error:", e);
     }
   };
 
   ws.onclose = () => {
     wsReconnectAttempt++;
     if (wsReconnectAttempt <= 1) {
-      setStatus('error', 'Déconnecté — reconnexion…');
+      setStatus("error", "Déconnecté — reconnexion…");
     } else {
-      setStatus('error', `Déconnecté — tentative ${wsReconnectAttempt}…`);
+      setStatus("error", `Déconnecté — tentative ${wsReconnectAttempt}…`);
     }
     scheduleReconnect();
   };
@@ -268,10 +381,12 @@ function connect() {
 
 function scheduleReconnect() {
   if (reconnectTimer) return;
-  reconnectTimer = /** @type {any} */ (setTimeout(() => {
-    reconnectTimer = null;
-    connect();
-  }, RECONNECT_DELAY));
+  reconnectTimer = /** @type {any} */ (
+    setTimeout(() => {
+      reconnectTimer = null;
+      connect();
+    }, RECONNECT_DELAY)
+  );
 }
 
 /** @param {'connected'|'connecting'|'error'} state @param {string} text */
@@ -286,7 +401,7 @@ function setStatus(state, text) {
 /** @param {any} msg */
 function handleMessage(msg) {
   switch (msg.type) {
-    case 'init':
+    case "init":
       heroName = msg.hero;
       tables.clear();
       tableLastSeen.clear();
@@ -305,7 +420,8 @@ function handleMessage(msg) {
       for (const t of msg.tables || []) {
         const m = new Map();
         for (const p of t.players) {
-          if (p.playerName !== heroName) m.set(p.playerName, { type: classifyPlayer(p), vpip: p.vpip });
+          if (p.playerName !== heroName)
+            m.set(p.playerName, { type: classifyPlayer(p), vpip: p.vpip });
         }
         prevPlayerState.set(t.table, m);
       }
@@ -315,7 +431,7 @@ function handleMessage(msg) {
       }
       break;
 
-    case 'tableUpdate': {
+    case "tableUpdate": {
       const isNewTable = !tableLastSeen.has(msg.table);
       // Save previous stats for trend indicators.
       const prevPlayers = tables.get(msg.table);
@@ -323,7 +439,8 @@ function handleMessage(msg) {
         for (const pp of prevPlayers) {
           /** @type {Record<string, number|null>} */
           const snap = {};
-          for (const def of ALL_STATS) snap[def.field] = /** @type {number|null} */ (pp[def.field]);
+          for (const def of ALL_STATS)
+            snap[def.field] = /** @type {number|null} */ (pp[def.field]);
           prevStatValues.set(pp.playerName, snap);
         }
       }
@@ -365,7 +482,7 @@ function updateInfo() {
     const players = tables.get(name);
     if (players) for (const p of players) totalPlayers.add(p.playerName);
   }
-  statusInfo.textContent = `${active.length} table${active.length !== 1 ? 's' : ''} · ${totalPlayers.size} joueur${totalPlayers.size !== 1 ? 's' : ''}`;
+  statusInfo.textContent = `${active.length} table${active.length !== 1 ? "s" : ""} · ${totalPlayers.size} joueur${totalPlayers.size !== 1 ? "s" : ""}`;
 }
 
 // ────────────────────────────────────────────
@@ -381,7 +498,7 @@ function renderTabs() {
   }
 
   if (active.length <= 1) {
-    tableTabsEl.style.display = 'none';
+    tableTabsEl.style.display = "none";
     // Single table: unpin so it auto-follows.
     if (active.length === 1 && !activeTable) {
       activeTable = active[0];
@@ -390,11 +507,11 @@ function renderTabs() {
     return;
   }
 
-  tableTabsEl.style.display = 'flex';
-  tableTabsEl.innerHTML = '';
+  tableTabsEl.style.display = "flex";
+  tableTabsEl.innerHTML = "";
   for (const name of active) {
-    const btn = document.createElement('button');
-    btn.className = `table-tab${name === activeTable ? ' active' : ''}`;
+    const btn = document.createElement("button");
+    btn.className = `table-tab${name === activeTable ? " active" : ""}`;
     btn.textContent = shortenTableName(name);
     btn.onclick = () => {
       activeTable = name;
@@ -420,7 +537,7 @@ function renderPlayers(isUpdate) {
   const players = activeTable ? tables.get(activeTable) : null;
 
   if (!players || players.length === 0) {
-    emptyState.style.display = 'flex';
+    emptyState.style.display = "flex";
     for (const el of [...playersContainer.children]) {
       if (el !== emptyState) el.remove();
     }
@@ -429,7 +546,7 @@ function renderPlayers(isUpdate) {
     return;
   }
 
-  emptyState.style.display = 'none';
+  emptyState.style.display = "none";
 
   // Hero first, then opponents sorted by most hands.
   const sorted = [...players].sort((a, b) => {
@@ -444,8 +561,8 @@ function renderPlayers(isUpdate) {
     for (const el of [...playersContainer.children]) {
       if (el !== emptyState) el.remove();
     }
-    currentGrid = document.createElement('div');
-    currentGrid.className = 'players-grid';
+    currentGrid = document.createElement("div");
+    currentGrid.className = "players-grid";
     playersContainer.appendChild(currentGrid);
     cardElements.clear();
   }
@@ -474,7 +591,7 @@ function renderPlayers(isUpdate) {
   } else {
     // Full rebuild (init, tab switch, config change).
     cardElements.clear();
-    currentGrid.innerHTML = '';
+    currentGrid.innerHTML = "";
     for (const p of sorted) {
       const card = createPlayerCard(p);
       cardElements.set(p.playerName, card);
@@ -510,7 +627,7 @@ function updatePlayerCard(card, p) {
   const activeStats = getActiveStats();
 
   // Update hands count.
-  const handsEl = card.querySelector('.player-hands');
+  const handsEl = card.querySelector(".player-hands");
   if (handsEl) {
     const newHands = `${p.hands}h`;
     if (handsEl.textContent !== newHands) handsEl.textContent = newHands;
@@ -518,8 +635,8 @@ function updatePlayerCard(card, p) {
 
   // Update player type.
   const type = classifyPlayer(p);
-  const typeEl = card.querySelector('.player-type');
-  if (type !== 'unknown') {
+  const typeEl = card.querySelector(".player-type");
+  if (type !== "unknown") {
     const newLabel = typeLabel(type);
     if (typeEl) {
       if (typeEl.textContent !== newLabel) {
@@ -528,10 +645,10 @@ function updatePlayerCard(card, p) {
       }
     } else {
       // Type appeared — insert before hands.
-      const meta = card.querySelector('.player-meta');
+      const meta = card.querySelector(".player-meta");
       if (meta && handsEl) {
-        const span = document.createElement('span');
-        span.className = 'player-type';
+        const span = document.createElement("span");
+        span.className = "player-type";
         span.dataset.type = type;
         span.textContent = newLabel;
         meta.insertBefore(span, handsEl);
@@ -542,40 +659,62 @@ function updatePlayerCard(card, p) {
   }
 
   // Update stat values in place.
-  const statEls = card.querySelectorAll('.stat');
+  const statEls = card.querySelectorAll(".stat");
   for (let i = 0; i < activeStats.length && i < statEls.length; i++) {
     const def = ALL_STATS.find((s) => s.key === activeStats[i]);
     if (!def) continue;
     const value = /** @type {number|null} */ (p[def.field]);
-    const display = value == null ? '—' : (def.isRatio ? value.toFixed(1) : Math.round(value).toString());
-    const color = def.color ? def.color(value) : '';
+    const display =
+      value == null
+        ? "—"
+        : def.isRatio
+          ? value.toFixed(1)
+          : Math.round(value).toString();
+    const color = def.color ? def.color(value) : "";
 
-    const valueEl = statEls[i].querySelector('.stat-value');
+    const valueEl = statEls[i].querySelector(".stat-value");
     if (valueEl) {
       // Update text (strip old trend arrow).
-      const currentText = valueEl.childNodes[0]?.textContent ?? '';
+      const currentText = valueEl.childNodes[0]?.textContent ?? "";
       if (currentText !== display) {
         valueEl.childNodes[0].textContent = display;
       }
       // Update color.
-      if (color) { /** @type {HTMLElement} */ (valueEl).dataset.color = color; }
-      else { delete /** @type {HTMLElement} */ (valueEl).dataset.color; }
+      if (color) {
+        /** @type {HTMLElement} */ (valueEl).dataset.color = color;
+      } else {
+        delete (/** @type {HTMLElement} */ (valueEl).dataset.color);
+      }
       // Update trend.
       const trend = getTrend(p.playerName, def.field, value, !!def.isRatio);
-      const existingTrend = valueEl.querySelector('.trend');
+      const existingTrend = valueEl.querySelector(".trend");
       if (trend > 0) {
-        if (existingTrend) { existingTrend.className = 'trend trend-up'; existingTrend.textContent = '↑'; }
-        else { valueEl.insertAdjacentHTML('beforeend', '<span class="trend trend-up">↑</span>'); }
+        if (existingTrend) {
+          existingTrend.className = "trend trend-up";
+          existingTrend.textContent = "↑";
+        } else {
+          valueEl.insertAdjacentHTML(
+            "beforeend",
+            '<span class="trend trend-up">↑</span>',
+          );
+        }
       } else if (trend < 0) {
-        if (existingTrend) { existingTrend.className = 'trend trend-down'; existingTrend.textContent = '↓'; }
-        else { valueEl.insertAdjacentHTML('beforeend', '<span class="trend trend-down">↓</span>'); }
+        if (existingTrend) {
+          existingTrend.className = "trend trend-down";
+          existingTrend.textContent = "↓";
+        } else {
+          valueEl.insertAdjacentHTML(
+            "beforeend",
+            '<span class="trend trend-down">↓</span>',
+          );
+        }
       } else if (existingTrend) {
         existingTrend.remove();
       }
     }
 
     // Update gauge.
-    const gaugeFill = statEls[i].querySelector('.stat-gauge-fill');
+    const gaugeFill = statEls[i].querySelector(".stat-gauge-fill");
     if (gaugeFill && value != null) {
       const pct = Math.min(100, Math.max(0, Math.round(value)));
       /** @type {HTMLElement} */ (gaugeFill).style.width = `${pct}%`;
@@ -591,58 +730,67 @@ function updatePlayerCard(card, p) {
 /** @param {PlayerStats} p @returns {HTMLElement} */
 function createPlayerCard(p) {
   const isHero = heroName != null && p.playerName === heroName;
-  const card = document.createElement('div');
-  card.className = `player-card${isHero ? ' player-card--hero' : ''}`;
+  const card = document.createElement("div");
+  card.className = `player-card${isHero ? " player-card--hero" : ""}`;
   // data-init triggers value-pop animation; removed after it plays.
-  card.dataset.init = '';
-  setTimeout(() => { delete card.dataset.init; }, 600);
+  card.dataset.init = "";
+  setTimeout(() => {
+    delete card.dataset.init;
+  }, 600);
 
   const type = classifyPlayer(p);
   const activeStats = getActiveStats();
   const cols = getGridColumns();
 
   // Build stats HTML with trend arrows.
-  let statsHtml = '';
+  let statsHtml = "";
   for (const key of activeStats) {
     const def = ALL_STATS.find((s) => s.key === key);
     if (!def) continue;
     const value = /** @type {number|null} */ (p[def.field]);
-    const color = def.color ? def.color(value) : '';
+    const color = def.color ? def.color(value) : "";
     const trend = getTrend(p.playerName, def.field, value, !!def.isRatio);
     statsHtml += statCell(def.label, value, color, def.isRatio, trend);
   }
   // Pad to fill the grid row.
   const remainder = activeStats.length % cols;
   if (remainder > 0) {
-    for (let i = 0; i < cols - remainder; i++) statsHtml += '<div class="stat"></div>';
+    for (let i = 0; i < cols - remainder; i++)
+      statsHtml += '<div class="stat"></div>';
   }
 
   // Note section.
-  const note = hudConfig.notes[p.playerName] || '';
+  const note = hudConfig.notes[p.playerName] || "";
   const isGenerating = aiNoteInFlight.has(p.playerName);
-  const canGenAi = !isHero && hudConfig.anthropicApiKey && p.hands >= AI_NOTE_MIN_HANDS;
-  const aiBtn = canGenAi && !isGenerating
-    ? `<button class="ai-note-btn" title="Générer note IA">✨</button>` : '';
+  const canGenAi =
+    !isHero && hudConfig.anthropicApiKey && p.hands >= AI_NOTE_MIN_HANDS;
+  const aiBtn =
+    canGenAi && !isGenerating
+      ? `<button class="ai-note-btn" title="Générer note IA">✨</button>`
+      : "";
   const spinnerHtml = isGenerating
-    ? `<div class="ai-note-spinner"><span class="spinner-dot"></span> Génération IA…</div>` : '';
-  const noteHtml = isGenerating ? spinnerHtml : note
-    ? `<div class="player-note">
+    ? `<div class="ai-note-spinner"><span class="spinner-dot"></span> Génération IA…</div>`
+    : "";
+  const noteHtml = isGenerating
+    ? spinnerHtml
+    : note
+      ? `<div class="player-note">
          <span class="note-icon">📝</span>
          <span class="note-text">${esc(note)}</span>
          ${aiBtn}
          <button class="note-edit-btn" title="Modifier">✎</button>
        </div>`
-    : `<div class="player-note-empty">
+      : `<div class="player-note-empty">
          ${aiBtn}
          <button class="note-add-btn"><span>📝</span> Ajouter une note</button>
        </div>`;
 
   card.innerHTML = `
     <div class="player-header">
-      <span class="player-name">${esc(p.playerName)}${isHero ? '<span class="hero-badge">YOU</span>' : ''}</span>
+      <span class="player-name">${esc(p.playerName)}${isHero ? '<span class="hero-badge">YOU</span>' : ""}</span>
       <div class="player-meta">
-        ${!isHero ? '<button class="coaching-btn" title="Coaching IA">🤖</button>' : ''}
-        ${type !== 'unknown' ? `<span class="player-type" data-type="${type}">${typeLabel(type)}</span>` : ''}
+        ${!isHero ? '<button class="coaching-btn" title="Coaching IA">🤖</button>' : ""}
+        ${type !== "unknown" ? `<span class="player-type" data-type="${type}">${typeLabel(type)}</span>` : ""}
         <span class="player-hands">${p.hands}h</span>
       </div>
     </div>
@@ -653,25 +801,38 @@ function createPlayerCard(p) {
   `;
 
   // Coaching button.
-  const coachBtn = card.querySelector('.coaching-btn');
-  if (coachBtn) coachBtn.addEventListener('click', (e) => { e.stopPropagation(); openCoachingModal(p); });
+  const coachBtn = card.querySelector(".coaching-btn");
+  if (coachBtn)
+    coachBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openCoachingModal(p);
+    });
 
   // Note add/edit.
-  const noteBtn = card.querySelector('.note-add-btn') || card.querySelector('.note-edit-btn');
-  if (noteBtn) noteBtn.addEventListener('click', (e) => { e.stopPropagation(); openNoteEditor(p.playerName, card); });
+  const noteBtn =
+    card.querySelector(".note-add-btn") || card.querySelector(".note-edit-btn");
+  if (noteBtn)
+    noteBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      openNoteEditor(p.playerName, card);
+    });
 
   // AI note generation.
-  const aiNoteBtn = card.querySelector('.ai-note-btn');
-  if (aiNoteBtn) aiNoteBtn.addEventListener('click', (e) => { e.stopPropagation(); generateAiNote(p, true); });
+  const aiNoteBtn = card.querySelector(".ai-note-btn");
+  if (aiNoteBtn)
+    aiNoteBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      generateAiNote(p, true);
+    });
 
   // Auto-note trigger.
   if (!isHero) maybeAutoNote(p);
 
   // Spotlight: update CSS custom properties on pointer move.
-  card.addEventListener('mousemove', (e) => {
+  card.addEventListener("mousemove", (e) => {
     const rect = card.getBoundingClientRect();
-    card.style.setProperty('--spot-x', `${e.clientX - rect.left}px`);
-    card.style.setProperty('--spot-y', `${e.clientY - rect.top}px`);
+    card.style.setProperty("--spot-x", `${e.clientX - rect.left}px`);
+    card.style.setProperty("--spot-y", `${e.clientY - rect.top}px`);
   });
 
   return card;
@@ -686,17 +847,28 @@ function createPlayerCard(p) {
  */
 function statCell(label, value, color, isRatio, trend) {
   if (!label && value == null) return '<div class="stat"></div>';
-  const display = value == null ? '—' : (isRatio ? value.toFixed(1) : Math.round(value).toString());
-  const colorAttr = color ? ` data-color="${color}"` : '';
-  const naClass = value == null ? ' na' : '';
-  const trendHtml = trend && trend > 0 ? '<span class="trend trend-up">↑</span>'
-    : trend && trend < 0 ? '<span class="trend trend-down">↓</span>' : '';
+  const display =
+    value == null
+      ? "—"
+      : isRatio
+        ? value.toFixed(1)
+        : Math.round(value).toString();
+  const colorAttr = color ? ` data-color="${color}"` : "";
+  const naClass = value == null ? " na" : "";
+  const trendHtml =
+    trend && trend > 0
+      ? '<span class="trend trend-up">↑</span>'
+      : trend && trend < 0
+        ? '<span class="trend trend-down">↓</span>'
+        : "";
   // Gauge bar for percentage stats (not ratio, not N/A).
   const showGauge = !isRatio && value != null;
-  const pct = showGauge ? Math.min(100, Math.max(0, Math.round(/** @type {number} */ (value)))) : 0;
+  const pct = showGauge
+    ? Math.min(100, Math.max(0, Math.round(/** @type {number} */ (value))))
+    : 0;
   const gaugeHtml = showGauge
-    ? `<div class="stat-gauge"><div class="stat-gauge-fill" data-color="${color || ''}" style="width:${pct}%"></div></div>`
-    : '';
+    ? `<div class="stat-gauge"><div class="stat-gauge-fill" data-color="${color || ""}" style="width:${pct}%"></div></div>`
+    : "";
   return `
     <div class="stat">
       <span class="stat-label">${esc(label)}</span>
@@ -711,26 +883,32 @@ function statCell(label, value, color, isRatio, trend) {
 // ────────────────────────────────────────────
 /** @param {PlayerStats} p @returns {string} */
 function classifyPlayer(p) {
-  if (p.hands < MIN_HANDS_FOR_TYPE) return 'unknown';
+  if (p.hands < MIN_HANDS_FOR_TYPE) return "unknown";
   const vpip = p.vpip != null ? p.vpip : 0;
   const pfr = p.pfr != null ? p.pfr : 0;
   const gap = vpip - pfr;
 
-  if (vpip > 50 && pfr < 15) return 'whale';
-  if (vpip > 40 && pfr < 12) return 'fish';
-  if (vpip < 15 && pfr < 12) return 'nit';
-  if (vpip < 22 && pfr < 18) return 'rock';
-  if (vpip >= 22 && vpip <= 32 && pfr >= 18 && gap < 8) return 'tag';
-  if (vpip > 30 && pfr > 22 && gap < 10) return 'lag';
-  if (vpip > 40 && pfr > 25) return 'maniac';
-  return 'unknown';
+  if (vpip > 50 && pfr < 15) return "whale";
+  if (vpip > 40 && pfr < 12) return "fish";
+  if (vpip < 15 && pfr < 12) return "nit";
+  if (vpip < 22 && pfr < 18) return "rock";
+  if (vpip >= 22 && vpip <= 32 && pfr >= 18 && gap < 8) return "tag";
+  if (vpip > 30 && pfr > 22 && gap < 10) return "lag";
+  if (vpip > 40 && pfr > 25) return "maniac";
+  return "unknown";
 }
 
 /** @param {string} type */
 function typeLabel(type) {
   const labels = {
-    fish: '🐟 Fish', whale: '🐳 Whale', nit: '🧊 Nit', rock: '🪨 Rock',
-    tag: '🎯 TAG', lag: '🔥 LAG', maniac: '💀 Maniac', unknown: '?',
+    fish: "🐟 Fish",
+    whale: "🐳 Whale",
+    nit: "🧊 Nit",
+    rock: "🪨 Rock",
+    tag: "🎯 TAG",
+    lag: "🔥 LAG",
+    maniac: "💀 Maniac",
+    unknown: "?",
   };
   return labels[type] || type;
 }
@@ -740,43 +918,43 @@ function typeLabel(type) {
 // ────────────────────────────────────────────
 /** @param {number|null} v @returns {string} */
 function vpipColor(v) {
-  if (v == null) return '';
-  if (v > 40) return 'hot';
-  if (v > 30) return 'warm';
-  if (v < 15) return 'cold';
-  return '';
+  if (v == null) return "";
+  if (v > 40) return "hot";
+  if (v > 30) return "warm";
+  if (v < 15) return "cold";
+  return "";
 }
 
 /** @param {number|null} v @returns {string} */
 function pfrColor(v) {
-  if (v == null) return '';
-  if (v > 25) return 'warm';
-  if (v < 10) return 'cool';
-  return '';
+  if (v == null) return "";
+  if (v > 25) return "warm";
+  if (v < 10) return "cool";
+  return "";
 }
 
 /** @param {number|null} v @returns {string} */
 function threeBetColor(v) {
-  if (v == null) return '';
-  if (v > 12) return 'warm';
-  if (v < 4) return 'cool';
-  return '';
+  if (v == null) return "";
+  if (v > 12) return "warm";
+  if (v < 4) return "cool";
+  return "";
 }
 
 /** @param {number|null} v @returns {string} */
 function stealColor(v) {
-  if (v == null) return '';
-  if (v > 40) return 'warm';
-  if (v < 20) return 'cool';
-  return '';
+  if (v == null) return "";
+  if (v > 40) return "warm";
+  if (v < 20) return "cool";
+  return "";
 }
 
 /** @param {number|null} v @returns {string} */
 function afColor(v) {
-  if (v == null) return '';
-  if (v > 3) return 'warm';
-  if (v < 1) return 'cool';
-  return '';
+  if (v == null) return "";
+  if (v > 3) return "warm";
+  if (v < 1) return "cool";
+  return "";
 }
 
 // ────────────────────────────────────────────
@@ -798,17 +976,19 @@ function statsForPrompt(p) {
   if (p.vpip != null) parts.push(`VPIP: ${Math.round(p.vpip)}%`);
   if (p.pfr != null) parts.push(`PFR: ${Math.round(p.pfr)}%`);
   if (p.threeBet != null) parts.push(`3-Bet: ${Math.round(p.threeBet)}%`);
-  if (p.foldToThreeBet != null) parts.push(`Fold to 3-Bet: ${Math.round(p.foldToThreeBet)}%`);
+  if (p.foldToThreeBet != null)
+    parts.push(`Fold to 3-Bet: ${Math.round(p.foldToThreeBet)}%`);
   if (p.rfi != null) parts.push(`RFI: ${Math.round(p.rfi)}%`);
   if (p.steal != null) parts.push(`Steal: ${Math.round(p.steal)}%`);
   if (p.cbetFlop != null) parts.push(`C-Bet Flop: ${Math.round(p.cbetFlop)}%`);
-  if (p.foldToCbetFlop != null) parts.push(`Fold to C-Bet: ${Math.round(p.foldToCbetFlop)}%`);
+  if (p.foldToCbetFlop != null)
+    parts.push(`Fold to C-Bet: ${Math.round(p.foldToCbetFlop)}%`);
   if (p.wtsd != null) parts.push(`WTSD: ${Math.round(p.wtsd)}%`);
   if (p.wsd != null) parts.push(`W$SD: ${Math.round(p.wsd)}%`);
   if (p.af != null) parts.push(`AF: ${p.af.toFixed(1)}`);
   const type = classifyPlayer(p);
-  if (type !== 'unknown') parts.push(`Archetype: ${type}`);
-  return parts.join(', ');
+  if (type !== "unknown") parts.push(`Archetype: ${type}`);
+  return parts.join(", ");
 }
 
 /**
@@ -817,9 +997,18 @@ function statsForPrompt(p) {
  * @param {boolean} [force] skip the "already generated" check
  */
 async function generateAiNote(p, force) {
-  if (!hudConfig.anthropicApiKey) { console.warn('[ai-note] generateAiNote: no API key'); return; }
-  if (aiNoteInFlight.has(p.playerName)) { console.log('[ai-note] generateAiNote: already in flight', p.playerName); return; }
-  if (!force && aiNoteGenerated.has(p.playerName)) { console.log('[ai-note] generateAiNote: already generated', p.playerName); return; }
+  if (!hudConfig.anthropicApiKey) {
+    console.warn("[ai-note] generateAiNote: no API key");
+    return;
+  }
+  if (aiNoteInFlight.has(p.playerName)) {
+    console.log("[ai-note] generateAiNote: already in flight", p.playerName);
+    return;
+  }
+  if (!force && aiNoteGenerated.has(p.playerName)) {
+    console.log("[ai-note] generateAiNote: already generated", p.playerName);
+    return;
+  }
 
   console.log(`[ai-note] 🚀 calling API for ${p.playerName}…`);
   aiNoteInFlight.add(p.playerName);
@@ -827,11 +1016,14 @@ async function generateAiNote(p, force) {
 
   try {
     const stats = statsForPrompt(p);
-    console.log('[ai-note] prompt:', stats);
+    console.log("[ai-note] prompt:", stats);
     // @ts-ignore
-    const note = await window.nutsiq.generateAiNote(stats, hudConfig.anthropicApiKey);
-    console.log('[ai-note] response:', note);
-    if (note && typeof note === 'string') {
+    const note = await window.nutsiq.generateAiNote(
+      stats,
+      hudConfig.anthropicApiKey,
+    );
+    console.log("[ai-note] response:", note);
+    if (note && typeof note === "string") {
       hudConfig.notes[p.playerName] = note;
       aiNoteGenerated.add(p.playerName);
       await saveConfig();
@@ -840,7 +1032,7 @@ async function generateAiNote(p, force) {
       console.warn(`[ai-note] ⚠️ empty response for ${p.playerName}`);
     }
   } catch (e) {
-    console.error('[ai-note] ❌ Generation failed:', e);
+    console.error("[ai-note] ❌ Generation failed:", e);
   } finally {
     aiNoteInFlight.delete(p.playerName);
     renderPlayers();
@@ -852,13 +1044,35 @@ async function generateAiNote(p, force) {
  * @param {PlayerStats} p
  */
 function maybeAutoNote(p) {
-  if (!hudConfig.aiAutoNote) { console.log(`[ai-note] skip ${p.playerName}: aiAutoNote disabled`); return; }
-  if (!hudConfig.anthropicApiKey) { console.log(`[ai-note] skip ${p.playerName}: no API key`); return; }
+  if (!hudConfig.aiAutoNote) {
+    console.log(`[ai-note] skip ${p.playerName}: aiAutoNote disabled`);
+    return;
+  }
+  if (!hudConfig.anthropicApiKey) {
+    console.log(`[ai-note] skip ${p.playerName}: no API key`);
+    return;
+  }
   if (heroName && p.playerName === heroName) return; // silent skip for hero
-  if (p.hands < AI_NOTE_MIN_HANDS) { console.log(`[ai-note] skip ${p.playerName}: ${p.hands}/${AI_NOTE_MIN_HANDS} hands`); return; }
-  if (hudConfig.notes[p.playerName]) { console.log(`[ai-note] skip ${p.playerName}: note exists`); return; }
-  if (aiNoteGenerated.has(p.playerName)) { console.log(`[ai-note] skip ${p.playerName}: already generated this session`); return; }
-  if (aiNoteInFlight.has(p.playerName)) { console.log(`[ai-note] skip ${p.playerName}: in flight`); return; }
+  if (p.hands < AI_NOTE_MIN_HANDS) {
+    console.log(
+      `[ai-note] skip ${p.playerName}: ${p.hands}/${AI_NOTE_MIN_HANDS} hands`,
+    );
+    return;
+  }
+  if (hudConfig.notes[p.playerName]) {
+    console.log(`[ai-note] skip ${p.playerName}: note exists`);
+    return;
+  }
+  if (aiNoteGenerated.has(p.playerName)) {
+    console.log(
+      `[ai-note] skip ${p.playerName}: already generated this session`,
+    );
+    return;
+  }
+  if (aiNoteInFlight.has(p.playerName)) {
+    console.log(`[ai-note] skip ${p.playerName}: in flight`);
+    return;
+  }
   console.log(`[ai-note] ✨ triggering for ${p.playerName} (${p.hands} hands)`);
   generateAiNote(p);
 }
@@ -866,7 +1080,9 @@ function maybeAutoNote(p) {
 // ────────────────────────────────────────────
 // Settings panel — menu/page navigation
 // ────────────────────────────────────────────
-const settingsNav = /** @type {HTMLElement} */ (document.getElementById('settingsNav'));
+const settingsNav = /** @type {HTMLElement} */ (
+  document.getElementById("settingsNav")
+);
 
 function openSettings() {
   renderAccountState();
@@ -877,46 +1093,48 @@ function openSettings() {
   renderAlertSettings();
   initAiSettings();
   renderHhRooms();
-  settingsPanel.classList.add('open');
+  settingsPanel.classList.add("open");
 }
 
 function closeSettings() {
-  settingsPanel.classList.remove('open');
+  settingsPanel.classList.remove("open");
 }
 
 /** @param {string} pageId */
 function switchSettingsPage(pageId) {
-  for (const btn of settingsNav.querySelectorAll('.settings-nav-btn')) {
-    btn.classList.toggle('active', btn.getAttribute('data-page') === pageId);
+  for (const btn of settingsNav.querySelectorAll(".settings-nav-btn")) {
+    btn.classList.toggle("active", btn.getAttribute("data-page") === pageId);
   }
-  for (const page of settingsPanel.querySelectorAll('.settings-page')) {
-    page.classList.toggle('active', page.getAttribute('data-page') === pageId);
+  for (const page of settingsPanel.querySelectorAll(".settings-page")) {
+    page.classList.toggle("active", page.getAttribute("data-page") === pageId);
   }
 }
 
-settingsNav.addEventListener('click', (e) => {
-  const btn = /** @type {HTMLElement} */ (e.target).closest('.settings-nav-btn');
+settingsNav.addEventListener("click", (e) => {
+  const btn = /** @type {HTMLElement} */ (e.target).closest(
+    ".settings-nav-btn",
+  );
   if (!btn) return;
-  const page = btn.getAttribute('data-page');
+  const page = btn.getAttribute("data-page");
   if (page) switchSettingsPage(page);
 });
 
-settingsBtn.addEventListener('click', () => {
-  if (settingsPanel.classList.contains('open')) {
+settingsBtn.addEventListener("click", () => {
+  if (settingsPanel.classList.contains("open")) {
     closeSettings();
   } else {
     openSettings();
   }
 });
 
-settingsClose.addEventListener('click', closeSettings);
+settingsClose.addEventListener("click", closeSettings);
 
 function renderProfileList() {
-  profileListEl.innerHTML = '';
+  profileListEl.innerHTML = "";
   for (const id of PROFILE_ORDER) {
     const profile = PROFILES[id];
-    const btn = document.createElement('button');
-    btn.className = `profile-option${hudConfig.profile === id ? ' active' : ''}`;
+    const btn = document.createElement("button");
+    btn.className = `profile-option${hudConfig.profile === id ? " active" : ""}`;
     btn.innerHTML = `
       <div class="profile-radio"></div>
       <div class="profile-info">
@@ -936,20 +1154,22 @@ function renderProfileList() {
 }
 
 function renderStatToggles() {
-  customSection.style.display = hudConfig.profile === 'custom' ? '' : 'none';
-  if (hudConfig.profile !== 'custom') return;
+  customSection.style.display = hudConfig.profile === "custom" ? "" : "none";
+  if (hudConfig.profile !== "custom") return;
 
-  statTogglesEl.innerHTML = '';
+  statTogglesEl.innerHTML = "";
   for (const stat of ALL_STATS) {
     const isOn = hudConfig.customStats.includes(stat.key);
-    const btn = document.createElement('button');
-    btn.className = `stat-toggle${isOn ? ' on' : ''}`;
+    const btn = document.createElement("button");
+    btn.className = `stat-toggle${isOn ? " on" : ""}`;
     btn.innerHTML = `<span class="check">✓</span> ${esc(stat.label)}`;
     btn.onclick = () => {
       if (isOn) {
         // Don't allow removing the last stat.
         if (hudConfig.customStats.length <= 1) return;
-        hudConfig.customStats = hudConfig.customStats.filter((k) => k !== stat.key);
+        hudConfig.customStats = hudConfig.customStats.filter(
+          (k) => k !== stat.key,
+        );
       } else {
         hudConfig.customStats.push(stat.key);
       }
@@ -962,16 +1182,18 @@ function renderStatToggles() {
 }
 
 function renderOverlayStatToggles() {
-  overlayStatTogglesEl.innerHTML = '';
+  overlayStatTogglesEl.innerHTML = "";
   for (const stat of ALL_STATS) {
     const isOn = hudConfig.overlayStats.includes(stat.key);
-    const btn = document.createElement('button');
-    btn.className = `stat-toggle${isOn ? ' on' : ''}`;
+    const btn = document.createElement("button");
+    btn.className = `stat-toggle${isOn ? " on" : ""}`;
     btn.innerHTML = `<span class="check">✓</span> ${esc(stat.label)}`;
     btn.onclick = () => {
       if (isOn) {
         if (hudConfig.overlayStats.length <= 2) return; // min 2 stats
-        hudConfig.overlayStats = hudConfig.overlayStats.filter((k) => k !== stat.key);
+        hudConfig.overlayStats = hudConfig.overlayStats.filter(
+          (k) => k !== stat.key,
+        );
       } else {
         if (hudConfig.overlayStats.length >= 6) return; // max 6 for compactness
         hudConfig.overlayStats.push(stat.key);
@@ -988,20 +1210,20 @@ function renderOverlayStatToggles() {
 // ────────────────────────────────────────────
 /** @type {{ key: string, icon: string, label: string }[]} */
 const ALERT_TYPE_DEFS = [
-  { key: 'fish',       icon: '🐟', label: 'Fish / Whale détecté' },
-  { key: 'tilt',       icon: '🔥', label: 'Joueur en tilt' },
-  { key: 'score-up',   icon: '📈', label: 'Table s\'adoucit' },
-  { key: 'score-down', icon: '📉', label: 'Table se durcit' },
-  { key: 'steal',      icon: '🎯', label: 'Steal profitable' },
+  { key: "fish", icon: "🐟", label: "Fish / Whale détecté" },
+  { key: "tilt", icon: "🔥", label: "Joueur en tilt" },
+  { key: "score-up", icon: "📈", label: "Table s'adoucit" },
+  { key: "score-down", icon: "📉", label: "Table se durcit" },
+  { key: "steal", icon: "🎯", label: "Steal profitable" },
 ];
 
 function renderAlertSettings() {
   // Alert type toggles.
-  alertTypeTogglesEl.innerHTML = '';
+  alertTypeTogglesEl.innerHTML = "";
   for (const def of ALERT_TYPE_DEFS) {
     const isOn = hudConfig.alertTypes[def.key] !== false;
-    const btn = document.createElement('button');
-    btn.className = `stat-toggle${isOn ? ' on' : ''}`;
+    const btn = document.createElement("button");
+    btn.className = `stat-toggle${isOn ? " on" : ""}`;
     btn.innerHTML = `<span class="check">✓</span> ${def.icon} ${esc(def.label)}`;
     btn.onclick = () => {
       hudConfig.alertTypes[def.key] = !isOn;
@@ -1016,17 +1238,19 @@ function renderAlertSettings() {
   alertCooldownVal.textContent = `${hudConfig.alertCooldown}s`;
 
   // Sound toggle.
-  alertSoundToggle.textContent = hudConfig.alertSound ? '🔔 Activé' : '🔕 Désactivé';
-  alertSoundToggle.classList.toggle('off', !hudConfig.alertSound);
+  alertSoundToggle.textContent = hudConfig.alertSound
+    ? "🔔 Activé"
+    : "🔕 Désactivé";
+  alertSoundToggle.classList.toggle("off", !hudConfig.alertSound);
 }
 
-alertCooldownEl.addEventListener('input', () => {
+alertCooldownEl.addEventListener("input", () => {
   hudConfig.alertCooldown = Number(alertCooldownEl.value);
   alertCooldownVal.textContent = `${hudConfig.alertCooldown}s`;
   saveConfig();
 });
 
-alertSoundToggle.addEventListener('click', () => {
+alertSoundToggle.addEventListener("click", () => {
   hudConfig.alertSound = !hudConfig.alertSound;
   saveConfig();
   renderAlertSettings();
@@ -1037,26 +1261,34 @@ alertSoundToggle.addEventListener('click', () => {
 // ────────────────────────────────────────────
 // AI settings
 // ────────────────────────────────────────────
-const aiApiKeyInput = /** @type {HTMLInputElement} */ (document.getElementById('aiApiKeyInput'));
-const aiKeyToggle = /** @type {HTMLElement} */ (document.getElementById('aiKeyToggle'));
-const aiAutoNoteToggle = /** @type {HTMLElement} */ (document.getElementById('aiAutoNoteToggle'));
+const aiApiKeyInput = /** @type {HTMLInputElement} */ (
+  document.getElementById("aiApiKeyInput")
+);
+const aiKeyToggle = /** @type {HTMLElement} */ (
+  document.getElementById("aiKeyToggle")
+);
+const aiAutoNoteToggle = /** @type {HTMLElement} */ (
+  document.getElementById("aiAutoNoteToggle")
+);
 
 function initAiSettings() {
-  aiApiKeyInput.value = hudConfig.anthropicApiKey || '';
-  aiAutoNoteToggle.textContent = hudConfig.aiAutoNote ? '✨ Activé' : '✨ Désactivé';
-  aiAutoNoteToggle.classList.toggle('off', !hudConfig.aiAutoNote);
+  aiApiKeyInput.value = hudConfig.anthropicApiKey || "";
+  aiAutoNoteToggle.textContent = hudConfig.aiAutoNote
+    ? "✨ Activé"
+    : "✨ Désactivé";
+  aiAutoNoteToggle.classList.toggle("off", !hudConfig.aiAutoNote);
 }
 
-aiApiKeyInput.addEventListener('change', () => {
+aiApiKeyInput.addEventListener("change", () => {
   hudConfig.anthropicApiKey = aiApiKeyInput.value.trim();
   saveConfig();
 });
 
-aiKeyToggle.addEventListener('click', () => {
-  aiApiKeyInput.type = aiApiKeyInput.type === 'password' ? 'text' : 'password';
+aiKeyToggle.addEventListener("click", () => {
+  aiApiKeyInput.type = aiApiKeyInput.type === "password" ? "text" : "password";
 });
 
-aiAutoNoteToggle.addEventListener('click', () => {
+aiAutoNoteToggle.addEventListener("click", () => {
   hudConfig.aiAutoNote = !hudConfig.aiAutoNote;
   saveConfig();
   initAiSettings();
@@ -1065,24 +1297,88 @@ aiAutoNoteToggle.addEventListener('click', () => {
 // ────────────────────────────────────────────
 // Account (NutsIQ auth)
 // ────────────────────────────────────────────
-const accountLoggedOut = /** @type {HTMLElement} */ (document.getElementById('accountLoggedOut'));
-const accountLoggedIn = /** @type {HTMLElement} */ (document.getElementById('accountLoggedIn'));
-const accountUserName = /** @type {HTMLElement} */ (document.getElementById('accountUserName'));
-const accountLoginBtn = /** @type {HTMLElement} */ (document.getElementById('accountLoginBtn'));
-const accountLogoutBtn = /** @type {HTMLElement} */ (document.getElementById('accountLogoutBtn'));
+const accountLoggedOut = /** @type {HTMLElement} */ (
+  document.getElementById("accountLoggedOut")
+);
+const accountLoggedIn = /** @type {HTMLElement} */ (
+  document.getElementById("accountLoggedIn")
+);
+const accountUserName = /** @type {HTMLElement} */ (
+  document.getElementById("accountUserName")
+);
+const accountLoginBtn = /** @type {HTMLElement} */ (
+  document.getElementById("accountLoginBtn")
+);
+const accountLogoutBtn = /** @type {HTMLElement} */ (
+  document.getElementById("accountLogoutBtn")
+);
+const accountPlanBadge = /** @type {HTMLElement} */ (
+  document.getElementById("accountPlanBadge")
+);
+const accountCredits = /** @type {HTMLElement} */ (
+  document.getElementById("accountCredits")
+);
+const accountCreditsCount = /** @type {HTMLElement} */ (
+  document.getElementById("accountCreditsCount")
+);
+const accountCreditsFill = /** @type {HTMLElement} */ (
+  document.getElementById("accountCreditsFill")
+);
+const accountUpgrade = /** @type {HTMLElement} */ (
+  document.getElementById("accountUpgrade")
+);
+const accountUpgradeLink = /** @type {HTMLAnchorElement} */ (
+  document.getElementById("accountUpgradeLink")
+);
 
-/** @type {{ userId: string, displayName?: string } | null} */
+/** @type {{ userId: string, displayName?: string, plan?: string, monthlyCredits?: number, creditsUsed?: number, purchasedCreditsBalance?: number } | null} */
 let authUser = null;
+
+const PRO_PLANS = ["Pro", "Elite", "Ultimate"];
 
 function renderAccountState() {
   if (authUser) {
-    accountLoggedOut.style.display = 'none';
-    accountLoggedIn.style.display = '';
+    accountLoggedOut.style.display = "none";
+    accountLoggedIn.style.display = "";
     accountUserName.textContent = authUser.displayName || authUser.userId;
+
+    // Plan badge
+    const plan = authUser.plan || "—";
+    accountPlanBadge.textContent = plan;
+    accountPlanBadge.setAttribute("data-plan", plan);
+
+    const hasPro = PRO_PLANS.includes(plan);
+
+    // Credits gauge
+    if (hasPro && typeof authUser.monthlyCredits === "number") {
+      accountCredits.classList.remove("hidden");
+      const total =
+        authUser.monthlyCredits + (authUser.purchasedCreditsBalance || 0);
+      const used = authUser.creditsUsed || 0;
+      const remaining = Math.max(0, total - used);
+      accountCreditsCount.textContent = `${remaining} / ${total}`;
+      const pct =
+        total > 0 ? Math.min(100, Math.round((remaining / total) * 100)) : 0;
+      accountCreditsFill.style.width = `${pct}%`;
+      // Color: green > 50%, gold 20-50%, red < 20%
+      if (pct > 50) accountCreditsFill.style.background = "#7ee787";
+      else if (pct > 20) accountCreditsFill.style.background = "var(--accent)";
+      else accountCreditsFill.style.background = "#f85149";
+    } else {
+      accountCredits.classList.add("hidden");
+    }
+
+    // Upgrade prompt
+    if (!hasPro) {
+      accountUpgrade.classList.remove("hidden");
+      accountUpgradeLink.href = "https://nutsiq.com/billing";
+    } else {
+      accountUpgrade.classList.add("hidden");
+    }
   } else {
-    accountLoggedOut.style.display = '';
-    accountLoggedIn.style.display = 'none';
-    accountUserName.textContent = '—';
+    accountLoggedOut.style.display = "";
+    accountLoggedIn.style.display = "none";
+    accountUserName.textContent = "—";
   }
 }
 
@@ -1097,9 +1393,9 @@ async function checkAuth() {
   renderAccountState();
 }
 
-accountLoginBtn.addEventListener('click', async () => {
-  accountLoginBtn.textContent = 'Connexion…';
-  accountLoginBtn.setAttribute('disabled', '');
+accountLoginBtn.addEventListener("click", async () => {
+  accountLoginBtn.textContent = "Connexion…";
+  accountLoginBtn.setAttribute("disabled", "");
   try {
     // @ts-ignore
     const status = await window.nutsiq.authLogin();
@@ -1107,12 +1403,12 @@ accountLoginBtn.addEventListener('click', async () => {
   } catch {
     authUser = null;
   }
-  accountLoginBtn.textContent = 'Se connecter avec Google';
-  accountLoginBtn.removeAttribute('disabled');
+  accountLoginBtn.textContent = "Se connecter avec Google";
+  accountLoginBtn.removeAttribute("disabled");
   renderAccountState();
 });
 
-accountLogoutBtn.addEventListener('click', async () => {
+accountLogoutBtn.addEventListener("click", async () => {
   // @ts-ignore
   await window.nutsiq.authLogout();
   authUser = null;
@@ -1125,9 +1421,9 @@ checkAuth();
 // ────────────────────────────────────────────
 // Overlay toggle
 // ────────────────────────────────────────────
-const overlayBtn = document.getElementById('overlayBtn');
+const overlayBtn = document.getElementById("overlayBtn");
 if (overlayBtn) {
-  overlayBtn.addEventListener('click', () => {
+  overlayBtn.addEventListener("click", () => {
     // @ts-ignore
     window.nutsiq.toggleOverlay();
   });
@@ -1139,12 +1435,15 @@ if (overlayBtn) {
 /** @param {string} name */
 function shortenTableName(name) {
   // "ACCELERATOR(1169257027)#0026" → "ACCELERATOR #26"
-  return name.replace(/\([^)]+\)/, '').replace(/#0*(\d+)/, '#$1').trim();
+  return name
+    .replace(/\([^)]+\)/, "")
+    .replace(/#0*(\d+)/, "#$1")
+    .trim();
 }
 
 /** @param {string} s */
 function esc(s) {
-  const d = document.createElement('div');
+  const d = document.createElement("div");
   d.textContent = s;
   return d.innerHTML;
 }
@@ -1162,7 +1461,8 @@ function esc(s) {
 function getTrend(playerName, field, currentValue, isRatio) {
   const prev = prevStatValues.get(playerName);
   if (!prev || prev[field] == null || currentValue == null) return 0;
-  const delta = /** @type {number} */ (currentValue) - /** @type {number} */ (prev[field]);
+  const delta =
+    /** @type {number} */ (currentValue) - /** @type {number} */ (prev[field]);
   const threshold = isRatio ? 0.5 : 5;
   if (delta >= threshold) return 1;
   if (delta <= -threshold) return -1;
@@ -1174,9 +1474,9 @@ function getTrend(playerName, field, currentValue, isRatio) {
 // ────────────────────────────────────────────
 /** @param {string} playerName @param {HTMLElement} card */
 function openNoteEditor(playerName, card) {
-  const section = card.querySelector('.player-note-section');
+  const section = card.querySelector(".player-note-section");
   if (!section) return;
-  const current = hudConfig.notes[playerName] || '';
+  const current = hudConfig.notes[playerName] || "";
   section.innerHTML = `
     <div class="note-editor">
       <textarea class="note-textarea" placeholder="Note sur ce joueur…" maxlength="200">${esc(current)}</textarea>
@@ -1186,22 +1486,35 @@ function openNoteEditor(playerName, card) {
       </div>
     </div>
   `;
-  const textarea = /** @type {HTMLTextAreaElement} */ (section.querySelector('.note-textarea'));
+  const textarea = /** @type {HTMLTextAreaElement} */ (
+    section.querySelector(".note-textarea")
+  );
   textarea.focus();
   textarea.setSelectionRange(textarea.value.length, textarea.value.length);
 
   const save = () => {
     const text = textarea.value.trim();
-    if (text) { hudConfig.notes[playerName] = text; } else { delete hudConfig.notes[playerName]; }
+    if (text) {
+      hudConfig.notes[playerName] = text;
+    } else {
+      delete hudConfig.notes[playerName];
+    }
     saveConfig();
     renderPlayers();
   };
 
-  /** @type {HTMLElement} */ (section.querySelector('.note-save')).addEventListener('click', save);
-  /** @type {HTMLElement} */ (section.querySelector('.note-cancel')).addEventListener('click', () => renderPlayers());
-  textarea.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); save(); }
-    if (e.key === 'Escape') renderPlayers();
+  /** @type {HTMLElement} */ (
+    section.querySelector(".note-save")
+  ).addEventListener("click", save);
+  /** @type {HTMLElement} */ (
+    section.querySelector(".note-cancel")
+  ).addEventListener("click", () => renderPlayers());
+  textarea.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      save();
+    }
+    if (e.key === "Escape") renderPlayers();
   });
 }
 
@@ -1218,98 +1531,193 @@ function openCoachingModal(p) {
 
   // Strengths
   const strengths = [];
-  if (vpip >= 18 && vpip <= 28 && pfr >= 15 && pfr <= 22) strengths.push('Range preflop équilibré');
-  if (af >= 1.5 && af <= 3) strengths.push('Agressivité postflop correcte');
-  if (p.threeBet != null && p.threeBet >= 5 && p.threeBet <= 10) strengths.push('Fréquence de 3-bet raisonnable');
-  if (p.wtsd != null && p.wtsd >= 22 && p.wtsd <= 30) strengths.push('Bon ratio showdown');
-  if (p.steal != null && p.steal >= 25 && p.steal <= 40) strengths.push('Steal efficace sans excès');
-  if (p.cbetFlop != null && p.cbetFlop >= 50 && p.cbetFlop <= 70) strengths.push('C-bet fréquence saine');
+  if (vpip >= 18 && vpip <= 28 && pfr >= 15 && pfr <= 22)
+    strengths.push("Range preflop équilibré");
+  if (af >= 1.5 && af <= 3) strengths.push("Agressivité postflop correcte");
+  if (p.threeBet != null && p.threeBet >= 5 && p.threeBet <= 10)
+    strengths.push("Fréquence de 3-bet raisonnable");
+  if (p.wtsd != null && p.wtsd >= 22 && p.wtsd <= 30)
+    strengths.push("Bon ratio showdown");
+  if (p.steal != null && p.steal >= 25 && p.steal <= 40)
+    strengths.push("Steal efficace sans excès");
+  if (p.cbetFlop != null && p.cbetFlop >= 50 && p.cbetFlop <= 70)
+    strengths.push("C-bet fréquence saine");
 
   // Weaknesses
   const weaknesses = [];
-  if (vpip > 35) weaknesses.push(`Joue trop de mains preflop (VPIP ${Math.round(vpip)})`);
-  if (vpip < 15) weaknesses.push(`Trop serré preflop (VPIP ${Math.round(vpip)})`);
-  if (pfr < 10 && vpip > 25) weaknesses.push(`Ne relance presque jamais (PFR ${Math.round(pfr)})`);
-  if (gap > 15) weaknesses.push(`Calling station — écart VPIP-PFR de ${Math.round(gap)} pts`);
+  if (vpip > 35)
+    weaknesses.push(`Joue trop de mains preflop (VPIP ${Math.round(vpip)})`);
+  if (vpip < 15)
+    weaknesses.push(`Trop serré preflop (VPIP ${Math.round(vpip)})`);
+  if (pfr < 10 && vpip > 25)
+    weaknesses.push(`Ne relance presque jamais (PFR ${Math.round(pfr)})`);
+  if (gap > 15)
+    weaknesses.push(
+      `Calling station — écart VPIP-PFR de ${Math.round(gap)} pts`,
+    );
   if (af < 0.8) weaknesses.push(`Très passif postflop (AF ${af.toFixed(1)})`);
-  if (af > 4) weaknesses.push(`Hyper agressif — sur-bluff fréquent (AF ${af.toFixed(1)})`);
-  if (p.foldToThreeBet != null && p.foldToThreeBet > 70) weaknesses.push(`Fold trop aux 3-bets (${Math.round(p.foldToThreeBet)}%)`);
-  if (p.foldToThreeBet != null && p.foldToThreeBet < 30) weaknesses.push(`Ne fold jamais aux 3-bets (${Math.round(p.foldToThreeBet)}%)`);
-  if (p.cbetFlop != null && p.cbetFlop > 80) weaknesses.push(`C-bet trop fréquent (${Math.round(p.cbetFlop)}%)`);
-  if (p.wtsd != null && p.wtsd > 35) weaknesses.push(`Showdown monkey (WTSD ${Math.round(p.wtsd)}%)`);
-  if (p.wtsd != null && p.wtsd < 18) weaknesses.push(`Fold trop facilement postflop (WTSD ${Math.round(p.wtsd)}%)`);
+  if (af > 4)
+    weaknesses.push(
+      `Hyper agressif — sur-bluff fréquent (AF ${af.toFixed(1)})`,
+    );
+  if (p.foldToThreeBet != null && p.foldToThreeBet > 70)
+    weaknesses.push(`Fold trop aux 3-bets (${Math.round(p.foldToThreeBet)}%)`);
+  if (p.foldToThreeBet != null && p.foldToThreeBet < 30)
+    weaknesses.push(
+      `Ne fold jamais aux 3-bets (${Math.round(p.foldToThreeBet)}%)`,
+    );
+  if (p.cbetFlop != null && p.cbetFlop > 80)
+    weaknesses.push(`C-bet trop fréquent (${Math.round(p.cbetFlop)}%)`);
+  if (p.wtsd != null && p.wtsd > 35)
+    weaknesses.push(`Showdown monkey (WTSD ${Math.round(p.wtsd)}%)`);
+  if (p.wtsd != null && p.wtsd < 18)
+    weaknesses.push(
+      `Fold trop facilement postflop (WTSD ${Math.round(p.wtsd)}%)`,
+    );
 
   // Exploits by type
   const exploits = [];
-  if (type === 'fish' || type === 'whale') {
-    exploits.push('Value bet large et fréquent — il call trop');
-    exploits.push('Ne bluff pas ou très rarement');
-    exploits.push('Isoler en position avec un range large');
-    if (af < 1) exploits.push('C-bet à haute fréquence — il fold flop ou call passivement');
-    if (p.foldToCbetFlop != null && p.foldToCbetFlop > 55) exploits.push('C-bet 75%+ pot — il fold trop au flop');
-  } else if (type === 'nit' || type === 'rock') {
-    exploits.push('Voler ses blinds systématiquement');
-    exploits.push('Respecter ses raises — c\'est toujours fort');
-    exploits.push('Barrel les boards dynamiques — il fold tout sauf les nuts');
-    if (p.foldToThreeBet != null && p.foldToThreeBet > 65) exploits.push('3-bet light très profitable');
-  } else if (type === 'tag') {
-    exploits.push('Jouer en position — il est compétent mais prévisible');
-    if (p.foldToThreeBet != null && p.foldToThreeBet > 60) exploits.push('4-bet bluff occasionnel — il fold trop aux 3-bets');
-    if (p.cbetFlop != null && p.cbetFlop > 70) exploits.push('Float ses c-bets IP — il abandonne souvent au turn');
-  } else if (type === 'lag') {
-    exploits.push('Élargir les calls preflop en position');
-    exploits.push('Check-raise les boards qui connectent avec ton range');
-    exploits.push('Ne pas le 4-bet light sans reads solides');
-  } else if (type === 'maniac') {
-    exploits.push('Resserrer les bluffs — il ne fold pas');
-    exploits.push('Élargir significativement les calls');
-    exploits.push('Trap et slowplay les monstres — let him hang himself');
-    exploits.push('Pot control avec les mains moyennes');
+  if (type === "fish" || type === "whale") {
+    exploits.push("Value bet large et fréquent — il call trop");
+    exploits.push("Ne bluff pas ou très rarement");
+    exploits.push("Isoler en position avec un range large");
+    if (af < 1)
+      exploits.push(
+        "C-bet à haute fréquence — il fold flop ou call passivement",
+      );
+    if (p.foldToCbetFlop != null && p.foldToCbetFlop > 55)
+      exploits.push("C-bet 75%+ pot — il fold trop au flop");
+  } else if (type === "nit" || type === "rock") {
+    exploits.push("Voler ses blinds systématiquement");
+    exploits.push("Respecter ses raises — c'est toujours fort");
+    exploits.push("Barrel les boards dynamiques — il fold tout sauf les nuts");
+    if (p.foldToThreeBet != null && p.foldToThreeBet > 65)
+      exploits.push("3-bet light très profitable");
+  } else if (type === "tag") {
+    exploits.push("Jouer en position — il est compétent mais prévisible");
+    if (p.foldToThreeBet != null && p.foldToThreeBet > 60)
+      exploits.push("4-bet bluff occasionnel — il fold trop aux 3-bets");
+    if (p.cbetFlop != null && p.cbetFlop > 70)
+      exploits.push("Float ses c-bets IP — il abandonne souvent au turn");
+  } else if (type === "lag") {
+    exploits.push("Élargir les calls preflop en position");
+    exploits.push("Check-raise les boards qui connectent avec ton range");
+    exploits.push("Ne pas le 4-bet light sans reads solides");
+  } else if (type === "maniac") {
+    exploits.push("Resserrer les bluffs — il ne fold pas");
+    exploits.push("Élargir significativement les calls");
+    exploits.push("Trap et slowplay les monstres — let him hang himself");
+    exploits.push("Pot control avec les mains moyennes");
   }
   if (exploits.length === 0) {
-    if (p.foldToThreeBet != null && p.foldToThreeBet > 65) exploits.push('3-bet light profitable');
-    if (p.foldToCbetFlop != null && p.foldToCbetFlop > 60) exploits.push('C-bet fréquent — il fold souvent');
-    if (p.steal != null && p.steal > 40) exploits.push('3-bet défensif en BB vs ses steals');
+    if (p.foldToThreeBet != null && p.foldToThreeBet > 65)
+      exploits.push("3-bet light profitable");
+    if (p.foldToCbetFlop != null && p.foldToCbetFlop > 60)
+      exploits.push("C-bet fréquent — il fold souvent");
+    if (p.steal != null && p.steal > 40)
+      exploits.push("3-bet défensif en BB vs ses steals");
   }
 
   // Suggested ranges
   /** @type {{ label: string, value: string, detail: string }[]} */
   const ranges = [];
-  if (type === 'fish' || type === 'whale') {
-    ranges.push({ label: 'Open vs ce joueur', value: 'Top 30-40%', detail: 'Élargir pour isoler' });
-    ranges.push({ label: '3-bet value', value: 'Top 4-6%', detail: 'QQ+, AKs, AKo' });
-    ranges.push({ label: 'Call ses raises', value: 'Top 15%', detail: 'Ses raises sont larges' });
-  } else if (type === 'nit' || type === 'rock') {
-    ranges.push({ label: 'Open standard', value: 'Top 20%', detail: 'Pas besoin d\'élargir' });
-    ranges.push({ label: '3-bet value', value: 'Top 3%', detail: 'KK+, AKs seulement' });
-    ranges.push({ label: 'Fold vs 3-bet', value: 'Tout sauf AA-QQ', detail: 'Il a toujours premium' });
-  } else if (type === 'tag') {
-    ranges.push({ label: 'Open', value: 'Top 22-25%', detail: 'Standard, dépend position' });
-    ranges.push({ label: '3-bet', value: 'Top 5-8%', detail: 'Mix value/bluff' });
-    ranges.push({ label: 'Call sa 3-bet', value: 'Top 8-12%', detail: 'En position uniquement' });
-  } else if (type === 'lag' || type === 'maniac') {
-    ranges.push({ label: 'Call preflop', value: 'Top 25-35%', detail: 'Élargir en position' });
-    ranges.push({ label: '4-bet value', value: 'Top 3-4%', detail: 'JJ+, AKs' });
-    ranges.push({ label: 'Call sa 3-bet', value: 'Top 12-18%', detail: 'Ses 3-bets sont larges' });
+  if (type === "fish" || type === "whale") {
+    ranges.push({
+      label: "Open vs ce joueur",
+      value: "Top 30-40%",
+      detail: "Élargir pour isoler",
+    });
+    ranges.push({
+      label: "3-bet value",
+      value: "Top 4-6%",
+      detail: "QQ+, AKs, AKo",
+    });
+    ranges.push({
+      label: "Call ses raises",
+      value: "Top 15%",
+      detail: "Ses raises sont larges",
+    });
+  } else if (type === "nit" || type === "rock") {
+    ranges.push({
+      label: "Open standard",
+      value: "Top 20%",
+      detail: "Pas besoin d'élargir",
+    });
+    ranges.push({
+      label: "3-bet value",
+      value: "Top 3%",
+      detail: "KK+, AKs seulement",
+    });
+    ranges.push({
+      label: "Fold vs 3-bet",
+      value: "Tout sauf AA-QQ",
+      detail: "Il a toujours premium",
+    });
+  } else if (type === "tag") {
+    ranges.push({
+      label: "Open",
+      value: "Top 22-25%",
+      detail: "Standard, dépend position",
+    });
+    ranges.push({
+      label: "3-bet",
+      value: "Top 5-8%",
+      detail: "Mix value/bluff",
+    });
+    ranges.push({
+      label: "Call sa 3-bet",
+      value: "Top 8-12%",
+      detail: "En position uniquement",
+    });
+  } else if (type === "lag" || type === "maniac") {
+    ranges.push({
+      label: "Call preflop",
+      value: "Top 25-35%",
+      detail: "Élargir en position",
+    });
+    ranges.push({
+      label: "4-bet value",
+      value: "Top 3-4%",
+      detail: "JJ+, AKs",
+    });
+    ranges.push({
+      label: "Call sa 3-bet",
+      value: "Top 12-18%",
+      detail: "Ses 3-bets sont larges",
+    });
   } else {
-    ranges.push({ label: 'Open', value: 'Top 20-25%', detail: 'Standard' });
-    ranges.push({ label: '3-bet', value: 'Top 5-7%', detail: 'Value standard' });
+    ranges.push({ label: "Open", value: "Top 20-25%", detail: "Standard" });
+    ranges.push({
+      label: "3-bet",
+      value: "Top 5-7%",
+      detail: "Value standard",
+    });
   }
 
   // Render
-  const strengthsHtml = strengths.length > 0
-    ? strengths.map(s => `<li>${esc(s)}</li>`).join('') : '<li class="none">Aucune identifiée</li>';
-  const weaknessesHtml = weaknesses.length > 0
-    ? weaknesses.map(w => `<li>${esc(w)}</li>`).join('') : '<li class="none">Aucune identifiée</li>';
-  const exploitsHtml = exploits.length > 0
-    ? exploits.map(e => `<li>${e}</li>`).join('') : '<li class="none">Pas assez de données</li>';
-  const rangesHtml = ranges.map(r => `
+  const strengthsHtml =
+    strengths.length > 0
+      ? strengths.map((s) => `<li>${esc(s)}</li>`).join("")
+      : '<li class="none">Aucune identifiée</li>';
+  const weaknessesHtml =
+    weaknesses.length > 0
+      ? weaknesses.map((w) => `<li>${esc(w)}</li>`).join("")
+      : '<li class="none">Aucune identifiée</li>';
+  const exploitsHtml =
+    exploits.length > 0
+      ? exploits.map((e) => `<li>${e}</li>`).join("")
+      : '<li class="none">Pas assez de données</li>';
+  const rangesHtml = ranges
+    .map(
+      (r) => `
     <div class="range-item">
       <span class="range-label">${esc(r.label)}</span>
       <span class="range-value">${esc(r.value)}</span>
       <span class="range-detail">${esc(r.detail)}</span>
     </div>
-  `).join('');
+  `,
+    )
+    .join("");
 
   coachingTitle.textContent = `🤖 Coaching — ${p.playerName}`;
   coachingBody.innerHTML = `
@@ -1337,13 +1745,17 @@ function openCoachingModal(p) {
       <div class="coaching-ranges">${rangesHtml}</div>
     </div>
   `;
-  coachingModal.classList.remove('hidden');
+  coachingModal.classList.remove("hidden");
 }
 
-function closeCoachingModal() { coachingModal.classList.add('hidden'); }
+function closeCoachingModal() {
+  coachingModal.classList.add("hidden");
+}
 
-coachingClose.addEventListener('click', closeCoachingModal);
-coachingModal.addEventListener('click', (e) => { if (e.target === coachingModal) closeCoachingModal(); });
+coachingClose.addEventListener("click", closeCoachingModal);
+coachingModal.addEventListener("click", (e) => {
+  if (e.target === coachingModal) closeCoachingModal();
+});
 
 // ────────────────────────────────────────────
 // Overlay settings
@@ -1355,13 +1767,13 @@ function initOverlaySettings() {
   osOpacityVal.textContent = `${hudConfig.overlayOpacity}%`;
 }
 
-osFontSize.addEventListener('input', () => {
+osFontSize.addEventListener("input", () => {
   hudConfig.overlayFontSize = Number(osFontSize.value);
   osFontSizeVal.textContent = `${hudConfig.overlayFontSize}px`;
   saveConfig();
 });
 
-osOpacity.addEventListener('input', () => {
+osOpacity.addEventListener("input", () => {
   hudConfig.overlayOpacity = Number(osOpacity.value);
   osOpacityVal.textContent = `${hudConfig.overlayOpacity}%`;
   saveConfig();
@@ -1372,15 +1784,15 @@ osOpacity.addEventListener('input', () => {
 // ────────────────────────────────────────────
 /** @type {{ key: string, name: string, icon: string, active: boolean }[]} */
 const HH_ROOMS = [
-  { key: 'winamax',    name: 'Winamax',     icon: '🃏', active: true },
+  { key: "winamax", name: "Winamax", icon: "🃏", active: true },
 ];
 
 function renderHhRooms() {
-  hhRoomsContainer.innerHTML = '';
+  hhRoomsContainer.innerHTML = "";
   for (const room of HH_ROOMS) {
-    const dir = hudConfig.hhDirectories[room.key] || '';
-    const el = document.createElement('div');
-    el.className = 'hh-room';
+    const dir = hudConfig.hhDirectories[room.key] || "";
+    const el = document.createElement("div");
+    el.className = "hh-room";
 
     el.innerHTML = `
       <div class="hh-room-header">
@@ -1388,16 +1800,16 @@ function renderHhRooms() {
         <span>${esc(room.name)}</span>
       </div>
       <div class="hh-dir-row">
-        <div class="hh-dir-path" title="${esc(dir)}">${dir || 'Auto-détecté'}</div>
+        <div class="hh-dir-path" title="${esc(dir)}">${dir || "Auto-détecté"}</div>
         <button class="hh-dir-btn" data-room="${room.key}">Parcourir</button>
       </div>
-      ${dir ? `<button class="hh-dir-reset" data-room-reset="${room.key}">↩ Réinitialiser</button>` : ''}
+      ${dir ? `<button class="hh-dir-reset" data-room-reset="${room.key}">↩ Réinitialiser</button>` : ""}
     `;
 
     // Wire browse button.
     const browseBtn = el.querySelector(`.hh-dir-btn[data-room="${room.key}"]`);
     if (browseBtn) {
-      browseBtn.addEventListener('click', async () => {
+      browseBtn.addEventListener("click", async () => {
         try {
           // @ts-ignore — exposed via preload
           const selected = await window.nutsiq.selectDirectory();
@@ -1406,7 +1818,7 @@ function renderHhRooms() {
           await saveConfig();
           renderHhRooms();
           // Restart sidecar if it's the active room (Winamax).
-          if (room.key === 'winamax') {
+          if (room.key === "winamax") {
             // @ts-ignore
             await window.nutsiq.restartSidecar(selected);
           }
@@ -1417,15 +1829,17 @@ function renderHhRooms() {
     }
 
     // Wire reset button.
-    const resetBtn = el.querySelector(`.hh-dir-reset[data-room-reset="${room.key}"]`);
+    const resetBtn = el.querySelector(
+      `.hh-dir-reset[data-room-reset="${room.key}"]`,
+    );
     if (resetBtn) {
-      resetBtn.addEventListener('click', async () => {
+      resetBtn.addEventListener("click", async () => {
         delete hudConfig.hhDirectories[room.key];
         await saveConfig();
         renderHhRooms();
-        if (room.key === 'winamax') {
+        if (room.key === "winamax") {
           // @ts-ignore
-          await window.nutsiq.restartSidecar('');
+          await window.nutsiq.restartSidecar("");
         }
       });
     }
@@ -1439,60 +1853,74 @@ function renderHhRooms() {
 // ────────────────────────────────────────────
 /** @param {PlayerStats[]} players @returns {number|null} */
 function computeTableScore(players) {
-  const opponents = players.filter(p => p.playerName !== heroName && p.hands >= 5);
+  const opponents = players.filter(
+    (p) => p.playerName !== heroName && p.hands >= 5,
+  );
   if (opponents.length < 2) return null;
 
   // Average VPIP → 0-40 pts (higher VPIP = softer table)
-  const avgVpip = opponents.reduce((s, p) => s + (p.vpip ?? 22), 0) / opponents.length;
+  const avgVpip =
+    opponents.reduce((s, p) => s + (p.vpip ?? 22), 0) / opponents.length;
   const vpipScore = Math.min(40, Math.max(0, (avgVpip - 15) * (40 / 35)));
 
   // Fish/Whale proportion → 0-30 pts
-  const fishCount = opponents.filter(p => {
+  const fishCount = opponents.filter((p) => {
     const t = classifyPlayer(p);
-    return t === 'fish' || t === 'whale';
+    return t === "fish" || t === "whale";
   }).length;
   const fishScore = Math.min(30, (fishCount / opponents.length) * 60);
 
   // Average AF — low = passive = softer → 0-15 pts
-  const afPlayers = opponents.filter(p => p.af != null);
+  const afPlayers = opponents.filter((p) => p.af != null);
   let passiveScore = 7.5;
   if (afPlayers.length >= 2) {
-    const avgAf = afPlayers.reduce((s, p) => s + /** @type {number} */ (p.af), 0) / afPlayers.length;
-    passiveScore = avgAf < 1 ? 15 : avgAf < 1.5 ? 12 : avgAf < 2 ? 8 : avgAf < 3 ? 5 : 2;
+    const avgAf =
+      afPlayers.reduce((s, p) => s + /** @type {number} */ (p.af), 0) /
+      afPlayers.length;
+    passiveScore =
+      avgAf < 1 ? 15 : avgAf < 1.5 ? 12 : avgAf < 2 ? 8 : avgAf < 3 ? 5 : 2;
   }
 
   // VPIP-PFR gap — large gap = calling stations → 0-15 pts
   const gaps = opponents
-    .filter(p => p.vpip != null && p.pfr != null)
-    .map(p => /** @type {number} */ (p.vpip) - /** @type {number} */ (p.pfr));
+    .filter((p) => p.vpip != null && p.pfr != null)
+    .map((p) => /** @type {number} */ (p.vpip) - /** @type {number} */ (p.pfr));
   let gapScore = 7.5;
   if (gaps.length >= 2) {
     const avgGap = gaps.reduce((s, g) => s + g, 0) / gaps.length;
     gapScore = Math.min(15, Math.max(0, avgGap * 0.75));
   }
 
-  return Math.round(Math.min(100, Math.max(0, vpipScore + fishScore + passiveScore + gapScore)));
+  return Math.round(
+    Math.min(100, Math.max(0, vpipScore + fishScore + passiveScore + gapScore)),
+  );
 }
 
 /** @param {number} score @returns {{ text: string, colorType: string }} */
 function getScoreInfo(score) {
-  if (score >= 80) return { text: 'Jackpot 🎰', colorType: 'jackpot' };
-  if (score >= 65) return { text: 'Très soft', colorType: 'soft-high' };
-  if (score >= 50) return { text: 'Soft', colorType: 'soft' };
-  if (score >= 35) return { text: 'Standard', colorType: 'neutral' };
-  if (score >= 20) return { text: 'Tough', colorType: 'tough' };
-  return { text: 'Nit city 🧊', colorType: 'tough-high' };
+  if (score >= 80) return { text: "Jackpot 🎰", colorType: "jackpot" };
+  if (score >= 65) return { text: "Très soft", colorType: "soft-high" };
+  if (score >= 50) return { text: "Soft", colorType: "soft" };
+  if (score >= 35) return { text: "Standard", colorType: "neutral" };
+  if (score >= 20) return { text: "Tough", colorType: "tough" };
+  return { text: "Nit city 🧊", colorType: "tough-high" };
 }
 
 function renderTableScore() {
   const players = activeTable ? tables.get(activeTable) : null;
-  if (!players) { tableScoreEl.classList.add('hidden'); return; }
+  if (!players) {
+    tableScoreEl.classList.add("hidden");
+    return;
+  }
 
   const score = computeTableScore(players);
-  if (score == null) { tableScoreEl.classList.add('hidden'); return; }
+  if (score == null) {
+    tableScoreEl.classList.add("hidden");
+    return;
+  }
 
   const info = getScoreInfo(score);
-  tableScoreEl.classList.remove('hidden');
+  tableScoreEl.classList.remove("hidden");
 
   tsNumber.textContent = score.toString();
   tsNumber.dataset.score = info.colorType;
@@ -1525,20 +1953,36 @@ function checkAlerts(tableName, players) {
     const prevP = prev.get(p.playerName);
 
     // New fish/whale detected
-    if ((type === 'fish' || type === 'whale') && p.hands >= MIN_HANDS_FOR_TYPE) {
-      if (!prevP || (prevP.type !== 'fish' && prevP.type !== 'whale')) {
-        const icon = type === 'whale' ? '🐳' : '🐟';
-        const label = type === 'whale' ? 'Whale' : 'Fish';
-        pushAlert(`fish:${tableName}:${p.playerName}`, icon, `Nouveau ${label} détecté`,
-          `${p.playerName} — VPIP ${Math.round(p.vpip ?? 0)} · ${shortTable}`, 'fish');
+    if (
+      (type === "fish" || type === "whale") &&
+      p.hands >= MIN_HANDS_FOR_TYPE
+    ) {
+      if (!prevP || (prevP.type !== "fish" && prevP.type !== "whale")) {
+        const icon = type === "whale" ? "🐳" : "🐟";
+        const label = type === "whale" ? "Whale" : "Fish";
+        pushAlert(
+          `fish:${tableName}:${p.playerName}`,
+          icon,
+          `Nouveau ${label} détecté`,
+          `${p.playerName} — VPIP ${Math.round(p.vpip ?? 0)} · ${shortTable}`,
+          "fish",
+        );
       }
     }
 
     // Player tilt — VPIP jump ≥15pp between updates
     if (prevP && prevP.vpip != null && p.vpip != null && p.hands >= 10) {
-      if (/** @type {number} */ (p.vpip) - /** @type {number} */ (prevP.vpip) >= 15) {
-        pushAlert(`tilt:${tableName}:${p.playerName}`, '🔥', 'Joueur en tilt ?',
-          `${p.playerName} — VPIP ${Math.round(/** @type {number} */ (prevP.vpip))} → ${Math.round(/** @type {number} */ (p.vpip))} · ${shortTable}`, 'tilt');
+      if (
+        /** @type {number} */ (p.vpip) - /** @type {number} */ (prevP.vpip) >=
+        15
+      ) {
+        pushAlert(
+          `tilt:${tableName}:${p.playerName}`,
+          "🔥",
+          "Joueur en tilt ?",
+          `${p.playerName} — VPIP ${Math.round(/** @type {number} */ (prevP.vpip))} → ${Math.round(/** @type {number} */ (p.vpip))} · ${shortTable}`,
+          "tilt",
+        );
       }
     }
   }
@@ -1550,21 +1994,39 @@ function checkAlerts(tableName, players) {
   if (score != null && prevTableScoreValue != null) {
     const delta = score - prevTableScoreValue;
     if (delta >= 15) {
-      pushAlert(`score-up:${tableName}`, '📈', 'Table s\'adoucit', `${shortTable} — Score ${prevTableScoreValue} → ${score}`, 'score-up');
+      pushAlert(
+        `score-up:${tableName}`,
+        "📈",
+        "Table s'adoucit",
+        `${shortTable} — Score ${prevTableScoreValue} → ${score}`,
+        "score-up",
+      );
     } else if (delta <= -15) {
-      pushAlert(`score-down:${tableName}`, '📉', 'Table se durcit', `${shortTable} — Score ${prevTableScoreValue} → ${score}`, 'score-down');
+      pushAlert(
+        `score-down:${tableName}`,
+        "📉",
+        "Table se durcit",
+        `${shortTable} — Score ${prevTableScoreValue} → ${score}`,
+        "score-down",
+      );
     }
   }
   prevTableScoreValue = score;
 
   // Steal opportunity — 3+ tight opponents
-  const tightCount = players.filter(p => {
+  const tightCount = players.filter((p) => {
     if (p.playerName === heroName) return false;
     const t = classifyPlayer(p);
-    return t === 'nit' || t === 'rock';
+    return t === "nit" || t === "rock";
   }).length;
   if (tightCount >= 3) {
-    pushAlert(`steal:${tableName}`, '🎯', 'Steal profitable', `${tightCount} joueurs tight · ${shortTable}`, 'steal');
+    pushAlert(
+      `steal:${tableName}`,
+      "🎯",
+      "Steal profitable",
+      `${tightCount} joueurs tight · ${shortTable}`,
+      "steal",
+    );
   }
 }
 
@@ -1608,15 +2070,15 @@ function pushAlert(key, icon, title, desc, colorType) {
 
 /** @param {number} id */
 function dismissAlert(id) {
-  const idx = activeAlerts.findIndex(a => a.id === id);
+  const idx = activeAlerts.findIndex((a) => a.id === id);
   if (idx === -1) return;
   if (activeAlerts[idx].timer) clearTimeout(activeAlerts[idx].timer);
   activeAlerts.splice(idx, 1);
 
   const el = alertsContainer.querySelector(`[data-alert-id="${id}"]`);
   if (el) {
-    el.classList.add('alert-out');
-    el.addEventListener('animationend', () => el.remove(), { once: true });
+    el.classList.add("alert-out");
+    el.addEventListener("animationend", () => el.remove(), { once: true });
   } else {
     renderAlerts();
   }
@@ -1625,8 +2087,11 @@ function dismissAlert(id) {
 function renderAlerts() {
   const existing = new Set();
   for (const el of [...alertsContainer.children]) {
-    const elId = Number(el.getAttribute('data-alert-id'));
-    if (activeAlerts.some(a => a.id === elId) || el.classList.contains('alert-out')) {
+    const elId = Number(el.getAttribute("data-alert-id"));
+    if (
+      activeAlerts.some((a) => a.id === elId) ||
+      el.classList.contains("alert-out")
+    ) {
       existing.add(elId);
     } else {
       el.remove();
@@ -1635,9 +2100,9 @@ function renderAlerts() {
 
   for (const a of activeAlerts) {
     if (existing.has(a.id)) continue;
-    const el = document.createElement('div');
+    const el = document.createElement("div");
     el.className = `alert alert--${a.colorType}`;
-    el.setAttribute('data-alert-id', String(a.id));
+    el.setAttribute("data-alert-id", String(a.id));
     el.innerHTML = `
       <span class="alert-icon">${a.icon}</span>
       <div class="alert-body">
@@ -1647,7 +2112,9 @@ function renderAlerts() {
       <button class="alert-close" title="Fermer">✕</button>
       <div class="alert-timer"><div class="alert-timer-fill"></div></div>
     `;
-    /** @type {HTMLElement} */ (el.querySelector('.alert-close')).addEventListener('click', () => dismissAlert(a.id));
+    /** @type {HTMLElement} */ (
+      el.querySelector(".alert-close")
+    ).addEventListener("click", () => dismissAlert(a.id));
     alertsContainer.appendChild(el);
   }
 }
@@ -1663,15 +2130,20 @@ function playAlertSound() {
     if (!audioCtx) audioCtx = new AudioContext();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
-    osc.type = 'sine';
+    osc.type = "sine";
     osc.frequency.setValueAtTime(880, audioCtx.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(440, audioCtx.currentTime + 0.15);
+    osc.frequency.exponentialRampToValueAtTime(
+      440,
+      audioCtx.currentTime + 0.15,
+    );
     gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
     osc.connect(gain).connect(audioCtx.destination);
     osc.start();
     osc.stop(audioCtx.currentTime + 0.2);
-  } catch { /* audio not available */ }
+  } catch {
+    /* audio not available */
+  }
 }
 
 // ────────────────────────────────────────────
@@ -1679,19 +2151,20 @@ function playAlertSound() {
 // ────────────────────────────────────────────
 function updateNotifBadge() {
   if (unreadAlertCount > 0) {
-    notifBadge.textContent = unreadAlertCount > 9 ? '9+' : String(unreadAlertCount);
-    notifBadge.classList.remove('hidden');
-    notifBtn.classList.add('has-unread');
+    notifBadge.textContent =
+      unreadAlertCount > 9 ? "9+" : String(unreadAlertCount);
+    notifBadge.classList.remove("hidden");
+    notifBtn.classList.add("has-unread");
   } else {
-    notifBadge.classList.add('hidden');
-    notifBtn.classList.remove('has-unread');
+    notifBadge.classList.add("hidden");
+    notifBtn.classList.remove("has-unread");
   }
 }
 
 /** @param {number} ts */
 function timeAgo(ts) {
   const s = Math.floor((Date.now() - ts) / 1000);
-  if (s < 60) return 'à l\'instant';
+  if (s < 60) return "à l'instant";
   const m = Math.floor(s / 60);
   if (m < 60) return `il y a ${m}min`;
   const h = Math.floor(m / 60);
@@ -1703,10 +2176,10 @@ function renderNotifPanel() {
     notifList.innerHTML = '<div class="notif-empty">Aucune alerte</div>';
     return;
   }
-  notifList.innerHTML = '';
+  notifList.innerHTML = "";
   for (const a of alertHistory) {
-    const item = document.createElement('div');
-    item.className = 'notif-item';
+    const item = document.createElement("div");
+    item.className = "notif-item";
     item.innerHTML = `
       <span class="notif-item-icon">${a.icon}</span>
       <div class="notif-item-body">
@@ -1720,20 +2193,20 @@ function renderNotifPanel() {
 }
 
 function toggleNotifPanel() {
-  const isOpen = !notifPanel.classList.contains('hidden');
+  const isOpen = !notifPanel.classList.contains("hidden");
   if (isOpen) {
-    notifPanel.classList.add('hidden');
+    notifPanel.classList.add("hidden");
   } else {
     unreadAlertCount = 0;
     updateNotifBadge();
     renderNotifPanel();
-    notifPanel.classList.remove('hidden');
+    notifPanel.classList.remove("hidden");
   }
 }
 
-notifBtn.addEventListener('click', toggleNotifPanel);
+notifBtn.addEventListener("click", toggleNotifPanel);
 
-notifClearBtn.addEventListener('click', () => {
+notifClearBtn.addEventListener("click", () => {
   alertHistory.length = 0;
   unreadAlertCount = 0;
   updateNotifBadge();
@@ -1741,11 +2214,13 @@ notifClearBtn.addEventListener('click', () => {
 });
 
 // Close panel on click outside.
-document.addEventListener('mousedown', (e) => {
-  if (!notifPanel.classList.contains('hidden') &&
-      !notifPanel.contains(/** @type {Node} */ (e.target)) &&
-      !notifBtn.contains(/** @type {Node} */ (e.target))) {
-    notifPanel.classList.add('hidden');
+document.addEventListener("mousedown", (e) => {
+  if (
+    !notifPanel.classList.contains("hidden") &&
+    !notifPanel.contains(/** @type {Node} */ (e.target)) &&
+    !notifBtn.contains(/** @type {Node} */ (e.target))
+  ) {
+    notifPanel.classList.add("hidden");
   }
 });
 
@@ -1755,15 +2230,17 @@ document.addEventListener('mousedown', (e) => {
 // @ts-ignore
 if (window.nutsiq.onSidecarStatus) {
   // @ts-ignore
-  window.nutsiq.onSidecarStatus((/** @type {string} */ event, /** @type {string|undefined} */ detail) => {
-    if (event === 'crashed') {
-      setStatus('error', 'Sidecar crash — redémarrage…');
-    } else if (event === 'restarting') {
-      setStatus('connecting', `Redémarrage sidecar (${detail || ''})`);
-    } else if (event === 'failed') {
-      setStatus('error', 'Sidecar arrêté — redémarrez le HUD');
-    }
-  });
+  window.nutsiq.onSidecarStatus(
+    (/** @type {string} */ event, /** @type {string|undefined} */ detail) => {
+      if (event === "crashed") {
+        setStatus("error", "Sidecar crash — redémarrage…");
+      } else if (event === "restarting") {
+        setStatus("connecting", `Redémarrage sidecar (${detail || ""})`);
+      } else if (event === "failed") {
+        setStatus("error", "Sidecar arrêté — redémarrez le HUD");
+      }
+    },
+  );
 }
 
 // ────────────────────────────────────────────
@@ -1772,30 +2249,36 @@ if (window.nutsiq.onSidecarStatus) {
 // @ts-ignore
 if (window.nutsiq.onUpdateStatus) {
   // @ts-ignore
-  window.nutsiq.onUpdateStatus((/** @type {string} */ status, /** @type {string|undefined} */ version) => {
-    if (status === 'downloaded') {
-      showUpdateBanner(version || '');
-    }
-  });
+  window.nutsiq.onUpdateStatus(
+    (/** @type {string} */ status, /** @type {string|undefined} */ version) => {
+      if (status === "downloaded") {
+        showUpdateBanner(version || "");
+      }
+    },
+  );
 }
 
 function showUpdateBanner(/** @type {string} */ version) {
   // Don't duplicate.
-  if (document.getElementById('updateBanner')) return;
-  const banner = document.createElement('div');
-  banner.id = 'updateBanner';
-  banner.className = 'update-banner';
+  if (document.getElementById("updateBanner")) return;
+  const banner = document.createElement("div");
+  banner.id = "updateBanner";
+  banner.className = "update-banner";
   banner.innerHTML = `
     <span>🚀 NutsIQ <strong>v${version}</strong> prêt — </span>
     <button class="update-banner-btn" id="updateInstallBtn">Installer & redémarrer</button>
     <button class="update-banner-dismiss" id="updateDismissBtn">✕</button>
   `;
   document.body.prepend(banner);
-  /** @type {HTMLElement} */ (document.getElementById('updateInstallBtn')).addEventListener('click', () => {
+  /** @type {HTMLElement} */ (
+    document.getElementById("updateInstallBtn")
+  ).addEventListener("click", () => {
     // @ts-ignore
     window.nutsiq.installUpdate();
   });
-  /** @type {HTMLElement} */ (document.getElementById('updateDismissBtn')).addEventListener('click', () => {
+  /** @type {HTMLElement} */ (
+    document.getElementById("updateDismissBtn")
+  ).addEventListener("click", () => {
     banner.remove();
   });
 }
@@ -1803,19 +2286,25 @@ function showUpdateBanner(/** @type {string} */ version) {
 // ────────────────────────────────────────────
 // Onboarding (first run)
 // ────────────────────────────────────────────
-const onboardingModal = /** @type {HTMLElement} */ (document.getElementById('onboardingModal'));
-const onboardingSelectBtn = /** @type {HTMLElement} */ (document.getElementById('onboardingSelectBtn'));
-const onboardingSkipBtn = /** @type {HTMLElement} */ (document.getElementById('onboardingSkipBtn'));
+const onboardingModal = /** @type {HTMLElement} */ (
+  document.getElementById("onboardingModal")
+);
+const onboardingSelectBtn = /** @type {HTMLElement} */ (
+  document.getElementById("onboardingSelectBtn")
+);
+const onboardingSkipBtn = /** @type {HTMLElement} */ (
+  document.getElementById("onboardingSkipBtn")
+);
 
 function showOnboarding() {
-  onboardingModal.classList.remove('hidden');
+  onboardingModal.classList.remove("hidden");
 }
 
 function hideOnboarding() {
-  onboardingModal.classList.add('hidden');
+  onboardingModal.classList.add("hidden");
 }
 
-onboardingSelectBtn.addEventListener('click', async () => {
+onboardingSelectBtn.addEventListener("click", async () => {
   // @ts-ignore
   const dir = await window.nutsiq.selectDirectory();
   if (dir) {
@@ -1827,7 +2316,7 @@ onboardingSelectBtn.addEventListener('click', async () => {
   hideOnboarding();
 });
 
-onboardingSkipBtn.addEventListener('click', () => {
+onboardingSkipBtn.addEventListener("click", () => {
   hideOnboarding();
 });
 
@@ -1837,7 +2326,9 @@ onboardingSkipBtn.addEventListener('click', () => {
 (async () => {
   await loadConfig();
   // Show onboarding if no HH directory is configured (first run).
-  const hasHhDir = Object.values(hudConfig.hhDirectories).some((d) => d && d.trim());
+  const hasHhDir = Object.values(hudConfig.hhDirectories).some(
+    (d) => d && d.trim(),
+  );
   if (!hasHhDir) {
     showOnboarding();
   }

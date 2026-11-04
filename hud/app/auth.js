@@ -8,7 +8,7 @@ const { BrowserWindow, safeStorage, ipcMain, shell } = require('electron');
 const fs = require('fs');
 const path = require('path');
 
-/** @typedef {{ userId: string, displayName?: string }} AuthStatus */
+/** @typedef {{ userId: string, displayName?: string, plan?: string, monthlyCredits?: number, creditsUsed?: number, purchasedCreditsBalance?: number }} AuthStatus */
 
 const API_BASE_DEV = 'http://localhost:5000';
 const API_BASE_PROD = 'https://app.nutsiq.com';
@@ -233,7 +233,27 @@ async function checkAuthStatus(app) {
       if (response.status === 401) clearToken(app);
       return null;
     }
-    return await response.json();
+    /** @type {AuthStatus} */
+    const status = await response.json();
+
+    // Fetch account details (plan, credits) — best effort, the HUD still works without it.
+    try {
+      const acct = await apiFetch(app, '/api/hud/account');
+      if (acct.ok) {
+        const data = await acct.json();
+        status.plan = data.plan;
+        status.monthlyCredits = data.monthlyCredits;
+        status.creditsUsed = data.creditsUsed;
+        status.purchasedCreditsBalance = data.purchasedCreditsBalance;
+      } else if (acct.status === 403) {
+        // Plan too low — report it so the UI can show the upgrade prompt.
+        status.plan = 'Starter';
+        status.monthlyCredits = 0;
+        status.creditsUsed = 0;
+      }
+    } catch { /* best effort */ }
+
+    return status;
   } catch (e) {
     console.error('[auth] Status check failed:', /** @type {Error} */ (e).message);
     return null;
