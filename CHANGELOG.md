@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Correctifs
+
+- **hud**: Auth gate fully opaque — add global .hidden utility class
+
 ### Fonctionnalités
 
 - **hud**: Add Pro plan gate, account page with credits and plan badge

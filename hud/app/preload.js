@@ -30,6 +30,10 @@ contextBridge.exposeInMainWorld("nutsiq", {
     ipcRenderer.invoke("generate-ai-note", statsText),
   // Auth
   authLogin: () => ipcRenderer.invoke("auth-login"),
+  authLoginPassword: (
+    /** @type {string} */ email,
+    /** @type {string} */ password,
+  ) => ipcRenderer.invoke("auth-login-password", email, password),
   authLogout: () => ipcRenderer.invoke("auth-logout"),
   authStatus: () => ipcRenderer.invoke("auth-status"),
   authApiFetch: (

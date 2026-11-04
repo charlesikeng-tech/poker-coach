@@ -68,6 +68,34 @@
           </svg>
           <span>Se connecter avec Google</span>
         </button>
+        <div class="auth-gate-or"><span>ou</span></div>
+        <form class="auth-gate-form" id="authGateForm" novalidate>
+          <label class="auth-gate-field">
+            <span>Email</span>
+            <input
+              type="email"
+              id="authGateEmail"
+              autocomplete="email"
+              required
+              placeholder="nom@exemple.com"
+            />
+          </label>
+          <label class="auth-gate-field">
+            <span>Mot de passe</span>
+            <input
+              type="password"
+              id="authGatePassword"
+              autocomplete="current-password"
+              required
+            />
+          </label>
+          <div
+            class="auth-gate-error hidden"
+            id="authGateError"
+            role="alert"
+          ></div>
+          <button class="auth-gate-submit" type="submit">Se connecter</button>
+        </form>
         <div class="auth-gate-divider"><span></span></div>
         <ul class="auth-gate-promises">
           <li>✓ Tes données restent privées</li>

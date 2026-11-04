@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Http.HttpResults;
+using PokerCoach.Api.Errors;
 using PokerCoach.Application.Identity;
 using PokerCoach.Domain.Identity;
 
@@ -12,6 +13,7 @@ public static class HudAuthEndpoints
         var group = endpoints.MapGroup("/api/auth/hud").WithTags("HUD Authentication");
 
         group.MapGet("/callback", HudCallback);
+        group.MapPost("/token", IssueTokenAsync).AllowAnonymous().RequireRateLimiting(LocalAccountEndpoints.RateLimitPolicy);
         group.MapPost("/revoke", RevokeAsync);
         group.MapGet("/status", Status);
 
@@ -111,6 +113,42 @@ public static class HudAuthEndpoints
         return TypedResults.NoContent();
     }
 
+    /// <summary>
+    /// Direct email/password login for the HUD desktop app. Issues a HUD bearer token without a cookie session.
+    /// Rate-limited by IP, no Turnstile (Electron cannot render it).
+    /// </summary>
+    private static async Task<Results<Ok<HudTokenResponse>, ProblemHttpResult>> IssueTokenAsync(
+        HudLoginRequest request,
+        LocalAccountService accounts,
+        IHudTokenStore store,
+        IUserAccountStore users,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
+        {
+            return ApiProblems.WithCode(StatusCodes.Status400BadRequest, "INVALID_CREDENTIALS", "Email and password are required.");
+        }
+
+        var outcome = await accounts.SignInAsync(request.Email, request.Password, cancellationToken);
+        if (outcome.User is not { } user)
+        {
+            return outcome.Failure switch
+            {
+                LocalSignInFailure.EmailNotConfirmed => ApiProblems.WithCode(StatusCodes.Status403Forbidden, "EMAIL_NOT_CONFIRMED", "Confirm your email address first."),
+                LocalSignInFailure.Locked => ApiProblems.WithCode(StatusCodes.Status429TooManyRequests, "ACCOUNT_LOCKED", "Too many failed attempts. Try again later."),
+                _ => ApiProblems.WithCode(StatusCodes.Status401Unauthorized, "INVALID_CREDENTIALS", "Wrong email or password."),
+            };
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        await store.RevokeAllAsync(user.Id, now, cancellationToken);
+
+        var (token, rawToken) = HudToken.Issue(user.Id, HudBearerHandler.TokenLifetime, now);
+        await store.AddAsync(token, cancellationToken);
+
+        return TypedResults.Ok(new HudTokenResponse(rawToken, user.Id, user.DisplayName));
+    }
+
     /// <summary>Health check: the HUD calls this on startup to verify the token is still valid.</summary>
     private static Ok<HudStatusResponse> Status(ClaimsPrincipal user)
     {
@@ -118,5 +156,9 @@ public static class HudAuthEndpoints
         return TypedResults.Ok(new HudStatusResponse(userId));
     }
 }
+
+public sealed record HudLoginRequest(string? Email, string? Password);
+
+public sealed record HudTokenResponse(string Token, Guid UserId, string? DisplayName);
 
 public sealed record HudStatusResponse(Guid UserId);

@@ -4,14 +4,14 @@
  * Manages the NutsIQ bearer token: login via BrowserWindow, secure storage via safeStorage,
  * deep link handler, and API helpers.
  */
-const { BrowserWindow, safeStorage, ipcMain, shell } = require('electron');
-const fs = require('fs');
-const path = require('path');
+const { BrowserWindow, safeStorage, ipcMain, shell } = require("electron");
+const fs = require("fs");
+const path = require("path");
 
 /** @typedef {{ userId: string, displayName?: string, plan?: string, monthlyCredits?: number, creditsUsed?: number, purchasedCreditsBalance?: number }} AuthStatus */
 
-const API_BASE_DEV = 'http://localhost:5000';
-const API_BASE_PROD = 'https://app.nutsiq.com';
+const API_BASE_DEV = "http://localhost:5000";
+const API_BASE_PROD = "https://app.nutsiq.com";
 
 /** @type {BrowserWindow | null} */
 let loginWindow = null;
@@ -24,7 +24,7 @@ let pendingDeepLinkResolve = null;
  * Returns the API base URL based on environment.
  */
 function getApiBase() {
-  return process.env.NODE_ENV === 'development' ? API_BASE_DEV : API_BASE_PROD;
+  return process.env.NODE_ENV === "development" ? API_BASE_DEV : API_BASE_PROD;
 }
 
 // ── Token persistence via Electron safeStorage (OS Keychain) ──
@@ -34,7 +34,7 @@ function getApiBase() {
  * @param {import('electron').App} app
  */
 function tokenPath(app) {
-  return path.join(app.getPath('userData'), '.nutsiq-token');
+  return path.join(app.getPath("userData"), ".nutsiq-token");
 }
 
 /**
@@ -44,16 +44,18 @@ function tokenPath(app) {
  */
 function saveToken(app, rawToken) {
   if (!safeStorage.isEncryptionAvailable()) {
-    console.warn('[auth] safeStorage not available — token will not be persisted.');
+    console.warn(
+      "[auth] safeStorage not available — token will not be persisted.",
+    );
     cachedToken = rawToken;
     return;
   }
   const encrypted = safeStorage.encryptString(rawToken);
-  const dir = app.getPath('userData');
+  const dir = app.getPath("userData");
   if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(tokenPath(app), encrypted);
   cachedToken = rawToken;
-  console.log('[auth] Token saved to secure storage.');
+  console.log("[auth] Token saved to secure storage.");
 }
 
 /**
@@ -70,7 +72,10 @@ function loadToken(app) {
     cachedToken = safeStorage.decryptString(encrypted);
     return cachedToken;
   } catch (e) {
-    console.error('[auth] Failed to decrypt token:', /** @type {Error} */ (e).message);
+    console.error(
+      "[auth] Failed to decrypt token:",
+      /** @type {Error} */ (e).message,
+    );
     return null;
   }
 }
@@ -82,8 +87,12 @@ function loadToken(app) {
 function clearToken(app) {
   cachedToken = null;
   const p = tokenPath(app);
-  try { if (fs.existsSync(p)) fs.unlinkSync(p); } catch { /* ignore */ }
-  console.log('[auth] Token cleared.');
+  try {
+    if (fs.existsSync(p)) fs.unlinkSync(p);
+  } catch {
+    /* ignore */
+  }
+  console.log("[auth] Token cleared.");
 }
 
 /**
@@ -118,15 +127,15 @@ function openLoginWindow(app, parentWindow) {
     };
 
     const callbackUrl = `${getApiBase()}/api/auth/hud/callback`;
-    const loginUrl = `${getApiBase()}/api/auth/login?returnUrl=${encodeURIComponent('/api/auth/hud/callback')}`;
+    const loginUrl = `${getApiBase()}/api/auth/login?returnUrl=${encodeURIComponent("/api/auth/hud/callback")}`;
 
     loginWindow = new BrowserWindow({
       width: 480,
       height: 640,
       parent: parentWindow ?? undefined,
       modal: !!parentWindow,
-      title: 'NutsIQ — Connexion',
-      backgroundColor: '#0d1117',
+      title: "NutsIQ — Connexion",
+      backgroundColor: "#0d1117",
       webPreferences: {
         nodeIntegration: false,
         contextIsolation: true,
@@ -136,20 +145,20 @@ function openLoginWindow(app, parentWindow) {
     loginWindow.loadURL(loginUrl);
 
     // Intercept navigation to the callback URL to extract the token.
-    loginWindow.webContents.on('will-navigate', (event, url) => {
+    loginWindow.webContents.on("will-navigate", (event, url) => {
       handleCallbackNavigation(app, url, resolve);
     });
-    loginWindow.webContents.on('did-navigate', (_event, url) => {
+    loginWindow.webContents.on("did-navigate", (_event, url) => {
       // The callback page renders HTML with the token — let it load, the deep link or manual copy handles it.
     });
 
     // Intercept external links (e.g. Google's consent page opens fine in the window).
     loginWindow.webContents.setWindowOpenHandler(({ url }) => {
       shell.openExternal(url);
-      return { action: 'deny' };
+      return { action: "deny" };
     });
 
-    loginWindow.on('closed', () => {
+    loginWindow.on("closed", () => {
       loginWindow = null;
       // If user closed without completing, resolve null.
       if (pendingDeepLinkResolve) {
@@ -169,11 +178,11 @@ function openLoginWindow(app, parentWindow) {
 function handleDeepLink(app, url) {
   try {
     const parsed = new URL(url);
-    if (parsed.protocol !== 'nutsiq:' || parsed.hostname !== 'auth') return;
-    const token = parsed.searchParams.get('token');
+    if (parsed.protocol !== "nutsiq:" || parsed.hostname !== "auth") return;
+    const token = parsed.searchParams.get("token");
     if (!token) return;
 
-    console.log('[auth] Deep link received, token length:', token.length);
+    console.log("[auth] Deep link received, token length:", token.length);
     saveToken(app, token);
 
     if (pendingDeepLinkResolve) {
@@ -181,7 +190,10 @@ function handleDeepLink(app, url) {
       pendingDeepLinkResolve = null;
     }
   } catch (e) {
-    console.error('[auth] Invalid deep link:', /** @type {Error} */ (e).message);
+    console.error(
+      "[auth] Invalid deep link:",
+      /** @type {Error} */ (e).message,
+    );
   }
 }
 
@@ -206,13 +218,13 @@ function handleCallbackNavigation(_app, _url, _resolve) {
  */
 async function apiFetch(app, endpoint, options = {}) {
   const token = getToken(app);
-  if (!token) throw new Error('Not authenticated');
+  if (!token) throw new Error("Not authenticated");
 
   const url = `${getApiBase()}${endpoint}`;
   /** @type {Record<string, string>} */
   const headers = {
-    'Authorization': `Bearer ${token}`,
-    ...(/** @type {Record<string, string>} */ (options.headers) || {}),
+    Authorization: `Bearer ${token}`,
+    .../** @type {Record<string, string>} */ ((options.headers) || {}),
   };
 
   return fetch(url, { ...options, headers });
@@ -228,7 +240,7 @@ async function checkAuthStatus(app) {
   if (!token) return null;
 
   try {
-    const response = await apiFetch(app, '/api/auth/hud/status');
+    const response = await apiFetch(app, "/api/auth/hud/status");
     if (!response.ok) {
       if (response.status === 401) clearToken(app);
       return null;
@@ -238,7 +250,7 @@ async function checkAuthStatus(app) {
 
     // Fetch account details (plan, credits) — best effort, the HUD still works without it.
     try {
-      const acct = await apiFetch(app, '/api/hud/account');
+      const acct = await apiFetch(app, "/api/hud/account");
       if (acct.ok) {
         const data = await acct.json();
         status.plan = data.plan;
@@ -247,15 +259,20 @@ async function checkAuthStatus(app) {
         status.purchasedCreditsBalance = data.purchasedCreditsBalance;
       } else if (acct.status === 403) {
         // Plan too low — report it so the UI can show the upgrade prompt.
-        status.plan = 'Starter';
+        status.plan = "Starter";
         status.monthlyCredits = 0;
         status.creditsUsed = 0;
       }
-    } catch { /* best effort */ }
+    } catch {
+      /* best effort */
+    }
 
     return status;
   } catch (e) {
-    console.error('[auth] Status check failed:', /** @type {Error} */ (e).message);
+    console.error(
+      "[auth] Status check failed:",
+      /** @type {Error} */ (e).message,
+    );
     return null;
   }
 }
@@ -268,8 +285,10 @@ async function checkAuthStatus(app) {
  */
 async function logout(app) {
   try {
-    await apiFetch(app, '/api/auth/hud/revoke', { method: 'POST' });
-  } catch { /* best effort */ }
+    await apiFetch(app, "/api/auth/hud/revoke", { method: "POST" });
+  } catch {
+    /* best effort */
+  }
   clearToken(app);
 }
 
@@ -281,23 +300,53 @@ async function logout(app) {
  * @param {() => BrowserWindow | null} getMainWindow
  */
 function registerAuthIpc(app, getMainWindow) {
-  ipcMain.handle('auth-login', async () => {
+  ipcMain.handle("auth-login", async () => {
     const token = await openLoginWindow(app, getMainWindow());
     if (!token) return null;
     const status = await checkAuthStatus(app);
     return status;
   });
 
-  ipcMain.handle('auth-logout', async () => {
+  ipcMain.handle("auth-login-password", async (_event, email, password) => {
+    try {
+      const url = `${getApiBase()}/api/auth/hud/token`;
+      const response = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        return {
+          error: data.code || "INVALID_CREDENTIALS",
+          status: response.status,
+        };
+      }
+
+      const data = await response.json();
+      saveToken(app, data.token);
+      console.log("[auth] Password login succeeded for", data.displayName);
+      return await checkAuthStatus(app);
+    } catch (e) {
+      console.error(
+        "[auth] Password login failed:",
+        /** @type {Error} */ (e).message,
+      );
+      return { error: "NETWORK_ERROR", status: 0 };
+    }
+  });
+
+  ipcMain.handle("auth-logout", async () => {
     await logout(app);
     return true;
   });
 
-  ipcMain.handle('auth-status', async () => {
+  ipcMain.handle("auth-status", async () => {
     return await checkAuthStatus(app);
   });
 
-  ipcMain.handle('auth-api-fetch', async (_event, endpoint, options) => {
+  ipcMain.handle("auth-api-fetch", async (_event, endpoint, options) => {
     try {
       const response = await apiFetch(app, endpoint, options);
       const body = await response.text();

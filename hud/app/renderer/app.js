@@ -1279,6 +1279,21 @@ const authGate = /** @type {HTMLElement} */ (
 const authGateLoginBtn = /** @type {HTMLElement} */ (
   document.getElementById("authGateLoginBtn")
 );
+const authGateForm = /** @type {HTMLFormElement} */ (
+  document.getElementById("authGateForm")
+);
+const authGateEmail = /** @type {HTMLInputElement} */ (
+  document.getElementById("authGateEmail")
+);
+const authGatePassword = /** @type {HTMLInputElement} */ (
+  document.getElementById("authGatePassword")
+);
+const authGateError = /** @type {HTMLElement} */ (
+  document.getElementById("authGateError")
+);
+const authGateSubmit = /** @type {HTMLButtonElement} */ (
+  authGateForm.querySelector(".auth-gate-submit")
+);
 const appMain = /** @type {HTMLElement} */ (document.getElementById("appMain"));
 const accountLoggedIn = /** @type {HTMLElement} */ (
   document.getElementById("accountLoggedIn")
@@ -1388,14 +1403,62 @@ async function checkAuth() {
   renderAccountState();
 }
 
-// Auth gate login button
+const ERROR_MESSAGES = /** @type {Record<string, string>} */ ({
+  INVALID_CREDENTIALS: "Email ou mot de passe incorrect.",
+  EMAIL_NOT_CONFIRMED: "Confirme d'abord ton adresse email.",
+  ACCOUNT_LOCKED: "Trop de tentatives. Réessaie plus tard.",
+  NETWORK_ERROR: "Serveur injoignable. Vérifie ta connexion.",
+});
+
+function showGateError(/** @type {string | null} */ code) {
+  if (code) {
+    authGateError.textContent =
+      ERROR_MESSAGES[code] || ERROR_MESSAGES.INVALID_CREDENTIALS;
+    authGateError.classList.remove("hidden");
+  } else {
+    authGateError.classList.add("hidden");
+  }
+}
+
+// Auth gate — Google button
 authGateLoginBtn.addEventListener("click", async () => {
+  showGateError(null);
   authGateLoginBtn.querySelector("span").textContent = "Connexion…";
   authGateLoginBtn.setAttribute("disabled", "");
   await doLogin();
   authGateLoginBtn.querySelector("span").textContent =
     "Se connecter avec Google";
   authGateLoginBtn.removeAttribute("disabled");
+});
+
+// Auth gate — email/password form
+authGateForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  showGateError(null);
+  const email = authGateEmail.value.trim();
+  const password = authGatePassword.value;
+  if (!email || !password) return;
+
+  authGateSubmit.disabled = true;
+  authGateSubmit.textContent = "Connexion…";
+
+  try {
+    // @ts-ignore
+    const result = await window.nutsiq.authLoginPassword(email, password);
+    if (result && result.error) {
+      showGateError(result.error);
+    } else if (result && result.userId) {
+      authUser = result;
+      renderAccountState();
+    } else {
+      showGateError("NETWORK_ERROR");
+    }
+  } catch {
+    showGateError("NETWORK_ERROR");
+  }
+
+  authGateSubmit.disabled = false;
+  authGateSubmit.textContent = "Se connecter";
 });
 
 // Logout from account settings
