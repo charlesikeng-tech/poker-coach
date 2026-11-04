@@ -1271,19 +1271,20 @@ aiAutoNoteToggle.addEventListener("click", () => {
 });
 
 // ────────────────────────────────────────────
-// Account (NutsIQ auth)
+// Auth gate + Account
 // ────────────────────────────────────────────
-const accountLoggedOut = /** @type {HTMLElement} */ (
-  document.getElementById("accountLoggedOut")
+const authGate = /** @type {HTMLElement} */ (
+  document.getElementById("authGate")
 );
+const authGateLoginBtn = /** @type {HTMLElement} */ (
+  document.getElementById("authGateLoginBtn")
+);
+const appMain = /** @type {HTMLElement} */ (document.getElementById("appMain"));
 const accountLoggedIn = /** @type {HTMLElement} */ (
   document.getElementById("accountLoggedIn")
 );
 const accountUserName = /** @type {HTMLElement} */ (
   document.getElementById("accountUserName")
-);
-const accountLoginBtn = /** @type {HTMLElement} */ (
-  document.getElementById("accountLoginBtn")
 );
 const accountLogoutBtn = /** @type {HTMLElement} */ (
   document.getElementById("accountLogoutBtn")
@@ -1312,50 +1313,68 @@ let authUser = null;
 
 const PRO_PLANS = ["Pro", "Elite", "Ultimate"];
 
-function renderAccountState() {
+/** Shows/hides the auth gate and the main app. */
+function renderAuthGate() {
   if (authUser) {
-    accountLoggedOut.style.display = "none";
-    accountLoggedIn.style.display = "";
-    accountUserName.textContent = authUser.displayName || authUser.userId;
-
-    // Plan badge
-    const plan = authUser.plan || "—";
-    accountPlanBadge.textContent = plan;
-    accountPlanBadge.setAttribute("data-plan", plan);
-
-    const hasPro = PRO_PLANS.includes(plan);
-
-    // Credits gauge
-    if (hasPro && typeof authUser.monthlyCredits === "number") {
-      accountCredits.classList.remove("hidden");
-      const total =
-        authUser.monthlyCredits + (authUser.purchasedCreditsBalance || 0);
-      const used = authUser.creditsUsed || 0;
-      const remaining = Math.max(0, total - used);
-      accountCreditsCount.textContent = `${remaining} / ${total}`;
-      const pct =
-        total > 0 ? Math.min(100, Math.round((remaining / total) * 100)) : 0;
-      accountCreditsFill.style.width = `${pct}%`;
-      // Color: green > 50%, gold 20-50%, red < 20%
-      if (pct > 50) accountCreditsFill.style.background = "#7ee787";
-      else if (pct > 20) accountCreditsFill.style.background = "var(--accent)";
-      else accountCreditsFill.style.background = "#f85149";
-    } else {
-      accountCredits.classList.add("hidden");
-    }
-
-    // Upgrade prompt
-    if (!hasPro) {
-      accountUpgrade.classList.remove("hidden");
-      accountUpgradeLink.href = "https://nutsiq.com/billing";
-    } else {
-      accountUpgrade.classList.add("hidden");
-    }
+    authGate.classList.add("hidden");
+    appMain.classList.remove("hidden");
   } else {
-    accountLoggedOut.style.display = "";
-    accountLoggedIn.style.display = "none";
-    accountUserName.textContent = "—";
+    authGate.classList.remove("hidden");
+    appMain.classList.add("hidden");
   }
+}
+
+function renderAccountState() {
+  renderAuthGate();
+  if (!authUser) return;
+
+  accountUserName.textContent = authUser.displayName || authUser.userId;
+
+  // Plan badge
+  const plan = authUser.plan || "—";
+  accountPlanBadge.textContent = plan;
+  accountPlanBadge.setAttribute("data-plan", plan);
+
+  const hasPro = PRO_PLANS.includes(plan);
+
+  // Credits gauge
+  if (hasPro && typeof authUser.monthlyCredits === "number") {
+    accountCredits.classList.remove("hidden");
+    const total =
+      authUser.monthlyCredits + (authUser.purchasedCreditsBalance || 0);
+    const used = authUser.creditsUsed || 0;
+    const remaining = Math.max(0, total - used);
+    accountCreditsCount.textContent = `${remaining} / ${total}`;
+    const pct =
+      total > 0 ? Math.min(100, Math.round((remaining / total) * 100)) : 0;
+    accountCreditsFill.style.width = `${pct}%`;
+    // Color: green > 50%, gold 20-50%, red < 20%
+    if (pct > 50) accountCreditsFill.style.background = "#7ee787";
+    else if (pct > 20) accountCreditsFill.style.background = "var(--accent)";
+    else accountCreditsFill.style.background = "#f85149";
+  } else {
+    accountCredits.classList.add("hidden");
+  }
+
+  // Upgrade prompt
+  if (!hasPro) {
+    accountUpgrade.classList.remove("hidden");
+    accountUpgradeLink.href = "https://nutsiq.com/billing";
+  } else {
+    accountUpgrade.classList.add("hidden");
+  }
+}
+
+/** Runs the login flow and updates the gate. */
+async function doLogin() {
+  try {
+    // @ts-ignore
+    const status = await window.nutsiq.authLogin();
+    authUser = status;
+  } catch {
+    authUser = null;
+  }
+  renderAccountState();
 }
 
 async function checkAuth() {
@@ -1369,21 +1388,17 @@ async function checkAuth() {
   renderAccountState();
 }
 
-accountLoginBtn.addEventListener("click", async () => {
-  accountLoginBtn.textContent = "Connexion…";
-  accountLoginBtn.setAttribute("disabled", "");
-  try {
-    // @ts-ignore
-    const status = await window.nutsiq.authLogin();
-    authUser = status;
-  } catch {
-    authUser = null;
-  }
-  accountLoginBtn.textContent = "Se connecter avec Google";
-  accountLoginBtn.removeAttribute("disabled");
-  renderAccountState();
+// Auth gate login button
+authGateLoginBtn.addEventListener("click", async () => {
+  authGateLoginBtn.querySelector("span").textContent = "Connexion…";
+  authGateLoginBtn.setAttribute("disabled", "");
+  await doLogin();
+  authGateLoginBtn.querySelector("span").textContent =
+    "Se connecter avec Google";
+  authGateLoginBtn.removeAttribute("disabled");
 });
 
+// Logout from account settings
 accountLogoutBtn.addEventListener("click", async () => {
   // @ts-ignore
   await window.nutsiq.authLogout();

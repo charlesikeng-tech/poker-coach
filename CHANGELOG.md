@@ -6,6 +6,10 @@
 
 - **hud**: Add Pro plan gate, account page with credits and plan badge
 
+### Refactoring
+
+- **hud**: Remove Anthropic API key — AI notes route through backend only
+
 ## [2026.11.04-1f5f0e4] — 2026-11-04
 
 ### Fonctionnalités
