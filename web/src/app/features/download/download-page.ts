@@ -5,7 +5,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { BrandMark } from '../../shared/ui/brand-mark/brand-mark';
 import { PokerChip } from '../../shared/ui/poker-chip/poker-chip';
 
-import { GitHubReleaseService, HudRelease } from './github-release.service';
+import { GitHubReleaseService } from './github-release.service';
 
 type Platform = 'mac' | 'win' | 'other';
 

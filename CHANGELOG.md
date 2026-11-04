@@ -10,6 +10,7 @@
 
 - **hud**: Add version bump scripts (patch/minor/major)
 - **web**: Add /download page with GitHub Releases integration
+- **hud**: Mirror releases to public repo for download page
 
 ## [2026.11.04-f9592a7] — 2026-11-04
 
