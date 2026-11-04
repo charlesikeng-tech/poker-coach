@@ -136,24 +136,24 @@ jobs:
             git tag "$TAG"
             git push origin "$TAG"
           fi
-          # Collect all distributable files.
-          FILES=$(find artifacts -type f \( -name '*.dmg' -o -name '*.zip' -o -name '*.exe' \))
           # Write release notes.
-          cat > /tmp/release-notes.md <<NOTES
+          cat > /tmp/release-notes.md <<'NOTES'
           ## NutsIQ HUD v${VERSION}
 
           ### Downloads
-          - **macOS** (Apple Silicon): \`.dmg\`
-          - **Windows** (x64): \`.exe\`
+          - **macOS** (Apple Silicon): `.dmg`
+          - **Windows** (x64): `.exe`
 
           ### What's new
           See [commits since last release](https://github.com/${{ github.repository }}/compare/main...${TAG}).
           NOTES
+          # Collect files into an array to handle spaces in filenames.
+          mapfile -d '' FILES < <(find artifacts -type f \( -name '*.dmg' -o -name '*.zip' -o -name '*.exe' \) -print0)
           gh release create "$TAG" \
             --title "NutsIQ HUD v${VERSION}" \
             --notes-file /tmp/release-notes.md \
             --latest=false \
-            $FILES
+            "${FILES[@]}"
 
       # Mirror the release to the public repo so the download page can access it.
       - name: Publish to public releases repo
@@ -164,14 +164,12 @@ jobs:
           VERSION="${{ env.VERSION }}"
           PUBLIC_REPO="charlesikeng-tech/nutsiq-hud-releases"
 
-          FILES=$(find artifacts -type f \( -name '*.dmg' -o -name '*.zip' -o -name '*.exe' \))
-
-          cat > /tmp/public-notes.md <<NOTES
+          cat > /tmp/public-notes.md <<'NOTES'
           ## NutsIQ HUD v${VERSION}
 
           ### Downloads
-          - **macOS** (Apple Silicon): \`.dmg\`
-          - **Windows** (x64): \`.exe\`
+          - **macOS** (Apple Silicon): `.dmg`
+          - **Windows** (x64): `.exe`
           NOTES
 
           # Create the tag on the public repo (lightweight, on default branch HEAD).
@@ -180,9 +178,11 @@ jobs:
             -f "sha=$(gh api "repos/${PUBLIC_REPO}/commits?per_page=1" -q '.[0].sha')" \
             2>/dev/null || true
 
+          # Collect files into an array to handle spaces in filenames.
+          mapfile -d '' FILES < <(find artifacts -type f \( -name '*.dmg' -o -name '*.zip' -o -name '*.exe' \) -print0)
           gh release create "$TAG" \
             --repo "$PUBLIC_REPO" \
             --title "NutsIQ HUD v${VERSION}" \
             --notes-file /tmp/public-notes.md \
             --latest \
-            $FILES
+            "${FILES[@]}"
