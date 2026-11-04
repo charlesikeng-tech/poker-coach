@@ -1,11 +1,25 @@
 // @ts-check
-const { app, BrowserWindow, Tray, Menu, nativeImage, ipcMain, dialog } = require('electron');
-const path = require('path');
-const fs = require('fs');
-const { execFile } = require('child_process');
-const { startSidecar, stopSidecar, stopSidecarSync, isSidecarRunning, onSidecarStatus } = require('./sidecar');
-const { registerAuthIpc, handleDeepLink } = require('./auth');
-const { autoUpdater } = require('electron-updater');
+const {
+  app,
+  BrowserWindow,
+  Tray,
+  Menu,
+  nativeImage,
+  ipcMain,
+  dialog,
+} = require("electron");
+const path = require("path");
+const fs = require("fs");
+const { execFile } = require("child_process");
+const {
+  startSidecar,
+  stopSidecar,
+  stopSidecarSync,
+  isSidecarRunning,
+  onSidecarStatus,
+} = require("./sidecar");
+const { registerAuthIpc, handleDeepLink } = require("./auth");
+const { autoUpdater } = require("electron-updater");
 
 /** @type {BrowserWindow | null} */
 let mainWindow = null;
@@ -21,22 +35,22 @@ function createWindow() {
     height: 720,
     minWidth: 360,
     minHeight: 400,
-    title: 'NutsIQ HUD',
-    backgroundColor: '#0b1411',
-    titleBarStyle: 'hiddenInset',
+    title: "NutsIQ HUD",
+    backgroundColor: "#0b1411",
+    titleBarStyle: "hiddenInset",
     trafficLightPosition: { x: 12, y: 12 },
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      preload: path.join(__dirname, 'preload.js'),
+      preload: path.join(__dirname, "preload.js"),
     },
   });
 
-  mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  mainWindow.loadFile(path.join(__dirname, "renderer", "index.html"));
 
   // Hide to tray instead of quitting when the user closes the window.
   // Also close overlays — user can reopen from tray.
-  mainWindow.on('close', (e) => {
+  mainWindow.on("close", (e) => {
     if (!isQuitting) {
       e.preventDefault();
       mainWindow.hide();
@@ -45,53 +59,64 @@ function createWindow() {
     }
   });
 
-  mainWindow.on('closed', () => {
+  mainWindow.on("closed", () => {
     mainWindow = null;
     closeAllOverlays();
   });
 
   // Open DevTools in development.
-  if (process.env.NODE_ENV === 'development') {
-    mainWindow.webContents.openDevTools({ mode: 'detach' });
+  if (process.env.NODE_ENV === "development") {
+    mainWindow.webContents.openDevTools({ mode: "detach" });
   }
 }
 
 // ── Tray icon ──
 function createTray() {
-  const trayIconPath = path.join(__dirname, 'build', 'tray-icon.png');
-  const icon = nativeImage.createFromPath(trayIconPath).resize({ width: 18, height: 18 });
+  const trayIconPath = path.join(__dirname, "build", "tray-icon.png");
+  const icon = nativeImage
+    .createFromPath(trayIconPath)
+    .resize({ width: 18, height: 18 });
   tray = new Tray(icon);
-  tray.setToolTip('NutsIQ HUD');
+  tray.setToolTip("NutsIQ HUD");
 
   const contextMenu = Menu.buildFromTemplate([
     {
-      label: 'Show NutsIQ HUD',
+      label: "Show NutsIQ HUD",
       click: () => {
-        if (mainWindow) { mainWindow.show(); mainWindow.focus(); }
-        else createWindow();
+        if (mainWindow) {
+          mainWindow.show();
+          mainWindow.focus();
+        } else createWindow();
         startTracking();
       },
     },
     {
-      label: 'Toggle Overlay',
+      label: "Toggle Overlay",
       click: () => {
-        if (overlayWindows.size > 0) { closeAllOverlays(); stopTracking(); }
-        else startTracking();
+        if (overlayWindows.size > 0) {
+          closeAllOverlays();
+          stopTracking();
+        } else startTracking();
       },
     },
-    { type: 'separator' },
+    { type: "separator" },
     {
-      label: 'Quit',
-      click: () => { isQuitting = true; app.quit(); },
+      label: "Quit",
+      click: () => {
+        isQuitting = true;
+        app.quit();
+      },
     },
   ]);
 
   tray.setContextMenu(contextMenu);
 
   // Click on tray icon shows the main window and restarts overlay tracking.
-  tray.on('click', () => {
-    if (mainWindow) { mainWindow.show(); mainWindow.focus(); }
-    else createWindow();
+  tray.on("click", () => {
+    if (mainWindow) {
+      mainWindow.show();
+      mainWindow.focus();
+    } else createWindow();
     startTracking();
   });
 }
@@ -99,13 +124,16 @@ function createTray() {
 // Register deep link protocol (nutsiq://).
 if (process.defaultApp) {
   // Dev mode: register with the full path.
-  if (process.argv.length >= 2) app.setAsDefaultProtocolClient('nutsiq', process.execPath, [path.resolve(process.argv[1])]);
+  if (process.argv.length >= 2)
+    app.setAsDefaultProtocolClient("nutsiq", process.execPath, [
+      path.resolve(process.argv[1]),
+    ]);
 } else {
-  app.setAsDefaultProtocolClient('nutsiq');
+  app.setAsDefaultProtocolClient("nutsiq");
 }
 
 // Handle deep link on macOS (open-url fires when app is already running).
-app.on('open-url', (event, url) => {
+app.on("open-url", (event, url) => {
   event.preventDefault();
   handleDeepLink(app, url);
 });
@@ -124,55 +152,61 @@ app.whenReady().then(async () => {
     autoUpdater.autoInstallOnAppQuit = true;
     autoUpdater.logger = console;
 
-    autoUpdater.on('update-available', (info) => {
-      console.log('[updater] Update available:', info.version);
+    autoUpdater.on("update-available", (info) => {
+      console.log("[updater] Update available:", info.version);
       if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('update-status', 'available', info.version);
+        mainWindow.webContents.send("update-status", "available", info.version);
       }
     });
 
-    autoUpdater.on('update-downloaded', (info) => {
-      console.log('[updater] Update downloaded:', info.version);
+    autoUpdater.on("update-downloaded", (info) => {
+      console.log("[updater] Update downloaded:", info.version);
       if (mainWindow && !mainWindow.isDestroyed()) {
-        mainWindow.webContents.send('update-status', 'downloaded', info.version);
+        mainWindow.webContents.send(
+          "update-status",
+          "downloaded",
+          info.version,
+        );
       }
     });
 
-    autoUpdater.on('error', (err) => {
-      console.error('[updater] Error:', err.message);
+    autoUpdater.on("error", (err) => {
+      console.error("[updater] Error:", err.message);
     });
 
     autoUpdater.checkForUpdatesAndNotify().catch((e) => {
-      console.warn('[updater] Check failed:', e.message);
+      console.warn("[updater] Check failed:", e.message);
     });
   }
 
   // Forward sidecar lifecycle events to the companion renderer.
   onSidecarStatus((event, detail) => {
-    console.log(`[sidecar-status] ${event}${detail ? ': ' + detail : ''}`);
+    console.log(`[sidecar-status] ${event}${detail ? ": " + detail : ""}`);
     if (mainWindow && !mainWindow.isDestroyed()) {
-      mainWindow.webContents.send('sidecar-status', event, detail);
+      mainWindow.webContents.send("sidecar-status", event, detail);
     }
   });
 
-  app.on('activate', () => {
-    if (mainWindow) { mainWindow.show(); mainWindow.focus(); }
-    else createWindow();
+  app.on("activate", () => {
+    if (mainWindow) {
+      mainWindow.show();
+      mainWindow.focus();
+    } else createWindow();
   });
 });
 
 // With a tray icon, keep running when all windows are closed.
 // Quit only happens via tray > Quit, Cmd+Q, or signal.
-app.on('window-all-closed', () => {
+app.on("window-all-closed", () => {
   // On non-macOS without tray, quit.
-  if (process.platform !== 'darwin' && !tray) {
+  if (process.platform !== "darwin" && !tray) {
     isQuitting = true;
     stopSidecar().then(() => app.quit());
   }
 });
 
 // Safety net: before-quit fires on Cmd+Q, dock quit, etc.
-app.on('before-quit', async (e) => {
+app.on("before-quit", async (e) => {
   if (!isQuitting) {
     isQuitting = true;
     e.preventDefault();
@@ -182,12 +216,12 @@ app.on('before-quit', async (e) => {
 });
 
 // Last resort: synchronous kill on process exit (no async allowed here).
-process.on('exit', () => {
+process.on("exit", () => {
   stopSidecarSync();
 });
 
 // Handle SIGINT/SIGTERM (e.g. Ctrl+C in terminal).
-for (const signal of ['SIGINT', 'SIGTERM']) {
+for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, async () => {
     if (!isQuitting) {
       isQuitting = true;
@@ -198,26 +232,26 @@ for (const signal of ['SIGINT', 'SIGTERM']) {
 }
 
 // Allow renderer to pick a hand-history directory via native dialog.
-ipcMain.handle('select-directory', async () => {
+ipcMain.handle("select-directory", async () => {
   const result = await dialog.showOpenDialog({
-    title: 'Sélectionner le répertoire Hand History',
-    properties: ['openDirectory'],
-    buttonLabel: 'Sélectionner',
+    title: "Sélectionner le répertoire Hand History",
+    properties: ["openDirectory"],
+    buttonLabel: "Sélectionner",
   });
   if (result.canceled || result.filePaths.length === 0) return null;
   return result.filePaths[0];
 });
 
 // Restart the sidecar with a new hand-history directory.
-ipcMain.handle('restart-sidecar', async (_event, hhDirectory) => {
-  console.log('[sidecar] Restarting with directory:', hhDirectory);
+ipcMain.handle("restart-sidecar", async (_event, hhDirectory) => {
+  console.log("[sidecar] Restarting with directory:", hhDirectory);
   await stopSidecar();
   await startSidecar(hhDirectory || undefined);
   return true;
 });
 
 // Allow renderer to query sidecar status.
-ipcMain.handle('sidecar-status', () => {
+ipcMain.handle("sidecar-status", () => {
   return isSidecarRunning();
 });
 
@@ -247,33 +281,33 @@ function createOverlayForWindow(windowKey, windowTitle, bounds) {
     hasShadow: false,
     resizable: true,
     skipTaskbar: true,
-    title: 'NutsIQ Overlay',
-    backgroundColor: '#00000000',
+    title: "NutsIQ Overlay",
+    backgroundColor: "#00000000",
     show: false,
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
-      preload: path.join(__dirname, 'preload.js'),
+      preload: path.join(__dirname, "preload.js"),
     },
   });
 
-  overlayWin.loadFile(path.join(__dirname, 'renderer', 'overlay.html'), {
+  overlayWin.loadFile(path.join(__dirname, "renderer", "overlay.html"), {
     query: { windowTitle },
   });
 
-  overlayWin.once('ready-to-show', () => {
+  overlayWin.once("ready-to-show", () => {
     overlayWin.show();
-    overlayWin.setAlwaysOnTop(true, 'screen-saver');
+    overlayWin.setAlwaysOnTop(true, "screen-saver");
   });
 
   overlayWin.setIgnoreMouseEvents(true, { forward: true });
 
-  overlayWin.on('closed', () => {
+  overlayWin.on("closed", () => {
     overlayWindows.delete(windowKey);
   });
 
-  if (process.env.NODE_ENV === 'development') {
-    overlayWin.webContents.openDevTools({ mode: 'detach' });
+  if (process.env.NODE_ENV === "development") {
+    overlayWin.webContents.openDevTools({ mode: "detach" });
   }
 
   overlayWindows.set(windowKey, { window: overlayWin, bounds });
@@ -292,7 +326,7 @@ function closeAllOverlays() {
   overlayWindows.clear();
 }
 
-ipcMain.handle('overlay-toggle', () => {
+ipcMain.handle("overlay-toggle", () => {
   if (overlayWindows.size > 0) {
     closeAllOverlays();
     stopTracking();
@@ -301,13 +335,13 @@ ipcMain.handle('overlay-toggle', () => {
   }
 });
 
-ipcMain.handle('overlay-close', () => {
+ipcMain.handle("overlay-close", () => {
   closeAllOverlays();
   stopTracking();
 });
 
 // Toggle click-through: use event.sender to identify which overlay window.
-ipcMain.on('overlay-ignore-mouse', (event, ignore) => {
+ipcMain.on("overlay-ignore-mouse", (event, ignore) => {
   const win = BrowserWindow.fromWebContents(event.sender);
   if (!win || win.isDestroyed()) return;
   if (ignore) {
@@ -326,7 +360,7 @@ const TRACK_INTERVAL_MS = 1500;
 let trackTimer = null;
 
 // Swift helper binary for macOS (CGWindowListCopyWindowInfo — no Accessibility permission).
-const DETECT_SWIFT_SRC = path.join(__dirname, 'detect-window.swift');
+const DETECT_SWIFT_SRC = path.join(__dirname, "detect-window.swift");
 /** @type {string | null} */
 let detectBinPath = null;
 
@@ -337,25 +371,36 @@ let detectBinPath = null;
  * @param {(ready: boolean) => void} cb
  */
 function ensureDetectBinary(cb) {
-  if (detectBinPath) { cb(true); return; }
+  if (detectBinPath) {
+    cb(true);
+    return;
+  }
 
   // In packaged mode, use the pre-compiled binary from resources.
   if (app.isPackaged) {
-    const bundledBin = path.join(process.resourcesPath, 'sidecar', 'detect-window');
+    const bundledBin = path.join(
+      process.resourcesPath,
+      "sidecar",
+      "detect-window",
+    );
     if (fs.existsSync(bundledBin)) {
-      try { fs.chmodSync(bundledBin, 0o755); } catch { /* ignore */ }
+      try {
+        fs.chmodSync(bundledBin, 0o755);
+      } catch {
+        /* ignore */
+      }
       detectBinPath = bundledBin;
       cb(true);
     } else {
-      console.warn('[tracking] Bundled detect-window not found in resources.');
+      console.warn("[tracking] Bundled detect-window not found in resources.");
       cb(false);
     }
     return;
   }
 
   // Dev mode: compile from source.
-  const binDir = app.getPath('userData');
-  const binPath = path.join(binDir, 'detect-window');
+  const binDir = app.getPath("userData");
+  const binPath = path.join(binDir, "detect-window");
 
   // Reuse existing binary if it's newer than the source.
   try {
@@ -366,30 +411,39 @@ function ensureDetectBinary(cb) {
       cb(true);
       return;
     }
-  } catch { /* needs compilation */ }
+  } catch {
+    /* needs compilation */
+  }
 
   if (!fs.existsSync(binDir)) fs.mkdirSync(binDir, { recursive: true });
-  console.log('[tracking] Compiling detect-window helper…');
+  console.log("[tracking] Compiling detect-window helper…");
 
-  execFile('swiftc', [DETECT_SWIFT_SRC, '-o', binPath, '-O', '-framework', 'CoreGraphics'], { timeout: 60000 }, (err) => {
-    if (err) {
-      console.error('[tracking] Swift compilation failed:', err.message);
-      cb(false);
-      return;
-    }
-    console.log('[tracking] detect-window compiled:', binPath);
-    detectBinPath = binPath;
-    cb(true);
-  });
+  execFile(
+    "swiftc",
+    [DETECT_SWIFT_SRC, "-o", binPath, "-O", "-framework", "CoreGraphics"],
+    { timeout: 60000 },
+    (err) => {
+      if (err) {
+        console.error("[tracking] Swift compilation failed:", err.message);
+        cb(false);
+        return;
+      }
+      console.log("[tracking] detect-window compiled:", binPath);
+      detectBinPath = binPath;
+      cb(true);
+    },
+  );
 }
 
 function startTracking() {
   if (trackTimer) return;
 
-  if (process.platform === 'darwin') {
+  if (process.platform === "darwin") {
     ensureDetectBinary((ready) => {
       if (!ready) {
-        console.warn('[tracking] Swift helper not available — overlay will not auto-track.');
+        console.warn(
+          "[tracking] Swift helper not available — overlay will not auto-track.",
+        );
         return;
       }
       syncOverlays();
@@ -436,19 +490,31 @@ function syncOverlays() {
         if (b.x !== win.x || b.y !== win.y || b.w !== win.w || b.h !== win.h) {
           existing.bounds = { x: win.x, y: win.y, w: win.w, h: win.h };
           if (!existing.window.isDestroyed()) {
-            existing.window.setBounds({ x: win.x, y: win.y, width: win.w, height: win.h });
+            existing.window.setBounds({
+              x: win.x,
+              y: win.y,
+              width: win.w,
+              height: win.h,
+            });
           }
         }
       } else {
         // New window — create an overlay.
-        createOverlayForWindow(key, win.title, { x: win.x, y: win.y, w: win.w, h: win.h });
+        createOverlayForWindow(key, win.title, {
+          x: win.x,
+          y: win.y,
+          w: win.w,
+          h: win.h,
+        });
       }
     }
 
     // Close overlays whose Winamax window has disappeared.
     for (const [key, entry] of overlayWindows) {
       if (!detectedKeys.has(key)) {
-        console.log(`[overlay] Winamax window gone: "${key}" — closing overlay.`);
+        console.log(
+          `[overlay] Winamax window gone: "${key}" — closing overlay.`,
+        );
         if (entry.window && !entry.window.isDestroyed()) {
           entry.window.close();
         }
@@ -463,9 +529,9 @@ function syncOverlays() {
  * @param {(windows: { title: string, x: number, y: number, w: number, h: number }[]) => void} cb
  */
 function detectWinamaxWindows(cb) {
-  if (process.platform === 'darwin') {
+  if (process.platform === "darwin") {
     detectWinamaxWindowsMac(cb);
-  } else if (process.platform === 'win32') {
+  } else if (process.platform === "win32") {
     detectWinamaxWindowsWin(cb);
   } else {
     cb([]);
@@ -474,10 +540,16 @@ function detectWinamaxWindows(cb) {
 
 // ── macOS: Swift binary using CGWindowListCopyWindowInfo ──
 function detectWinamaxWindowsMac(cb) {
-  if (!detectBinPath) { cb([]); return; }
+  if (!detectBinPath) {
+    cb([]);
+    return;
+  }
 
   execFile(detectBinPath, [], { timeout: 3000 }, (err, stdout) => {
-    if (err) { cb([]); return; }
+    if (err) {
+      cb([]);
+      return;
+    }
     try {
       /** @type {{ title: string, x: number, y: number, w: number, h: number }[]} */
       const wins = JSON.parse(stdout.trim());
@@ -529,138 +601,106 @@ function detectWinamaxWindowsWin(cb) {
     }
   `;
 
-  execFile('powershell', ['-NoProfile', '-Command', ps], { timeout: 3000 }, (err, stdout) => {
-    if (err) { cb([]); return; }
-    try {
-      const lines = stdout.trim().split('\n').filter(Boolean);
-      const results = lines.map((line) => {
-        const parts = line.trim().split('|');
-        if (parts.length < 2) return null;
-        const title = parts[0];
-        const [x, y, w, h] = parts[1].split(',').map(Number);
-        return { title, x, y, w, h };
-      }).filter(Boolean);
-      cb(results);
-    } catch {
-      cb([]);
-    }
-  });
+  execFile(
+    "powershell",
+    ["-NoProfile", "-Command", ps],
+    { timeout: 3000 },
+    (err, stdout) => {
+      if (err) {
+        cb([]);
+        return;
+      }
+      try {
+        const lines = stdout.trim().split("\n").filter(Boolean);
+        const results = lines
+          .map((line) => {
+            const parts = line.trim().split("|");
+            if (parts.length < 2) return null;
+            const title = parts[0];
+            const [x, y, w, h] = parts[1].split(",").map(Number);
+            return { title, x, y, w, h };
+          })
+          .filter(Boolean);
+        cb(results);
+      } catch {
+        cb([]);
+      }
+    },
+  );
 }
 
 // Allow renderer to trigger update install.
-ipcMain.handle('install-update', () => {
+ipcMain.handle("install-update", () => {
   autoUpdater.quitAndInstall();
 });
 
 // --- AI note generation ---
 // Tries the NutsIQ backend (if authenticated) first; falls back to direct Claude API.
-const { apiFetch, getToken } = require('./auth');
+const { apiFetch, getToken } = require("./auth");
 
-ipcMain.handle('generate-ai-note', async (_event, statsText, apiKey) => {
-  if (!statsText) { console.warn('[ai-note] missing statsText'); return null; }
-
-  // ── Backend route (authenticated) ──
-  if (getToken(app)) {
-    try {
-      console.log('[ai-note] calling backend /api/hud/ai-note…');
-      const response = await apiFetch(app, '/api/hud/ai-note', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ statsText }),
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        console.log('[ai-note] backend response:', data.note?.slice(0, 200));
-        return data.note?.trim() || null;
-      }
-
-      // 401 = token expired, 429 = limit reached, 503 = budget exhausted — log and fall through.
-      const errBody = await response.text().catch(() => '(unreadable)');
-      console.warn(`[ai-note] backend ${response.status}:`, errBody);
-    } catch (e) {
-      console.warn('[ai-note] backend unreachable, falling back to direct API:', e.message);
-    }
+ipcMain.handle("generate-ai-note", async (_event, statsText) => {
+  if (!statsText) {
+    console.warn("[ai-note] missing statsText");
+    return null;
   }
 
-  // ── Fallback: direct Claude API (requires user's own API key) ──
-  if (!apiKey) { console.warn('[ai-note] no API key and not authenticated'); return null; }
-
-  const systemPrompt = `You are NutsIQ, a poker HUD assistant. You generate concise player notes from HUD statistics.
-
-Rules:
-- Use only the stats provided. Never invent data.
-- Write in French, informal ("tu" tone), 2-3 short lines max.
-- Line 1: archetype + key tendency (e.g. "🐟 Fish passif — limp/call trop large")
-- Line 2: main exploit (e.g. "Value bet large, ne bluff pas")
-- Line 3 (optional): secondary read (e.g. "Fold to 3-bet 72% → 3-bet light rentable")
-- Use standard English poker terms (fold, call, raise, c-bet, 3-bet, etc.)
-- Be concise and actionable. No intro, no filler.`;
-
-  const body = {
-    model: 'claude-haiku-5-5',
-    max_tokens: 2048,
-    thinking: { type: 'disabled' },
-    system: [{ type: 'text', text: systemPrompt, cache_control: { type: 'ephemeral' } }],
-    messages: [{ role: 'user', content: statsText }],
-  };
+  if (!getToken(app)) {
+    console.warn("[ai-note] not authenticated");
+    return null;
+  }
 
   try {
-    console.log('[ai-note] calling Claude API directly (haiku)…');
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-      },
-      body: JSON.stringify(body),
+    console.log("[ai-note] calling backend /api/hud/ai-note…");
+    const response = await apiFetch(app, "/api/hud/ai-note", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ statsText }),
     });
 
-    if (!response.ok) {
-      const errBody = await response.text().catch(() => '(unreadable)');
-      console.error(`[ai-note] API error ${response.status}:`, errBody);
-      return null;
+    if (response.ok) {
+      const data = await response.json();
+      console.log("[ai-note] backend response:", data.note?.slice(0, 200));
+      return data.note?.trim() || null;
     }
 
-    const data = await response.json();
-    const text = data.content?.find((c) => c.type === 'text')?.text;
-    console.log('[ai-note] extracted text:', text?.slice(0, 200));
-    return text?.trim() || null;
+    const errBody = await response.text().catch(() => "(unreadable)");
+    console.warn(`[ai-note] backend ${response.status}:`, errBody);
+    return null;
   } catch (e) {
-    console.error('[ai-note] Request failed:', e.message, e.stack);
+    console.error("[ai-note] backend unreachable:", e.message);
     return null;
   }
 });
 
 // --- HUD config persistence ---
-const CONFIG_DIR = path.join(app.getPath('appData'), 'NutsIQ');
-const CONFIG_PATH = path.join(CONFIG_DIR, 'hud-config.json');
+const CONFIG_DIR = path.join(app.getPath("appData"), "NutsIQ");
+const CONFIG_PATH = path.join(CONFIG_DIR, "hud-config.json");
 
-ipcMain.handle('config-load', () => {
+ipcMain.handle("config-load", () => {
   try {
     if (fs.existsSync(CONFIG_PATH)) {
-      return JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf-8'));
+      return JSON.parse(fs.readFileSync(CONFIG_PATH, "utf-8"));
     }
   } catch (e) {
-    console.error('[config] Failed to load:', e.message);
+    console.error("[config] Failed to load:", e.message);
   }
   return null;
 });
 
-ipcMain.handle('config-save', (_event, config) => {
+ipcMain.handle("config-save", (_event, config) => {
   try {
-    if (!fs.existsSync(CONFIG_DIR)) fs.mkdirSync(CONFIG_DIR, { recursive: true });
-    fs.writeFileSync(CONFIG_PATH, JSON.stringify(config, null, 2), 'utf-8');
+    if (!fs.existsSync(CONFIG_DIR))
+      fs.mkdirSync(CONFIG_DIR, { recursive: true });
+    fs.writeFileSync(CONFIG_PATH, JSON.stringify(config, null, 2), "utf-8");
     // Forward config changes to all overlay windows.
     for (const entry of overlayWindows.values()) {
       if (entry.window && !entry.window.isDestroyed()) {
-        entry.window.webContents.send('config-changed', config);
+        entry.window.webContents.send("config-changed", config);
       }
     }
     return true;
   } catch (e) {
-    console.error('[config] Failed to save:', e.message);
+    console.error("[config] Failed to save:", e.message);
     return false;
   }
 });

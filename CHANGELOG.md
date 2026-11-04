@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **hud**: Add Pro plan gate, account page with credits and plan badge
+
 ## [2026.11.04-1f5f0e4] — 2026-11-04
 
 ### Fonctionnalités

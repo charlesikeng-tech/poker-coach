@@ -2217,45 +2217,6 @@ body::after {
 }
 
 /* AI settings */
-.ai-key-row {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-}
-
-.ai-key-input {
-  flex: 1;
-  padding: 8px 10px;
-  border: 1px solid var(--border-default);
-  border-radius: 8px;
-  background: var(--surface-elevated);
-  color: var(--text-primary);
-  font-family: var(--font-sans);
-  font-size: var(--fs-xs);
-  outline: none;
-  transition: border-color 0.15s;
-}
-.ai-key-input:focus {
-  border-color: var(--accent);
-}
-.ai-key-input::placeholder {
-  color: var(--text-muted);
-}
-
-.ai-key-toggle {
-  padding: 6px 8px;
-  border: 1px solid var(--border-default);
-  border-radius: 8px;
-  background: var(--surface-elevated);
-  color: var(--text-secondary);
-  cursor: pointer;
-  font-size: var(--fs-xs);
-  transition: border-color 0.15s;
-}
-.ai-key-toggle:hover {
-  border-color: var(--accent);
-}
-
 /* ── Update banner ── */
 .update-banner {
   position: fixed;

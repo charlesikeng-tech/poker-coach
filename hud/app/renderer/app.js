@@ -4,7 +4,7 @@
 /** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null, threeBet: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, af: number|null, seatNumber: number|null }} PlayerStats */
 /** @typedef {{ table: string, players: PlayerStats[] }} TableSnapshot */
 /** @typedef {{ key: string, label: string, field: keyof PlayerStats, color?: (v: number|null) => string, isRatio?: boolean }} StatDef */
-/** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number, overlayStats: string[], hhDirectories: Record<string, string>, alertTypes: Record<string, boolean>, alertCooldown: number, alertSound: boolean, anthropicApiKey: string, aiAutoNote: boolean }} HudConfig */
+/** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number, overlayStats: string[], hhDirectories: Record<string, string>, alertTypes: Record<string, boolean>, alertCooldown: number, alertSound: boolean, aiAutoNote: boolean }} HudConfig */
 
 const WS_URL = "ws://localhost:9876/";
 const RECONNECT_DELAY = 2000;
@@ -87,7 +87,6 @@ let hudConfig = {
   alertTypes: { ...DEFAULT_ALERT_TYPES },
   alertCooldown: 60,
   alertSound: true,
-  anthropicApiKey: "",
   aiAutoNote: true,
 };
 
@@ -151,9 +150,6 @@ async function loadConfig() {
     }
     if (saved && typeof saved.alertSound === "boolean") {
       hudConfig.alertSound = saved.alertSound;
-    }
-    if (saved && typeof saved.anthropicApiKey === "string") {
-      hudConfig.anthropicApiKey = saved.anthropicApiKey;
     }
     if (saved && typeof saved.aiAutoNote === "boolean") {
       hudConfig.aiAutoNote = saved.aiAutoNote;
@@ -762,8 +758,7 @@ function createPlayerCard(p) {
   // Note section.
   const note = hudConfig.notes[p.playerName] || "";
   const isGenerating = aiNoteInFlight.has(p.playerName);
-  const canGenAi =
-    !isHero && hudConfig.anthropicApiKey && p.hands >= AI_NOTE_MIN_HANDS;
+  const canGenAi = !isHero && authUser && p.hands >= AI_NOTE_MIN_HANDS;
   const aiBtn =
     canGenAi && !isGenerating
       ? `<button class="ai-note-btn" title="Générer note IA">✨</button>`
@@ -997,8 +992,8 @@ function statsForPrompt(p) {
  * @param {boolean} [force] skip the "already generated" check
  */
 async function generateAiNote(p, force) {
-  if (!hudConfig.anthropicApiKey) {
-    console.warn("[ai-note] generateAiNote: no API key");
+  if (!authUser) {
+    console.warn("[ai-note] generateAiNote: not authenticated");
     return;
   }
   if (aiNoteInFlight.has(p.playerName)) {
@@ -1018,10 +1013,7 @@ async function generateAiNote(p, force) {
     const stats = statsForPrompt(p);
     console.log("[ai-note] prompt:", stats);
     // @ts-ignore
-    const note = await window.nutsiq.generateAiNote(
-      stats,
-      hudConfig.anthropicApiKey,
-    );
+    const note = await window.nutsiq.generateAiNote(stats);
     console.log("[ai-note] response:", note);
     if (note && typeof note === "string") {
       hudConfig.notes[p.playerName] = note;
@@ -1048,8 +1040,8 @@ function maybeAutoNote(p) {
     console.log(`[ai-note] skip ${p.playerName}: aiAutoNote disabled`);
     return;
   }
-  if (!hudConfig.anthropicApiKey) {
-    console.log(`[ai-note] skip ${p.playerName}: no API key`);
+  if (!authUser) {
+    console.log(`[ai-note] skip ${p.playerName}: not authenticated`);
     return;
   }
   if (heroName && p.playerName === heroName) return; // silent skip for hero
@@ -1261,32 +1253,16 @@ alertSoundToggle.addEventListener("click", () => {
 // ────────────────────────────────────────────
 // AI settings
 // ────────────────────────────────────────────
-const aiApiKeyInput = /** @type {HTMLInputElement} */ (
-  document.getElementById("aiApiKeyInput")
-);
-const aiKeyToggle = /** @type {HTMLElement} */ (
-  document.getElementById("aiKeyToggle")
-);
 const aiAutoNoteToggle = /** @type {HTMLElement} */ (
   document.getElementById("aiAutoNoteToggle")
 );
 
 function initAiSettings() {
-  aiApiKeyInput.value = hudConfig.anthropicApiKey || "";
   aiAutoNoteToggle.textContent = hudConfig.aiAutoNote
     ? "✨ Activé"
     : "✨ Désactivé";
   aiAutoNoteToggle.classList.toggle("off", !hudConfig.aiAutoNote);
 }
-
-aiApiKeyInput.addEventListener("change", () => {
-  hudConfig.anthropicApiKey = aiApiKeyInput.value.trim();
-  saveConfig();
-});
-
-aiKeyToggle.addEventListener("click", () => {
-  aiApiKeyInput.type = aiApiKeyInput.type === "password" ? "text" : "password";
-});
 
 aiAutoNoteToggle.addEventListener("click", () => {
   hudConfig.aiAutoNote = !hudConfig.aiAutoNote;
