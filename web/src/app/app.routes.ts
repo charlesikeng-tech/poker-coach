@@ -38,6 +38,11 @@ export const routes: Routes = [
     loadComponent: () => import('./features/privacy/privacy-page').then((m) => m.PrivacyPage),
   },
   {
+    path: 'download',
+    title: 'pages.download.title',
+    loadComponent: () => import('./features/download/download-page').then((m) => m.DownloadPage),
+  },
+  {
     path: '',
     component: Shell,
     canActivate: [authenticatedGuard],

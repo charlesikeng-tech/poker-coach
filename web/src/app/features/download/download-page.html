@@ -1,0 +1,111 @@
+<ng-container *transloco="let t; prefix: 'pages.download'">
+  <div class="download">
+    <section class="hero">
+      <div class="hero__bg" aria-hidden="true"></div>
+
+      <div class="hero__content">
+        <div class="hero__logo">
+          <app-brand-mark />
+          <span>{{ t('product') }}</span>
+        </div>
+
+        <div class="hero__chips" aria-hidden="true">
+          <app-poker-chip class="chip chip--back" motion="float" [delay]="-2400" />
+          <app-poker-chip class="chip chip--main" motion="float" />
+          <app-poker-chip class="chip chip--small" motion="float" [delay]="-4800" />
+        </div>
+
+        <h1 class="hero__title">{{ t('title') }}</h1>
+        <p class="hero__subtitle">{{ t('subtitle') }}</p>
+
+        @if (error()) {
+          <p class="hero__error" role="alert">{{ t('error') }}</p>
+        } @else if (!release()) {
+          <div class="hero__loading">
+            <app-poker-chip class="loading-chip" motion="spin" />
+            <span>{{ t('loading') }}</span>
+          </div>
+        } @else {
+          <div class="hero__actions">
+            @if (primaryAsset(); as asset) {
+              <a class="btn btn--primary" [href]="asset.url" download>
+                <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                  <path fill="currentColor" d="M5 20h14v-2H5v2zm7-18v12m0 0l-4-4m4 4l4-4" />
+                  <path
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    fill="none"
+                    d="M12 2v12m0 0l-4-4m4 4l4-4M5 20h14"
+                  />
+                </svg>
+                <span class="btn__text">
+                  {{ t('downloadFor', { platform: t(primaryLabel()) }) }}
+                </span>
+                <span class="btn__meta">{{ formatSize(asset.size) }}</span>
+              </a>
+            }
+
+            @if (secondaryAsset(); as asset) {
+              <a class="btn btn--secondary" [href]="asset.url" download>
+                {{ t('downloadFor', { platform: t(secondaryLabel()) }) }}
+                <span class="btn__meta">{{ formatSize(asset.size) }}</span>
+              </a>
+            }
+          </div>
+
+          <p class="hero__version">
+            v{{ release()!.version }}
+            <a [href]="release()!.htmlUrl" target="_blank" rel="noopener">{{
+              t('releaseNotes')
+            }}</a>
+          </p>
+        }
+      </div>
+    </section>
+
+    <section class="features">
+      <h2 class="features__heading">{{ t('features.heading') }}</h2>
+      <ul class="features__grid">
+        <li class="feature-card">
+          <span class="feature-card__icon" aria-hidden="true">📊</span>
+          <h3>{{ t('features.realtime.title') }}</h3>
+          <p>{{ t('features.realtime.description') }}</p>
+        </li>
+        <li class="feature-card">
+          <span class="feature-card__icon" aria-hidden="true">🤖</span>
+          <h3>{{ t('features.ai.title') }}</h3>
+          <p>{{ t('features.ai.description') }}</p>
+        </li>
+        <li class="feature-card">
+          <span class="feature-card__icon" aria-hidden="true">🎯</span>
+          <h3>{{ t('features.overlay.title') }}</h3>
+          <p>{{ t('features.overlay.description') }}</p>
+        </li>
+      </ul>
+    </section>
+
+    <section class="requirements">
+      <h2>{{ t('requirements.heading') }}</h2>
+      <div class="requirements__grid">
+        <div class="requirements__platform">
+          <h3>{{ t('macOS') }}</h3>
+          <ul>
+            <li>macOS 13+ (Ventura)</li>
+            <li>Apple Silicon (M1+)</li>
+            <li>{{ t('requirements.winamax') }}</li>
+          </ul>
+        </div>
+        <div class="requirements__platform">
+          <h3>{{ t('windows') }}</h3>
+          <ul>
+            <li>Windows 10+</li>
+            <li>x64</li>
+            <li>{{ t('requirements.winamax') }}</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+</ng-container>

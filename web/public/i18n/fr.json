@@ -3336,6 +3336,37 @@
         "title": "Stratégie par phase",
         "description": "Analyse tes leaks par phase de tournoi et obtiens des instructions personnalisées pour chaque étape."
       }
+    },
+    "download": {
+      "title": "Télécharger le HUD",
+      "product": "NutsIQ",
+      "heading": "NutsIQ HUD",
+      "subtitle": "Stats en temps réel, coaching IA et overlay directement sur ta table Winamax.",
+      "loading": "Chargement de la dernière version…",
+      "error": "Impossible de récupérer la dernière version. Réessaie dans un instant.",
+      "downloadFor": "Télécharger pour {{platform}}",
+      "macOS": "macOS",
+      "windows": "Windows",
+      "releaseNotes": "Notes de version",
+      "features": {
+        "heading": "Pourquoi NutsIQ HUD ?",
+        "realtime": {
+          "title": "Stats en temps réel",
+          "description": "VPIP, PFR, 3-bet, AF et plus encore, affichés en overlay sur chaque adversaire à ta table."
+        },
+        "ai": {
+          "title": "Coaching IA",
+          "description": "Notes personnalisées générées par l'IA après chaque session pour identifier tes axes d'amélioration."
+        },
+        "overlay": {
+          "title": "Overlay transparent",
+          "description": "Se superpose à ta table Winamax sans gêner ton jeu. Déplace, redimensionne, masque en un clic."
+        }
+      },
+      "requirements": {
+        "heading": "Configuration requise",
+        "winamax": "Winamax Desktop installé"
+      }
     }
   }
 }
