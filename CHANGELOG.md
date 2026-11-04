@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **ci**: Handle spaces in HUD artifact filenames
+
 ## [hud-v0.2.0] — 2026-11-04
 
 ### Correctifs
