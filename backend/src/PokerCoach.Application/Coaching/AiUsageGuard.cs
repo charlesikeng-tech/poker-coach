@@ -18,6 +18,7 @@ public enum AiTask
     HandCommentary,
     OpponentCoaching,
     PhaseStrategy,
+    HudNote,
 }
 
 public static class AiTasks
@@ -36,6 +37,7 @@ public static class AiTasks
         AiTask.HandCommentary => "hand-commentary",
         AiTask.OpponentCoaching => "opponent-coaching",
         AiTask.PhaseStrategy => "phase-strategy",
+        AiTask.HudNote => "hud-note",
         _ => "leak-explanation",
     };
 
@@ -53,6 +55,7 @@ public static class AiTasks
         AiTask.HandCommentary => 3,
         AiTask.OpponentCoaching => 2,
         AiTask.PhaseStrategy => 3,
+        AiTask.HudNote => 1,
         _ => 1,
     };
 

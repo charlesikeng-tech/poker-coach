@@ -50,7 +50,11 @@
 
       <!-- Menu navigation -->
       <nav class="settings-nav" id="settingsNav">
-        <button class="settings-nav-btn active" data-page="companion">
+        <button class="settings-nav-btn active" data-page="account">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Compte
+        </button>
+        <button class="settings-nav-btn" data-page="companion">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></svg>
           Companion
         </button>
@@ -72,8 +76,25 @@
         </button>
       </nav>
 
+      <!-- Page: Account -->
+      <div class="settings-page active" data-page="account">
+        <div class="settings-section" id="accountLoggedOut">
+          <div class="settings-section-title">Compte NutsIQ</div>
+          <p class="hh-dir-hint" style="margin-bottom: 12px;">Connecte ton compte pour synchroniser l'IA, les crédits et ton historique.</p>
+          <button class="account-login-btn" id="accountLoginBtn">Se connecter avec Google</button>
+        </div>
+        <div class="settings-section" id="accountLoggedIn" style="display: none;">
+          <div class="settings-section-title">Compte NutsIQ</div>
+          <div class="account-info">
+            <span class="account-status-dot"></span>
+            <span class="account-user-name" id="accountUserName">—</span>
+          </div>
+          <button class="account-logout-btn" id="accountLogoutBtn">Se déconnecter</button>
+        </div>
+      </div>
+
       <!-- Page: Companion -->
-      <div class="settings-page active" data-page="companion">
+      <div class="settings-page" data-page="companion">
         <div class="settings-section">
           <div class="settings-section-title">Profil HUD</div>
           <div class="profile-list" id="profileList"></div>

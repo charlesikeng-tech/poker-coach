@@ -869,6 +869,7 @@ function maybeAutoNote(p) {
 const settingsNav = /** @type {HTMLElement} */ (document.getElementById('settingsNav'));
 
 function openSettings() {
+  renderAccountState();
   renderProfileList();
   renderStatToggles();
   renderOverlayStatToggles();
@@ -1060,6 +1061,66 @@ aiAutoNoteToggle.addEventListener('click', () => {
   saveConfig();
   initAiSettings();
 });
+
+// ────────────────────────────────────────────
+// Account (NutsIQ auth)
+// ────────────────────────────────────────────
+const accountLoggedOut = /** @type {HTMLElement} */ (document.getElementById('accountLoggedOut'));
+const accountLoggedIn = /** @type {HTMLElement} */ (document.getElementById('accountLoggedIn'));
+const accountUserName = /** @type {HTMLElement} */ (document.getElementById('accountUserName'));
+const accountLoginBtn = /** @type {HTMLElement} */ (document.getElementById('accountLoginBtn'));
+const accountLogoutBtn = /** @type {HTMLElement} */ (document.getElementById('accountLogoutBtn'));
+
+/** @type {{ userId: string, displayName?: string } | null} */
+let authUser = null;
+
+function renderAccountState() {
+  if (authUser) {
+    accountLoggedOut.style.display = 'none';
+    accountLoggedIn.style.display = '';
+    accountUserName.textContent = authUser.displayName || authUser.userId;
+  } else {
+    accountLoggedOut.style.display = '';
+    accountLoggedIn.style.display = 'none';
+    accountUserName.textContent = '—';
+  }
+}
+
+async function checkAuth() {
+  try {
+    // @ts-ignore
+    const status = await window.nutsiq.authStatus();
+    authUser = status;
+  } catch {
+    authUser = null;
+  }
+  renderAccountState();
+}
+
+accountLoginBtn.addEventListener('click', async () => {
+  accountLoginBtn.textContent = 'Connexion…';
+  accountLoginBtn.setAttribute('disabled', '');
+  try {
+    // @ts-ignore
+    const status = await window.nutsiq.authLogin();
+    authUser = status;
+  } catch {
+    authUser = null;
+  }
+  accountLoginBtn.textContent = 'Se connecter avec Google';
+  accountLoginBtn.removeAttribute('disabled');
+  renderAccountState();
+});
+
+accountLogoutBtn.addEventListener('click', async () => {
+  // @ts-ignore
+  await window.nutsiq.authLogout();
+  authUser = null;
+  renderAccountState();
+});
+
+// Check auth on startup.
+checkAuth();
 
 // ────────────────────────────────────────────
 // Overlay toggle

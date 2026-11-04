@@ -953,6 +953,8 @@ internal sealed partial class AnthropicCoachingModel(
 
     private const int BankrollCoachMaxOutputTokens = 800;
 
+    private const int HudNoteMaxOutputTokens = 256;
+
     /// <summary>Writing from given facts needs no up-front thinking; judging decisions benefits from it.</summary>
     private enum Reasoning
     {
@@ -993,6 +995,7 @@ internal sealed partial class AnthropicCoachingModel(
             AiTask.HandCommentary => HandCommentaryMaxOutputTokens,
             AiTask.OpponentCoaching => OpponentCoachingMaxOutputTokens,
             AiTask.PhaseStrategy => PhaseStrategyMaxOutputTokens,
+            AiTask.HudNote => HudNoteMaxOutputTokens,
             _ => settings.MaxOutputTokens,
         };
     }
@@ -1055,6 +1058,91 @@ internal sealed partial class AnthropicCoachingModel(
 
     public Task<ModelAnswer<PhaseStrategyAdvice>> AdvisePhaseStrategyAsync(PhaseStrategyPrompt prompt, CancellationToken cancellationToken) =>
         LoggedAsync("phase-strategy", () => PhaseStrategyCoreAsync(prompt, ModelFor(AiTask.PhaseStrategy), cancellationToken));
+
+    public Task<ModelAnswer<HudNote>> GenerateHudNoteAsync(HudNotePrompt prompt, CancellationToken cancellationToken) =>
+        LoggedAsync("hud-note", () => HudNoteCoreAsync(prompt, ModelFor(AiTask.HudNote), cancellationToken));
+
+    private const string HudNoteInstructions = """
+        You are NutsIQ, a poker HUD assistant. You generate concise player notes from HUD statistics.
+
+        Rules:
+        - Use only the stats provided. Never invent data.
+        - Write in French, informal ("tu" tone), 2-3 short lines max.
+        - Line 1: archetype + key tendency (e.g. "🐟 Fish passif — limp/call trop large")
+        - Line 2: main exploit (e.g. "Value bet large, ne bluff pas")
+        - Line 3 (optional): secondary read (e.g. "Fold to 3-bet 72% → 3-bet light rentable")
+        - Use standard English poker terms (fold, call, raise, c-bet, 3-bet, etc.)
+        - Be concise and actionable. No intro, no filler.
+        """;
+
+    /// <summary>
+    /// HUD note: plain text, no structured output. Uses Haiku for speed and cost.
+    /// </summary>
+    private async Task<ModelAnswer<HudNote>> HudNoteCoreAsync(HudNotePrompt prompt, string model, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(prompt);
+        var settings = options.Value;
+
+        var body = new JsonObject
+        {
+            ["model"] = model,
+            ["max_tokens"] = HudNoteMaxOutputTokens,
+            ["thinking"] = new JsonObject { ["type"] = "disabled" },
+            ["system"] = new JsonArray(new JsonObject
+            {
+                ["type"] = "text",
+                ["text"] = HudNoteInstructions,
+                ["cache_control"] = new JsonObject { ["type"] = "ephemeral" },
+            }),
+            ["messages"] = new JsonArray(new JsonObject { ["role"] = "user", ["content"] = prompt.StatsText }),
+        };
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(settings.BaseUrl, "v1/messages"))
+        {
+            Content = JsonContent.Create(body),
+        };
+        request.Headers.Add("x-api-key", settings.ApiKey);
+        request.Headers.Add("anthropic-version", "2023-06-01");
+
+        MessagesResponse response;
+        try
+        {
+            using var httpResponse = await http.SendAsync(request, cancellationToken);
+            if (!httpResponse.IsSuccessStatusCode)
+            {
+                var (type, message) = await ReadErrorAsync(httpResponse, cancellationToken);
+                httpResponse.Headers.TryGetValues("request-id", out var requestIds);
+                LogFailure(logger, (int)httpResponse.StatusCode, type, message, requestIds?.FirstOrDefault() ?? "-");
+                throw new CoachingModelException($"The model provider answered {(int)httpResponse.StatusCode}.", new ModelUsage(model, 0, 0, 0, 0));
+            }
+
+            response = await httpResponse.Content.ReadFromJsonAsync<MessagesResponse>(JsonOptions, cancellationToken)
+                ?? throw new CoachingModelException("Empty answer from the model provider.");
+        }
+        catch (HttpRequestException exception)
+        {
+            throw new CoachingModelException("The model provider could not be reached.", exception);
+        }
+        catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new CoachingModelException("The model provider timed out.", exception);
+        }
+
+        var usage = new ModelUsage(
+            response.Model ?? model,
+            response.Usage?.InputTokens ?? 0,
+            response.Usage?.OutputTokens ?? 0,
+            response.Usage?.CacheCreationInputTokens ?? 0,
+            response.Usage?.CacheReadInputTokens ?? 0);
+
+        var text = response.Content?.FirstOrDefault(c => c.Type == "text")?.Text?.Trim();
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            throw new CoachingModelException("Empty text response from the model.", usage);
+        }
+
+        return new ModelAnswer<HudNote>(new HudNote(text), usage);
+    }
 
     /// <summary>Every rejected answer is logged with its reason: otherwise the player sees "try again" and nobody knows why.</summary>
     private async Task<T> LoggedAsync<T>(string task, Func<Task<T>> call)

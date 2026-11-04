@@ -13,6 +13,7 @@ using PokerCoach.Api.CoachAccess;
 using PokerCoach.Api.Coaching;
 using PokerCoach.Api.Errors;
 using PokerCoach.Api.Hands;
+using PokerCoach.Api.Hud;
 using PokerCoach.Api.Health;
 using PokerCoach.Api.Hosting;
 using PokerCoach.Api.Import;
@@ -217,6 +218,8 @@ if (app.Environment.IsDevelopment())
 
 app.MapHealthEndpoints();
 app.MapAuthEndpoints();
+app.MapHudAuthEndpoints();
+app.MapHudEndpoints();
 app.MapLocalAccountEndpoints();
 app.MapAccountEndpoints();
 app.MapImportEndpoints();

@@ -94,6 +94,21 @@ internal sealed class PasswordCredentialConfiguration : IEntityTypeConfiguration
     }
 }
 
+internal sealed class HudTokenConfiguration : IEntityTypeConfiguration<HudToken>
+{
+    public void Configure(EntityTypeBuilder<HudToken> builder)
+    {
+        builder.ToTable("hud_tokens", IdentitySchema.Name);
+        builder.HasKey(t => t.Id);
+        builder.Property(t => t.Id).ValueGeneratedNever();
+        builder.Property(t => t.TokenHash).HasMaxLength(HudToken.HashLength).IsFixedLength().IsRequired();
+        builder.HasIndex(t => t.TokenHash).IsUnique();
+
+        builder.HasIndex(t => new { t.UserId, t.RevokedAt });
+        builder.HasOne<User>().WithMany().HasForeignKey(t => t.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
 internal sealed class EmailTokenConfiguration : IEntityTypeConfiguration<EmailToken>
 {
     public void Configure(EntityTypeBuilder<EmailToken> builder)

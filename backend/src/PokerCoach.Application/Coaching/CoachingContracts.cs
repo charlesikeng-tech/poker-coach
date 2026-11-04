@@ -131,6 +131,12 @@ public sealed record OpponentCoachingAdvice(string Summary, IReadOnlyList<Oppone
 /// <summary>What the model is asked for the phase strategy. No player name or id.</summary>
 public sealed record PhaseStrategyPrompt(string Language, string Facts);
 
+/// <summary>HUD player-note generation from stats text. Lightweight (Haiku).</summary>
+public sealed record HudNotePrompt(string StatsText);
+
+/// <summary>A short (2-3 lines) opponent note for the HUD overlay.</summary>
+public sealed record HudNote(string Note);
+
 /// <summary>One tournament phase's strategic recommendation based on the player's leaks.</summary>
 /// <param name="Phase">"early", "middle", or "late".</param>
 /// <param name="StackContext">Typical stack depth and blind structure for this phase.</param>
@@ -190,6 +196,10 @@ public interface ICoachingModel
 
     /// <exception cref="CoachingModelException">The provider failed or answered outside the schema.</exception>
     Task<ModelAnswer<PhaseStrategyAdvice>> AdvisePhaseStrategyAsync(PhaseStrategyPrompt prompt, CancellationToken cancellationToken);
+
+    /// <summary>Generates a short opponent note from HUD stats. Uses a fast/cheap model (Haiku).</summary>
+    /// <exception cref="CoachingModelException">The provider failed.</exception>
+    Task<ModelAnswer<HudNote>> GenerateHudNoteAsync(HudNotePrompt prompt, CancellationToken cancellationToken);
 }
 
 /// <summary>The provider failed or answered outside the schema.</summary>

@@ -62,7 +62,14 @@ public static class AuthenticationSetup
                     return Task.CompletedTask;
                 };
                 options.Events.OnValidatePrincipal = ValidateSessionSerialAsync;
+
+                // When a Bearer header is present, forward to the HUD handler instead.
+                options.ForwardDefaultSelector = context =>
+                    context.Request.Headers.Authorization.ToString().StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+                        ? HudBearerHandler.SchemeName
+                        : null;
             })
+            .AddScheme<AuthenticationSchemeOptions, HudBearerHandler>(HudBearerHandler.SchemeName, _ => { })
             .AddGoogle(options =>
             {
                 var google = googleSection.Get<GoogleAuthenticationOptions>() ?? new GoogleAuthenticationOptions();

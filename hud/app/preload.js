@@ -21,6 +21,12 @@ contextBridge.exposeInMainWorld('nutsiq', {
   },
   generateAiNote: (/** @type {string} */ statsText, /** @type {string} */ apiKey) =>
     ipcRenderer.invoke('generate-ai-note', statsText, apiKey),
+  // Auth
+  authLogin: () => ipcRenderer.invoke('auth-login'),
+  authLogout: () => ipcRenderer.invoke('auth-logout'),
+  authStatus: () => ipcRenderer.invoke('auth-status'),
+  authApiFetch: (/** @type {string} */ endpoint, /** @type {RequestInit} */ options) =>
+    ipcRenderer.invoke('auth-api-fetch', endpoint, options),
   onUpdateStatus: (/** @type {(status: string, version?: string) => void} */ cb) => {
     ipcRenderer.on('update-status', (_event, status, version) => cb(status, version));
   },

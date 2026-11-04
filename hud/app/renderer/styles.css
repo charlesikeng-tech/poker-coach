@@ -1996,3 +1996,54 @@ body::after {
 .content::-webkit-scrollbar-track, .settings-panel::-webkit-scrollbar-track { background: transparent; }
 .content::-webkit-scrollbar-thumb, .settings-panel::-webkit-scrollbar-thumb { background: var(--border-subtle); border-radius: 2px; }
 .content::-webkit-scrollbar-thumb:hover, .settings-panel::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ── Account section ── */
+.account-login-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #238636;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.account-login-btn:hover { background: #2ea043; }
+
+.account-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.account-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3fb950;
+  flex-shrink: 0;
+}
+
+.account-user-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.account-logout-btn {
+  display: inline-flex;
+  padding: 6px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+.account-logout-btn:hover { color: var(--text-secondary); border-color: var(--text-muted); }

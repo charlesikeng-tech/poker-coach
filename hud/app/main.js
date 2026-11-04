@@ -4,6 +4,7 @@ const path = require('path');
 const fs = require('fs');
 const { execFile } = require('child_process');
 const { startSidecar, stopSidecar, stopSidecarSync, isSidecarRunning, onSidecarStatus } = require('./sidecar');
+const { registerAuthIpc, handleDeepLink } = require('./auth');
 const { autoUpdater } = require('electron-updater');
 
 /** @type {BrowserWindow | null} */
@@ -95,7 +96,22 @@ function createTray() {
   });
 }
 
+// Register deep link protocol (nutsiq://).
+if (process.defaultApp) {
+  // Dev mode: register with the full path.
+  if (process.argv.length >= 2) app.setAsDefaultProtocolClient('nutsiq', process.execPath, [path.resolve(process.argv[1])]);
+} else {
+  app.setAsDefaultProtocolClient('nutsiq');
+}
+
+// Handle deep link on macOS (open-url fires when app is already running).
+app.on('open-url', (event, url) => {
+  event.preventDefault();
+  handleDeepLink(app, url);
+});
+
 app.whenReady().then(async () => {
+  registerAuthIpc(app, () => mainWindow);
   await startSidecar();
   createTray();
   createWindow();
@@ -536,10 +552,39 @@ ipcMain.handle('install-update', () => {
   autoUpdater.quitAndInstall();
 });
 
-// --- AI note generation via Claude API ---
+// --- AI note generation ---
+// Tries the NutsIQ backend (if authenticated) first; falls back to direct Claude API.
+const { apiFetch, getToken } = require('./auth');
+
 ipcMain.handle('generate-ai-note', async (_event, statsText, apiKey) => {
-  console.log('[ai-note] IPC received, key length:', apiKey?.length || 0, 'stats length:', statsText?.length || 0);
-  if (!apiKey || !statsText) { console.warn('[ai-note] IPC: missing apiKey or statsText'); return null; }
+  if (!statsText) { console.warn('[ai-note] missing statsText'); return null; }
+
+  // ── Backend route (authenticated) ──
+  if (getToken(app)) {
+    try {
+      console.log('[ai-note] calling backend /api/hud/ai-note…');
+      const response = await apiFetch(app, '/api/hud/ai-note', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ statsText }),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log('[ai-note] backend response:', data.note?.slice(0, 200));
+        return data.note?.trim() || null;
+      }
+
+      // 401 = token expired, 429 = limit reached, 503 = budget exhausted — log and fall through.
+      const errBody = await response.text().catch(() => '(unreadable)');
+      console.warn(`[ai-note] backend ${response.status}:`, errBody);
+    } catch (e) {
+      console.warn('[ai-note] backend unreachable, falling back to direct API:', e.message);
+    }
+  }
+
+  // ── Fallback: direct Claude API (requires user's own API key) ──
+  if (!apiKey) { console.warn('[ai-note] no API key and not authenticated'); return null; }
 
   const systemPrompt = `You are NutsIQ, a poker HUD assistant. You generate concise player notes from HUD statistics.
 
@@ -561,7 +606,7 @@ Rules:
   };
 
   try {
-    console.log('[ai-note] calling Claude API (haiku)…');
+    console.log('[ai-note] calling Claude API directly (haiku)…');
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -579,7 +624,6 @@ Rules:
     }
 
     const data = await response.json();
-    console.log('[ai-note] API response:', JSON.stringify(data).slice(0, 300));
     const text = data.content?.find((c) => c.type === 'text')?.text;
     console.log('[ai-note] extracted text:', text?.slice(0, 200));
     return text?.trim() || null;
