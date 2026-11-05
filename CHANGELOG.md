@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Documentation
+
+- Mark postflop statistics as done in ADR-0006 and roadmap
+
 ### Fonctionnalités
 
 - **statistics**: Add all-in adjusted BB/100
