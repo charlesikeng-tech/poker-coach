@@ -1844,7 +1844,7 @@ osOpacity.addEventListener("input", () => {
 // ────────────────────────────────────────────
 /** @type {{ key: string, name: string, icon: string, active: boolean }[]} */
 const HH_ROOMS = [
-  { key: "winamax", name: "Winamax", icon: "🃏", active: true },
+  { key: "winamax", name: "Winamax", icon: "img/winamax.svg", active: true },
 ];
 
 function renderHhRooms() {
@@ -1856,7 +1856,7 @@ function renderHhRooms() {
 
     el.innerHTML = `
       <div class="hh-room-header">
-        <span class="hh-room-icon">${room.icon}</span>
+        <img class="hh-room-icon" src="${room.icon}" alt="${esc(room.name)}" />
         <span>${esc(room.name)}</span>
       </div>
       <div class="hh-dir-row">

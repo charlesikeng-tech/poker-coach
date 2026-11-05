@@ -790,7 +790,10 @@ body::after {
 }
 
 .hh-room-icon {
-  font-size: 14px;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  vertical-align: middle;
 }
 
 .hh-dir-row {

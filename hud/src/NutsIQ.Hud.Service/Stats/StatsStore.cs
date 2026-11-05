@@ -1,4 +1,7 @@
+using System.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace NutsIQ.Hud.Service.Stats;
 
@@ -14,6 +17,52 @@ public sealed class StatsStore : IDisposable
         ArgumentException.ThrowIfNullOrEmpty(dbPath);
         _db = new StatsDbContext(dbPath);
         _db.Database.EnsureCreated();
+        MigrateSchema();
+    }
+
+    /// <summary>
+    /// Compares the EF model to the actual SQLite schema and adds any missing columns.
+    /// Handles upgrades from any previous version — all stat columns are int counters defaulting to 0.
+    /// </summary>
+    private void MigrateSchema()
+    {
+        var connection = _db.Database.GetDbConnection();
+        if (connection.State != ConnectionState.Open)
+            connection.Open();
+
+        foreach (var entityType in _db.Model.GetEntityTypes())
+        {
+            var tableName = entityType.GetTableName();
+            if (tableName is null) continue;
+
+            // Read existing columns from SQLite.
+            var existingColumns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            using (var cmd = connection.CreateCommand())
+            {
+                cmd.CommandText = $"PRAGMA table_info({tableName})";
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                    existingColumns.Add(reader.GetString(1));
+            }
+
+            // Add any column present in the EF model but missing in the database.
+            foreach (var property in entityType.GetProperties())
+            {
+                var columnName = property.GetColumnName();
+                if (columnName is null || existingColumns.Contains(columnName))
+                    continue;
+
+                var storeType = property.GetRelationalTypeMapping().StoreType;
+                var defaultClause = property.ClrType == typeof(int) || property.ClrType == typeof(long)
+                    ? " NOT NULL DEFAULT 0"
+                    : "";
+
+                using var alter = connection.CreateCommand();
+                alter.CommandText = $"ALTER TABLE {tableName} ADD COLUMN {columnName} {storeType}{defaultClause}";
+                alter.ExecuteNonQuery();
+                Console.WriteLine($"  [migrate] {tableName}: added column '{columnName}'");
+            }
+        }
     }
 
     /// <summary>Loads all persisted player stats.</summary>

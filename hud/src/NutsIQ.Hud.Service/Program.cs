@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using NutsIQ.Hud.Service.Server;
 using NutsIQ.Hud.Service.Stats;
 using NutsIQ.Hud.Service.Tables;
@@ -80,6 +81,9 @@ Console.CancelKeyPress += (_, e) =>
     e.Cancel = true;
     exitEvent.Set();
 };
+
+// Handle SIGTERM (parent process kill, OS shutdown, force-quit).
+using var sigterm = PosixSignalRegistration.Create(PosixSignal.SIGTERM, _ => exitEvent.Set());
 
 exitEvent.Wait();
 Console.WriteLine("Shutting down...");

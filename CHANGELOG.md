@@ -1,6 +1,10 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.05-3ba0c34] — 2026-11-05
+
+### Correctifs
+
+- **test**: Invalidate stats cache after backfill in integration test
 
 ### Performance
 
