@@ -15,17 +15,19 @@ public sealed class HudWebSocketServer : IDisposable
 {
     private readonly HttpListener _listener;
     private readonly TableTracker _tracker;
+    private readonly SessionTracker? _sessionTracker;
     private readonly ConcurrentDictionary<Guid, WebSocket> _clients = new();
     private readonly CancellationTokenSource _cts = new();
     private Task? _acceptLoop;
 
     public int Port { get; }
 
-    public HudWebSocketServer(int port, TableTracker tracker)
+    public HudWebSocketServer(int port, TableTracker tracker, SessionTracker? sessionTracker = null)
     {
         ArgumentNullException.ThrowIfNull(tracker);
         Port = port;
         _tracker = tracker;
+        _sessionTracker = sessionTracker;
         _listener = new HttpListener();
         _listener.Prefixes.Add($"http://localhost:{port}/");
     }
@@ -36,6 +38,8 @@ public sealed class HudWebSocketServer : IDisposable
         _listener.Start();
         _acceptLoop = AcceptLoopAsync(_cts.Token);
         _tracker.TableUpdated += OnTableUpdated;
+        if (_sessionTracker is not null)
+            _sessionTracker.SessionUpdated += OnSessionUpdated;
     }
 
     private async Task AcceptLoopAsync(CancellationToken ct)
@@ -92,7 +96,7 @@ public sealed class HudWebSocketServer : IDisposable
                 return HudProtocol.ToSnapshot(t, stats);
             }).ToList();
 
-            var init = HudProtocol.InitialState(_tracker.HeroName, snapshots);
+            var init = HudProtocol.InitialState(_tracker.HeroName, snapshots, _sessionTracker?.CurrentSession);
             await SendAsync(ws, init, ct);
 
             // Keep connection alive, read client messages (ping/pong handled by the framework).
@@ -122,6 +126,12 @@ public sealed class HudWebSocketServer : IDisposable
     private void OnTableUpdated(ActiveTable table, IReadOnlyList<PlayerStats> stats)
     {
         var message = HudProtocol.TableUpdate(table, stats);
+        _ = BroadcastAsync(message);
+    }
+
+    private void OnSessionUpdated(SessionInfo session)
+    {
+        var message = HudProtocol.SessionUpdate(session);
         _ = BroadcastAsync(message);
     }
 
@@ -155,6 +165,8 @@ public sealed class HudWebSocketServer : IDisposable
     public void Dispose()
     {
         _tracker.TableUpdated -= OnTableUpdated;
+        if (_sessionTracker is not null)
+            _sessionTracker.SessionUpdated -= OnSessionUpdated;
         _cts.Cancel();
         _listener.Stop();
         _acceptLoop?.GetAwaiter().GetResult();

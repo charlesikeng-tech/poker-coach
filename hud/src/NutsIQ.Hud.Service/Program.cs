@@ -23,6 +23,7 @@ Console.WriteLine();
 // --- Bootstrap ---
 using var store = new StatsStore(dbPath);
 var tracker = new TableTracker();
+var sessionTracker = new SessionTracker();
 
 // Restore stats from previous session.
 var saved = store.LoadAll();
@@ -39,7 +40,18 @@ if (savedPositional.Count > 0)
     Console.WriteLine($"  Restored positional stats for {savedPositional.Count} players.");
 }
 
-using var server = new HudWebSocketServer(port, tracker);
+// Wire session tracker to hero hand events.
+tracker.HeroHandProcessed += (tableName, heroFacts, handTime) =>
+    sessionTracker.RecordHeroHand(tableName, heroFacts, handTime);
+
+// Persist completed sessions.
+sessionTracker.SessionEnded += session =>
+{
+    try { store.SaveSession(session); }
+    catch (Exception ex) { Console.Error.WriteLine($"[session] {ex.Message}"); }
+};
+
+using var server = new HudWebSocketServer(port, tracker, sessionTracker);
 server.Start();
 Console.WriteLine("  WebSocket server started.");
 
@@ -65,7 +77,7 @@ watcher.ScanExisting();
 Console.WriteLine($"  Ready. Watching for new hands. Press Ctrl+C to stop.");
 Console.WriteLine();
 
-// Periodic persistence (every 30 seconds).
+// Periodic persistence (every 30 seconds) + session timeout check.
 using var persistTimer = new Timer(_ =>
 {
     try
@@ -76,6 +88,7 @@ using var persistTimer = new Timer(_ =>
         if (positionalSnapshots.Count > 0) store.SaveAllPositional(positionalSnapshots);
         var offsets = watcher.GetOffsets();
         if (offsets.Count > 0) store.SaveFileOffsets(offsets);
+        sessionTracker.CheckTimeout(DateTimeOffset.UtcNow);
     }
     catch (Exception ex)
     {
@@ -96,6 +109,9 @@ using var sigterm = PosixSignalRegistration.Create(PosixSignal.SIGTERM, _ => exi
 
 exitEvent.Wait();
 Console.WriteLine("Shutting down...");
+
+// End current session.
+sessionTracker.Stop(DateTimeOffset.UtcNow);
 
 // Final persistence.
 var finalSnapshots = tracker.GetAllSnapshots();

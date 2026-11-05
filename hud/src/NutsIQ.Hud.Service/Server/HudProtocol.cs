@@ -19,13 +19,18 @@ public static class HudProtocol
         JsonSerializer.Serialize(new TableUpdateMessage("tableUpdate", table.TableName, stats), JsonOptions);
 
     /// <summary>Serializes the initial state (all active tables) on client connection.</summary>
-    public static string InitialState(string? heroName, IReadOnlyList<TableSnapshot> tables) =>
-        JsonSerializer.Serialize(new InitialStateMessage("init", heroName, tables), JsonOptions);
+    public static string InitialState(string? heroName, IReadOnlyList<TableSnapshot> tables, SessionInfo? session) =>
+        JsonSerializer.Serialize(new InitialStateMessage("init", heroName, tables, session), JsonOptions);
+
+    /// <summary>Serializes a session update to JSON for WebSocket broadcast.</summary>
+    public static string SessionUpdate(SessionInfo session) =>
+        JsonSerializer.Serialize(new SessionUpdateMessage("sessionUpdate", session), JsonOptions);
 
     public static TableSnapshot ToSnapshot(ActiveTable table, IReadOnlyList<PlayerStats> stats) =>
         new(table.TableName, stats);
 
     public sealed record TableUpdateMessage(string Type, string Table, IReadOnlyList<PlayerStats> Players);
-    public sealed record InitialStateMessage(string Type, string? Hero, IReadOnlyList<TableSnapshot> Tables);
+    public sealed record SessionUpdateMessage(string Type, SessionInfo Session);
+    public sealed record InitialStateMessage(string Type, string? Hero, IReadOnlyList<TableSnapshot> Tables, SessionInfo? Session);
     public sealed record TableSnapshot(string Table, IReadOnlyList<PlayerStats> Players);
 }

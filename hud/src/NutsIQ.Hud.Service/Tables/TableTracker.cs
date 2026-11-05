@@ -21,6 +21,9 @@ public sealed class TableTracker
     /// <summary>Raised after a table's stats are updated with new hands.</summary>
     public event Action<ActiveTable, IReadOnlyList<PlayerStats>>? TableUpdated;
 
+    /// <summary>Raised when a hero hand is processed (table name, hero facts, hand time).</summary>
+    public event Action<string, OpponentHandFacts, DateTimeOffset>? HeroHandProcessed;
+
     /// <summary>The hero's name, detected from the first hand with a hero.</summary>
     public string? HeroName
     {
@@ -87,6 +90,7 @@ public sealed class TableTracker
                     {
                         var heroPos = ResolveHudPosition(positions, analysis.Hero);
                         AccumulateFacts(analysis.Hero, hf, heroPos);
+                        HeroHandProcessed?.Invoke(hand.TableName, hf, hand.StartedAt);
                     }
                 }
             }

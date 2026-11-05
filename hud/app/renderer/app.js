@@ -223,6 +223,12 @@ let unreadAlertCount = 0;
 /** @type {Map<string, Record<string, number|null>>} playerName → previous stat values for trends */
 const prevStatValues = new Map();
 
+// Session state
+/** @type {{ id: string, startedAt: string, endedAt: string|null, hands: number, tables: string[], vpip: number|null, pfr: number|null, af: number|null }|null} */
+let currentSession = null;
+/** @type {ReturnType<typeof setInterval>|null} */
+let sessionDurationTimer = null;
+
 // ────────────────────────────────────────────
 // DOM refs
 // ────────────────────────────────────────────
@@ -292,6 +298,18 @@ const notifClearBtn = /** @type {HTMLElement} */ (
 );
 const hhRoomsContainer = /** @type {HTMLElement} */ (
   document.getElementById("hhRoomsContainer")
+);
+const sessionBar = /** @type {HTMLElement} */ (
+  document.getElementById("sessionBar")
+);
+const sessionDurationEl = /** @type {HTMLElement} */ (
+  document.getElementById("sessionDuration")
+);
+const sessionHandsEl = /** @type {HTMLElement} */ (
+  document.getElementById("sessionHands")
+);
+const sessionStatsEl = /** @type {HTMLElement} */ (
+  document.getElementById("sessionStats")
 );
 const alertTypeTogglesEl = /** @type {HTMLElement} */ (
   document.getElementById("alertTypeToggles")
@@ -413,10 +431,12 @@ function handleMessage(msg) {
       }
       activeTable = tables.size > 0 ? tables.keys().next().value : null;
       userPinnedTable = false;
+      currentSession = msg.session || null;
       updateInfo();
       renderTabs();
       renderPlayers();
       renderTableScore();
+      renderSession();
       // Seed alert tracking so first tableUpdate doesn't fire false positives.
       prevPlayerState.clear();
       for (const t of msg.tables || []) {
@@ -464,6 +484,11 @@ function handleMessage(msg) {
       checkAlerts(msg.table, msg.players);
       break;
     }
+
+    case "sessionUpdate":
+      currentSession = msg.session || null;
+      renderSession();
+      break;
   }
 }
 
@@ -2379,6 +2404,60 @@ onboardingSelectBtn.addEventListener("click", async () => {
 onboardingSkipBtn.addEventListener("click", () => {
   hideOnboarding();
 });
+
+// ────────────────────────────────────────────
+// Session bar
+// ────────────────────────────────────────────
+function renderSession() {
+  if (!currentSession || currentSession.endedAt) {
+    sessionBar.classList.add("hidden");
+    if (sessionDurationTimer) {
+      clearInterval(sessionDurationTimer);
+      sessionDurationTimer = null;
+    }
+    return;
+  }
+
+  sessionBar.classList.remove("hidden");
+
+  // Hands.
+  sessionHandsEl.textContent = `${currentSession.hands} main${currentSession.hands !== 1 ? "s" : ""}`;
+
+  // Stats.
+  const parts = [];
+  if (currentSession.vpip != null)
+    parts.push(
+      `<span class="session-stat"><span class="session-stat-label">VPIP</span><span class="session-stat-value">${Math.round(currentSession.vpip)}</span></span>`,
+    );
+  if (currentSession.pfr != null)
+    parts.push(
+      `<span class="session-stat"><span class="session-stat-label">PFR</span><span class="session-stat-value">${Math.round(currentSession.pfr)}</span></span>`,
+    );
+  if (currentSession.af != null)
+    parts.push(
+      `<span class="session-stat"><span class="session-stat-label">AF</span><span class="session-stat-value">${currentSession.af.toFixed(1)}</span></span>`,
+    );
+  sessionStatsEl.innerHTML = parts.join("");
+
+  // Duration timer — update every second.
+  updateSessionDuration();
+  if (!sessionDurationTimer) {
+    sessionDurationTimer = setInterval(updateSessionDuration, 1000);
+  }
+}
+
+function updateSessionDuration() {
+  if (!currentSession || !currentSession.startedAt) return;
+  const start = new Date(currentSession.startedAt).getTime();
+  const elapsed = Math.max(0, Math.floor((Date.now() - start) / 1000));
+  const h = Math.floor(elapsed / 3600);
+  const m = Math.floor((elapsed % 3600) / 60);
+  const s = elapsed % 60;
+  sessionDurationEl.textContent =
+    h > 0
+      ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+      : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
 
 // ────────────────────────────────────────────
 // Init

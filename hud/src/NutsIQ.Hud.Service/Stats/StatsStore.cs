@@ -287,6 +287,46 @@ public sealed class StatsStore : IDisposable
         _db.SaveChanges();
     }
 
+    // --- Session persistence ---
+
+    /// <summary>Saves a completed session.</summary>
+    public void SaveSession(SessionInfo session)
+    {
+        ArgumentNullException.ThrowIfNull(session);
+        _db.Sessions.Add(new SessionRow
+        {
+            Id = session.Id,
+            StartedAt = session.StartedAt.ToString("O"),
+            EndedAt = session.EndedAt?.ToString("O") ?? "",
+            Hands = session.Hands,
+            Tables = string.Join(",", session.Tables),
+            Vpip = session.Vpip,
+            Pfr = session.Pfr,
+            Af = session.Af,
+        });
+        _db.SaveChanges();
+    }
+
+    /// <summary>Loads the most recent completed sessions (newest first).</summary>
+    public IReadOnlyList<SessionInfo> LoadSessions(int limit = 50)
+    {
+        return _db.Sessions
+            .AsNoTracking()
+            .OrderByDescending(s => s.StartedAt)
+            .Take(limit)
+            .AsEnumerable()
+            .Select(r => new SessionInfo(
+                r.Id,
+                DateTimeOffset.Parse(r.StartedAt),
+                string.IsNullOrEmpty(r.EndedAt) ? null : DateTimeOffset.Parse(r.EndedAt),
+                r.Hands,
+                r.Tables.Split(',', StringSplitOptions.RemoveEmptyEntries),
+                r.Vpip,
+                r.Pfr,
+                r.Af))
+            .ToList();
+    }
+
     public void Dispose() => _db.Dispose();
 }
 
@@ -299,6 +339,7 @@ internal sealed class StatsDbContext : DbContext
     public DbSet<PlayerStatsRow> Players => Set<PlayerStatsRow>();
     public DbSet<FileOffsetRow> FileOffsets => Set<FileOffsetRow>();
     public DbSet<PositionalStatsRow> PositionalStats => Set<PositionalStatsRow>();
+    public DbSet<SessionRow> Sessions => Set<SessionRow>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder options) =>
         options.UseSqlite($"Data Source={_dbPath}");
@@ -366,6 +407,20 @@ internal sealed class StatsDbContext : DbContext
             e.Property(p => p.StealOpportunity).HasColumnName("steal_opportunity");
             e.Property(p => p.Steal).HasColumnName("steal");
         });
+
+        model.Entity<SessionRow>(e =>
+        {
+            e.ToTable("sessions");
+            e.HasKey(s => s.Id);
+            e.Property(s => s.Id).HasColumnName("id").HasMaxLength(8);
+            e.Property(s => s.StartedAt).HasColumnName("started_at").HasMaxLength(50);
+            e.Property(s => s.EndedAt).HasColumnName("ended_at").HasMaxLength(50);
+            e.Property(s => s.Hands).HasColumnName("hands");
+            e.Property(s => s.Tables).HasColumnName("tables").HasMaxLength(500);
+            e.Property(s => s.Vpip).HasColumnName("vpip");
+            e.Property(s => s.Pfr).HasColumnName("pfr");
+            e.Property(s => s.Af).HasColumnName("af");
+        });
     }
 }
 
@@ -423,4 +478,16 @@ internal sealed class PositionalStatsRow
     public int Rfi { get; set; }
     public int StealOpportunity { get; set; }
     public int Steal { get; set; }
+}
+
+internal sealed class SessionRow
+{
+    public required string Id { get; set; }
+    public required string StartedAt { get; set; }
+    public string EndedAt { get; set; } = "";
+    public int Hands { get; set; }
+    public string Tables { get; set; } = "";
+    public double? Vpip { get; set; }
+    public double? Pfr { get; set; }
+    public double? Af { get; set; }
 }

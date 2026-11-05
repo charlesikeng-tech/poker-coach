@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **hud**: Positional stats tracking (EP/MP/CO/BTN/SB/BB)
+
 ## [2026.11.05-2a97bf1] — 2026-11-05
 
 ### Maintenance
