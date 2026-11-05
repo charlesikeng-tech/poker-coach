@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Correctifs
+
+- **parser**: Handle Unibet freeroll, antes, decimal chips, sitting out
+
 ### Fonctionnalités
 
 - **parser**: Support Betclic Spin & Rush format

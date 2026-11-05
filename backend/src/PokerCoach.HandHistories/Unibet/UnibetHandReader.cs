@@ -97,7 +97,11 @@ internal sealed class UnibetHandReader(IReadOnlyList<string> lines, int startLin
             Room = PokerRoom.Unibet,
             GameType = GameType.Tournament,
             ExternalHandId = handId!,
-            TournamentName = null, // Unibet doesn't print a tournament name in the HH.
+            TournamentName = totalPrize > 0
+                ? $"Spin €{buyInAmount + fee:0.##}"
+                : buyInAmount > 0
+                    ? $"Tournament €{buyInAmount + fee:0.##}"
+                    : "Freeroll",
             ExternalTournamentId = tournamentId,
             BuyIn = new HandBuyIn(buyInAmount, fee, UnibetValues.Currency),
             TableName = tableId ?? string.Empty,
