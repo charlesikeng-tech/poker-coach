@@ -20,7 +20,7 @@ public interface IHandFactsStore
 /// </summary>
 public sealed class HandFactsBackfill(IHandFactsStore store)
 {
-    public const int BatchSize = 2_000;
+    public const int BatchSize = 5_000;
 
     /// <returns>Number of hands processed and distinct user IDs affected; 0 hands when everything is up to date.</returns>
     public async Task<(int HandsProcessed, IReadOnlyList<Guid> AffectedUserIds)> ProcessBatchAsync(CancellationToken cancellationToken)

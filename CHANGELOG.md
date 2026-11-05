@@ -5,6 +5,7 @@
 ### Correctifs
 
 - Clamp pot fraction to prevent numeric(5,4) overflow
+- **deploy**: Prune old images before pull to prevent disk exhaustion
 
 ## [2026.11.05-154bf01] — 2026-11-05
 
