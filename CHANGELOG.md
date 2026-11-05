@@ -7,6 +7,7 @@
 - **hud**: Session recap modal with stats and leak summary
 - **hud**: Hand tagging from mini-replayer with tagged hands panel
 - **hud**: Session history with /sessions endpoint and companion UI
+- **hud**: Coaching summary in overlay popup with weaknesses and exploit
 
 ## [hud-v0.5.0] — 2026-11-05
 
