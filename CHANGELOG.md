@@ -1,6 +1,13 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.05-2ba6846] — 2026-11-05
+
+### Maintenance
+
+- **web**: Update hud-latest.json to v0.4.0
+- **web**: Update hud-latest.json to v0.6.0
+
+## [hud-v0.6.0] — 2026-11-05
 
 ### Fonctionnalités
 
@@ -8,6 +15,10 @@
 - **hud**: Hand tagging from mini-replayer with tagged hands panel
 - **hud**: Session history with /sessions endpoint and companion UI
 - **hud**: Coaching summary in overlay popup with weaknesses and exploit
+
+### Maintenance
+
+- **hud**: Bump version to 0.6.0
 
 ## [hud-v0.5.0] — 2026-11-05
 

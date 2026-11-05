@@ -1113,7 +1113,6 @@ internal sealed partial class AnthropicCoachingModel(
         {
             ["model"] = model,
             ["max_tokens"] = HudNoteMaxOutputTokens,
-            ["thinking"] = new JsonObject { ["type"] = "disabled" },
             ["system"] = new JsonArray(new JsonObject
             {
                 ["type"] = "text",
@@ -1197,7 +1196,6 @@ internal sealed partial class AnthropicCoachingModel(
         {
             ["model"] = model,
             ["max_tokens"] = HudExploitTipsMaxOutputTokens,
-            ["thinking"] = new JsonObject { ["type"] = "disabled" },
             ["system"] = new JsonArray(new JsonObject
             {
                 ["type"] = "text",
