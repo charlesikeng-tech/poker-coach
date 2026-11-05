@@ -858,6 +858,7 @@
       },
       "hands": "Hands",
       "bb100": "BB won / 100 hands",
+      "bb100ev": "BB/100 (EV adjusted)",
       "sample": "{{made}} / {{opportunities}}",
       "smallSample": "Fewer than 1,000 hands: rates still move a lot from one session to the next.",
       "byPosition": "By position",

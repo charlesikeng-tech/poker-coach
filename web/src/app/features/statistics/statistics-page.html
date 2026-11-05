@@ -113,6 +113,12 @@
           [format]="formats().bb100"
           [signed]="true"
         />
+        <app-stat-tile
+          [label]="t('bb100ev')"
+          [value]="report.overall.allInAdjustedBb100"
+          [format]="formats().bb100"
+          [signed]="true"
+        />
         @for (key of tileRates; track key) {
           @let r = rate(report.overall, key);
           <div

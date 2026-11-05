@@ -41,6 +41,8 @@ export interface StatLine {
   readonly averageCbetFlopSize: number | null;
   /** Average turn barrel sizing as a fraction of pot; null when no turn barrels. */
   readonly averageCbetTurnSize: number | null;
+  /** BB/100 replacing actual results with expected equity on all-in hands; null without hands. */
+  readonly allInAdjustedBb100: number | null;
 }
 
 export type PokerPosition =

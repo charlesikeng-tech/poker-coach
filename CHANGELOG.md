@@ -1,6 +1,10 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.05-277626b] — 2026-11-05
+
+### Documentation
+
+- Mark per-entry attribution as done in ADR-0006 and roadmap
 
 ### Fonctionnalités
 

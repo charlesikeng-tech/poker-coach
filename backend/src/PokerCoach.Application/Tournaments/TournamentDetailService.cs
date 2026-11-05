@@ -103,7 +103,7 @@ public sealed class TournamentDetailService(ITournamentDetailStore store)
 
         var counts = hands
             .Where(h => h.Facts is not null)
-            .Aggregate(HeroStatCounts.Zero, (total, h) => total.Add(HeroStatCounts.Of(h.Facts!)));
+            .Aggregate(HeroStatCounts.Zero, (total, h) => total.Add(HeroStatCounts.Of(h.Facts!, h.BigBlind)));
 
         return new TournamentDetail(
             TournamentListService.ToItem(facts),

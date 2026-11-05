@@ -42,15 +42,20 @@ public sealed record HeroStatCounts(
     decimal CbetFlopSizingSum = 0m,
     int CbetFlopSizingCount = 0,
     decimal CbetTurnSizingSum = 0m,
-    int CbetTurnSizingCount = 0)
+    int CbetTurnSizingCount = 0,
+    decimal AllInAdjustedNetBigBlinds = 0m)
 {
     public static readonly HeroStatCounts Zero = new(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0m);
 
     /// <summary>The counts of a single hand.</summary>
-    public static HeroStatCounts Of(HeroHandFacts facts)
+    /// <param name="bigBlind">The hand's big blind in chips, for all-in adjusted conversion.</param>
+    public static HeroStatCounts Of(HeroHandFacts facts, long bigBlind)
     {
         ArgumentNullException.ThrowIfNull(facts);
         static int One(bool flag) => flag ? 1 : 0;
+        var adjusted = facts.AllInExpectedNetChips is { } chips && bigBlind > 0
+            ? Math.Round(chips / bigBlind, 2)
+            : facts.NetBigBlinds;
         return new HeroStatCounts(
             1,
             One(facts.HadPreflopDecision),
@@ -92,7 +97,8 @@ public sealed record HeroStatCounts(
             facts.CbetFlopPotFraction ?? 0m,
             facts.CbetFlopPotFraction is not null ? 1 : 0,
             facts.CbetTurnPotFraction ?? 0m,
-            facts.CbetTurnPotFraction is not null ? 1 : 0);
+            facts.CbetTurnPotFraction is not null ? 1 : 0,
+            adjusted);
     }
 
     public HeroStatCounts Add(HeroStatCounts other)
@@ -139,6 +145,7 @@ public sealed record HeroStatCounts(
             CbetFlopSizingSum + other.CbetFlopSizingSum,
             CbetFlopSizingCount + other.CbetFlopSizingCount,
             CbetTurnSizingSum + other.CbetTurnSizingSum,
-            CbetTurnSizingCount + other.CbetTurnSizingCount);
+            CbetTurnSizingCount + other.CbetTurnSizingCount,
+            AllInAdjustedNetBigBlinds + other.AllInAdjustedNetBigBlinds);
     }
 }

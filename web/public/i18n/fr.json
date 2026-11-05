@@ -858,6 +858,7 @@
       },
       "hands": "Mains",
       "bb100": "BB gagnées / 100 mains",
+      "bb100ev": "BB/100 (EV adjusted)",
       "sample": "{{made}} / {{opportunities}}",
       "smallSample": "Moins de 1 000 mains : les taux bougent encore beaucoup d'une session à l'autre.",
       "byPosition": "Par position",

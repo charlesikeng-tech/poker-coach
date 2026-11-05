@@ -44,7 +44,8 @@ public sealed record StatLineResponse(
     StatRateResponse PostflopAggression,
     StatRateResponse FoldToCbetTurn,
     StatRateResponse DonkBetFlop,
-    StatRateResponse ProbeBetTurn)
+    StatRateResponse ProbeBetTurn,
+    decimal? AllInAdjustedBb100)
 {
     public static StatLineResponse From(StatLine l) => new(
         l.Hands,
@@ -67,7 +68,8 @@ public sealed record StatLineResponse(
         Rate(l.PostflopAggression),
         Rate(l.FoldToCbetTurn),
         Rate(l.DonkBetFlop),
-        Rate(l.ProbeBetTurn));
+        Rate(l.ProbeBetTurn),
+        l.AllInAdjustedBb100);
 
     private static StatRateResponse Rate(StatRate r) => new(r.Made, r.Opportunities, r.Rate);
 }
