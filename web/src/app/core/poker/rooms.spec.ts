@@ -15,6 +15,6 @@ describe('roomName', () => {
 
 describe('SUPPORTED_ROOMS', () => {
   it('contains exactly the rooms with shipped parsers', () => {
-    expect(SUPPORTED_ROOMS).toEqual(['winamax', 'betclic', 'pmu']);
+    expect(SUPPORTED_ROOMS).toEqual(['winamax', 'betclic', 'pmu', 'unibet']);
   });
 });

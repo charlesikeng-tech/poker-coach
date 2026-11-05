@@ -7,6 +7,7 @@
 - **parser**: Handle Unibet freeroll, antes, decimal chips, sitting out
 - **parser**: Provide Unibet tournament name to avoid NOT NULL violation
 - **parser**: Normalize Unibet hero name to bare ID for account dedup
+- **parser**: Use named regex group for Unibet hero name normalization
 
 ### Fonctionnalités
 
