@@ -1,5 +1,11 @@
 # Changelog
 
+## [hud-v0.2.2] — 2026-11-05
+
+### Maintenance
+
+- **hud**: Bump version to 0.2.2
+
 ## [hud-v0.2.1] — 2026-11-04
 
 ### Correctifs

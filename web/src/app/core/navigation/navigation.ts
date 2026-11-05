@@ -4,6 +4,7 @@ import {
   ChevronDown,
   Crown,
   Dumbbell,
+  MonitorDown,
   GraduationCap,
   Grid3x3,
   LayoutDashboard,
@@ -136,6 +137,7 @@ export const SECONDARY_NAVIGATION: readonly NavigationItem[] = [
   { path: '/import', labelKey: 'nav.import', icon: Upload },
   { path: '/coach', labelKey: 'nav.coach', icon: GraduationCap },
   { path: '/subscription', labelKey: 'nav.subscription', icon: Crown },
+  { path: '/download', labelKey: 'nav.hud', icon: MonitorDown },
 ];
 
 /** Shown to administrators only (ADR-0015). */

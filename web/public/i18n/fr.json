@@ -34,7 +34,8 @@
     "bubbleFactor": "Bubble Factor",
     "cbetDrill": "C-bet Drill",
     "coach": "Mes élèves",
-    "opponents": "Adversaires"
+    "opponents": "Adversaires",
+    "hud": "HUD Desktop"
   },
   "shell": {
     "skipToContent": "Aller au contenu",
@@ -1229,7 +1230,8 @@
         "sent": "C'est presque fini : ouvre le lien envoyé à {{email}} pour activer ton compte. Pense à regarder dans les spams.",
         "terms": "En créant un compte, tu acceptes les",
         "termsLink": "Conditions de vente"
-      }
+      },
+      "downloadHud": "Télécharger le HUD Desktop"
     },
     "leaks": {
       "title": "Leaks",
