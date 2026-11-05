@@ -1120,6 +1120,7 @@ internal sealed partial class AnthropicCoachingModel(
                 ["cache_control"] = new JsonObject { ["type"] = "ephemeral" },
             }),
             ["messages"] = new JsonArray(new JsonObject { ["role"] = "user", ["content"] = prompt.StatsText }),
+            ["thinking"] = new JsonObject { ["type"] = "between_tools" },
         };
 
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(settings.BaseUrl, "v1/messages"))
@@ -1203,6 +1204,7 @@ internal sealed partial class AnthropicCoachingModel(
                 ["cache_control"] = new JsonObject { ["type"] = "ephemeral" },
             }),
             ["messages"] = new JsonArray(new JsonObject { ["role"] = "user", ["content"] = prompt.StatsText }),
+            ["thinking"] = new JsonObject { ["type"] = "between_tools" },
         };
 
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(settings.BaseUrl, "v1/messages"))
@@ -1387,14 +1389,18 @@ internal sealed partial class AnthropicCoachingModel(
                 ["format"] = new JsonObject { ["type"] = "json_schema", ["schema"] = schema.DeepClone() },
             },
         };
-        var supportsThinking = !effectiveModel.Contains("haiku", StringComparison.OrdinalIgnoreCase);
-        if (supportsThinking && reasoning == Reasoning.Writing && settings.WritingThinking is { Length: > 0 } thinking)
+        if (reasoning == Reasoning.Writing && settings.WritingThinking is { Length: > 0 } thinking)
         {
             body["thinking"] = new JsonObject { ["type"] = thinking };
         }
-        else if (supportsThinking && reasoning == Reasoning.Judging && settings.DebriefEffort is { Length: > 0 } effort)
+        else if (reasoning == Reasoning.Judging && settings.DebriefEffort is { Length: > 0 } effort)
         {
+            body["thinking"] = new JsonObject { ["type"] = "between_tools" };
             ((JsonObject)body["output_config"]!)["effort"] = effort;
+        }
+        else
+        {
+            body["thinking"] = new JsonObject { ["type"] = "between_tools" };
         }
 
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(settings.BaseUrl, "v1/messages"))
