@@ -13,6 +13,7 @@ namespace PokerCoach.Application.Coaching;
 public sealed class PlayerProfileService(
     StatisticsService statistics,
     ILeakService leaks,
+    ReferenceService references,
     ICoachingReportStore reports,
     AiUsageGuard guard,
     TimeProvider time)
@@ -49,7 +50,8 @@ public sealed class PlayerProfileService(
         if (stored is not null && stored.Fingerprint == fingerprint)
             return ReportOutcome<PlayerProfile>.Of(View(stored, fingerprint));
 
-        var facts = BuildFacts(stats, leakData, gameType, stakesLevel);
+        var merged = await references.GetAsync(userId, stakesLevel, gameType, cancellationToken);
+        var facts = BuildFacts(stats, leakData, gameType, merged.Ranges);
         var outcome = await guard.RunAsync(
             userId,
             AiTask.PlayerProfile,
@@ -80,12 +82,11 @@ public sealed class PlayerProfileService(
 
     internal sealed record LeakData(IReadOnlyList<Leak> Confirmed, IReadOnlyList<Leak> Possible);
 
-    internal static string BuildFacts(StatisticsReport stats, LeakData leakData, GameType gameType, StakesLevel stakesLevel)
+    internal static string BuildFacts(StatisticsReport stats, LeakData leakData, GameType gameType, IReadOnlyList<ReferenceRange> refs)
     {
         string Pct(decimal? ratio) => ratio is { } r ? (r * 100m).ToString("0.#", CultureInfo.InvariantCulture) + " %" : "N/A";
         string Range(decimal min, decimal max) => $"{Pct(min)}–{Pct(max)}";
         var o = stats.Overall;
-        var refs = ReferenceRanges.For(stakesLevel, gameType);
         ReferenceRange? Ref(LeakStat stat) => refs.FirstOrDefault(r => r.Stat == stat && r.Position is null);
 
         var text = new StringBuilder();

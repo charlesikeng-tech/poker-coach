@@ -1,3 +1,4 @@
+using PokerCoach.Application.Tests.Leaks;
 using PokerCoach.Application.Tests.Subscriptions;
 using Microsoft.Extensions.Time.Testing;
 using PokerCoach.Application.Coaching;
@@ -145,7 +146,7 @@ public sealed class LeakCoachServiceTests
         Service().ExplainAsync(UserId, LeakStat.Rfi, PokerPosition.Button, LeakDirection.TooLow, null, null, "fr", StakesLevel.Low, Ct);
 
     private LeakCoachService Service() =>
-        new(new LeakService(new StatsStub()), store, new AiUsageGuard(ledger, model, options, BillingFakes.Unbilled(time), time), options, new NullOpponentStatsReader(), time);
+        new(new LeakService(new StatsStub(), DefaultReferences.Service()), store, new AiUsageGuard(ledger, model, options, BillingFakes.Unbilled(time), time), options, new NullOpponentStatsReader(), time);
 
     private static ExampleHand Example()
     {

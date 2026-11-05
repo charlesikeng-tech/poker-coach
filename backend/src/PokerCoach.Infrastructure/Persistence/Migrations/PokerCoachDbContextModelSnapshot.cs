@@ -22,6 +22,43 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("PokerCoach.Application.Leaks.ReferenceOverride", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<string>("Stat")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("stat");
+
+                    b.Property<string>("Position")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("position");
+
+                    b.Property<string>("GameType")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("game_type");
+
+                    b.Property<decimal>("MaxRate")
+                        .HasPrecision(5, 4)
+                        .HasColumnType("numeric(5,4)")
+                        .HasColumnName("max_rate");
+
+                    b.Property<decimal>("MinRate")
+                        .HasPrecision(5, 4)
+                        .HasColumnType("numeric(5,4)")
+                        .HasColumnName("min_rate");
+
+                    b.HasKey("UserId", "Stat", "Position", "GameType")
+                        .HasName("pk_reference_overrides");
+
+                    b.ToTable("reference_overrides", "leaks");
+                });
+
             modelBuilder.Entity("PokerCoach.Domain.Identity.CoachBookmark", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2163,6 +2200,16 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .HasFilter("source_hand_id IS NOT NULL");
 
                     b.ToTable("sizing_attempts", "training");
+                });
+
+            modelBuilder.Entity("PokerCoach.Application.Leaks.ReferenceOverride", b =>
+                {
+                    b.HasOne("PokerCoach.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_reference_overrides_users_user_id");
                 });
 
             modelBuilder.Entity("PokerCoach.Domain.Identity.CoachBookmark", b =>

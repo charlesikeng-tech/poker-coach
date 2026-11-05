@@ -209,7 +209,10 @@
         </details>
       }
 
-      <p class="method">{{ t('method', { version: analysis.referenceVersion }) }}</p>
+      <p class="method">
+        {{ t('method', { version: analysis.referenceVersion }) }}
+        <a routerLink="/leaks/references" class="ref-link">{{ t('customizeRef') }}</a>
+      </p>
     }
   } @else {
     <div role="status" [attr.aria-label]="t('loading')" class="leaks">

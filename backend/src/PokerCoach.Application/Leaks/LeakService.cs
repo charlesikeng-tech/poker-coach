@@ -49,7 +49,7 @@ public interface ILeakService
     Task<IReadOnlyDictionary<DateOnly, LeakCounts>> CountByWeekAsync(Guid userId, TableFormat format, DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken, GameType? gameType = null, TournamentSubFormat? subFormat = null);
 }
 
-public sealed class LeakService(IStatisticsReadStore store) : ILeakService
+public sealed class LeakService(IStatisticsReadStore store, ReferenceService references) : ILeakService
 {
     /// <summary>Counts of one format over a period (15+ BB hands), for measuring statistics outside a full analysis.</summary>
     /// <param name="to">Exclusive upper bound.</param>
@@ -86,8 +86,9 @@ public sealed class LeakService(IStatisticsReadStore store) : ILeakService
         var (overall, byPosition) = Aggregate(groups, shown);
 
         var isCash = (gameType ?? GameType.Tournament) == GameType.CashGame;
-        var baseRanges = ReferenceRanges.For(stakesLevel, isCash ? GameType.CashGame : GameType.Tournament);
-        var relevantRanges = baseRanges
+        var effectiveGameType = isCash ? GameType.CashGame : GameType.Tournament;
+        var merged = await references.GetAsync(userId, stakesLevel, effectiveGameType, cancellationToken);
+        var relevantRanges = merged.Ranges
             .Where(r => r.Position is null || byPosition.ContainsKey(r.Position.Value))
             .ToList();
         var report = LeakDetector.Detect(overall, byPosition, relevantRanges);
@@ -98,7 +99,7 @@ public sealed class LeakService(IStatisticsReadStore store) : ILeakService
             overall.Hands,
             sample,
             pending,
-            ReferenceRanges.Version,
+            merged.Version,
             shown,
             formats);
     }

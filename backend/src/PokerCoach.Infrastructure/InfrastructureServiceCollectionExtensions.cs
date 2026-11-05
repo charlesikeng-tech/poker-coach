@@ -24,6 +24,8 @@ using PokerCoach.Infrastructure.Coaching;
 using PokerCoach.Infrastructure.Email;
 using PokerCoach.Infrastructure.Hands;
 using PokerCoach.Infrastructure.Identity;
+using PokerCoach.Application.Leaks;
+using PokerCoach.Infrastructure.Leaks;
 using PokerCoach.Infrastructure.Import;
 using PokerCoach.Infrastructure.Notifications;
 using PokerCoach.Infrastructure.Persistence;
@@ -99,6 +101,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<ICoachingReportStore, CoachingReportStore>();
         services.AddScoped<IFeatureUsageStore, FeatureUsageStore>();
         services.AddScoped<ICustomRangeStore, CustomRangeStore>();
+        services.AddScoped<IReferenceOverrideStore, ReferenceOverrideStore>();
 
         // No API key = coaching unavailable, not a startup failure (ADR-0008).
         services.AddOptions<AnthropicOptions>().BindConfiguration(AnthropicOptions.SectionName);

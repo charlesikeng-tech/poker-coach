@@ -164,6 +164,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/leaks/leaks-page').then((m) => m.LeaksPage),
       },
       {
+        path: 'leaks/references',
+        title: 'pages.references.title',
+        loadComponent: () =>
+          import('./features/leaks/references-page').then((m) => m.ReferencesPage),
+      },
+      {
         path: 'account',
         title: 'pages.account.title',
         loadComponent: () => import('./features/account/account-page').then((m) => m.AccountPage),

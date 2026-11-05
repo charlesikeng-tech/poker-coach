@@ -1,3 +1,4 @@
+using PokerCoach.Application.Tests.Leaks;
 using PokerCoach.Application.Tests.Subscriptions;
 using Microsoft.Extensions.Time.Testing;
 using PokerCoach.Application.Coaching;
@@ -109,7 +110,7 @@ public sealed class TournamentDebriefServiceTests
     }
 
     private TournamentDebriefService Service() =>
-        new(new TournamentDetailService(new Store(this)), new LeakService(new NoLeakStats()), reports, new AiUsageGuard(ledger, model, new CoachingOptions(), BillingFakes.Unbilled(time), time), new NullOpponentStatsReader(), time);
+        new(new TournamentDetailService(new Store(this)), new LeakService(new NoLeakStats(), DefaultReferences.Service()), reports, new AiUsageGuard(ledger, model, new CoachingOptions(), BillingFakes.Unbilled(time), time), new NullOpponentStatsReader(), time);
 
     private sealed class NullOpponentStatsReader : IOpponentStatsReader
     {

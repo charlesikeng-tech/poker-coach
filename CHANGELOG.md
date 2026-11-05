@@ -7,6 +7,10 @@
 - **web**: Replace GitHub API call with static hud-latest.json on download page
 - **coaching+dashboard**: Parameterize AI stakes context and respect game type toggle
 
+### Fonctionnalités
+
+- **coaching**: Add AI evaluation set with 21 cases (ADR-0008, ADR-0012)
+
 ## [2026.11.05-0528e7e] — 2026-11-05
 
 ### Fonctionnalités

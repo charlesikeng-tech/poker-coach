@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Time.Testing;
 using PokerCoach.Application.Leaks;
+using PokerCoach.Application.Tests.Leaks;
 using PokerCoach.Application.Progress;
 using PokerCoach.Application.Statistics;
 using PokerCoach.Application.Training;
@@ -71,7 +72,7 @@ public sealed class ProgressServiceTests
     }
 
     private static ProgressService Service(StubStats stats, MemoryPlans plans) =>
-        new(plans, new LeakService(stats), new NoTraining(), new FakeTimeProvider(Friday));
+        new(plans, new LeakService(stats, DefaultReferences.Service()), new NoTraining(), new FakeTimeProvider(Friday));
 
     /// <summary>Counts where VPIP and PFR move together (no gap leak) and nothing else is sampled.</summary>
     private static HeroStatCounts Counts(int hands, int vpip, int decisions) =>

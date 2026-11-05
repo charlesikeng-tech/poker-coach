@@ -1,3 +1,5 @@
+using PokerCoach.Application.Leaks;
+using PokerCoach.Application.Tests.Leaks;
 using PokerCoach.Application.Statistics;
 using PokerCoach.Domain.Identity;
 using PokerCoach.Domain.Poker.Analysis;
@@ -22,7 +24,7 @@ public sealed class StatisticsBreakdownsTests
     public async Task Each_phase_is_counted_apart_and_the_trend_covers_a_year_by_default()
     {
         var store = new RecordingStore();
-        var service = new StatisticsService(store);
+        var service = new StatisticsService(store, DefaultReferences.Service());
 
         var breakdowns = await service.GetBreakdownsAsync(
             Guid.NewGuid(),

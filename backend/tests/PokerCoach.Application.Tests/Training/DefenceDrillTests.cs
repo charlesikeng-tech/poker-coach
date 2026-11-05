@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Time.Testing;
 using PokerCoach.Application.Leaks;
+using PokerCoach.Application.Tests.Leaks;
 using PokerCoach.Application.Training;
 using PokerCoach.Domain.Identity;
 using PokerCoach.Domain.Poker.Analysis;
@@ -53,7 +54,7 @@ public sealed class DefenceDrillTests
     public async Task Defence_attempts_are_kept_apart_from_opening_ones()
     {
         var store = new OpeningDrillTests.MemoryStore();
-        var service = new OpeningTrainingService(store, new LeakService(new OpeningDrillTests.NoStats()), new FakeTimeProvider(), new Random(3));
+        var service = new OpeningTrainingService(store, new LeakService(new OpeningDrillTests.NoStats(), DefaultReferences.Service()), new FakeTimeProvider(), new Random(3));
         var userId = Guid.NewGuid();
 
         var spot = await service.NextDefenceAsync(userId, TableFormat.SixMax, [PokerPosition.Button], TestContext.Current.CancellationToken);

@@ -1574,7 +1574,8 @@
         }
       },
       "locked": "{{count}} leak(s) postflop repéré(s) dans tes mains : ils font partie d'Elite.",
-      "lockedAction": "Voir Elite"
+      "lockedAction": "Voir Elite",
+      "customizeRef": "Personnaliser les repères →"
     },
     "hand": {
       "pageTitle": "Main",
@@ -3134,6 +3135,67 @@
         "heading": "Configuration requise",
         "winamax": "Winamax installé"
       }
+    },
+    "references": {
+      "title": "Repères personnalisés",
+      "description": "Adapte les repères de chaque statistique à ton propre jeu. Les leaks sont recalculés selon tes valeurs.",
+      "loading": "Chargement des repères…",
+      "error": {
+        "title": "Impossible de charger les repères",
+        "description": "Réessaie dans un instant.",
+        "retry": "Réessayer"
+      },
+      "hint": "Les repères par défaut correspondent à des joueurs réguliers solides. Modifie les taux min et max pour ajuster la détection des leaks à tes objectifs.",
+      "columns": {
+        "stat": "Statistique",
+        "position": "Position",
+        "default": "Défaut",
+        "min": "Min",
+        "max": "Max",
+        "actions": ""
+      },
+      "global": "Global",
+      "resetAll": "Tout réinitialiser",
+      "backToLeaks": "Retour aux leaks",
+      "stats": {
+        "vpip": "VPIP",
+        "pfr": "PFR",
+        "vpipPfrGap": "Écart VPIP/PFR",
+        "rfi": "Open",
+        "limp": "Limp",
+        "steal": "Steal",
+        "threeBet": "3-bet",
+        "foldToThreeBet": "Fold to 3-bet",
+        "cbetFlop": "C-bet flop",
+        "wentToShowdown": "Went to showdown",
+        "wonAtShowdown": "Won at showdown",
+        "foldToCbetFlop": "Fold to c-bet flop",
+        "cbetTurn": "C-bet turn",
+        "checkRaiseFlop": "Check-raise flop",
+        "wonWhenSawFlop": "Won when saw flop",
+        "postflopAggression": "Postflop aggression",
+        "foldToCbetTurn": "Fold to c-bet turn",
+        "donkBetFlop": "Donk bet flop",
+        "probeBetTurn": "Probe bet turn"
+      },
+      "positions": {
+        "utg": "UTG",
+        "utg1": "UTG+1",
+        "utg2": "UTG+2",
+        "lojack": "Lojack",
+        "hijack": "Hijack",
+        "cutoff": "Cutoff",
+        "button": "Button",
+        "smallBlind": "Small blind",
+        "bigBlind": "Big blind"
+      },
+      "aria": {
+        "min": "Taux minimum pour {{stat}}",
+        "max": "Taux maximum pour {{stat}}",
+        "save": "Enregistrer",
+        "revert": "Annuler la modification",
+        "reset": "Revenir au défaut"
+      }
     }
   },
   "rangeSelector": {
@@ -3377,6 +3439,10 @@
       "phaseStrategy": {
         "title": "Stratégie par phase",
         "description": "Analyse tes leaks par phase de tournoi et obtiens des instructions personnalisées pour chaque étape."
+      },
+      "customReferences": {
+        "title": "Repères personnalisés",
+        "description": "Adapte les repères de chaque statistique à tes objectifs."
       }
     },
     "download": {

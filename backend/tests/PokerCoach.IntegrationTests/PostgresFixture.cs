@@ -3,6 +3,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using PokerCoach.Application.Identity;
 using PokerCoach.Application.Import;
+using PokerCoach.Application.Leaks;
 using PokerCoach.Application.Poker;
 using PokerCoach.Application.Statistics;
 using PokerCoach.Application.Tournaments;
@@ -64,6 +65,7 @@ public sealed class PostgresFixture : IAsyncLifetime
         collection.AddScoped<PerformanceService>();
         collection.AddScoped<HandFactsBackfill>();
         collection.AddScoped<CoverageBackfill>();
+        collection.AddScoped<ReferenceService>();
         collection.AddScoped<StatisticsService>();
         collection.AddScoped<ExternalSignInService>();
         services = collection.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = false });

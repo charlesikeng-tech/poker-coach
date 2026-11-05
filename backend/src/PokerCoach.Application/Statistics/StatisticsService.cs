@@ -1,3 +1,4 @@
+using PokerCoach.Application.Leaks;
 using PokerCoach.Domain.Identity;
 using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Analysis;
@@ -157,7 +158,7 @@ public sealed record StatisticsBreakdowns(
     IReadOnlyList<MonthStatLine> ByMonth,
     IReadOnlyList<ReferenceRange> References);
 
-public sealed class StatisticsService(IStatisticsReadStore store)
+public sealed class StatisticsService(IStatisticsReadStore store, ReferenceService references)
 {
     private static readonly PokerPosition[] Order =
     [
@@ -183,8 +184,8 @@ public sealed class StatisticsService(IStatisticsReadStore store)
             .ToList();
         var rooms = await store.ListRoomsAsync(userId, filter with { Room = null }, HeroHandFacts.Version, cancellationToken);
         var isCash = (filter.GameType ?? GameType.Tournament) == GameType.CashGame;
-        var references = ReferenceRanges.For(stakesLevel, isCash ? GameType.CashGame : GameType.Tournament);
-        return new StatisticsReport(StatLine.From(overall), byPosition, pending, sample, format, formats, rooms, references);
+        var merged = await references.GetAsync(userId, stakesLevel, isCash ? GameType.CashGame : GameType.Tournament, cancellationToken);
+        return new StatisticsReport(StatLine.From(overall), byPosition, pending, sample, format, formats, rooms, merged.Ranges);
     }
 
     /// <summary>Months shown when the filter has no start: a year is enough to see a trend.</summary>
@@ -213,10 +214,21 @@ public sealed class StatisticsService(IStatisticsReadStore store)
         var firstMonth = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero).AddMonths(-(TrendMonths - 1));
         var months = await store.CountByMonthAsync(userId, filter with { From = filter.From ?? firstMonth }, HeroHandFacts.Version, cancellationToken);
 
+        IReadOnlyList<ReferenceRange> breakdownRefs;
+        if (isCash)
+        {
+            breakdownRefs = [];
+        }
+        else
+        {
+            var merged = await references.GetAsync(userId, stakesLevel, GameType.Tournament, cancellationToken);
+            breakdownRefs = merged.Ranges.Where(r => r.Position is null).ToList();
+        }
+
         return new StatisticsBreakdowns(
             format,
             phases,
             months.Select(m => new MonthStatLine(m.Month, StatLine.From(m.Counts))).ToList(),
-            isCash ? [] : ReferenceRanges.For(stakesLevel, GameType.Tournament).Where(r => r.Position is null).ToList());
+            breakdownRefs);
     }
 }

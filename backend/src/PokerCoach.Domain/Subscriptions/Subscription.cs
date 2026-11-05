@@ -255,6 +255,9 @@ public enum Feature
 
     /// <summary>The HUD desktop companion (overlay, AI notes, live stats).</summary>
     Hud,
+
+    /// <summary>User-defined reference ranges for leak detection, replacing the system defaults.</summary>
+    CustomReferences,
 }
 
 /// <summary>The offer matrix (ADR-0016): the lowest plan that opens each feature.</summary>

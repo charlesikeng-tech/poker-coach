@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Time.Testing;
 using PokerCoach.Application.Leaks;
+using PokerCoach.Application.Tests.Leaks;
 using PokerCoach.Application.Training;
 using PokerCoach.Domain.Identity;
 using PokerCoach.Domain.Poker.Analysis;
@@ -56,7 +57,7 @@ public sealed class RealSpotsTests
         var missed = Row("AhKd", PokerPosition.Button, 30m);
         var fine = Row("7h2c", PokerPosition.Utg, 30m);
         var store = new OpeningDrillTests.MemoryStore();
-        var service = new OpeningTrainingService(store, new LeakService(new OpeningDrillTests.NoStats()), new FakeTimeProvider(Now), new Random(1), new StubRealSpots(missed, fine));
+        var service = new OpeningTrainingService(store, new LeakService(new OpeningDrillTests.NoStats(), DefaultReferences.Service()), new FakeTimeProvider(Now), new Random(1), new StubRealSpots(missed, fine));
         var userId = Guid.NewGuid();
 
         var first = (await service.NextRealAsync(userId, TableFormat.SixMax, TestContext.Current.CancellationToken))!;

@@ -1,0 +1,162 @@
+<ng-container *transloco="let t; prefix: 'pages.references'">
+  <app-page-header [heading]="t('title')" [description]="t('description')">
+    @if (canEdit() && hasCustom() && state() === 'ready') {
+      <button appButton variant="secondary" [disabled]="resetting()" (click)="resetAll()">
+        <app-icon [icon]="icons.RotateCcw" />
+        {{ t('resetAll') }}
+      </button>
+    }
+  </app-page-header>
+
+  @if (state() === 'error') {
+    <app-empty-state
+      [icon]="icons.CircleAlert"
+      [heading]="t('error.title')"
+      [description]="t('error.description')"
+    >
+      <button appButton variant="secondary" (click)="retry()">{{ t('error.retry') }}</button>
+    </app-empty-state>
+  } @else if (state() === 'loading') {
+    <div class="loading" role="status">
+      <app-icon class="spin" [icon]="icons.LoaderCircle" />
+      <span>{{ t('loading') }}</span>
+    </div>
+  } @else {
+    @if (!canEdit()) {
+      <app-plan-lock feature="customReferences" />
+    }
+
+    <p class="hint">{{ t('hint') }}</p>
+
+    <div class="table-wrapper">
+      <table class="ref-table" role="grid">
+        <thead>
+          <tr>
+            <th class="col-stat">{{ t('columns.stat') }}</th>
+            <th class="col-position">{{ t('columns.position') }}</th>
+            <th class="col-default">{{ t('columns.default') }}</th>
+            <th class="col-min">{{ t('columns.min') }}</th>
+            <th class="col-max">{{ t('columns.max') }}</th>
+            @if (canEdit()) {
+              <th class="col-actions">{{ t('columns.actions') }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (group of groups(); track group.stat) {
+            @for (row of group.rows; track row.position; let first = $first) {
+              <tr [class.is-custom]="row.isCustom" [class.is-dirty]="row.dirty" appSpotlight>
+                <td class="col-stat">
+                  @if (first) {
+                    <span class="stat-label">{{ t('stats.' + row.stat) }}</span>
+                  }
+                </td>
+                <td class="col-position">
+                  @if (row.position) {
+                    {{ t('positions.' + row.position) }}
+                  } @else {
+                    <span class="global">{{ t('global') }}</span>
+                  }
+                </td>
+                <td class="col-default">
+                  <span class="default-range">
+                    {{ formatPercent(row.defaultMin) }}–{{ formatPercent(row.defaultMax) }}
+                  </span>
+                </td>
+                <td class="col-min">
+                  @if (canEdit()) {
+                    <div class="input-group">
+                      <input
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        max="100"
+                        [ngModel]="row.editMin"
+                        (ngModelChange)="onMinChange(row, $event)"
+                        [disabled]="row.saving"
+                        class="ref-input"
+                        [attr.aria-label]="t('aria.min', { stat: t('stats.' + row.stat) })"
+                      />
+                      <span class="unit">%</span>
+                    </div>
+                  } @else {
+                    {{ formatPercent(row.min) }}
+                  }
+                </td>
+                <td class="col-max">
+                  @if (canEdit()) {
+                    <div class="input-group">
+                      <input
+                        type="number"
+                        step="0.1"
+                        min="0"
+                        max="100"
+                        [ngModel]="row.editMax"
+                        (ngModelChange)="onMaxChange(row, $event)"
+                        [disabled]="row.saving"
+                        class="ref-input"
+                        [attr.aria-label]="t('aria.max', { stat: t('stats.' + row.stat) })"
+                      />
+                      <span class="unit">%</span>
+                    </div>
+                  } @else {
+                    {{ formatPercent(row.max) }}
+                  }
+                </td>
+                @if (canEdit()) {
+                  <td class="col-actions">
+                    <div class="actions">
+                      @if (row.dirty && isValid(row)) {
+                        <button
+                          appButton
+                          variant="primary"
+                          class="btn-sm"
+                          [disabled]="row.saving"
+                          (click)="saveRow(row)"
+                          [attr.aria-label]="t('aria.save')"
+                        >
+                          @if (row.saving) {
+                            <app-icon class="spin" [icon]="icons.LoaderCircle" />
+                          } @else {
+                            <app-icon [icon]="icons.Save" />
+                          }
+                        </button>
+                      }
+                      @if (row.dirty) {
+                        <button
+                          appButton
+                          variant="ghost"
+                          class="btn-sm"
+                          (click)="revertRow(row)"
+                          [attr.aria-label]="t('aria.revert')"
+                        >
+                          <app-icon [icon]="icons.Undo2" />
+                        </button>
+                      }
+                      @if (row.isCustom && !row.dirty) {
+                        <button
+                          appButton
+                          variant="ghost"
+                          class="btn-sm"
+                          [disabled]="row.saving"
+                          (click)="resetRow(row)"
+                          [attr.aria-label]="t('aria.reset')"
+                        >
+                          <app-icon [icon]="icons.RotateCcw" />
+                        </button>
+                      }
+                    </div>
+                  </td>
+                }
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="back">
+      <a routerLink="/leaks" class="back-link">← {{ t('backToLeaks') }}</a>
+    </div>
+  }
+</ng-container>
