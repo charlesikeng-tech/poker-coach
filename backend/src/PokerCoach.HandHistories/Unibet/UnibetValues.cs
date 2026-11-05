@@ -27,7 +27,7 @@ internal static partial class UnibetValues
     internal static string NormalizePlayerName(string line) =>
         PlayerNameTag().Replace(line, "${id}");
 
-    [GeneratedRegex(@"\w+\[(Unibet_[0-9a-f]+)\]", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"\w+\[(?<id>Unibet_[0-9a-f]+)\]", RegexOptions.CultureInvariant)]
     private static partial Regex PlayerNameTag();
 
     internal static bool TryParseChips(string text, out long chips)
