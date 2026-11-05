@@ -13,6 +13,7 @@
 - **leaks**: Add adjustable reference ranges (Elite-gated)
 - **leaks**: Add squeeze detection for hero and opponents
 - **sizing**: Add pot calculator and postflop c-bet sizing extraction
+- **opponents**: Add postflop stats and squeeze exploit tips
 
 ## [2026.11.05-0528e7e] — 2026-11-05
 

@@ -45,6 +45,18 @@ public sealed class StatsStore : IDisposable
                     WonAtShowdown = p.WonAtShowdown,
                     PostflopAggressive = p.PostflopAggressive,
                     PostflopDecisions = p.PostflopDecisions,
+                    SqueezeOpportunity = p.SqueezeOpportunity,
+                    Squeeze = p.Squeeze,
+                    CbetTurnOpportunity = p.CbetTurnOpportunity,
+                    CbetTurn = p.CbetTurn,
+                    FoldToCbetTurnOpportunity = p.FoldToCbetTurnOpportunity,
+                    FoldToCbetTurn = p.FoldToCbetTurn,
+                    CheckRaiseFlopOpportunity = p.CheckRaiseFlopOpportunity,
+                    CheckRaiseFlop = p.CheckRaiseFlop,
+                    DonkBetFlopOpportunity = p.DonkBetFlopOpportunity,
+                    DonkBetFlop = p.DonkBetFlop,
+                    ProbeBetTurnOpportunity = p.ProbeBetTurnOpportunity,
+                    ProbeBetTurn = p.ProbeBetTurn,
                 },
                 StringComparer.Ordinal);
     }
@@ -93,6 +105,18 @@ public sealed class StatsStore : IDisposable
         row.WonAtShowdown = counts.WonAtShowdown;
         row.PostflopAggressive = counts.PostflopAggressive;
         row.PostflopDecisions = counts.PostflopDecisions;
+        row.SqueezeOpportunity = counts.SqueezeOpportunity;
+        row.Squeeze = counts.Squeeze;
+        row.CbetTurnOpportunity = counts.CbetTurnOpportunity;
+        row.CbetTurn = counts.CbetTurn;
+        row.FoldToCbetTurnOpportunity = counts.FoldToCbetTurnOpportunity;
+        row.FoldToCbetTurn = counts.FoldToCbetTurn;
+        row.CheckRaiseFlopOpportunity = counts.CheckRaiseFlopOpportunity;
+        row.CheckRaiseFlop = counts.CheckRaiseFlop;
+        row.DonkBetFlopOpportunity = counts.DonkBetFlopOpportunity;
+        row.DonkBetFlop = counts.DonkBetFlop;
+        row.ProbeBetTurnOpportunity = counts.ProbeBetTurnOpportunity;
+        row.ProbeBetTurn = counts.ProbeBetTurn;
     }
 
     // --- File offset persistence ---
@@ -167,6 +191,18 @@ internal sealed class StatsDbContext : DbContext
             e.Property(p => p.WonAtShowdown).HasColumnName("won_at_showdown");
             e.Property(p => p.PostflopAggressive).HasColumnName("postflop_aggressive");
             e.Property(p => p.PostflopDecisions).HasColumnName("postflop_decisions");
+            e.Property(p => p.SqueezeOpportunity).HasColumnName("squeeze_opportunity");
+            e.Property(p => p.Squeeze).HasColumnName("squeeze");
+            e.Property(p => p.CbetTurnOpportunity).HasColumnName("cbet_turn_opportunity");
+            e.Property(p => p.CbetTurn).HasColumnName("cbet_turn");
+            e.Property(p => p.FoldToCbetTurnOpportunity).HasColumnName("fold_to_cbet_turn_opportunity");
+            e.Property(p => p.FoldToCbetTurn).HasColumnName("fold_to_cbet_turn");
+            e.Property(p => p.CheckRaiseFlopOpportunity).HasColumnName("check_raise_flop_opportunity");
+            e.Property(p => p.CheckRaiseFlop).HasColumnName("check_raise_flop");
+            e.Property(p => p.DonkBetFlopOpportunity).HasColumnName("donk_bet_flop_opportunity");
+            e.Property(p => p.DonkBetFlop).HasColumnName("donk_bet_flop");
+            e.Property(p => p.ProbeBetTurnOpportunity).HasColumnName("probe_bet_turn_opportunity");
+            e.Property(p => p.ProbeBetTurn).HasColumnName("probe_bet_turn");
         });
 
         model.Entity<FileOffsetRow>(e =>
@@ -202,6 +238,18 @@ internal sealed class PlayerStatsRow
     public int WonAtShowdown { get; set; }
     public int PostflopAggressive { get; set; }
     public int PostflopDecisions { get; set; }
+    public int SqueezeOpportunity { get; set; }
+    public int Squeeze { get; set; }
+    public int CbetTurnOpportunity { get; set; }
+    public int CbetTurn { get; set; }
+    public int FoldToCbetTurnOpportunity { get; set; }
+    public int FoldToCbetTurn { get; set; }
+    public int CheckRaiseFlopOpportunity { get; set; }
+    public int CheckRaiseFlop { get; set; }
+    public int DonkBetFlopOpportunity { get; set; }
+    public int DonkBetFlop { get; set; }
+    public int ProbeBetTurnOpportunity { get; set; }
+    public int ProbeBetTurn { get; set; }
 }
 
 internal sealed class FileOffsetRow

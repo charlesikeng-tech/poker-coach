@@ -18,4 +18,10 @@ public sealed record PlayerStats(
     double? Wtsd,
     double? Wsd,
     double? Af,
+    double? Squeeze = null,
+    double? CbetTurn = null,
+    double? FoldToCbetTurn = null,
+    double? CheckRaiseFlop = null,
+    double? DonkBetFlop = null,
+    double? ProbeBetTurn = null,
     int? SeatNumber = null);

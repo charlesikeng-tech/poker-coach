@@ -1,7 +1,7 @@
 // @ts-check
 "use strict";
 
-/** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null, threeBet: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, af: number|null, seatNumber: number|null }} PlayerStats */
+/** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null, threeBet: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, af: number|null, squeeze: number|null, cbetTurn: number|null, foldToCbetTurn: number|null, checkRaiseFlop: number|null, donkBetFlop: number|null, probeBetTurn: number|null, seatNumber: number|null }} PlayerStats */
 /** @typedef {{ table: string, players: PlayerStats[] }} TableSnapshot */
 /** @typedef {{ key: string, label: string, field: keyof PlayerStats, color?: (v: number|null) => string, isRatio?: boolean }} StatDef */
 /** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number, overlayStats: string[], hhDirectories: Record<string, string>, alertTypes: Record<string, boolean>, alertCooldown: number, alertSound: boolean, aiAutoNote: boolean }} HudConfig */
@@ -28,6 +28,12 @@ const ALL_STATS = [
   { key: "wtsd", label: "WTSD", field: "wtsd" },
   { key: "wsd", label: "W$SD", field: "wsd" },
   { key: "af", label: "AF", field: "af", color: afColor, isRatio: true },
+  { key: "sqz", label: "SQZ", field: "squeeze" },
+  { key: "cbt", label: "CBT", field: "cbetTurn" },
+  { key: "fcbt", label: "FCBT", field: "foldToCbetTurn" },
+  { key: "crf", label: "CRF", field: "checkRaiseFlop" },
+  { key: "dnk", label: "DNK", field: "donkBetFlop" },
+  { key: "prb", label: "PRB", field: "probeBetTurn" },
 ];
 
 // ────────────────────────────────────────────
@@ -47,7 +53,7 @@ const PROFILES = {
   },
   complet: {
     name: "Complet",
-    desc: "Les 12 stats — analyse détaillée",
+    desc: "Toutes les stats — analyse détaillée",
     stats: ALL_STATS.map((s) => s.key),
   },
   tournoi: {

@@ -1,7 +1,7 @@
 // @ts-check
 'use strict';
 
-/** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, threeBet: number|null, af: number|null, rfi: number|null, steal: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, seatNumber: number|null }} PlayerStats */
+/** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, threeBet: number|null, af: number|null, rfi: number|null, steal: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, squeeze: number|null, cbetTurn: number|null, foldToCbetTurn: number|null, checkRaiseFlop: number|null, donkBetFlop: number|null, probeBetTurn: number|null, seatNumber: number|null }} PlayerStats */
 
 const WS_URL = 'ws://localhost:9876/';
 const RECONNECT_DELAY = 2000;
@@ -21,6 +21,12 @@ const OVERLAY_STATS = [
   { key: 'fcb',  short: 'FCB',  field: 'foldToCbetFlop' },
   { key: 'wtsd', short: 'WTSD', field: 'wtsd',           color: wtsdColor },
   { key: 'wsd',  short: 'W$',   field: 'wsd' },
+  { key: 'sqz',  short: 'SQZ',  field: 'squeeze' },
+  { key: 'cbt',  short: 'CBT',  field: 'cbetTurn' },
+  { key: 'fcbt', short: 'FCBT', field: 'foldToCbetTurn' },
+  { key: 'crf',  short: 'CRF',  field: 'checkRaiseFlop' },
+  { key: 'dnk',  short: 'DNK',  field: 'donkBetFlop' },
+  { key: 'prb',  short: 'PRB',  field: 'probeBetTurn' },
 ];
 
 const DEFAULT_OVERLAY_STAT_KEYS = ['vpip', 'pfr', '3bet', 'af'];

@@ -46,6 +46,18 @@ public sealed class PlayerStatsAccumulator
         if (facts.WonAtShowdown) _counts.WonAtShowdown++;
         _counts.PostflopAggressive += facts.PostflopAggressive;
         _counts.PostflopDecisions += facts.PostflopDecisions;
+        if (facts.SqueezeOpportunity) _counts.SqueezeOpportunity++;
+        if (facts.Squeeze) _counts.Squeeze++;
+        if (facts.CbetTurnOpportunity) _counts.CbetTurnOpportunity++;
+        if (facts.CbetTurn) _counts.CbetTurn++;
+        if (facts.FoldToCbetTurnOpportunity) _counts.FoldToCbetTurnOpportunity++;
+        if (facts.FoldToCbetTurn) _counts.FoldToCbetTurn++;
+        if (facts.CheckRaiseFlopOpportunity) _counts.CheckRaiseFlopOpportunity++;
+        if (facts.CheckRaiseFlop) _counts.CheckRaiseFlop++;
+        if (facts.DonkBetFlopOpportunity) _counts.DonkBetFlopOpportunity++;
+        if (facts.DonkBetFlop) _counts.DonkBetFlop++;
+        if (facts.ProbeBetTurnOpportunity) _counts.ProbeBetTurnOpportunity++;
+        if (facts.ProbeBetTurn) _counts.ProbeBetTurn++;
     }
 
     /// <summary>Restores counts from a persisted snapshot (e.g. SQLite) instead of replaying hands.</summary>
@@ -72,6 +84,18 @@ public sealed class PlayerStatsAccumulator
         _counts.WonAtShowdown = counts.WonAtShowdown;
         _counts.PostflopAggressive = counts.PostflopAggressive;
         _counts.PostflopDecisions = counts.PostflopDecisions;
+        _counts.SqueezeOpportunity = counts.SqueezeOpportunity;
+        _counts.Squeeze = counts.Squeeze;
+        _counts.CbetTurnOpportunity = counts.CbetTurnOpportunity;
+        _counts.CbetTurn = counts.CbetTurn;
+        _counts.FoldToCbetTurnOpportunity = counts.FoldToCbetTurnOpportunity;
+        _counts.FoldToCbetTurn = counts.FoldToCbetTurn;
+        _counts.CheckRaiseFlopOpportunity = counts.CheckRaiseFlopOpportunity;
+        _counts.CheckRaiseFlop = counts.CheckRaiseFlop;
+        _counts.DonkBetFlopOpportunity = counts.DonkBetFlopOpportunity;
+        _counts.DonkBetFlop = counts.DonkBetFlop;
+        _counts.ProbeBetTurnOpportunity = counts.ProbeBetTurnOpportunity;
+        _counts.ProbeBetTurn = counts.ProbeBetTurn;
     }
 
     /// <summary>Returns a snapshot of the raw counts, suitable for persistence.</summary>
@@ -97,6 +121,18 @@ public sealed class PlayerStatsAccumulator
         WonAtShowdown = _counts.WonAtShowdown,
         PostflopAggressive = _counts.PostflopAggressive,
         PostflopDecisions = _counts.PostflopDecisions,
+        SqueezeOpportunity = _counts.SqueezeOpportunity,
+        Squeeze = _counts.Squeeze,
+        CbetTurnOpportunity = _counts.CbetTurnOpportunity,
+        CbetTurn = _counts.CbetTurn,
+        FoldToCbetTurnOpportunity = _counts.FoldToCbetTurnOpportunity,
+        FoldToCbetTurn = _counts.FoldToCbetTurn,
+        CheckRaiseFlopOpportunity = _counts.CheckRaiseFlopOpportunity,
+        CheckRaiseFlop = _counts.CheckRaiseFlop,
+        DonkBetFlopOpportunity = _counts.DonkBetFlopOpportunity,
+        DonkBetFlop = _counts.DonkBetFlop,
+        ProbeBetTurnOpportunity = _counts.ProbeBetTurnOpportunity,
+        ProbeBetTurn = _counts.ProbeBetTurn,
     };
 
     /// <summary>Computes display-ready stats from the accumulated counts.</summary>
@@ -113,7 +149,13 @@ public sealed class PlayerStatsAccumulator
         Rate(_counts.FoldToCbetFlop, _counts.FoldToCbetFlopOpportunity),
         Rate(_counts.WentToShowdown, _counts.SawFlop),
         Rate(_counts.WonAtShowdown, _counts.WentToShowdown),
-        AggressionFactor(_counts.PostflopAggressive, _counts.PostflopDecisions));
+        AggressionFactor(_counts.PostflopAggressive, _counts.PostflopDecisions),
+        Rate(_counts.Squeeze, _counts.SqueezeOpportunity),
+        Rate(_counts.CbetTurn, _counts.CbetTurnOpportunity),
+        Rate(_counts.FoldToCbetTurn, _counts.FoldToCbetTurnOpportunity),
+        Rate(_counts.CheckRaiseFlop, _counts.CheckRaiseFlopOpportunity),
+        Rate(_counts.DonkBetFlop, _counts.DonkBetFlopOpportunity),
+        Rate(_counts.ProbeBetTurn, _counts.ProbeBetTurnOpportunity));
 
     private static double? Rate(int count, int total) =>
         total == 0 ? null : Math.Round(100.0 * count / total, 1);
