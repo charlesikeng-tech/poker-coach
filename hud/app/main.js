@@ -747,26 +747,33 @@ async function performSync() {
     return null;
   }
 
-  // 2. POST to backend.
+  // 2. POST to backend in batches of 500 (server limit).
+  const BATCH_SIZE = 500;
+  let totalSynced = 0;
   try {
-    const response = await apiFetch(app, "/api/hud/sync", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ players }),
-    });
+    for (let i = 0; i < players.length; i += BATCH_SIZE) {
+      const batch = players.slice(i, i + BATCH_SIZE);
+      const response = await apiFetch(app, "/api/hud/sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ players: batch }),
+      });
 
-    if (response.ok) {
+      if (!response.ok) {
+        const errBody = await response.text().catch(() => "(unreadable)");
+        console.warn(`[sync] backend ${response.status}:`, errBody);
+        return totalSynced > 0 ? { synced: totalSynced } : null;
+      }
+
       const data = await response.json();
-      console.log(`[sync] synced ${data.synced} players`);
-      return data;
+      totalSynced += data.synced ?? 0;
     }
 
-    const errBody = await response.text().catch(() => "(unreadable)");
-    console.warn(`[sync] backend ${response.status}:`, errBody);
-    return null;
+    console.log(`[sync] synced ${totalSynced} players`);
+    return { synced: totalSynced };
   } catch (e) {
     console.error("[sync] backend unreachable:", e.message);
-    return null;
+    return totalSynced > 0 ? { synced: totalSynced } : null;
   }
 }
 

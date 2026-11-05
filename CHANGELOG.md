@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **ai**: Remove thinking disabled for Haiku HUD calls
+
 ## [2026.11.05-2ba6846] — 2026-11-05
 
 ### Maintenance
