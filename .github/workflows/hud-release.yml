@@ -137,16 +137,16 @@ jobs:
             git push origin "$TAG"
           fi
           # Write release notes.
-          cat > /tmp/release-notes.md <<'NOTES'
-          ## NutsIQ HUD v${VERSION}
+          cat > /tmp/release-notes.md <<NOTES
+## NutsIQ HUD v${VERSION}
 
-          ### Downloads
-          - **macOS** (Apple Silicon): `.dmg`
-          - **Windows** (x64): `.exe`
+### Downloads
+- **macOS** (Apple Silicon): \`.dmg\`
+- **Windows** (x64): \`.exe\`
 
-          ### What's new
-          See [commits since last release](https://github.com/${{ github.repository }}/compare/main...${TAG}).
-          NOTES
+### What's new
+See [commits since last release](https://github.com/${{ github.repository }}/compare/main...${TAG}).
+NOTES
           # Collect files into an array to handle spaces in filenames.
           mapfile -d '' FILES < <(find artifacts -type f \( -name '*.dmg' -o -name '*.zip' -o -name '*.exe' \) -print0)
           gh release create "$TAG" \
@@ -164,13 +164,13 @@ jobs:
           VERSION="${{ env.VERSION }}"
           PUBLIC_REPO="charlesikeng-tech/nutsiq-hud-releases"
 
-          cat > /tmp/public-notes.md <<'NOTES'
-          ## NutsIQ HUD v${VERSION}
+          cat > /tmp/public-notes.md <<NOTES
+## NutsIQ HUD v${VERSION}
 
-          ### Downloads
-          - **macOS** (Apple Silicon): `.dmg`
-          - **Windows** (x64): `.exe`
-          NOTES
+### Downloads
+- **macOS** (Apple Silicon): \`.dmg\`
+- **Windows** (x64): \`.exe\`
+NOTES
 
           # Create the tag on the public repo (lightweight, on default branch HEAD).
           gh api "repos/${PUBLIC_REPO}/git/refs" \

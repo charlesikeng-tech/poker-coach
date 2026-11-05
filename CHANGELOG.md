@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Fonctionnalités
+
+- **download**: Redesign HUD download page with OS platform cards
+
 ### Maintenance
 
 - **web**: Migrate Angular 21 → 22, TypeScript 6.0, Sentry 11.10
