@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **ci**: Replace heredocs with echo in hud-release workflow
+
 ## [hud-v0.3.1] — 2026-11-05
 
 ### Fonctionnalités
