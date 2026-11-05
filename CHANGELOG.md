@@ -2,10 +2,20 @@
 
 ## [Non publié]
 
+### Performance
+
+- **statistics**: Parallelize independent DB queries in stats and leaks
+
+## [2026.11.05-a7e9b0c] — 2026-11-05
+
 ### Correctifs
 
 - Clamp pot fraction to prevent numeric(5,4) overflow
 - **deploy**: Prune old images before pull to prevent disk exhaustion
+
+### Performance
+
+- Increase hand facts backfill batch size from 2k to 5k
 
 ## [2026.11.05-154bf01] — 2026-11-05
 

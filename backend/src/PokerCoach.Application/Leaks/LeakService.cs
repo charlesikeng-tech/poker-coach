@@ -79,15 +79,20 @@ public sealed class LeakService(IStatisticsReadStore store, ReferenceService ref
         var shown = format ?? formats.Busiest;
         filter = filter with { Format = shown };
 
-        var groups = await store.CountByPositionAsync(userId, filter, HeroHandFacts.Version, cancellationToken);
-        var sample = await store.CountTournamentsAsync(userId, filter, HeroHandFacts.Version, cancellationToken);
-        var pending = await store.CountPendingAsync(userId, HeroHandFacts.Version, cancellationToken);
-
-        var (overall, byPosition) = Aggregate(groups, shown);
-
+        // Independent queries: run in parallel (each uses its own DbContext).
         var isCash = (gameType ?? GameType.Tournament) == GameType.CashGame;
         var effectiveGameType = isCash ? GameType.CashGame : GameType.Tournament;
-        var merged = await references.GetAsync(userId, stakesLevel, effectiveGameType, cancellationToken);
+        var groupsTask = store.CountByPositionAsync(userId, filter, HeroHandFacts.Version, cancellationToken);
+        var sampleTask = store.CountTournamentsAsync(userId, filter, HeroHandFacts.Version, cancellationToken);
+        var pendingTask = store.CountPendingAsync(userId, HeroHandFacts.Version, cancellationToken);
+        var refsTask = references.GetAsync(userId, stakesLevel, effectiveGameType, cancellationToken);
+
+        await Task.WhenAll(groupsTask, sampleTask, pendingTask, refsTask);
+
+        var groups = await groupsTask;
+        var (overall, byPosition) = Aggregate(groups, shown);
+
+        var merged = await refsTask;
         var relevantRanges = merged.Ranges
             .Where(r => r.Position is null || byPosition.ContainsKey(r.Position.Value))
             .ToList();
@@ -97,8 +102,8 @@ public sealed class LeakService(IStatisticsReadStore store, ReferenceService ref
                 report.Leaks.Select(l => l with { Position = Named(l.Position, shown) }).ToList(),
                 report.UnderSampled.Select(u => u with { Position = Named(u.Position, shown) }).ToList()),
             overall.Hands,
-            sample,
-            pending,
+            await sampleTask,
+            await pendingTask,
             merged.Version,
             shown,
             formats);

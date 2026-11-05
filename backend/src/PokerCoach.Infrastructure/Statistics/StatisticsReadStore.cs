@@ -16,7 +16,12 @@ using PokerCoach.Infrastructure.Tournaments;
 namespace PokerCoach.Infrastructure.Statistics;
 
 /// <summary>One aggregate query (COUNT ... FILTER per flag, grouped by position): no hand leaves the database.</summary>
-internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache cache) : IStatisticsReadStore, ICashPerformanceReadStore, ICashSessionReadStore, IRangeReadStore, IAllInReadStore, IRealSpotStore, IPlayedSizingStore
+/// <remarks>
+/// Each method creates its own <see cref="PokerCoachDbContext"/> from the factory so that independent
+/// queries can run in parallel from the service layer (<c>Task.WhenAll</c>) without violating EF Core's
+/// single-thread-per-context rule.
+/// </remarks>
+internal sealed class StatisticsReadStore(IDbContextFactory<PokerCoachDbContext> dbFactory, IMemoryCache cache) : IStatisticsReadStore, ICashPerformanceReadStore, ICashSessionReadStore, IRangeReadStore, IAllInReadStore, IRealSpotStore, IPlayedSizingStore
 {
     private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(30);
     private static readonly ConcurrentDictionary<Guid, long> Generations = new();
@@ -24,13 +29,14 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
     internal static void InvalidateUser(Guid userId) =>
         Generations.AddOrUpdate(userId, 1, (_, g) => g + 1);
 
-    private async Task<T> Cached<T>(string method, Guid userId, int factsVersion, StatisticsFilter filter, Func<Task<T>> factory)
+    private async Task<T> Cached<T>(string method, Guid userId, int factsVersion, StatisticsFilter filter, Func<PokerCoachDbContext, Task<T>> factory)
     {
         var gen = Generations.GetValueOrDefault(userId);
         var key = $"stats:{userId}:{factsVersion}:{gen}:{method}:{filter.GetHashCode()}";
         if (cache.TryGetValue(key, out object? cached))
             return (T)cached!;
-        var result = await factory();
+        await using var db = dbFactory.CreateDbContext();
+        var result = await factory(db);
         cache.Set(key, (object)result!, CacheDuration);
         return result;
     }
@@ -40,9 +46,9 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
         int factsVersion,
         CancellationToken cancellationToken)
     {
-        return Cached(nameof(CountByPositionAsync), userId, factsVersion, filter, async () =>
+        return Cached(nameof(CountByPositionAsync), userId, factsVersion, filter, async db =>
         {
-            var rows = await Filtered(userId, filter, factsVersion)
+            var rows = await Filtered(db, userId, filter, factsVersion)
                 .GroupBy(x => new { x.F.Position, x.F.PlayersDealt })
                 .Select(g => new
                 {
@@ -167,9 +173,9 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
         int factsVersion,
         CancellationToken cancellationToken)
     {
-        return Cached(nameof(CountByMonthAsync), userId, factsVersion, filter, async () =>
+        return Cached(nameof(CountByMonthAsync), userId, factsVersion, filter, async db =>
         {
-            var rows = await Filtered(userId, filter, factsVersion)
+            var rows = await Filtered(db, userId, filter, factsVersion)
                 .GroupBy(x => new { x.StartedAt.Year, x.StartedAt.Month })
                 .Select(g => new
                 {
@@ -256,7 +262,8 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
         int factsVersion,
         CancellationToken cancellationToken)
     {
-        var rows = await Filtered(userId, filter, factsVersion)
+        await using var db = dbFactory.CreateDbContext();
+        var rows = await Filtered(db, userId, filter, factsVersion)
             .GroupBy(x => new { x.StartedAt.Year, x.StartedAt.Month, x.StartedAt.Day, x.F.Position, x.F.PlayersDealt })
             .Select(g => new
             {
@@ -356,11 +363,101 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
             .ToList();
     }
 
+    /// <summary>One query for all three phases (early/middle/late), grouped by level band then aggregated.</summary>
+    public async Task<IReadOnlyList<(TournamentPhase Phase, HeroStatCounts Counts)>> CountByPhaseAsync(
+        Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken)
+    {
+        await using var db = dbFactory.CreateDbContext();
+        // Group by phase bucket derived from Level (same boundaries as TournamentPhases).
+        var rows = await Filtered(db, userId, filter with { Phase = null }, factsVersion)
+            .GroupBy(x => x.Level <= TournamentPhases.LastEarlyLevel ? 0 : x.Level <= TournamentPhases.LastMiddleLevel ? 1 : 2)
+            .Select(g => new
+            {
+                PhaseKey = g.Key,
+                Hands = g.Count(),
+                PreflopDecisions = g.Count(x => x.F.HadPreflopDecision),
+                Vpip = g.Count(x => x.F.Vpip),
+                Pfr = g.Count(x => x.F.Pfr),
+                RfiOpportunities = g.Count(x => x.F.RfiOpportunity),
+                Rfi = g.Count(x => x.F.Rfi),
+                Limp = g.Count(x => x.F.Limp),
+                StealOpportunities = g.Count(x => x.F.StealOpportunity),
+                Steal = g.Count(x => x.F.Steal),
+                ThreeBetOpportunities = g.Count(x => x.F.ThreeBetOpportunity),
+                ThreeBet = g.Count(x => x.F.ThreeBet),
+                FoldToThreeBetOpportunities = g.Count(x => x.F.FoldToThreeBetOpportunity),
+                FoldToThreeBet = g.Count(x => x.F.FoldToThreeBet),
+                SawFlop = g.Count(x => x.F.SawFlop),
+                CbetFlopOpportunities = g.Count(x => x.F.CbetFlopOpportunity),
+                CbetFlop = g.Count(x => x.F.CbetFlop),
+                WentToShowdown = g.Count(x => x.F.WentToShowdown),
+                WonAtShowdown = g.Count(x => x.F.WonAtShowdown),
+                NetBigBlinds = g.Sum(x => x.F.NetBigBlinds),
+                FoldToCbetFlopOpportunities = g.Count(x => x.F.FoldToCbetFlopOpportunity),
+                FoldToCbetFlop = g.Count(x => x.F.FoldToCbetFlop),
+                RaiseCbetFlop = g.Count(x => x.F.RaiseCbetFlop),
+                CbetTurnOpportunities = g.Count(x => x.F.CbetTurnOpportunity),
+                CbetTurn = g.Count(x => x.F.CbetTurn),
+                CheckRaiseFlopOpportunities = g.Count(x => x.F.CheckRaiseFlopOpportunity),
+                CheckRaiseFlop = g.Count(x => x.F.CheckRaiseFlop),
+                WonWhenSawFlop = g.Count(x => x.F.WonWhenSawFlop),
+                PostflopAggressive = g.Sum(x => x.F.PostflopAggressive),
+                PostflopDecisions = g.Sum(x => x.F.PostflopDecisions),
+                FoldToCbetTurnOpportunities = g.Count(x => x.F.FoldToCbetTurnOpportunity),
+                FoldToCbetTurn = g.Count(x => x.F.FoldToCbetTurn),
+                DonkBetFlopOpportunities = g.Count(x => x.F.DonkBetFlopOpportunity),
+                DonkBetFlop = g.Count(x => x.F.DonkBetFlop),
+                ProbeBetTurnOpportunities = g.Count(x => x.F.ProbeBetTurnOpportunity),
+                ProbeBetTurn = g.Count(x => x.F.ProbeBetTurn),
+                SqueezeOpportunities = g.Count(x => x.F.SqueezeOpportunity),
+                Squeeze = g.Count(x => x.F.Squeeze),
+                CbetFlopSizingSum = g.Sum(x => x.F.CbetFlopPotFraction ?? 0m),
+                CbetFlopSizingCount = g.Count(x => x.F.CbetFlopPotFraction != null),
+                CbetTurnSizingSum = g.Sum(x => x.F.CbetTurnPotFraction ?? 0m),
+                CbetTurnSizingCount = g.Count(x => x.F.CbetTurnPotFraction != null),
+                AllInAdjustedNetBigBlinds = g.Sum(x => x.F.AllInExpectedNetChips != null && x.F.BigBlind > 0
+                    ? (decimal)x.F.AllInExpectedNetChips.Value / x.F.BigBlind
+                    : x.F.NetBigBlinds),
+                CbetRiverOpportunities = g.Count(x => x.F.CbetRiverOpportunity),
+                CbetRiver = g.Count(x => x.F.CbetRiver),
+                FoldToCbetRiverOpportunities = g.Count(x => x.F.FoldToCbetRiverOpportunity),
+                FoldToCbetRiver = g.Count(x => x.F.FoldToCbetRiver),
+                CbetRiverSizingSum = g.Sum(x => x.F.CbetRiverPotFraction ?? 0m),
+                CbetRiverSizingCount = g.Count(x => x.F.CbetRiverPotFraction != null),
+            })
+            .ToListAsync(cancellationToken);
+
+        return rows
+            .Select(r => ((TournamentPhase)r.PhaseKey, new HeroStatCounts(
+                r.Hands, r.PreflopDecisions, r.Vpip, r.Pfr,
+                r.RfiOpportunities, r.Rfi, r.Limp,
+                r.StealOpportunities, r.Steal,
+                r.ThreeBetOpportunities, r.ThreeBet,
+                r.FoldToThreeBetOpportunities, r.FoldToThreeBet,
+                r.SawFlop, r.CbetFlopOpportunities, r.CbetFlop,
+                r.WentToShowdown, r.WonAtShowdown, r.NetBigBlinds,
+                r.FoldToCbetFlopOpportunities, r.FoldToCbetFlop, r.RaiseCbetFlop,
+                r.CbetTurnOpportunities, r.CbetTurn,
+                r.CheckRaiseFlopOpportunities, r.CheckRaiseFlop,
+                r.WonWhenSawFlop, r.PostflopAggressive, r.PostflopDecisions,
+                r.FoldToCbetTurnOpportunities, r.FoldToCbetTurn,
+                r.DonkBetFlopOpportunities, r.DonkBetFlop,
+                r.ProbeBetTurnOpportunities, r.ProbeBetTurn,
+                r.SqueezeOpportunities, r.Squeeze,
+                r.CbetFlopSizingSum, r.CbetFlopSizingCount,
+                r.CbetTurnSizingSum, r.CbetTurnSizingCount,
+                r.AllInAdjustedNetBigBlinds,
+                r.CbetRiverOpportunities, r.CbetRiver,
+                r.FoldToCbetRiverOpportunities, r.FoldToCbetRiver,
+                r.CbetRiverSizingSum, r.CbetRiverSizingCount)))
+            .ToList();
+    }
+
     public Task<FormatCounts> CountByFormatAsync(Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken)
     {
-        return Cached(nameof(CountByFormatAsync), userId, factsVersion, filter, async () =>
+        return Cached(nameof(CountByFormatAsync), userId, factsVersion, filter, async db =>
         {
-            var counts = await Filtered(userId, filter with { Format = null }, factsVersion)
+            var counts = await Filtered(db, userId, filter with { Format = null }, factsVersion)
                 .GroupBy(x => x.MaxSeats <= 6)
                 .Select(g => new { SixMax = g.Key, Hands = g.Count() })
                 .ToListAsync(cancellationToken);
@@ -376,9 +473,9 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
         int factsVersion,
         CancellationToken cancellationToken)
     {
-        return Cached(nameof(CountTournamentsAsync), userId, factsVersion, filter, async () =>
+        return Cached(nameof(CountTournamentsAsync), userId, factsVersion, filter, async db =>
         {
-            var tournaments = await Filtered(userId, filter, factsVersion, includeCoverage: true)
+            var tournaments = await Filtered(db, userId, filter, factsVersion, includeCoverage: true)
                 .Where(x => x.TournamentId != null)
                 .Select(x => new { TournamentId = x.TournamentId!.Value, x.Complete })
                 .Distinct()
@@ -394,9 +491,9 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
         int factsVersion,
         CancellationToken cancellationToken)
     {
-        return Cached(nameof(CountOpeningsAsync), userId, factsVersion, filter, async () =>
+        return Cached(nameof(CountOpeningsAsync), userId, factsVersion, filter, async db =>
         {
-            var rows = await Filtered(userId, filter, factsVersion)
+            var rows = await Filtered(db, userId, filter, factsVersion)
                 .Where(x => x.F.RfiOpportunity && x.F.Position != null && x.HeroCards != null)
                 .GroupBy(x => new { x.F.Position, x.MaxSeats, x.F.PlayersDealt, x.HeroCards })
                 .Select(g => new
@@ -424,9 +521,9 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
         int factsVersion,
         CancellationToken cancellationToken)
     {
-        return Cached(nameof(CountDefencesAsync), userId, factsVersion, filter, async () =>
+        return Cached(nameof(CountDefencesAsync), userId, factsVersion, filter, async db =>
         {
-            var rows = await Filtered(userId, filter, factsVersion)
+            var rows = await Filtered(db, userId, filter, factsVersion)
                 .Where(x => x.F.FacingOpenFrom != null && x.F.Position != null && x.HeroCards != null)
                 .GroupBy(x => new { x.F.Position, x.F.FacingOpenFrom, x.MaxSeats, x.F.PlayersDealt, x.HeroCards })
                 .Select(g => new
@@ -455,9 +552,9 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
         int factsVersion,
         CancellationToken cancellationToken)
     {
-        return Cached(nameof(CountDefencePairsAsync), userId, factsVersion, filter, async () =>
+        return Cached(nameof(CountDefencePairsAsync), userId, factsVersion, filter, async db =>
         {
-            var rows = await Filtered(userId, filter, factsVersion)
+            var rows = await Filtered(db, userId, filter, factsVersion)
                 .Where(x => x.F.FacingOpenFrom != null && x.F.Position != null)
                 .GroupBy(x => new { x.F.Position, x.F.FacingOpenFrom, x.MaxSeats, x.F.PlayersDealt })
                 .Select(g => new
@@ -485,9 +582,9 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
         int factsVersion,
         CancellationToken cancellationToken)
     {
-        return Cached(nameof(CountVsThreeBetsAsync), userId, factsVersion, filter, async () =>
+        return Cached(nameof(CountVsThreeBetsAsync), userId, factsVersion, filter, async db =>
         {
-            var rows = await Filtered(userId, filter, factsVersion)
+            var rows = await Filtered(db, userId, filter, factsVersion)
                 .Where(x => x.F.FacingThreeBetFrom != null && x.F.Position != null && x.HeroCards != null)
                 .GroupBy(x => new { x.F.Position, x.F.FacingThreeBetFrom, x.MaxSeats, x.F.PlayersDealt, x.HeroCards })
                 .Select(g => new
@@ -516,9 +613,9 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
         int factsVersion,
         CancellationToken cancellationToken)
     {
-        return Cached(nameof(CountVsThreeBetPairsAsync), userId, factsVersion, filter, async () =>
+        return Cached(nameof(CountVsThreeBetPairsAsync), userId, factsVersion, filter, async db =>
         {
-            var rows = await Filtered(userId, filter, factsVersion)
+            var rows = await Filtered(db, userId, filter, factsVersion)
                 .Where(x => x.F.FacingThreeBetFrom != null && x.F.Position != null)
                 .GroupBy(x => new { x.F.Position, x.F.FacingThreeBetFrom, x.MaxSeats, x.F.PlayersDealt })
                 .Select(g => new
@@ -541,8 +638,10 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
     }
 
     /// <summary>The hero's opens and 3-bets against a single open: a few columns per raise, a sixth of the hands at most.</summary>
-    public async Task<IReadOnlyList<PlayedRaiseRow>> ListRaisesAsync(Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken) =>
-        await Filtered(userId, filter, factsVersion)
+    public async Task<IReadOnlyList<PlayedRaiseRow>> ListRaisesAsync(Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken)
+    {
+        await using var db = dbFactory.CreateDbContext();
+        return await Filtered(db, userId, filter, factsVersion)
             .Where(x => x.F.Position != null && (x.F.OpenToBigBlinds != null || x.F.ThreeBetToBigBlinds != null))
             .Select(x => new PlayedRaiseRow(
                 x.F.HandId,
@@ -559,10 +658,13 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
                 x.F.ThreeBetAllIn,
                 x.HeroCards))
             .ToListAsync(cancellationToken);
+    }
 
     /// <summary>The hero's raise-first-in spots with known cards: a fifth of the hands at most, read whole.</summary>
-    public async Task<IReadOnlyList<RealOpeningRow>> ListOpeningSpotsAsync(Guid userId, TableFormat format, DateTimeOffset since, int factsVersion, CancellationToken cancellationToken) =>
-        await Filtered(userId, new StatisticsFilter(since, null, null, null, Format: format), factsVersion)
+    public async Task<IReadOnlyList<RealOpeningRow>> ListOpeningSpotsAsync(Guid userId, TableFormat format, DateTimeOffset since, int factsVersion, CancellationToken cancellationToken)
+    {
+        await using var db = dbFactory.CreateDbContext();
+        return await Filtered(db, userId, new StatisticsFilter(since, null, null, null, Format: format), factsVersion)
             .Where(x => x.F.RfiOpportunity && x.F.Position != null && x.HeroCards != null)
             .Select(x => new RealOpeningRow(
                 x.F.HandId,
@@ -574,10 +676,13 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
                 x.F.Rfi,
                 x.F.Limp))
             .ToListAsync(cancellationToken);
+    }
 
     /// <summary>Only rows with an all-in figure: a few per hundred hands, read whole.</summary>
-    public async Task<IReadOnlyList<AllInHand>> ListAllInsAsync(Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken) =>
-        await Filtered(userId, filter, factsVersion)
+    public async Task<IReadOnlyList<AllInHand>> ListAllInsAsync(Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken)
+    {
+        await using var db = dbFactory.CreateDbContext();
+        return await Filtered(db, userId, filter, factsVersion)
             .Where(x => x.F.AllInExpectedNetChips != null && x.F.AllInEquity != null)
             .OrderBy(x => x.StartedAt)
             .Select(x => new AllInHand(
@@ -590,9 +695,10 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
                 x.F.AllInExpectedNetChips!.Value,
                 x.F.NetChips))
             .ToListAsync(cancellationToken);
+    }
 
     /// <summary>The user's analyzed hands within the filter, with whether their tournament's history is complete.</summary>
-    private IQueryable<FilteredHand> Filtered(Guid userId, StatisticsFilter filter, int factsVersion,
+    private static IQueryable<FilteredHand> Filtered(PokerCoachDbContext db, Guid userId, StatisticsFilter filter, int factsVersion,
         bool includeCoverage = false)
     {
         var gameType = filter.GameType ?? GameType.Tournament;
@@ -705,8 +811,9 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
     public async Task<IReadOnlyList<CashHandRow>> ListCashHandsAsync(
         Guid userId, DateTimeOffset? from, DateTimeOffset? to, int factsVersion, CancellationToken cancellationToken, PokerRoom? room = null)
     {
+        await using var db = dbFactory.CreateDbContext();
         var filter = new StatisticsFilter(from, to, null, null, GameType: GameType.CashGame, Room: room);
-        return await Filtered(userId, filter, factsVersion)
+        return await Filtered(db, userId, filter, factsVersion)
             .Select(x => new CashHandRow(x.StartedAt, x.BigBlind, x.F.NetBigBlinds, x.F.AllInExpectedNetChips, x.Room))
             .ToListAsync(cancellationToken);
     }
@@ -714,8 +821,9 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
     public async Task<IReadOnlyList<CashHandSummary>> ListCashHandSummariesAsync(
         Guid userId, DateTimeOffset from, DateTimeOffset to, int factsVersion, CancellationToken cancellationToken)
     {
+        await using var db = dbFactory.CreateDbContext();
         var filter = new StatisticsFilter(from, to, null, null, GameType: GameType.CashGame);
-        return await Filtered(userId, filter, factsVersion)
+        return await Filtered(db, userId, filter, factsVersion)
             .Select(x => new CashHandSummary(x.F.HandId, x.StartedAt, x.BigBlind, x.MaxSeats, x.F.NetBigBlinds, x.F.StackInBigBlinds, x.F.Position, x.HeroCards, x.F.AllInExpectedNetChips, x.Room))
             .ToListAsync(cancellationToken);
     }
@@ -723,8 +831,9 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
     public async Task<IReadOnlyList<CashHandSummary>> ListSessionHandsAsync(
         Guid userId, DateTimeOffset? from, DateTimeOffset? to, int factsVersion, CancellationToken cancellationToken)
     {
+        await using var db = dbFactory.CreateDbContext();
         var filter = new StatisticsFilter(from, to, null, null, GameType: GameType.CashGame);
-        return await Filtered(userId, filter, factsVersion)
+        return await Filtered(db, userId, filter, factsVersion)
             .OrderBy(x => x.StartedAt)
             .Select(x => new CashHandSummary(x.F.HandId, x.StartedAt, x.BigBlind, x.MaxSeats, x.F.NetBigBlinds, x.F.StackInBigBlinds, x.F.Position, x.HeroCards, x.F.AllInExpectedNetChips, x.Room))
             .ToListAsync(cancellationToken);
@@ -733,8 +842,9 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
     public async Task<HeroStatCounts> GetCashSessionStatsAsync(
         Guid userId, DateTimeOffset from, DateTimeOffset to, int factsVersion, CancellationToken cancellationToken)
     {
+        await using var db = dbFactory.CreateDbContext();
         var filter = new StatisticsFilter(from, to, null, null, GameType: GameType.CashGame);
-        var row = await Filtered(userId, filter, factsVersion)
+        var row = await Filtered(db, userId, filter, factsVersion)
             .GroupBy(_ => 1)
             .Select(g => new
             {
@@ -816,27 +926,33 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
             row.CbetRiverSizingSum, row.CbetRiverSizingCount);
     }
 
-    public Task<int> CountPendingCashAsync(Guid userId, int factsVersion, CancellationToken cancellationToken) =>
-        (from h in db.Set<HandRecord>()
+    public async Task<int> CountPendingCashAsync(Guid userId, int factsVersion, CancellationToken cancellationToken)
+    {
+        await using var db = dbFactory.CreateDbContext();
+        return await (from h in db.Set<HandRecord>()
          join a in db.Set<PokerAccountRecord>() on h.PokerAccountId equals a.Id
          join f in db.Set<HandHeroFactsRecord>() on h.Id equals f.HandId into facts
          from f in facts.DefaultIfEmpty()
          where a.UserId == userId && a.ConfirmedAt != null && h.GameType == GameType.CashGame
                && (f == null || f.FactsVersion != factsVersion)
          select h.Id).CountAsync(cancellationToken);
+    }
 
-    public Task<int> CountPendingAsync(Guid userId, int factsVersion, CancellationToken cancellationToken) =>
-        (from h in db.Set<HandRecord>()
+    public async Task<int> CountPendingAsync(Guid userId, int factsVersion, CancellationToken cancellationToken)
+    {
+        await using var db = dbFactory.CreateDbContext();
+        return await (from h in db.Set<HandRecord>()
          join a in db.Set<PokerAccountRecord>() on h.PokerAccountId equals a.Id
          join f in db.Set<HandHeroFactsRecord>() on h.Id equals f.HandId into facts
          from f in facts.DefaultIfEmpty()
          where a.UserId == userId && a.ConfirmedAt != null && (f == null || f.FactsVersion != factsVersion)
          select h.Id).CountAsync(cancellationToken);
+    }
 
     public Task<IReadOnlyList<PokerRoom>> ListRoomsAsync(Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken) =>
-        Cached(nameof(ListRoomsAsync), userId, factsVersion, filter, async () =>
+        Cached(nameof(ListRoomsAsync), userId, factsVersion, filter, async db =>
         {
-            IReadOnlyList<PokerRoom> result = await Filtered(userId, filter with { Room = null }, factsVersion)
+            IReadOnlyList<PokerRoom> result = await Filtered(db, userId, filter with { Room = null }, factsVersion)
                 .Select(x => x.Room)
                 .Distinct()
                 .OrderBy(r => r)

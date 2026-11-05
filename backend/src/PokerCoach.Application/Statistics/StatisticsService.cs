@@ -68,6 +68,12 @@ public interface IStatisticsReadStore
     /// <summary>Distinct rooms that have hands matching the filter (Room field ignored).</summary>
     Task<IReadOnlyList<PokerRoom>> ListRoomsAsync(Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken)
         => Task.FromResult<IReadOnlyList<PokerRoom>>([]);
+
+    /// <summary>Counts per tournament phase (early/middle/late), aggregated across positions, in a single query.
+    /// The filter's Phase is ignored (all three are returned).</summary>
+    Task<IReadOnlyList<(TournamentPhase Phase, HeroStatCounts Counts)>> CountByPhaseAsync(
+        Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken)
+        => Task.FromResult<IReadOnlyList<(TournamentPhase, HeroStatCounts)>>([]);
 }
 
 /// <param name="Rate">Made / opportunities; null without opportunity. Never a guess.</param>
@@ -187,19 +193,24 @@ public sealed class StatisticsService(IStatisticsReadStore store, ReferenceServi
         var formats = await store.CountByFormatAsync(userId, filter, HeroHandFacts.Version, cancellationToken);
         var format = filter.Format ?? formats.Busiest;
         filter = filter with { Format = format };
-        var groups = await store.CountByPositionAsync(userId, filter, HeroHandFacts.Version, cancellationToken);
-        var pending = await store.CountPendingAsync(userId, HeroHandFacts.Version, cancellationToken);
-        var sample = await store.CountTournamentsAsync(userId, filter, HeroHandFacts.Version, cancellationToken);
 
+        // Independent queries: run in parallel (each uses its own DbContext).
+        var isCash = (filter.GameType ?? GameType.Tournament) == GameType.CashGame;
+        var groupsTask = store.CountByPositionAsync(userId, filter, HeroHandFacts.Version, cancellationToken);
+        var pendingTask = store.CountPendingAsync(userId, HeroHandFacts.Version, cancellationToken);
+        var sampleTask = store.CountTournamentsAsync(userId, filter, HeroHandFacts.Version, cancellationToken);
+        var roomsTask = store.ListRoomsAsync(userId, filter with { Room = null }, HeroHandFacts.Version, cancellationToken);
+        var refsTask = references.GetAsync(userId, stakesLevel, isCash ? GameType.CashGame : GameType.Tournament, cancellationToken);
+
+        await Task.WhenAll(groupsTask, pendingTask, sampleTask, roomsTask, refsTask);
+
+        var groups = await groupsTask;
         var overall = groups.Aggregate(HeroStatCounts.Zero, (total, g) => total.Add(g.Counts));
         var byPosition = groups
             .OrderBy(g => g.Position is { } p ? Array.IndexOf(Order, p) : int.MaxValue)
             .Select(g => new PositionStatLine(g.Position, StatLine.From(g.Counts)))
             .ToList();
-        var rooms = await store.ListRoomsAsync(userId, filter with { Room = null }, HeroHandFacts.Version, cancellationToken);
-        var isCash = (filter.GameType ?? GameType.Tournament) == GameType.CashGame;
-        var merged = await references.GetAsync(userId, stakesLevel, isCash ? GameType.CashGame : GameType.Tournament, cancellationToken);
-        return new StatisticsReport(StatLine.From(overall), byPosition, pending, sample, format, formats, rooms, merged.Ranges);
+        return new StatisticsReport(StatLine.From(overall), byPosition, await pendingTask, await sampleTask, format, formats, await roomsTask, (await refsTask).Ranges);
     }
 
     /// <summary>Months shown when the filter has no start: a year is enough to see a trend.</summary>
@@ -214,35 +225,28 @@ public sealed class StatisticsService(IStatisticsReadStore store, ReferenceServi
         filter = filter with { Format = format };
 
         var isCash = (filter.GameType ?? GameType.Tournament) == GameType.CashGame;
-
-        var phases = new List<PhaseStatLine>();
-        if (!isCash)
-        {
-            foreach (var phase in Enum.GetValues<TournamentPhase>())
-            {
-                var groups = await store.CountByPositionAsync(userId, filter with { Phase = phase }, HeroHandFacts.Version, cancellationToken);
-                phases.Add(new PhaseStatLine(phase, StatLine.From(groups.Aggregate(HeroStatCounts.Zero, (total, g) => total.Add(g.Counts)))));
-            }
-        }
-
         var firstMonth = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero).AddMonths(-(TrendMonths - 1));
-        var months = await store.CountByMonthAsync(userId, filter with { From = filter.From ?? firstMonth }, HeroHandFacts.Version, cancellationToken);
 
-        IReadOnlyList<ReferenceRange> breakdownRefs;
-        if (isCash)
-        {
-            breakdownRefs = [];
-        }
-        else
-        {
-            var merged = await references.GetAsync(userId, stakesLevel, GameType.Tournament, cancellationToken);
-            breakdownRefs = merged.Ranges.Where(r => r.Position is null).ToList();
-        }
+        // Independent queries: run in parallel.
+        var monthsTask = store.CountByMonthAsync(userId, filter with { From = filter.From ?? firstMonth }, HeroHandFacts.Version, cancellationToken);
+        var phasesTask = isCash
+            ? Task.FromResult<IReadOnlyList<(TournamentPhase Phase, HeroStatCounts Counts)>>([])
+            : store.CountByPhaseAsync(userId, filter, HeroHandFacts.Version, cancellationToken);
+        var refsTask = isCash
+            ? Task.FromResult<IReadOnlyList<ReferenceRange>>([])
+            : references.GetAsync(userId, stakesLevel, GameType.Tournament, cancellationToken)
+                .ContinueWith(t => (IReadOnlyList<ReferenceRange>)t.Result.Ranges.Where(r => r.Position is null).ToList(), cancellationToken, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
+
+        await Task.WhenAll(monthsTask, phasesTask, refsTask);
+
+        var phases = (await phasesTask)
+            .Select(p => new PhaseStatLine(p.Phase, StatLine.From(p.Counts)))
+            .ToList();
 
         return new StatisticsBreakdowns(
             format,
             phases,
-            months.Select(m => new MonthStatLine(m.Month, StatLine.From(m.Counts))).ToList(),
-            breakdownRefs);
+            (await monthsTask).Select(m => new MonthStatLine(m.Month, StatLine.From(m.Counts))).ToList(),
+            await refsTask);
     }
 }

@@ -72,5 +72,12 @@ public sealed class StatisticsBreakdownsTests
         }
 
         public Task<int> CountPendingAsync(Guid userId, int factsVersion, CancellationToken cancellationToken) => Task.FromResult(0);
+
+        public Task<IReadOnlyList<(TournamentPhase Phase, HeroStatCounts Counts)>> CountByPhaseAsync(Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<(TournamentPhase, HeroStatCounts)>>([
+                (TournamentPhase.Early, HeroStatCounts.Zero with { Hands = 10 }),
+                (TournamentPhase.Middle, HeroStatCounts.Zero with { Hands = 20 }),
+                (TournamentPhase.Late, HeroStatCounts.Zero with { Hands = 30 }),
+            ]);
     }
 }

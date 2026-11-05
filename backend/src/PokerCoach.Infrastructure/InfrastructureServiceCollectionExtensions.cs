@@ -53,7 +53,10 @@ public static class InfrastructureServiceCollectionExtensions
                 + "Set it with `dotnet user-secrets` or the ConnectionStrings__PokerCoach environment variable.")
             .ValidateOnStart();
 
-        services.AddDbContext<PokerCoachDbContext>((sp, options) =>
+        // AddDbContextFactory registers both IDbContextFactory<T> (singleton, for parallel queries)
+        // and T itself (scoped, for single-context callers). StatisticsReadStore uses the factory
+        // so that independent queries can run with Task.WhenAll.
+        services.AddDbContextFactory<PokerCoachDbContext>((sp, options) =>
         {
             var database = sp.GetRequiredService<IOptions<DatabaseOptions>>().Value;
             options.UseNpgsql(database.ConnectionString, npgsql =>
