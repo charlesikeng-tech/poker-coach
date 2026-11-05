@@ -429,8 +429,16 @@ public sealed class BetclicHandHistoryParserGoldenTests
         var hand = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicSpinRush)).Hands[0];
 
         Assert.Equal(2, hand.Eliminations.Count);
-        Assert.Contains(hand.Eliminations, e => e.PlayerName == "Vilain1" && e.FinishPosition == 1);
-        Assert.Contains(hand.Eliminations, e => e.PlayerName == "Hero" && e.FinishPosition == 2);
+        Assert.Contains(hand.Eliminations, e => e.PlayerName == "Vilain1" && e.FinishPosition == 1 && e.PrizeWinnings == 30.00m);
+        Assert.Contains(hand.Eliminations, e => e.PlayerName == "Hero" && e.FinishPosition == 2 && e.PrizeWinnings == null);
+    }
+
+    [Fact]
+    public void Spin_hand_has_prize_pool()
+    {
+        var hand = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicSpinRush)).Hands[0];
+
+        Assert.Equal(30.00m, hand.TournamentPrizePool);
     }
 
     [Fact]
@@ -475,5 +483,114 @@ public sealed class BetclicHandHistoryParserGoldenTests
         Assert.Contains(hand.Actions, a => a.PlayerName == "Vilain4" && a.Type == ParsedActionType.Call);
         Assert.Contains(hand.Actions, a => a.PlayerName == "Hero" && a.Type == ParsedActionType.Raise && a.IsAllIn);
         Assert.Contains(hand.Actions, a => a.PlayerName == "Vilain4" && a.Type == ParsedActionType.Fold);
+    }
+
+    // --- Inferred tournament summary tests ---
+
+    [Fact]
+    public void Spin_infers_tournament_summaries()
+    {
+        var result = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicSpinRush));
+        var summaries = parser.InferTournamentSummaries(result.Hands);
+
+        // 3 distinct tournament IDs in the golden file, but one (01M6CHNZ435X...) has no finish line.
+        Assert.Equal(2, summaries.Count);
+    }
+
+    [Fact]
+    public void Spin_inferred_summary_has_correct_fields()
+    {
+        var result = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicSpinRush));
+        var summaries = parser.InferTournamentSummaries(result.Hands);
+
+        // Tournament 01M6CJ2QMSSY3GVXPXVEF8P4J4: 3 hands, Hero finishes 2nd, prize pool 30€.
+        var summary = summaries.First(s => s.ExternalTournamentId == "01M6CJ2QMSSY3GVXPXVEF8P4J4");
+
+        Assert.Equal(PokerRoom.Betclic, summary.Room);
+        Assert.Equal("Spin & Rush 10€", summary.TournamentName);
+        Assert.Equal("Hero", summary.PlayerName);
+        Assert.Equal(10.00m, summary.PrizePoolBuyIn);
+        Assert.Null(summary.BountyBuyIn);
+        Assert.Equal(0m, summary.Fee);
+        Assert.Equal("EUR", summary.Currency);
+        Assert.Equal(30.00m, summary.PrizePool);
+        Assert.Equal("sng", summary.Mode);
+        Assert.Equal("hyper", summary.Speed);
+        Assert.Equal(2, summary.RegisteredPlayers); // Only 2 players seen in the hands (HU file excerpt).
+    }
+
+    [Fact]
+    public void Spin_inferred_summary_entry_has_hero_finish()
+    {
+        var result = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicSpinRush));
+        var summaries = parser.InferTournamentSummaries(result.Hands);
+
+        var summary = summaries.First(s => s.ExternalTournamentId == "01M6CJ2QMSSY3GVXPXVEF8P4J4");
+        Assert.Single(summary.Entries);
+        var entry = summary.Entries[0];
+        Assert.Equal(1, entry.EntryNumber);
+        Assert.False(entry.LateRegistration);
+        Assert.Equal(2, entry.FinishPosition);
+        Assert.Null(entry.PrizeWinnings); // Hero finished 2nd with no prize in this Spin.
+        Assert.Null(entry.BountyWinnings);
+    }
+
+    [Fact]
+    public void Spin_inferred_summary_3_player_tournament()
+    {
+        var result = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicSpinRush));
+        var summaries = parser.InferTournamentSummaries(result.Hands);
+
+        // Tournament 01M6CJ2X5VB8...: 1 hand with 3 players, Hero finishes 2nd, prize pool 30€.
+        var summary = summaries.First(s => s.ExternalTournamentId == "01M6CJ2X5VB8BQNAPTS96FXVPJ");
+
+        Assert.Equal(3, summary.RegisteredPlayers);
+        Assert.Equal(30.00m, summary.PrizePool);
+        Assert.Single(summary.Entries);
+        Assert.Equal(2, summary.Entries[0].FinishPosition);
+        Assert.Null(summary.Entries[0].PrizeWinnings);
+    }
+
+    [Fact]
+    public void Spin_inference_skips_tournament_without_hero_finish()
+    {
+        var result = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicSpinRush));
+        var summaries = parser.InferTournamentSummaries(result.Hands);
+
+        // Tournament 01M6CHNZ435X...: only hand 4 (fold, no eliminations) — no summary inferred.
+        Assert.DoesNotContain(summaries, s => s.ExternalTournamentId == "01M6CHNZ435X39DSJZG1RZF1JK");
+    }
+
+    [Fact]
+    public void Tournament_without_prize_pool_header_still_infers_summary()
+    {
+        // The SKO golden file has Game Mode: Tournament (no Prize pool: header).
+        // Hero finishes 24th → summary should be inferred with PrizePool = 0.
+        var result = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicTournamentSko));
+        var summaries = parser.InferTournamentSummaries(result.Hands);
+
+        Assert.Single(summaries);
+        var summary = summaries[0];
+        Assert.Equal("01M67M3300V17WMNQ60F4TT70J", summary.ExternalTournamentId);
+        Assert.Equal("Hyper Blast", summary.TournamentName);
+        Assert.Equal(24, summary.Entries[0].FinishPosition);
+        Assert.Equal(0m, summary.PrizePool);
+    }
+
+    [Fact]
+    public void Cash_game_hands_produce_no_inferred_summaries()
+    {
+        var result = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicCash6Max));
+        var summaries = parser.InferTournamentSummaries(result.Hands);
+
+        Assert.Empty(summaries);
+    }
+
+    [Fact]
+    public void Cash_game_hands_have_no_prize_pool()
+    {
+        var hands = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicCash6Max)).Hands;
+
+        Assert.All(hands, hand => Assert.Null(hand.TournamentPrizePool));
     }
 }

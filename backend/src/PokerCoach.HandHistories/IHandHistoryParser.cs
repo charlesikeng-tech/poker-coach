@@ -12,6 +12,12 @@ public interface IHandHistoryParser
     PokerRoom Room { get; }
 
     HandHistoryParseResult Parse(string content);
+
+    /// <summary>
+    /// Builds tournament summaries from hand data when the provider has no separate summary file
+    /// (e.g. Betclic Spin &amp; Rush). Returns an empty list by default.
+    /// </summary>
+    IReadOnlyList<ParsedTournamentSummary> InferTournamentSummaries(IReadOnlyList<ParsedHand> hands) => [];
 }
 
 public sealed record HandHistoryParseResult(IReadOnlyList<ParsedHand> Hands, IReadOnlyList<ParseError> Errors);

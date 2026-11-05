@@ -47,6 +47,7 @@ internal sealed class BetclicHandReader(IReadOnlyList<SourceLine> block)
     private readonly List<ParsedElimination> eliminations = [];
     private readonly List<ParsedBountyAward> bountyAwards = [];
     private HandBuyIn? buyIn;
+    private decimal? tournamentPrizePool;
 
     public (ParsedHand? Hand, ParseError? Error) Read()
     {
@@ -106,6 +107,7 @@ internal sealed class BetclicHandReader(IReadOnlyList<SourceLine> block)
             TotalPot = pot,
             Rake = isTournament ? null : rake,
             Stakes = isTournament ? null : header.Stakes,
+            TournamentPrizePool = tournamentPrizePool,
             Eliminations = eliminations,
             BountyAwards = bountyAwards,
             LineNumber = block[0].Number,
@@ -204,9 +206,18 @@ internal sealed class BetclicHandReader(IReadOnlyList<SourceLine> block)
         }
 
         if (text.StartsWith("Tournament Type: ", StringComparison.Ordinal)
-            || text.StartsWith("Prize pool: ", StringComparison.Ordinal)
             || text.StartsWith("Multiplier: ", StringComparison.Ordinal))
         {
+            return true;
+        }
+
+        if (text.StartsWith("Prize pool: ", StringComparison.Ordinal))
+        {
+            if (BetclicValues.TryParseBuyIn(text["Prize pool: ".Length..], out var prizePool))
+            {
+                tournamentPrizePool = prizePool;
+            }
+
             return true;
         }
 
@@ -692,7 +703,14 @@ internal sealed class BetclicHandReader(IReadOnlyList<SourceLine> block)
             {
                 if (int.TryParse(finished.Groups["position"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var position))
                 {
-                    eliminations.Add(new ParsedElimination(finished.Groups["name"].Value, position));
+                    decimal? prize = null;
+                    if (finished.Groups["prize"].Success
+                        && decimal.TryParse(finished.Groups["prize"].Value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var prizeValue))
+                    {
+                        prize = prizeValue;
+                    }
+
+                    eliminations.Add(new ParsedElimination(finished.Groups["name"].Value, position, prize));
                 }
 
                 return true;

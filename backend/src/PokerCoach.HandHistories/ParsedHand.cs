@@ -79,6 +79,9 @@ public sealed record ParsedHand
     /// <summary>Table's advertised blinds for display and grouping ("0.25/0.50"). Null for tournaments.</summary>
     public string? Stakes { get; init; }
 
+    /// <summary>Prize pool from the hand header (Betclic Spin). Null when not printed or not applicable.</summary>
+    public decimal? TournamentPrizePool { get; init; }
+
     /// <summary>Players eliminated in this hand with their finishing position. Empty for cash games or no eliminations.</summary>
     public IReadOnlyList<ParsedElimination> Eliminations { get; init; } = [];
 
@@ -134,7 +137,8 @@ public enum PotKind
 }
 
 /// <summary>A player eliminated from a tournament in this hand.</summary>
-public sealed record ParsedElimination(string PlayerName, int FinishPosition);
+/// <param name="PrizeWinnings">Prize awarded on the "finished Nth and wins X" line; null when absent.</param>
+public sealed record ParsedElimination(string PlayerName, int FinishPosition, decimal? PrizeWinnings = null);
 
 /// <summary>A bounty awarded for eliminating a player (PKO/SKO tournaments).</summary>
 public sealed record ParsedBountyAward(string Winner, string EliminatedPlayer, decimal Amount, string Currency);

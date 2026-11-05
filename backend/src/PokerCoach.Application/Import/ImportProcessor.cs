@@ -150,6 +150,16 @@ public sealed class ImportProcessor(IImportStore store, IEnumerable<IHandHistory
         var insertedIds = await store.BulkInsertHandsAsync(handsToInsert, cancellationToken);
         var alreadyPresent = handsToInsert.Count - insertedIds.Count;
 
+        // Infer tournament summaries from hand data when the provider supports it (e.g. Betclic Spin).
+        var inferredSummaries = provider.HandHistories.InferTournamentSummaries(result.Hands);
+        foreach (var summary in inferredSummaries)
+        {
+            if (accounts.TryGetValue(summary.PlayerName, out var summaryAccountId))
+            {
+                await store.UpsertTournamentSummaryAsync(summaryAccountId, summary, cancellationToken);
+            }
+        }
+
         // Aggregate stats in-memory (CPU-only); the actual DB upsert is deferred to after the transaction.
         List<OpponentStatsToUpsert>? pendingStats = null;
         if (insertedIds.Count > 0)

@@ -59,7 +59,7 @@ internal static partial class BetclicPatterns
     [GeneratedRegex(@"^(?<name>.+?) wins (?:main pot|(?<sideOrd>[0-9]+)(?:st|nd|rd|th) side pot) of (?<amount>[0-9]+)$", Options)]
     internal static partial Regex TournamentWins();
 
-    [GeneratedRegex(@"^(?<name>.+) finished (?<position>[0-9]+)(?:st|nd|rd|th)(?:\s+and wins .+)?$", Options)]
+    [GeneratedRegex(@"^(?<name>.+) finished (?<position>[0-9]+)(?:st|nd|rd|th)(?:\s+and wins (?<prize>[0-9]+(?:\.[0-9]+)?) [A-Z]+)?$", Options)]
     internal static partial Regex FinishedLine();
 
     [GeneratedRegex(@"^(?<winner>.+?) wins €(?<amount>[0-9]+(?:\.[0-9]+)?) for eliminating (?<eliminated>.+?) \(x[0-9]+(?:\.[0-9]+)?\),.+$", Options)]
