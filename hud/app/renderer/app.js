@@ -1435,7 +1435,7 @@ const accountUpgradeLink = /** @type {HTMLAnchorElement} */ (
   document.getElementById("accountUpgradeLink")
 );
 
-/** @type {{ userId: string, displayName?: string, plan?: string, monthlyCredits?: number, creditsUsed?: number, purchasedCreditsBalance?: number } | null} */
+/** @type {{ userId: string, displayName?: string, email?: string, plan?: string, monthlyCredits?: number, creditsUsed?: number, purchasedCreditsBalance?: number } | null} */
 let authUser = null;
 
 const PRO_PLANS = ["Pro", "Elite", "Ultimate"];
@@ -1455,7 +1455,8 @@ function renderAccountState() {
   renderAuthGate();
   if (!authUser) return;
 
-  accountUserName.textContent = authUser.displayName || authUser.userId;
+  accountUserName.textContent =
+    authUser.displayName || authUser.email || authUser.userId;
 
   // Plan badge
   const plan = authUser.plan || "—";

@@ -150,10 +150,18 @@ public static class HudAuthEndpoints
     }
 
     /// <summary>Health check: the HUD calls this on startup to verify the token is still valid.</summary>
-    private static Ok<HudStatusResponse> Status(ClaimsPrincipal user)
+    private static async Task<Results<Ok<HudStatusResponse>, UnauthorizedHttpResult>> Status(
+        HttpContext context,
+        IUserAccountStore users,
+        CancellationToken cancellationToken)
     {
-        user.TryGetUserId(out var userId);
-        return TypedResults.Ok(new HudStatusResponse(userId));
+        if (!context.User.TryGetUserId(out var userId))
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        var user = await users.FindByIdAsync(userId, cancellationToken);
+        return TypedResults.Ok(new HudStatusResponse(userId, user?.DisplayName, user?.Email));
     }
 }
 
@@ -161,4 +169,4 @@ public sealed record HudLoginRequest(string? Email, string? Password);
 
 public sealed record HudTokenResponse(string Token, Guid UserId, string? DisplayName);
 
-public sealed record HudStatusResponse(Guid UserId);
+public sealed record HudStatusResponse(Guid UserId, string? DisplayName, string? Email);
