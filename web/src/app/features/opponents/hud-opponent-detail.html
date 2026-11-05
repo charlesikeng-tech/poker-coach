@@ -1,0 +1,107 @@
+<ng-container *transloco="let t; prefix: 'pages.opponents.detail'">
+  @if (state() === 'loading') {
+    <div class="loading">
+      <div class="skeleton" style="width: 60%; height: 1.5rem"></div>
+      <div class="skeleton" style="width: 40%; height: 1rem"></div>
+      <div class="stat-grid">
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+          <div class="glass skeleton-stat">
+            <span class="skeleton"></span><span class="skeleton"></span>
+          </div>
+        }
+      </div>
+    </div>
+  } @else if (state() === 'error') {
+    <p class="error">
+      {{ t('error') }}
+      <button appButton variant="secondary" (click)="retry()">{{ t('retry') }}</button>
+    </p>
+  } @else if (data(); as d) {
+    <a class="back" routerLink="/opponents" [attr.aria-label]="t('back')">
+      <app-icon [icon]="icons.ArrowLeft" /> {{ t('back') }}
+    </a>
+
+    <header class="header">
+      <h2 class="header__name">{{ d.opponentName }}</h2>
+      <span [class]="'type-badge ' + typeClass(d.type)">{{ t('types.' + d.type) }}</span>
+      <span class="type-badge type--hud"> <app-icon [icon]="icons.Monitor" /> HUD </span>
+    </header>
+
+    <p class="meta">
+      {{ t('hands', { count: d.stats.hands }) }}
+    </p>
+    <p class="meta dates">{{ t('lastSeen') }} {{ date(d.syncedAt) }}</p>
+
+    <!-- Stats grid -->
+    <div class="stat-grid">
+      <div class="stat glass">
+        <span class="stat__label">VPIP</span>
+        <span class="stat__value numeric">{{ percent(d.stats.vpipRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">PFR</span>
+        <span class="stat__value numeric">{{ percent(d.stats.pfrRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">RFI</span>
+        <span class="stat__value numeric">{{ percent(d.stats.rfiRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">Steal</span>
+        <span class="stat__value numeric">{{ percent(d.stats.stealRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">3-Bet</span>
+        <span class="stat__value numeric">{{ percent(d.stats.threeBetRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">{{ t('stats.foldTo3bet') }}</span>
+        <span class="stat__value numeric">{{ percent(d.stats.foldToThreeBetRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">C-Bet Flop</span>
+        <span class="stat__value numeric">{{ percent(d.stats.cbetFlopRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">{{ t('stats.foldToCbet') }}</span>
+        <span class="stat__value numeric">{{ percent(d.stats.foldToCbetFlopRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">{{ t('stats.aggression') }}</span>
+        <span class="stat__value numeric">{{ percent(d.stats.aggressionFrequency) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">WTSD</span>
+        <span class="stat__value numeric">{{ percent(d.stats.wtsdRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">W$SD</span>
+        <span class="stat__value numeric">{{ percent(d.stats.wsdRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">{{ t('stats.squeeze') }}</span>
+        <span class="stat__value numeric">{{ percent(d.stats.squeezeRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">{{ t('stats.cbetTurn') }}</span>
+        <span class="stat__value numeric">{{ percent(d.stats.cbetTurnRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">{{ t('stats.foldToCbetTurn') }}</span>
+        <span class="stat__value numeric">{{ percent(d.stats.foldToCbetTurnRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">{{ t('stats.checkRaiseFlop') }}</span>
+        <span class="stat__value numeric">{{ percent(d.stats.checkRaiseFlopRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">{{ t('stats.donkBetFlop') }}</span>
+        <span class="stat__value numeric">{{ percent(d.stats.donkBetFlopRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">{{ t('stats.probeBetTurn') }}</span>
+        <span class="stat__value numeric">{{ percent(d.stats.probeBetTurnRate) }}</span>
+      </div>
+    </div>
+  }
+</ng-container>

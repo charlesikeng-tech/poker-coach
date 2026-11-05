@@ -818,6 +818,15 @@
           "keyTips": "Rappels clés",
           "notEnoughHands": "Au moins 20 mains sont nécessaires pour le coaching IA."
         }
+      },
+      "source": {
+        "label": "Source des données",
+        "import": "Import",
+        "hud": "HUD"
+      },
+      "hudEmpty": {
+        "title": "Aucun adversaire HUD",
+        "description": "Connecte le HUD NutsIQ pour synchroniser tes stats adversaires."
       }
     },
     "statistics": {

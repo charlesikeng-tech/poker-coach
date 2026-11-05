@@ -818,6 +818,15 @@
           "keyTips": "Key reminders",
           "notEnoughHands": "At least 20 hands are needed for AI coaching."
         }
+      },
+      "source": {
+        "label": "Data source",
+        "import": "Import",
+        "hud": "HUD"
+      },
+      "hudEmpty": {
+        "title": "No HUD opponents",
+        "description": "Connect the NutsIQ HUD to sync your opponent stats."
       }
     },
     "statistics": {

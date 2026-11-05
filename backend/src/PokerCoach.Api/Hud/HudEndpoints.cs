@@ -6,6 +6,7 @@ using PokerCoach.Api.Errors;
 using PokerCoach.Application.Coaching;
 using PokerCoach.Application.Hud;
 using PokerCoach.Application.Subscriptions;
+using PokerCoach.Domain.Poker.Analysis;
 using PokerCoach.Domain.Subscriptions;
 
 namespace PokerCoach.Api.Hud;
@@ -59,6 +60,43 @@ public sealed record HudSyncResponse(int Synced);
 
 public sealed record HudAccountResponse(string Plan, int MonthlyCredits, int CreditsUsed, int PurchasedCreditsBalance);
 
+public sealed record HudOpponentListItemResponse(
+    string OpponentName,
+    int Hands,
+    PlayerType Type,
+    decimal VpipRate,
+    decimal PfrRate,
+    decimal ThreeBetRate,
+    DateTimeOffset SyncedAt);
+
+public sealed record HudOpponentListResponse(IReadOnlyList<HudOpponentListItemResponse> Items, int TotalCount);
+
+public sealed record HudOpponentStatsResponse(
+    int Hands,
+    decimal VpipRate,
+    decimal PfrRate,
+    decimal? RfiRate,
+    decimal? StealRate,
+    decimal ThreeBetRate,
+    decimal? FoldToThreeBetRate,
+    decimal? CbetFlopRate,
+    decimal? FoldToCbetFlopRate,
+    decimal AggressionFrequency,
+    decimal WtsdRate,
+    decimal? WsdRate,
+    decimal? SqueezeRate,
+    decimal? CbetTurnRate,
+    decimal? FoldToCbetTurnRate,
+    decimal? CheckRaiseFlopRate,
+    decimal? DonkBetFlopRate,
+    decimal? ProbeBetTurnRate);
+
+public sealed record HudOpponentDetailResponse(
+    string OpponentName,
+    HudOpponentStatsResponse Stats,
+    PlayerType Type,
+    DateTimeOffset SyncedAt);
+
 public static class HudEndpoints
 {
     public static IEndpointRouteBuilder MapHudEndpoints(this IEndpointRouteBuilder endpoints)
@@ -70,6 +108,8 @@ public static class HudEndpoints
         group.MapPost("/ai-note", GenerateAiNoteAsync);
         group.MapPost("/exploit-tips", GenerateExploitTipsAsync);
         group.MapPost("/sync", SyncStatsAsync);
+        group.MapGet("/opponents", ListOpponentsAsync);
+        group.MapGet("/opponents/{name}", GetOpponentAsync);
 
         return endpoints;
     }
@@ -191,5 +231,55 @@ public static class HudEndpoints
 
         await store.SyncAsync(userId, snapshots, cancellationToken);
         return TypedResults.Ok(new HudSyncResponse(snapshots.Count));
+    }
+
+    private static async Task<Results<Ok<HudOpponentListResponse>, ProblemHttpResult, UnauthorizedHttpResult>> ListOpponentsAsync(
+        HttpContext context,
+        IHudOpponentReader reader,
+        CancellationToken cancellationToken,
+        string? search = null,
+        int page = 1,
+        int pageSize = 50)
+    {
+        if (!context.User.TryGetUserId(out var userId))
+            return TypedResults.Unauthorized();
+
+        if (page < 1)
+            return ApiProblems.Validation("page", "Must be at least 1.");
+        if (pageSize is < 1 or > 200)
+            return ApiProblems.Validation("pageSize", "Must be between 1 and 200.");
+
+        var result = await reader.ListAsync(userId, search, page, pageSize, cancellationToken);
+        return TypedResults.Ok(new HudOpponentListResponse(
+            result.Items.Select(i => new HudOpponentListItemResponse(
+                i.OpponentName, i.Hands, i.Type, i.VpipRate, i.PfrRate, i.ThreeBetRate, i.SyncedAt)).ToList(),
+            result.TotalCount));
+    }
+
+    private static async Task<Results<Ok<HudOpponentDetailResponse>, NotFound, UnauthorizedHttpResult>> GetOpponentAsync(
+        string name,
+        HttpContext context,
+        IHudOpponentReader reader,
+        CancellationToken cancellationToken)
+    {
+        if (!context.User.TryGetUserId(out var userId))
+            return TypedResults.Unauthorized();
+
+        var detail = await reader.GetByNameAsync(userId, name, cancellationToken);
+        if (detail is null)
+            return TypedResults.NotFound();
+
+        var s = detail.Stats;
+        return TypedResults.Ok(new HudOpponentDetailResponse(
+            detail.OpponentName,
+            new HudOpponentStatsResponse(
+                s.Hands, s.VpipRate, s.PfrRate, s.RfiRate, s.StealRate,
+                s.ThreeBetRate, s.FoldToThreeBetRate,
+                s.CbetFlopRate, s.FoldToCbetFlopRate,
+                s.AggressionFrequency, s.WtsdRate, s.WsdRate,
+                s.SqueezeRate, s.CbetTurnRate, s.FoldToCbetTurnRate,
+                s.CheckRaiseFlopRate, s.DonkBetFlopRate, s.ProbeBetTurnRate),
+            detail.Type,
+            detail.SyncedAt));
     }
 }

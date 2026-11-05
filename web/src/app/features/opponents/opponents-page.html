@@ -1,7 +1,145 @@
 <ng-container *transloco="let t; prefix: 'pages.opponents'">
   <app-page-header class="page-title" [heading]="t('title')" [description]="t('description')" />
 
-  @if (state() === 'error' && !data()) {
+  <nav class="source-toggle" role="tablist" [attr.aria-label]="t('source.label')">
+    <button
+      class="source-tab"
+      [class.source-tab--active]="source() === 'import'"
+      role="tab"
+      [attr.aria-selected]="source() === 'import'"
+      (click)="setSource('import')"
+    >
+      <app-icon [icon]="icons.Upload" /> {{ t('source.import') }}
+    </button>
+    <button
+      class="source-tab"
+      [class.source-tab--active]="source() === 'hud'"
+      role="tab"
+      [attr.aria-selected]="source() === 'hud'"
+      (click)="setSource('hud')"
+    >
+      <app-icon [icon]="icons.Monitor" /> {{ t('source.hud') }}
+    </button>
+  </nav>
+
+  @if (source() === 'hud') {
+    <!-- HUD source -->
+    @if (state() === 'error' && !hudData()) {
+      <app-empty-state
+        [icon]="icons.CircleAlert"
+        [heading]="t('error.title')"
+        [description]="t('error.description')"
+      >
+        <button appButton variant="secondary" (click)="retry()">{{ t('error.retry') }}</button>
+      </app-empty-state>
+    } @else if (hudData(); as hData) {
+      @if (hData.totalCount === 0 && !filtered()) {
+        <app-empty-state
+          [icon]="icons.Monitor"
+          [heading]="t('hudEmpty.title')"
+          [description]="t('hudEmpty.description')"
+        />
+      } @else {
+        <div class="workspace">
+          <section class="list glass" [attr.aria-label]="t('list.label')">
+            <div class="list__tools">
+              <label class="search">
+                <app-icon [icon]="icons.Search" />
+                <input
+                  type="search"
+                  [value]="search()"
+                  [placeholder]="t('list.search')"
+                  [attr.aria-label]="t('list.search')"
+                  (input)="setSearch($any($event.target).value)"
+                />
+              </label>
+              <p class="list__summary numeric">
+                <span>{{ t('list.count', { count: hData.totalCount }) }}</span>
+              </p>
+            </div>
+
+            @if (hData.totalCount === 0) {
+              <p class="hint list__empty">{{ t('noMatch') }}</p>
+            } @else {
+              <ul class="list__items" [class.stale]="state() === 'loading'">
+                @for (opponent of hData.items; track trackHud(opponent)) {
+                  <li>
+                    <a
+                      class="item"
+                      [routerLink]="['hud', opponent.opponentName]"
+                      routerLinkActive="item--active"
+                      ariaCurrentWhenActive="page"
+                    >
+                      <span class="item__top">
+                        <span class="item__name">{{ opponent.opponentName }}</span>
+                        <span [class]="'type-badge ' + typeClass(opponent.type)">
+                          {{ t('types.' + opponent.type) }}
+                        </span>
+                        <span class="source-badge source-badge--hud">HUD</span>
+                      </span>
+                      <span class="item__stats numeric">
+                        <span>{{ t('list.hands', { count: opponent.hands }) }}</span>
+                        <span>VPIP {{ percent(opponent.vpipRate) }}</span>
+                        <span>PFR {{ percent(opponent.pfrRate) }}</span>
+                        <span>3-Bet {{ percent(opponent.threeBetRate) }}</span>
+                      </span>
+                    </a>
+                  </li>
+                }
+              </ul>
+
+              @if (hudPageCount() > 1) {
+                <nav class="pager" [attr.aria-label]="t('pager.label')">
+                  <button
+                    appButton
+                    variant="ghost"
+                    [disabled]="page() === 1"
+                    [attr.aria-label]="t('pager.previous')"
+                    (click)="page.set(page() - 1)"
+                  >
+                    <app-icon [icon]="icons.ChevronLeft" />
+                  </button>
+                  <span class="numeric">{{
+                    t('pager.position', { page: page(), count: hudPageCount() })
+                  }}</span>
+                  <button
+                    appButton
+                    variant="ghost"
+                    [disabled]="page() >= hudPageCount()"
+                    [attr.aria-label]="t('pager.next')"
+                    (click)="page.set(page() + 1)"
+                  >
+                    <app-icon [icon]="icons.ChevronRight" />
+                  </button>
+                </nav>
+              }
+            }
+          </section>
+
+          <div class="detail">
+            <router-outlet />
+            @if (selectedId() === null) {
+              <section class="overview glass" [attr.aria-label]="t('overview.label')">
+                <app-icon [icon]="icons.Users" />
+                <div>
+                  <h2>{{ t('overview.pickTitle') }}</h2>
+                  <p>{{ t('overview.pickDescription') }}</p>
+                </div>
+              </section>
+            }
+          </div>
+        </div>
+      }
+    } @else {
+      <div class="workspace" role="status" [attr.aria-label]="t('loading')">
+        <div class="list glass skeleton-list">
+          @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+            <span class="skeleton"></span>
+          }
+        </div>
+      </div>
+    }
+  } @else if (state() === 'error' && !data()) {
     <app-empty-state
       [icon]="icons.CircleAlert"
       [heading]="t('error.title')"

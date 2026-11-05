@@ -129,6 +129,13 @@ export const routes: Routes = [
         children: [
           { path: '', children: [] },
           {
+            path: 'hud/:name',
+            loadComponent: () =>
+              import('./features/opponents/hud-opponent-detail').then(
+                (m) => m.HudOpponentDetailPage,
+              ),
+          },
+          {
             path: ':id',
             loadComponent: () =>
               import('./features/opponents/opponent-detail').then((m) => m.OpponentDetailPage),

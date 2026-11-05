@@ -18,7 +18,7 @@ import {
   RouterOutlet,
 } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { ChevronLeft, ChevronRight, CircleAlert, Search, Upload, Users } from 'lucide';
+import { ChevronLeft, ChevronRight, CircleAlert, Monitor, Search, Upload, Users } from 'lucide';
 import { filter, map } from 'rxjs';
 
 import { LanguageService } from '../../core/i18n/language.service';
@@ -28,12 +28,16 @@ import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import {
+  HudOpponentListItem,
+  HudOpponentListResult,
   OpponentListItem,
   OpponentListResult,
   OpponentSort,
   OpponentsApi,
   PlayerType,
 } from './opponents-api';
+
+export type OpponentSource = 'import' | 'hud';
 
 const PAGE_SIZE = 50;
 const SEARCH_DELAY_MS = 250;
@@ -63,6 +67,7 @@ export class OpponentsPage {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
+  protected readonly source = signal<OpponentSource>('import');
   protected readonly search = signal('');
   protected readonly sort = signal<OpponentSort>('hands');
   protected readonly desc = signal(true);
@@ -70,7 +75,16 @@ export class OpponentsPage {
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly data = signal<OpponentListResult | null>(null);
-  protected readonly icons = { ChevronLeft, ChevronRight, CircleAlert, Search, Upload, Users };
+  protected readonly hudData = signal<HudOpponentListResult | null>(null);
+  protected readonly icons = {
+    ChevronLeft,
+    ChevronRight,
+    CircleAlert,
+    Monitor,
+    Search,
+    Upload,
+    Users,
+  };
 
   protected readonly selectedId = toSignal(
     this.router.events.pipe(
@@ -85,6 +99,10 @@ export class OpponentsPage {
     const data = this.data();
     return data ? Math.max(1, Math.ceil(data.totalCount / PAGE_SIZE)) : 1;
   });
+  protected readonly hudPageCount = computed(() => {
+    const data = this.hudData();
+    return data ? Math.max(1, Math.ceil(data.totalCount / PAGE_SIZE)) : 1;
+  });
   private readonly locale = computed(() => this.language.current());
 
   private request = 0;
@@ -92,10 +110,23 @@ export class OpponentsPage {
 
   constructor() {
     effect(() => {
+      const src = this.source();
       const args = [this.search(), this.sort(), this.desc(), this.page()] as const;
-      untracked(() => void this.load(...args));
+      untracked(() => {
+        if (src === 'hud') {
+          void this.loadHud(args[0], args[3]);
+        } else {
+          void this.load(...args);
+        }
+      });
     });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.searchTimer));
+  }
+
+  protected setSource(value: OpponentSource): void {
+    this.source.set(value);
+    this.search.set('');
+    this.page.set(1);
   }
 
   protected setSort(value: string): void {
@@ -117,7 +148,11 @@ export class OpponentsPage {
   }
 
   protected retry(): void {
-    void this.load(this.search(), this.sort(), this.desc(), this.page());
+    if (this.source() === 'hud') {
+      void this.loadHud(this.search(), this.page());
+    } else {
+      void this.load(this.search(), this.sort(), this.desc(), this.page());
+    }
   }
 
   protected percent(value: number): string {
@@ -136,8 +171,32 @@ export class OpponentsPage {
     return item.id;
   }
 
+  protected trackHud(item: HudOpponentListItem): string {
+    return item.opponentName;
+  }
+
   private childId(): string | null {
     return this.route.snapshot.firstChild?.paramMap.get('id') ?? null;
+  }
+
+  private async loadHud(search: string, page: number): Promise<void> {
+    const request = ++this.request;
+    this.state.set('loading');
+    try {
+      const data = await this.api.hudList({
+        search: search.trim() || undefined,
+        page,
+        pageSize: PAGE_SIZE,
+      });
+      if (request === this.request) {
+        this.hudData.set(data);
+        this.state.set('ready');
+      }
+    } catch {
+      if (request === this.request) {
+        this.state.set('error');
+      }
+    }
   }
 
   private async load(

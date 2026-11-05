@@ -74,6 +74,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<ICoachBookmarkStore, CoachBookmarkStore>();
         services.AddScoped<IHudTokenStore, HudTokenStore>();
         services.AddScoped<IHudSyncStore, Hud.HudSyncStore>();
+        services.AddScoped<IHudOpponentReader, Hud.HudOpponentReader>();
         services.AddSingleton<IPasswordHasher, AspNetPasswordHasher>();
         services.AddScoped<IImportStore, ImportStore>();
         services.AddScoped<IPokerAccountStore, PokerAccountStore>();

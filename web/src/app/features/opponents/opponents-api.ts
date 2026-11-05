@@ -87,6 +87,30 @@ export interface OpponentCoachingResponse {
   readonly createdAt: string;
 }
 
+// --- HUD opponents ---
+
+export interface HudOpponentListItem {
+  readonly opponentName: string;
+  readonly hands: number;
+  readonly type: PlayerType;
+  readonly vpipRate: number;
+  readonly pfrRate: number;
+  readonly threeBetRate: number;
+  readonly syncedAt: string;
+}
+
+export interface HudOpponentListResult {
+  readonly items: readonly HudOpponentListItem[];
+  readonly totalCount: number;
+}
+
+export interface HudOpponentDetail {
+  readonly opponentName: string;
+  readonly stats: OpponentStats;
+  readonly type: PlayerType;
+  readonly syncedAt: string;
+}
+
 export type OpponentSort = 'hands' | 'name' | 'lastSeen' | 'vpip';
 
 export interface OpponentQuery {
@@ -155,6 +179,26 @@ export class OpponentsApi {
         `/api/opponents/${encodeURIComponent(id)}/coaching`,
         {},
       ),
+    );
+  }
+
+  // --- HUD opponents ---
+
+  hudList(query: {
+    search?: string;
+    page: number;
+    pageSize: number;
+  }): Promise<HudOpponentListResult> {
+    let params = new HttpParams().set('page', query.page).set('pageSize', query.pageSize);
+    if (query.search) {
+      params = params.set('search', query.search);
+    }
+    return firstValueFrom(this.http.get<HudOpponentListResult>('/api/hud/opponents', { params }));
+  }
+
+  hudGet(name: string): Promise<HudOpponentDetail> {
+    return firstValueFrom(
+      this.http.get<HudOpponentDetail>(`/api/hud/opponents/${encodeURIComponent(name)}`),
     );
   }
 }

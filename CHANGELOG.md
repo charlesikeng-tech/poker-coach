@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **hud**: Sync HUD stats to backend via POST /api/hud/sync
+
 ## [2026.11.05-4387866] — 2026-11-05
 
 ### Correctifs
