@@ -5,6 +5,7 @@
 ### Fonctionnalités
 
 - **hud**: Positional stats tracking (EP/MP/CO/BTN/SB/BB)
+- **hud**: Session tracker with auto-detection, hero stats and live UI
 
 ## [2026.11.05-2a97bf1] — 2026-11-05
 

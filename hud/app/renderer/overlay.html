@@ -1,41 +1,45 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; connect-src ws://localhost:9876; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:" />
-  <title>NutsIQ Overlay</title>
-  <link rel="stylesheet" href="overlay.css" />
-</head>
-<body>
-  <!-- Fully transparent — clicks pass through except on stat boxes -->
-  <div id="overlay">
-    <!-- Stat boxes are injected here by overlay.js -->
-  </div>
-
-  <!-- Visible indicator when waiting for data -->
-  <div class="overlay-badge" id="overlayBadge">
-    <span class="overlay-badge-dot"></span> NutsIQ Overlay
-  </div>
-
-  <!-- Accessibility permission alert (macOS) -->
-  <div class="overlay-alert hidden" id="accessAlert">
-    <span class="overlay-alert-icon">⚠️</span>
-    <div class="overlay-alert-text">
-      <strong>Permission Accessibilité requise</strong><br/>
-      Réglages Système → Confidentialité → Accessibilité → activer l'app
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src ws://localhost:9876; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:"
+    />
+    <title>NutsIQ Overlay</title>
+    <link rel="stylesheet" href="overlay.css" />
+  </head>
+  <body>
+    <!-- Fully transparent — clicks pass through except on stat boxes -->
+    <div id="overlay">
+      <!-- Stat boxes are injected here by overlay.js -->
     </div>
-  </div>
 
-  <!-- Player popup (hidden by default, injected by overlay.js) -->
-  <div class="popup hidden" id="popup"></div>
+    <!-- Visible indicator when waiting for data -->
+    <div class="overlay-badge" id="overlayBadge">
+      <span class="overlay-badge-dot"></span> NutsIQ Overlay
+    </div>
 
-  <!-- Tiny control pill (top-right): close/lock toggle -->
-  <div class="overlay-controls" id="controls">
-    <button class="ctl-btn" id="lockBtn" title="Verrouiller les positions">🔓</button>
-    <button class="ctl-btn" id="closeBtn" title="Fermer l'overlay">✕</button>
-  </div>
+    <!-- Accessibility permission alert (macOS) -->
+    <div class="overlay-alert hidden" id="accessAlert">
+      <span class="overlay-alert-icon">⚠️</span>
+      <div class="overlay-alert-text">
+        <strong>Permission Accessibilité requise</strong><br />
+        Réglages Système → Confidentialité → Accessibilité → activer l'app
+      </div>
+    </div>
 
-  <script src="overlay.js"></script>
-</body>
+    <!-- Player popup (hidden by default, injected by overlay.js) -->
+    <div class="popup hidden" id="popup"></div>
+
+    <!-- Tiny control pill (top-right): close/lock toggle -->
+    <div class="overlay-controls" id="controls">
+      <button class="ctl-btn" id="lockBtn" title="Verrouiller les positions">
+        🔓
+      </button>
+      <button class="ctl-btn" id="closeBtn" title="Fermer l'overlay">✕</button>
+    </div>
+
+    <script src="overlay.js"></script>
+  </body>
 </html>

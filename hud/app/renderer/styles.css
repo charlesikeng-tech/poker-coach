@@ -1411,6 +1411,121 @@ body::after {
   opacity: 0.6;
 }
 
+/* ── Positional stats (collapsible) ── */
+.positional-section {
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--border-subtle);
+  padding-top: var(--space-1);
+}
+
+.positional-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  padding: var(--space-1) 0;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  cursor: pointer;
+  transition: color var(--motion-fast);
+}
+
+.positional-toggle:hover {
+  color: var(--text-secondary);
+}
+
+.positional-toggle-icon {
+  font-size: 11px;
+}
+
+.positional-toggle-arrow {
+  margin-left: auto;
+  font-size: 10px;
+  transition: transform var(--motion-fast) var(--ease-emph);
+}
+
+.positional-section.open .positional-toggle-arrow {
+  transform: rotate(90deg);
+}
+
+.positional-section.open .positional-toggle {
+  color: var(--accent);
+}
+
+.positional-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-base) var(--ease-emph);
+  overflow: hidden;
+}
+
+.positional-section.open .positional-body {
+  grid-template-rows: 1fr;
+}
+
+.positional-table {
+  min-height: 0;
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+}
+
+.positional-table thead th {
+  font-size: 9px;
+  font-weight: var(--fw-bold);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  text-align: center;
+  padding: 2px 4px 4px;
+}
+
+.positional-table thead th:first-child {
+  text-align: left;
+}
+
+.pos-th-hands {
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+.pos-cell-label {
+  font-weight: var(--fw-bold);
+  color: var(--accent);
+  padding: 3px 4px;
+  white-space: nowrap;
+}
+
+.pos-cell {
+  text-align: center;
+  color: var(--text-primary);
+  font-weight: var(--fw-semibold);
+  padding: 3px 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pos-cell-hands {
+  color: var(--text-muted);
+  font-weight: var(--fw-regular);
+  opacity: 0.7;
+}
+
+.positional-table tbody tr {
+  border-top: 1px solid rgb(214 236 224 / 0.04);
+  transition: background var(--motion-fast);
+}
+
+.positional-table tbody tr:hover {
+  background: rgb(255 255 255 / 0.02);
+}
+
 /* Empty state */
 .empty-state {
   display: flex;

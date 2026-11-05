@@ -1,7 +1,8 @@
 // @ts-check
 "use strict";
 
-/** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null, threeBet: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, af: number|null, squeeze: number|null, cbetTurn: number|null, foldToCbetTurn: number|null, checkRaiseFlop: number|null, donkBetFlop: number|null, probeBetTurn: number|null, seatNumber: number|null }} PlayerStats */
+/** @typedef {{ position: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null }} PositionalStats */
+/** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null, threeBet: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, af: number|null, squeeze: number|null, cbetTurn: number|null, foldToCbetTurn: number|null, checkRaiseFlop: number|null, donkBetFlop: number|null, probeBetTurn: number|null, seatNumber: number|null, byPosition: PositionalStats[]|null }} PlayerStats */
 /** @typedef {{ table: string, players: PlayerStats[] }} TableSnapshot */
 /** @typedef {{ key: string, label: string, field: keyof PlayerStats, color?: (v: number|null) => string, isRatio?: boolean }} StatDef */
 /** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number, overlayStats: string[], hhDirectories: Record<string, string>, alertTypes: Record<string, boolean>, alertCooldown: number, alertSound: boolean, aiAutoNote: boolean }} HudConfig */
@@ -749,9 +750,77 @@ function updatePlayerCard(card, p) {
     }
   }
 
+  // Update positional stats section.
+  const existingPosSection = card.querySelector(".positional-section");
+  const newPosHtml = buildPositionalHtml(p.byPosition);
+  if (newPosHtml) {
+    if (existingPosSection) {
+      // Preserve open/closed state, update table body.
+      const wasOpen = existingPosSection.classList.contains("open");
+      const tbody = existingPosSection.querySelector("tbody");
+      const tempDiv = document.createElement("div");
+      tempDiv.innerHTML = newPosHtml;
+      const newTbody = tempDiv.querySelector("tbody");
+      if (tbody && newTbody) tbody.innerHTML = newTbody.innerHTML;
+      if (wasOpen) existingPosSection.classList.add("open");
+    } else {
+      // Insert before the note section.
+      const noteSection = card.querySelector(".player-note-section");
+      if (noteSection) {
+        noteSection.insertAdjacentHTML("beforebegin", newPosHtml);
+        const posToggle = card.querySelector(".positional-toggle");
+        if (posToggle)
+          posToggle.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const section = card.querySelector(".positional-section");
+            if (section) section.classList.toggle("open");
+          });
+      }
+    }
+  } else if (existingPosSection) {
+    existingPosSection.remove();
+  }
+
   // Auto-note trigger (silent, no DOM change).
   const isHero = heroName != null && p.playerName === heroName;
   if (!isHero) maybeAutoNote(p);
+}
+
+/**
+ * Builds the HTML for the positional stats collapsible section.
+ * @param {PositionalStats[]|null|undefined} byPosition
+ * @returns {string} HTML string (empty if no data).
+ */
+function buildPositionalHtml(byPosition) {
+  if (!byPosition || byPosition.length === 0) return "";
+  /** @param {number|null} v */
+  const fmt = (v) => (v == null ? "—" : String(Math.round(v)));
+  let rows = "";
+  for (const ps of byPosition) {
+    rows += `<tr>
+      <td class="pos-cell-label">${esc(ps.position)}</td>
+      <td class="pos-cell">${fmt(ps.vpip)}</td>
+      <td class="pos-cell">${fmt(ps.pfr)}</td>
+      <td class="pos-cell">${fmt(ps.rfi)}</td>
+      <td class="pos-cell">${fmt(ps.steal)}</td>
+      <td class="pos-cell pos-cell-hands">${ps.hands}</td>
+    </tr>`;
+  }
+  return `
+    <div class="positional-section">
+      <button class="positional-toggle" type="button">
+        <span class="positional-toggle-icon">📍</span>
+        <span>Par position</span>
+        <span class="positional-toggle-arrow">▸</span>
+      </button>
+      <div class="positional-body">
+        <table class="positional-table">
+          <thead><tr><th></th><th>VPIP</th><th>PFR</th><th>RFI</th><th>STL</th><th class="pos-th-hands">h</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
 }
 
 /** @param {PlayerStats} p @returns {HTMLElement} */
@@ -811,6 +880,8 @@ function createPlayerCard(p) {
          <button class="note-add-btn"><span>📝</span> Ajouter une note</button>
        </div>`;
 
+  const positionalHtml = buildPositionalHtml(p.byPosition);
+
   card.innerHTML = `
     <div class="player-header">
       <span class="player-name">${esc(p.playerName)}${isHero ? '<span class="hero-badge">YOU</span>' : ""}</span>
@@ -823,6 +894,7 @@ function createPlayerCard(p) {
     <div class="stats-grid" style="grid-template-columns: repeat(${cols}, 1fr);">
       ${statsHtml}
     </div>
+    ${positionalHtml}
     <div class="player-note-section">${noteHtml}</div>
   `;
 
@@ -849,6 +921,15 @@ function createPlayerCard(p) {
     aiNoteBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       generateAiNote(p, true);
+    });
+
+  // Positional stats toggle.
+  const posToggle = card.querySelector(".positional-toggle");
+  if (posToggle)
+    posToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const section = card.querySelector(".positional-section");
+      if (section) section.classList.toggle("open");
     });
 
   // Auto-note trigger.
