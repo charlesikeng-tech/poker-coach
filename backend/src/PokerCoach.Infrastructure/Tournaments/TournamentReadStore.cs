@@ -38,13 +38,15 @@ internal sealed class TournamentReadStore(PokerCoachDbContext db) : ITournamentR
                 from h in db.Set<HandRecord>().AsNoTracking()
                 join f in db.Set<HandHeroFactsRecord>().Where(x => x.FactsVersion == factsVersion) on h.Id equals f.HandId into facts
                 from f in facts.DefaultIfEmpty()
+                join e in db.Set<TournamentEntryRecord>().AsNoTracking() on h.TournamentEntryId equals e.Id into entryJoin
+                from e in entryJoin.DefaultIfEmpty()
                 where h.TournamentId == tournamentId
                 orderby h.StartedAt, h.ExternalHandId
-                select new { h.Id, h.StartedAt, h.Level, h.BigBlind, h.HeroStack, h.HeroCards, Facts = f })
+                select new { h.Id, h.StartedAt, h.Level, h.BigBlind, h.HeroStack, h.HeroCards, Facts = f, EntryNumber = (int?)e.EntryNumber })
             .ToListAsync(cancellationToken);
 
         return rows
-            .Select(r => new TournamentHandRow(r.Id, r.StartedAt, r.Level, r.BigBlind, r.HeroStack, r.HeroCards, r.Facts?.ToDomain()))
+            .Select(r => new TournamentHandRow(r.Id, r.StartedAt, r.Level, r.BigBlind, r.HeroStack, r.HeroCards, r.Facts?.ToDomain(), r.EntryNumber))
             .ToList();
     }
 

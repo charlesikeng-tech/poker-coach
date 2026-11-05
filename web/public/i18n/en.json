@@ -426,7 +426,8 @@
           "hint": "Your stack at the start of each hand. Numbers point to the key moments.",
           "unit": "Unit",
           "chips": "Chips",
-          "empty": "Not enough hands to draw a curve."
+          "empty": "Not enough hands to draw a curve.",
+          "entries": "{{count}} entries"
         },
         "moments": {
           "title": "Key moments",

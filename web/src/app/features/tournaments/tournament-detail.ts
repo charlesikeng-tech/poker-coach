@@ -89,6 +89,29 @@ export class TournamentDetailPage {
     (this.detail()?.keyMoments ?? []).map((moment, i) => ({ moment, number: i + 1 })),
   );
 
+  /** Number of entries visible in the hand attribution data. */
+  protected readonly entries = computed(() => {
+    const stack = this.detail()?.stack ?? [];
+    const seen = new Set(stack.map((p) => p.entryNumber).filter((n) => n !== null));
+    return seen.size;
+  });
+
+  /** Chart point indices where a re-entry starts (entry number changes). */
+  protected readonly entryBreaks = computed(() => {
+    const stack = this.detail()?.stack ?? [];
+    const breaks: number[] = [];
+    for (let i = 1; i < stack.length; i++) {
+      if (
+        stack[i].entryNumber !== null &&
+        stack[i - 1].entryNumber !== null &&
+        stack[i].entryNumber !== stack[i - 1].entryNumber
+      ) {
+        breaks.push(i);
+      }
+    }
+    return breaks;
+  });
+
   protected readonly chart = computed(() => {
     const detail = this.detail();
     if (!detail) {
@@ -112,6 +135,17 @@ export class TournamentDetailPage {
         label: String(number),
         tone: moment.netChips >= 0 ? 'positive' : 'negative',
       }));
+    // Add re-entry markers on the chart.
+    for (const breakIdx of this.entryBreaks()) {
+      const entryNum = detail.stack[breakIdx]?.entryNumber;
+      if (entryNum !== null && entryNum !== undefined) {
+        markers.push({
+          pointIndex: breakIdx,
+          label: `E${entryNum}`,
+          tone: 'neutral',
+        });
+      }
+    }
     return { points, markers };
   });
 

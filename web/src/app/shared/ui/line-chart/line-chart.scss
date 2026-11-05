@@ -156,3 +156,7 @@ svg {
 .chart-marker[data-tone='negative'] {
   --marker-color: var(--danger);
 }
+
+.chart-marker[data-tone='neutral'] {
+  --marker-color: var(--text-secondary);
+}

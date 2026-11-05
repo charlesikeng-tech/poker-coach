@@ -7,6 +7,7 @@ namespace PokerCoach.Application.Tournaments;
 /// <summary>One of the hero's hands in a tournament, in play order.</summary>
 /// <param name="HeroStack">Hero's chips at the start of the hand; null when the hero was not dealt in.</param>
 /// <param name="Facts">Null while the facts are being computed (or recomputed after a definition change).</param>
+/// <param name="EntryNumber">1-based entry number; null until the entry-attribution backfill runs.</param>
 public sealed record TournamentHandRow(
     Guid HandId,
     DateTimeOffset StartedAt,
@@ -14,7 +15,8 @@ public sealed record TournamentHandRow(
     long BigBlind,
     long? HeroStack,
     string? HeroCards,
-    HeroHandFacts? Facts);
+    HeroHandFacts? Facts,
+    int? EntryNumber = null);
 
 public interface ITournamentDetailStore
 {
@@ -27,7 +29,8 @@ public interface ITournamentDetailStore
 
 /// <param name="Index">Position of the hand in the tournament, from 1.</param>
 /// <param name="Stack">Hero's chips at the start of the hand.</param>
-public sealed record StackPoint(int Index, DateTimeOffset StartedAt, int Level, long Stack, decimal StackInBigBlinds);
+/// <param name="EntryNumber">1-based entry number; null until attribution runs.</param>
+public sealed record StackPoint(int Index, DateTimeOffset StartedAt, int Level, long Stack, decimal StackInBigBlinds, int? EntryNumber = null);
 
 /// <summary>A key moment with what the page needs to name the hand.</summary>
 /// <param name="AllInEquity">Preflop all-in with every hand shown: the hero's computed share of the main pot.</param>
@@ -77,7 +80,7 @@ public sealed class TournamentDetailService(ITournamentDetailStore store)
             .ToList();
 
         var stack = dealt
-            .Select(d => new StackPoint(d.Index, d.Hand.StartedAt, d.Hand.Level, d.Stack, Math.Round((decimal)d.Stack / d.Hand.BigBlind, 1)))
+            .Select(d => new StackPoint(d.Index, d.Hand.StartedAt, d.Hand.Level, d.Stack, Math.Round((decimal)d.Stack / d.Hand.BigBlind, 1), d.Hand.EntryNumber))
             .ToList();
 
         var byIndex = dealt.ToDictionary(d => d.Index);

@@ -103,6 +103,8 @@ export interface StackPoint {
   readonly level: number;
   readonly stack: number;
   readonly stackInBigBlinds: number;
+  /** 1-based entry number; null until the entry-attribution backfill has run. */
+  readonly entryNumber: number | null;
 }
 
 /** Where the hand was decided for the hero, from measured facts. */

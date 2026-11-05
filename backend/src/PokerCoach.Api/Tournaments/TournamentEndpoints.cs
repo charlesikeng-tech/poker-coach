@@ -66,7 +66,7 @@ public sealed record TournamentResponse(
 
 /// <param name="Index">Position of the hand in the tournament, from 1.</param>
 /// <param name="Stack">Hero's chips at the start of the hand.</param>
-public sealed record StackPointResponse(int Index, DateTimeOffset StartedAt, int Level, long Stack, decimal StackInBigBlinds);
+public sealed record StackPointResponse(int Index, DateTimeOffset StartedAt, int Level, long Stack, decimal StackInBigBlinds, int? EntryNumber);
 
 /// <param name="StackShare">Net chips over the starting stack, as a ratio: 1 is a double-up, −1 a bust.</param>
 public sealed record KeyMomentResponse(
@@ -259,7 +259,7 @@ public static class TournamentEndpoints
             detail.Speed,
             detail.Mode,
             detail.HandsDuration is { } duration ? (int)Math.Round(duration.TotalMinutes) : null,
-            detail.Stack.Select(p => new StackPointResponse(p.Index, p.StartedAt, p.Level, p.Stack, p.StackInBigBlinds)).ToList(),
+            detail.Stack.Select(p => new StackPointResponse(p.Index, p.StartedAt, p.Level, p.Stack, p.StackInBigBlinds, p.EntryNumber)).ToList(),
             detail.KeyMoments.Select(k => new KeyMomentResponse(
                 k.Moment.Index,
                 k.HandId,

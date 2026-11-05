@@ -25,7 +25,7 @@ export interface ChartMarker {
   /** Index in `points`. */
   readonly pointIndex: number;
   readonly label: string;
-  readonly tone: 'positive' | 'negative';
+  readonly tone: 'positive' | 'negative' | 'neutral';
 }
 
 const MARGIN = { top: 12, right: 16, bottom: 28, left: 72 };

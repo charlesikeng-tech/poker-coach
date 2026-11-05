@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **tournaments**: Add per-entry attribution of hands
+
 ## [2026.11.05-d9be2ab] — 2026-11-05
 
 ### Correctifs

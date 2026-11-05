@@ -426,7 +426,8 @@
           "hint": "Ton stack au début de chaque main. Les numéros renvoient aux moments clés.",
           "unit": "Unité",
           "chips": "Chips",
-          "empty": "Pas assez de mains pour tracer une courbe."
+          "empty": "Pas assez de mains pour tracer une courbe.",
+          "entries": "{{count}} entrées"
         },
         "moments": {
           "title": "Moments clés",

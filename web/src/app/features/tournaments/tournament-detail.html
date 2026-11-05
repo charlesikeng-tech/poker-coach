@@ -138,7 +138,14 @@
           <div class="card__head">
             <div>
               <h3 class="card__title">{{ t('detail.stack.title') }}</h3>
-              <p class="card__hint">{{ t('detail.stack.hint') }}</p>
+              <p class="card__hint">
+                {{ t('detail.stack.hint') }}
+                @if (entries() > 1) {
+                  <span class="tag tag--entry">{{
+                    t('detail.stack.entries', { count: entries() })
+                  }}</span>
+                }
+              </p>
             </div>
             <div class="segmented" role="group" [attr.aria-label]="t('detail.stack.unit')">
               <button

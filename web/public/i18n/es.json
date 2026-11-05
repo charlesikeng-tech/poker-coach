@@ -426,7 +426,8 @@
           "hint": "Tu stack al inicio de cada mano. Los números remiten a los momentos clave.",
           "unit": "Unidad",
           "chips": "Fichas",
-          "empty": "No hay suficientes manos para trazar una curva."
+          "empty": "No hay suficientes manos para trazar una curva.",
+          "entries": "{{count}} entradas"
         },
         "moments": {
           "title": "Momentos clave",
