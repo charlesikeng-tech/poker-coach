@@ -893,7 +893,9 @@
         "donkBetFlop": "Donk bet flop",
         "donkBetFlopHint": "A bet dans le preflop raiser au flop (lead bet)",
         "probeBetTurn": "Probe bet turn",
-        "probeBetTurnHint": "A bet la turn quand le preflop raiser a check-back le flop"
+        "probeBetTurnHint": "A bet la turn quand le preflop raiser a check-back le flop",
+        "squeeze": "Squeeze",
+        "squeezeHint": "A 3-bet quand un joueur a open et au moins un autre a call"
       },
       "short": {
         "vpip": "VPIP",
@@ -915,7 +917,8 @@
         "postflopAggression": "AFq",
         "foldToCbetTurn": "FCB T",
         "donkBetFlop": "Donk",
-        "probeBetTurn": "Probe"
+        "probeBetTurn": "Probe",
+        "squeeze": "Squeeze"
       },
       "positions": {
         "utg": "UTG",
@@ -1341,7 +1344,8 @@
         "postflopAggression": "Postflop aggression",
         "foldToCbetTurn": "Fold to c-bet turn",
         "donkBetFlop": "Donk bet flop",
-        "probeBetTurn": "Probe bet turn"
+        "probeBetTurn": "Probe bet turn",
+        "squeeze": "Squeeze"
       },
       "items": {
         "vpip": {
@@ -1570,6 +1574,18 @@
             "title": "Tu probe bet rarement la turn",
             "why": "Quand le preflop raiser check-back le flop, tu ne bet la turn que {{rate}} du temps (repère {{min}}–{{max}}). Tu laisses tes adversaires voir des cartes gratuites quand ils montrent de la faiblesse.",
             "work": "Bet la turn pour value et en bluff quand le PFR a renoncé au c-bet — il a souvent un range faible."
+          }
+        },
+        "squeeze": {
+          "tooHigh": {
+            "title": "Tu squeeze trop souvent",
+            "why": "Tu squeeze {{rate}} quand tu fais face à un raise + au moins un call (repère {{min}}–{{max}}). Un taux élevé rend tes squeezes trop légers et te fait investir beaucoup de jetons avec des mains marginales.",
+            "work": "Resserre ta range de squeeze aux mains premiums et aux bons semi-bluffs. En position, préfère caller les mains spéculatives."
+          },
+          "tooLow": {
+            "title": "Tu squeeze rarement",
+            "why": "Tu ne squeeze que {{rate}} quand un joueur a open et au moins un autre a call (repère {{min}}–{{max}}). Tu laisses des spots profitables inexploités.",
+            "work": "Ajoute des squeezes en bluff avec des mains à bon blocage (Ax suited, petites paires) surtout en position tardive."
           }
         }
       },
@@ -3176,7 +3192,8 @@
         "postflopAggression": "Postflop aggression",
         "foldToCbetTurn": "Fold to c-bet turn",
         "donkBetFlop": "Donk bet flop",
-        "probeBetTurn": "Probe bet turn"
+        "probeBetTurn": "Probe bet turn",
+        "squeeze": "Squeeze"
       },
       "positions": {
         "utg": "UTG",

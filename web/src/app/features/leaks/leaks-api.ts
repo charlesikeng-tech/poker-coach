@@ -26,7 +26,8 @@ export type LeakStat =
   | 'postflopAggression'
   | 'foldToCbetTurn'
   | 'donkBetFlop'
-  | 'probeBetTurn';
+  | 'probeBetTurn'
+  | 'squeeze';
 
 export interface Leak {
   readonly stat: LeakStat;

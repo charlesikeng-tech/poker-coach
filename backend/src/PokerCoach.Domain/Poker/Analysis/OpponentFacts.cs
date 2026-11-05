@@ -24,7 +24,9 @@ public sealed record OpponentHandFacts(
     bool WentToShowdown,
     bool WonAtShowdown,
     int PostflopAggressive,
-    int PostflopDecisions);
+    int PostflopDecisions,
+    bool SqueezeOpportunity = false,
+    bool Squeeze = false);
 
 /// <summary>
 /// Extracts per-opponent preflop and postflop facts from one hand. Same definitions as
@@ -91,6 +93,9 @@ public static class OpponentFactsExtractor
 
                 if (ps.ThreeBetOpportunity)
                     ps.ThreeBet = action.Kind is ActionKind.Raise;
+
+                ps.SqueezeOpportunity = raises == 1 && calls >= 1;
+                ps.Squeeze = ps.SqueezeOpportunity && action.Kind is ActionKind.Raise;
             }
             else if (ps.Opened && raises == 2 && !ps.FoldToThreeBetOpportunity)
             {
@@ -234,7 +239,9 @@ public static class OpponentFactsExtractor
                 wentToShowdown.Contains(p),
                 wentToShowdown.Contains(p) && hand.Collected.GetValueOrDefault(p) > 0,
                 aggressive.GetValueOrDefault(p),
-                decisions.GetValueOrDefault(p));
+                decisions.GetValueOrDefault(p),
+                ps.SqueezeOpportunity,
+                ps.Squeeze);
         }
 
         return result;
@@ -258,5 +265,7 @@ public static class OpponentFactsExtractor
         public bool FoldToThreeBet { get; set; }
         public bool Folded { get; set; }
         public bool Opened => Rfi;
+        public bool SqueezeOpportunity { get; set; }
+        public bool Squeeze { get; set; }
     }
 }

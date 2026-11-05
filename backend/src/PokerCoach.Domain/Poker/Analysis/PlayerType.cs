@@ -33,7 +33,9 @@ public sealed record OpponentStats(
     int WentToShowdown,
     int WonAtShowdown,
     int PostflopAggressive,
-    int PostflopDecisions)
+    int PostflopDecisions,
+    int SqueezeOpportunity = 0,
+    int Squeeze = 0)
 {
     public const int MinHandsForClassification = 20;
 
@@ -49,6 +51,7 @@ public sealed record OpponentStats(
     public decimal AggressionFrequency => PostflopDecisions > 0 ? (decimal)PostflopAggressive / PostflopDecisions : 0;
     public decimal WtsdRate => SawFlop > 0 ? (decimal)WentToShowdown / SawFlop : 0;
     public decimal? WsdRate => WentToShowdown > 0 ? (decimal)WonAtShowdown / WentToShowdown : null;
+    public decimal? SqueezeRate => SqueezeOpportunity > 0 ? (decimal)Squeeze / SqueezeOpportunity : null;
 
     /// <summary>
     /// Deterministic classification by thresholds. Order matters: maniac before LAG (superset),

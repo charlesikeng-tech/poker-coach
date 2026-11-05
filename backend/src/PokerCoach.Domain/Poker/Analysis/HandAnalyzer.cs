@@ -92,7 +92,9 @@ public static class HandAnalyzer
             play.ProbeBetTurn,
             preflop.FacingThreeBetFrom,
             preflop.CallThreeBet,
-            preflop.FourBet);
+            preflop.FourBet,
+            preflop.SqueezeOpportunity,
+            preflop.Squeeze);
     }
 
     private static PreflopFacts Preflop(HandForAnalysis hand, string hero, PokerPosition? position, IReadOnlyDictionary<string, PokerPosition> positions)
@@ -134,6 +136,8 @@ public static class HandAnalyzer
                     }
 
                     facts.ThreeBet = facts.ThreeBetOpportunity && action.Kind == ActionKind.Raise;
+                    facts.SqueezeOpportunity = raises == 1 && calls >= 1;
+                    facts.Squeeze = facts.SqueezeOpportunity && action.Kind == ActionKind.Raise;
 
                     if (raises == 1 && calls == 0 && !lastRaiseAllIn
                         && facts.LastRaiser is { } opener && positions.TryGetValue(opener, out var openerPosition))
@@ -287,6 +291,10 @@ public static class HandAnalyzer
         public bool CallThreeBet { get; set; }
 
         public bool FourBet { get; set; }
+
+        public bool SqueezeOpportunity { get; set; }
+
+        public bool Squeeze { get; set; }
     }
 
     private sealed record PostflopFacts(bool SawFlop, bool CbetOpportunity, bool Cbet, bool WentToShowdown);

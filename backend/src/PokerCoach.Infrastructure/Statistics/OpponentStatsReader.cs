@@ -69,6 +69,7 @@ internal sealed class OpponentStatsReader(PokerCoachDbContext db) : IOpponentSta
                 r.CbetFlopOpportunity, r.CbetFlop,
                 r.FoldToCbetFlopOpportunity, r.FoldToCbetFlop,
                 r.WentToShowdown, r.WonAtShowdown,
-                r.PostflopAggressive, r.PostflopDecisions),
+                r.PostflopAggressive, r.PostflopDecisions,
+                r.SqueezeOpportunity, r.Squeeze),
             StringComparer.Ordinal);
 }

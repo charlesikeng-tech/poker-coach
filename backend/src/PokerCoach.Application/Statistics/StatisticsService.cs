@@ -98,7 +98,8 @@ public sealed record StatLine(
     StatRate PostflopAggression,
     StatRate FoldToCbetTurn,
     StatRate DonkBetFlop,
-    StatRate ProbeBetTurn)
+    StatRate ProbeBetTurn,
+    StatRate Squeeze)
 {
     public static StatLine From(HeroStatCounts c)
     {
@@ -124,7 +125,8 @@ public sealed record StatLine(
             StatRate.Of(c.PostflopAggressive, c.PostflopDecisions),
             StatRate.Of(c.FoldToCbetTurn, c.FoldToCbetTurnOpportunities),
             StatRate.Of(c.DonkBetFlop, c.DonkBetFlopOpportunities),
-            StatRate.Of(c.ProbeBetTurn, c.ProbeBetTurnOpportunities));
+            StatRate.Of(c.ProbeBetTurn, c.ProbeBetTurnOpportunities),
+            StatRate.Of(c.Squeeze, c.SqueezeOpportunities));
     }
 }
 

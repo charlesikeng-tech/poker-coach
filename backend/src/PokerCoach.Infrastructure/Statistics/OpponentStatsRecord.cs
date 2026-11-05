@@ -57,6 +57,10 @@ internal sealed class OpponentStatsRecord
 
     public int PostflopDecisions { get; set; }
 
+    public int SqueezeOpportunity { get; set; }
+
+    public int Squeeze { get; set; }
+
     public DateTimeOffset FirstSeenAt { get; set; }
 
     public DateTimeOffset LastSeenAt { get; set; }

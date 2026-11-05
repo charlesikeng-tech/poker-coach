@@ -36,7 +36,9 @@ public sealed record HeroStatCounts(
     int DonkBetFlopOpportunities = 0,
     int DonkBetFlop = 0,
     int ProbeBetTurnOpportunities = 0,
-    int ProbeBetTurn = 0)
+    int ProbeBetTurn = 0,
+    int SqueezeOpportunities = 0,
+    int Squeeze = 0)
 {
     public static readonly HeroStatCounts Zero = new(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0m);
 
@@ -80,7 +82,9 @@ public sealed record HeroStatCounts(
             One(facts.DonkBetFlopOpportunity),
             One(facts.DonkBetFlop),
             One(facts.ProbeBetTurnOpportunity),
-            One(facts.ProbeBetTurn));
+            One(facts.ProbeBetTurn),
+            One(facts.SqueezeOpportunity),
+            One(facts.Squeeze));
     }
 
     public HeroStatCounts Add(HeroStatCounts other)
@@ -121,6 +125,8 @@ public sealed record HeroStatCounts(
             DonkBetFlopOpportunities + other.DonkBetFlopOpportunities,
             DonkBetFlop + other.DonkBetFlop,
             ProbeBetTurnOpportunities + other.ProbeBetTurnOpportunities,
-            ProbeBetTurn + other.ProbeBetTurn);
+            ProbeBetTurn + other.ProbeBetTurn,
+            SqueezeOpportunities + other.SqueezeOpportunities,
+            Squeeze + other.Squeeze);
     }
 }

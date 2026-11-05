@@ -25,6 +25,7 @@ public enum LeakStat
     FoldToCbetTurn,
     DonkBetFlop,
     ProbeBetTurn,
+    Squeeze,
 }
 
 /// <summary>
@@ -34,13 +35,13 @@ public enum LeakStat
 public sealed record ReferenceRange(LeakStat Stat, PokerPosition? Position, decimal Min, decimal Max);
 
 /// <summary>
-/// Reference ranges, version 3 (ADR-0007; 2 adds the postflop statistics; 3 adds fold to turn c-bet, donk bet, probe bet): usual figures for solid regulars in low-stakes online MTTs
+/// Reference ranges, version 4 (ADR-0007; 2 adds the postflop statistics; 3 adds fold to turn c-bet, donk bet, probe bet; 4 adds squeeze): usual figures for solid regulars in low-stakes online MTTs
 /// (€5–20, mostly 6-max), with 15+ big blinds. They are conventions to compare against, not truths;
 /// they will become adjustable, then derived from the platform's players.
 /// </summary>
 public static class ReferenceRanges
 {
-    public const int Version = 3;
+    public const int Version = 4;
 
     /// <summary>Hands with fewer big blinds are push/fold poker: other references would apply.</summary>
     public const decimal MinStackBigBlinds = 15m;
@@ -85,6 +86,8 @@ public static class ReferenceRanges
         new(LeakStat.DonkBetFlop, null, 0.00m, 0.08m),
         // Betting when the PFR checks back the flop: punishing the missed c-bet.
         new(LeakStat.ProbeBetTurn, null, 0.25m, 0.40m),
+        // Re-raising when facing one raise with at least one caller already in the pot (version 4).
+        new(LeakStat.Squeeze, null, 0.03m, 0.08m),
 
         // Opening ranges widen towards the button.
         new(LeakStat.Rfi, PokerPosition.Utg, 0.11m, 0.20m),
@@ -123,6 +126,7 @@ public static class ReferenceRanges
         new(LeakStat.FoldToCbetTurn, null, 0.35m, 0.50m),
         new(LeakStat.DonkBetFlop, null, 0.00m, 0.05m),
         new(LeakStat.ProbeBetTurn, null, 0.28m, 0.42m),
+        new(LeakStat.Squeeze, null, 0.04m, 0.09m),
 
         // 6-max cash RFI: wider than MTT at every seat (no ICM, deeper stacks).
         new(LeakStat.Rfi, PokerPosition.Utg, 0.15m, 0.22m),
@@ -160,6 +164,7 @@ public static class ReferenceRanges
         new(LeakStat.FoldToCbetTurn, null, 0.36m, 0.52m),
         new(LeakStat.DonkBetFlop, null, 0.00m, 0.05m),
         new(LeakStat.ProbeBetTurn, null, 0.28m, 0.42m),
+        new(LeakStat.Squeeze, null, 0.04m, 0.09m),
 
         new(LeakStat.Rfi, PokerPosition.Utg, 0.12m, 0.19m),
         new(LeakStat.Rfi, PokerPosition.Utg1, 0.13m, 0.20m),
@@ -193,6 +198,7 @@ public static class ReferenceRanges
         new(LeakStat.FoldToCbetTurn, null, 0.34m, 0.48m),
         new(LeakStat.DonkBetFlop, null, 0.00m, 0.04m),
         new(LeakStat.ProbeBetTurn, null, 0.30m, 0.44m),
+        new(LeakStat.Squeeze, null, 0.05m, 0.10m),
 
         new(LeakStat.Rfi, PokerPosition.Utg, 0.16m, 0.22m),
         new(LeakStat.Rfi, PokerPosition.Utg1, 0.17m, 0.23m),
@@ -229,6 +235,7 @@ public static class ReferenceRanges
         new(LeakStat.FoldToCbetTurn, null, 0.35m, 0.50m),
         new(LeakStat.DonkBetFlop, null, 0.00m, 0.04m),
         new(LeakStat.ProbeBetTurn, null, 0.30m, 0.44m),
+        new(LeakStat.Squeeze, null, 0.05m, 0.10m),
 
         new(LeakStat.Rfi, PokerPosition.Utg, 0.12m, 0.18m),
         new(LeakStat.Rfi, PokerPosition.Utg1, 0.13m, 0.19m),
@@ -262,6 +269,7 @@ public static class ReferenceRanges
         new(LeakStat.FoldToCbetTurn, null, 0.33m, 0.47m),
         new(LeakStat.DonkBetFlop, null, 0.00m, 0.03m),
         new(LeakStat.ProbeBetTurn, null, 0.32m, 0.46m),
+        new(LeakStat.Squeeze, null, 0.06m, 0.11m),
 
         new(LeakStat.Rfi, PokerPosition.Utg, 0.17m, 0.23m),
         new(LeakStat.Rfi, PokerPosition.Utg1, 0.18m, 0.24m),

@@ -507,9 +507,10 @@ internal sealed class ImportStore(PokerCoachDbContext db, TimeProvider time) : I
              three_bet_opportunity, three_bet, fold_to_three_bet_opportunity, fold_to_three_bet,
              saw_flop, cbet_flop_opportunity, cbet_flop, fold_to_cbet_flop_opportunity, fold_to_cbet_flop,
              went_to_showdown, won_at_showdown, postflop_aggressive, postflop_decisions,
+             squeeze_opportunity, squeeze,
              first_seen_at, last_seen_at, distinct_tournaments, updated_at)
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14,
-                $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27)
+                $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26, $27, $28, $29)
         ON CONFLICT (poker_account_id, opponent_name) DO UPDATE SET
             hands = poker.opponent_stats.hands + excluded.hands,
             vpip = poker.opponent_stats.vpip + excluded.vpip,
@@ -531,6 +532,8 @@ internal sealed class ImportStore(PokerCoachDbContext db, TimeProvider time) : I
             won_at_showdown = poker.opponent_stats.won_at_showdown + excluded.won_at_showdown,
             postflop_aggressive = poker.opponent_stats.postflop_aggressive + excluded.postflop_aggressive,
             postflop_decisions = poker.opponent_stats.postflop_decisions + excluded.postflop_decisions,
+            squeeze_opportunity = poker.opponent_stats.squeeze_opportunity + excluded.squeeze_opportunity,
+            squeeze = poker.opponent_stats.squeeze + excluded.squeeze,
             first_seen_at = LEAST(poker.opponent_stats.first_seen_at, excluded.first_seen_at),
             last_seen_at = GREATEST(poker.opponent_stats.last_seen_at, excluded.last_seen_at),
             distinct_tournaments = poker.opponent_stats.distinct_tournaments + excluded.distinct_tournaments,
@@ -583,6 +586,8 @@ internal sealed class ImportStore(PokerCoachDbContext db, TimeProvider time) : I
                 cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Integer, Value = s.WonAtShowdown });
                 cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Integer, Value = s.PostflopAggressive });
                 cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Integer, Value = s.PostflopDecisions });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Integer, Value = s.SqueezeOpportunity });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Integer, Value = s.Squeeze });
                 cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.TimestampTz, Value = s.HandStartedAt });
                 cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.TimestampTz, Value = s.HandStartedAt });
                 cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Integer, Value = s.TournamentExternalId is not null ? 1 : 0 });

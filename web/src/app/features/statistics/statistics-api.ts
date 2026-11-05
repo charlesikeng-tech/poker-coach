@@ -36,6 +36,7 @@ export interface StatLine {
   readonly foldToCbetTurn: StatRate;
   readonly donkBetFlop: StatRate;
   readonly probeBetTurn: StatRate;
+  readonly squeeze: StatRate;
 }
 
 export type PokerPosition =

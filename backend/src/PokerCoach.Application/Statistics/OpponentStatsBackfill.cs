@@ -77,6 +77,8 @@ public sealed class OpponentStatsBackfill(IOpponentStatsBackfillStore store, IIm
                 a.Wsd += f.WonAtShowdown ? 1 : 0;
                 a.Aggressive += f.PostflopAggressive;
                 a.Decisions += f.PostflopDecisions;
+                a.SqueezeOpp += f.SqueezeOpportunity ? 1 : 0;
+                a.Squeeze += f.Squeeze ? 1 : 0;
 
                 if (a.FirstSeen == DateTimeOffset.MinValue || item.StartedAt < a.FirstSeen)
                     a.FirstSeen = item.StartedAt;
@@ -99,6 +101,7 @@ public sealed class OpponentStatsBackfill(IOpponentStatsBackfillStore store, IIm
             kv.Value.FoldToCbetOpp, kv.Value.FoldToCbet,
             kv.Value.Wtsd, kv.Value.Wsd,
             kv.Value.Aggressive, kv.Value.Decisions,
+            kv.Value.SqueezeOpp, kv.Value.Squeeze,
             kv.Value.FirstSeen, null)).ToList();
     }
 
@@ -108,7 +111,7 @@ public sealed class OpponentStatsBackfill(IOpponentStatsBackfillStore store, IIm
         public int RfiOpp, Rfi, StealOpp, Steal;
         public int ThreeBetOpp, ThreeBet, FoldToThreeBetOpp, FoldToThreeBet;
         public int SawFlop, CbetFlopOpp, CbetFlop, FoldToCbetOpp, FoldToCbet;
-        public int Wtsd, Wsd, Aggressive, Decisions;
+        public int Wtsd, Wsd, Aggressive, Decisions, SqueezeOpp, Squeeze;
         public DateTimeOffset FirstSeen, LastSeen;
         public HashSet<string> Tournaments = new(StringComparer.Ordinal);
     }

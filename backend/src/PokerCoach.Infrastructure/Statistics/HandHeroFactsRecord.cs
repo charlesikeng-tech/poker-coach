@@ -136,6 +136,10 @@ internal sealed class HandHeroFactsRecord
 
     public bool FourBet { get; set; }
 
+    public bool SqueezeOpportunity { get; set; }
+
+    public bool Squeeze { get; set; }
+
     public void Apply(HeroHandFacts facts, int version)
     {
         FactsVersion = version;
@@ -191,6 +195,8 @@ internal sealed class HandHeroFactsRecord
         FacingThreeBetFrom = facts.FacingThreeBetFrom;
         CallThreeBet = facts.CallThreeBet;
         FourBet = facts.FourBet;
+        SqueezeOpportunity = facts.SqueezeOpportunity;
+        Squeeze = facts.Squeeze;
     }
 
     public HeroHandFacts ToDomain() => new(
@@ -245,7 +251,9 @@ internal sealed class HandHeroFactsRecord
         ProbeBetTurn,
         FacingThreeBetFrom,
         CallThreeBet,
-        FourBet);
+        FourBet,
+        SqueezeOpportunity,
+        Squeeze);
 }
 
 internal sealed class HandHeroFactsConfiguration : IEntityTypeConfiguration<HandHeroFactsRecord>

@@ -893,7 +893,9 @@
         "donkBetFlop": "Donk bet flop",
         "donkBetFlopHint": "Bet into the preflop raiser on the flop (lead bet)",
         "probeBetTurn": "Probe bet turn",
-        "probeBetTurnHint": "Bet the turn when the preflop raiser checked back the flop"
+        "probeBetTurnHint": "Bet the turn when the preflop raiser checked back the flop",
+        "squeeze": "Squeeze",
+        "squeezeHint": "3-bet when facing a raise with at least one caller already in the pot"
       },
       "short": {
         "vpip": "VPIP",
@@ -915,7 +917,8 @@
         "postflopAggression": "AFq",
         "foldToCbetTurn": "FCB T",
         "donkBetFlop": "Donk",
-        "probeBetTurn": "Probe"
+        "probeBetTurn": "Probe",
+        "squeeze": "Squeeze"
       },
       "positions": {
         "utg": "UTG",
@@ -1341,7 +1344,8 @@
         "postflopAggression": "Postflop aggression",
         "foldToCbetTurn": "Fold to turn c-bet",
         "donkBetFlop": "Donk bet flop",
-        "probeBetTurn": "Probe bet turn"
+        "probeBetTurn": "Probe bet turn",
+        "squeeze": "Squeeze"
       },
       "items": {
         "vpip": {
@@ -1570,6 +1574,18 @@
             "title": "You rarely probe bet the turn",
             "why": "When the preflop raiser checks back the flop, you only bet the turn {{rate}} of the time (reference {{min}}–{{max}}). You're giving free cards when opponents show weakness.",
             "work": "Bet the turn for value and as a bluff when the PFR gave up the c-bet — they often have a weak range."
+          }
+        },
+        "squeeze": {
+          "tooHigh": {
+            "title": "You squeeze too often",
+            "why": "You squeeze {{rate}} when facing a raise with at least one caller (reference {{min}}–{{max}}). A high rate means you're squeezing too light and investing chips with marginal hands.",
+            "work": "Tighten your squeeze range to premiums and good semi-bluffs. In position, prefer calling speculative hands."
+          },
+          "tooLow": {
+            "title": "You rarely squeeze",
+            "why": "You only squeeze {{rate}} when a player opened and at least one other called (reference {{min}}–{{max}}). You're leaving profitable spots unexploited.",
+            "work": "Add squeeze bluffs with good blockers (Ax suited, small pairs) especially from late position."
           }
         }
       },
@@ -3176,7 +3192,8 @@
         "postflopAggression": "Postflop aggression",
         "foldToCbetTurn": "Fold to c-bet turn",
         "donkBetFlop": "Donk bet flop",
-        "probeBetTurn": "Probe bet turn"
+        "probeBetTurn": "Probe bet turn",
+        "squeeze": "Squeeze"
       },
       "positions": {
         "utg": "UTG",

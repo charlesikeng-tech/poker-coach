@@ -128,6 +128,31 @@ public sealed class OpponentFactsExtractorTests
     }
 
     [Fact]
+    public void An_opponent_who_squeezes_after_a_raise_and_a_call_has_squeeze_opportunity_and_squeeze()
+    {
+        // P3 raises, Hero calls, P4 re-raises (squeeze)
+        var facts = Extract(
+            Blinds(),
+            Pre("P3", Raise, 500), Pre("Hero", Call, 500),
+            Pre("P4", Raise, 1600), Pre("P5", Fold),
+            Pre("P1", Fold), Pre("P2", Fold),
+            Pre("P3", Fold), Pre("Hero", Fold));
+
+        Assert.True(facts["P4"].SqueezeOpportunity);
+        Assert.True(facts["P4"].Squeeze);
+
+        // P3 raises, Hero calls, P5 just calls (no squeeze)
+        var callOnly = Extract(
+            Blinds(),
+            Pre("P3", Raise, 500), Pre("Hero", Call, 500),
+            Pre("P4", Fold), Pre("P5", Call, 500),
+            Pre("P1", Fold), Pre("P2", Fold));
+
+        Assert.True(callOnly["P5"].SqueezeOpportunity);
+        Assert.False(callOnly["P5"].Squeeze);
+    }
+
+    [Fact]
     public void Players_who_only_post_blinds_and_get_walked_are_excluded()
     {
         var facts = Extract(

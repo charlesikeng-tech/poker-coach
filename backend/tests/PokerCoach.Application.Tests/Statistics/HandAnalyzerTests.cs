@@ -38,6 +38,7 @@ public sealed class HandAnalyzerTests
     {
         var threeBet = Analyze(Blinds(), Pre("P3", Raise, 400), Pre("P4", Fold), Pre("P5", Fold), Pre("Hero", Raise, 1200));
         Assert.True(threeBet.ThreeBetOpportunity && threeBet.ThreeBet);
+        Assert.False(threeBet.SqueezeOpportunity);
         Assert.False(threeBet.RfiOpportunity);
 
         var afterLimp = Analyze(Blinds(), Pre("P3", Call, 200), Pre("P4", Fold), Pre("P5", Fold), Pre("Hero", Raise, 800));
@@ -91,6 +92,7 @@ public sealed class HandAnalyzerTests
         var squeeze = Analyze(Blinds(), Pre("P3", Raise, 400), Pre("P4", Call, 400), Pre("P5", Fold), Pre("Hero", Raise, 1600));
         Assert.Null(squeeze.FacingOpenFrom);
         Assert.True(squeeze.ThreeBetOpportunity && squeeze.ThreeBet);
+        Assert.True(squeeze.SqueezeOpportunity && squeeze.Squeeze);
 
         var shove = Analyze(Blinds(), Pre("P3", Fold), Pre("P4", Fold), new HandAction(Street.Preflop, "P5", Raise, 3000, true), Pre("Hero", Call, 3000));
         Assert.Null(shove.FacingOpenFrom);
@@ -220,6 +222,7 @@ public sealed class HandAnalyzerTests
             Assert.True(!facts.Rfi || facts.RfiOpportunity);
             Assert.True(!facts.Steal || (facts.StealOpportunity && facts.Rfi));
             Assert.True(!facts.ThreeBet || facts.ThreeBetOpportunity);
+            Assert.True(!facts.Squeeze || facts.SqueezeOpportunity);
             Assert.True(!facts.FoldToThreeBet || facts.FoldToThreeBetOpportunity);
             Assert.True(!facts.CbetFlop || facts.CbetFlopOpportunity);
             Assert.True(!facts.WentToShowdown || facts.SawFlop);

@@ -893,7 +893,9 @@
         "donkBetFlop": "Donk bet flop",
         "donkBetFlopHint": "Apostó contra el preflop raiser en el flop (lead bet)",
         "probeBetTurn": "Probe bet turn",
-        "probeBetTurnHint": "Apostó en el turn cuando el preflop raiser pasó en el flop"
+        "probeBetTurnHint": "Apostó en el turn cuando el preflop raiser pasó en el flop",
+        "squeeze": "Squeeze",
+        "squeezeHint": "3-bet cuando hay un raise y al menos un caller en el bote"
       },
       "short": {
         "vpip": "VPIP",
@@ -915,7 +917,8 @@
         "postflopAggression": "AFq",
         "foldToCbetTurn": "FCB T",
         "donkBetFlop": "Donk",
-        "probeBetTurn": "Probe"
+        "probeBetTurn": "Probe",
+        "squeeze": "Squeeze"
       },
       "positions": {
         "utg": "UTG",
@@ -1341,7 +1344,8 @@
         "postflopAggression": "Agresión postflop",
         "foldToCbetTurn": "Fold al c-bet del turn",
         "donkBetFlop": "Donk bet flop",
-        "probeBetTurn": "Probe bet turn"
+        "probeBetTurn": "Probe bet turn",
+        "squeeze": "Squeeze"
       },
       "items": {
         "vpip": {
@@ -1570,6 +1574,18 @@
             "title": "Rara vez haces probe bet en el turn",
             "why": "Cuando el preflop raiser pasa en el flop, solo apuestas el turn el {{rate}} de las veces (referencia {{min}}–{{max}}). Les das cartas gratis cuando muestran debilidad.",
             "work": "Apuesta el turn por valor y como farol cuando el PFR renunció al c-bet — suelen tener un rango débil."
+          }
+        },
+        "squeeze": {
+          "tooHigh": {
+            "title": "Haces squeeze con demasiada frecuencia",
+            "why": "Haces squeeze el {{rate}} cuando enfrentas un raise con al menos un caller (referencia {{min}}–{{max}}). Un porcentaje alto significa que tus squeezes son demasiado ligeros.",
+            "work": "Ajusta tu rango de squeeze a manos premium y buenos semifaroles. En posición, prefiere pagar con manos especulativas."
+          },
+          "tooLow": {
+            "title": "Rara vez haces squeeze",
+            "why": "Solo haces squeeze el {{rate}} cuando un jugador abrió y al menos otro pagó (referencia {{min}}–{{max}}). Estás dejando spots rentables sin explotar.",
+            "work": "Añade squeezes de farol con buenos blockers (Ax suited, pares bajas) especialmente desde posición tardía."
           }
         }
       },
@@ -3176,7 +3192,8 @@
         "postflopAggression": "Postflop aggression",
         "foldToCbetTurn": "Fold to c-bet turn",
         "donkBetFlop": "Donk bet flop",
-        "probeBetTurn": "Probe bet turn"
+        "probeBetTurn": "Probe bet turn",
+        "squeeze": "Squeeze"
       },
       "positions": {
         "utg": "UTG",

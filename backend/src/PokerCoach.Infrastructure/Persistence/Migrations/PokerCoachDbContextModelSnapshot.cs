@@ -1695,6 +1695,14 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("saw_flop");
 
+                    b.Property<bool>("Squeeze")
+                        .HasColumnType("boolean")
+                        .HasColumnName("squeeze");
+
+                    b.Property<bool>("SqueezeOpportunity")
+                        .HasColumnType("boolean")
+                        .HasColumnName("squeeze_opportunity");
+
                     b.Property<decimal>("StackInBigBlinds")
                         .HasPrecision(10, 2)
                         .HasColumnType("numeric(10,2)")
@@ -1848,6 +1856,14 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                     b.Property<int>("SawFlop")
                         .HasColumnType("integer")
                         .HasColumnName("saw_flop");
+
+                    b.Property<int>("Squeeze")
+                        .HasColumnType("integer")
+                        .HasColumnName("squeeze");
+
+                    b.Property<int>("SqueezeOpportunity")
+                        .HasColumnType("integer")
+                        .HasColumnName("squeeze_opportunity");
 
                     b.Property<int>("Steal")
                         .HasColumnType("integer")
