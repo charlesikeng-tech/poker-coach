@@ -77,42 +77,90 @@ public sealed class UnibetTournamentSummaryParser : ITournamentSummaryParser
 
     private static ParsedTournamentSummary? TryParseSummary(List<string> block)
     {
-        if (block.Count < 5) return null;
+        if (block.Count < 4) return null;
 
         var header = UnibetPatterns.SummaryHeader().Match(block[0]);
         if (!header.Success) return null;
         var externalId = header.Groups["id"].Value;
 
-        var buyInMatch = UnibetPatterns.SummaryBuyIn().Match(block[1]);
-        if (!buyInMatch.Success) return null;
-        if (!decimal.TryParse(buyInMatch.Groups["buyIn"].Value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var prizePoolBuyIn))
-            return null;
-        if (!decimal.TryParse(buyInMatch.Groups["fee"].Value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var fee))
-            return null;
+        // Parse metadata lines by pattern (order and presence varies: freerolls omit Total Prize Pool).
+        decimal prizePoolBuyIn = 0m;
+        decimal fee = 0m;
+        int registeredPlayers = 0;
+        decimal prizePool = 0m;
+        DateTimeOffset startedAt = default;
+        bool hasBuyIn = false, hasPlayers = false, hasStarted = false;
 
-        var playersMatch = UnibetPatterns.SummaryPlayers().Match(block[2]);
-        if (!playersMatch.Success) return null;
-        if (!int.TryParse(playersMatch.Groups["count"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var registeredPlayers))
-            return null;
+        int entryStartIndex = 1;
+        for (var i = 1; i < block.Count; i++)
+        {
+            var line = block[i];
 
-        var poolMatch = UnibetPatterns.SummaryPrizePool().Match(block[3]);
-        if (!poolMatch.Success) return null;
-        if (!decimal.TryParse(poolMatch.Groups["amount"].Value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var prizePool))
-            return null;
+            if (!hasBuyIn)
+            {
+                var buyInMatch = UnibetPatterns.SummaryBuyIn().Match(line);
+                if (buyInMatch.Success)
+                {
+                    decimal.TryParse(buyInMatch.Groups["buyIn"].Value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out prizePoolBuyIn);
+                    decimal.TryParse(buyInMatch.Groups["fee"].Value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out fee);
+                    hasBuyIn = true;
+                    entryStartIndex = i + 1;
+                    continue;
+                }
+            }
 
-        var startedMatch = UnibetPatterns.SummaryStarted().Match(block[4]);
-        if (!startedMatch.Success) return null;
-        var dateStr = startedMatch.Groups["date"].Value + " " + startedMatch.Groups["time"].Value;
-        if (!DateTimeOffset.TryParseExact(dateStr, "yyyy/MM/dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var startedAt))
-            return null;
+            if (!hasPlayers)
+            {
+                var playersMatch = UnibetPatterns.SummaryPlayers().Match(line);
+                if (playersMatch.Success)
+                {
+                    int.TryParse(playersMatch.Groups["count"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out registeredPlayers);
+                    hasPlayers = true;
+                    entryStartIndex = i + 1;
+                    continue;
+                }
+            }
+
+            var poolMatch = UnibetPatterns.SummaryPrizePool().Match(line);
+            if (poolMatch.Success)
+            {
+                decimal.TryParse(poolMatch.Groups["amount"].Value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out prizePool);
+                entryStartIndex = i + 1;
+                continue;
+            }
+
+            if (!hasStarted)
+            {
+                var startedMatch = UnibetPatterns.SummaryStarted().Match(line);
+                if (startedMatch.Success)
+                {
+                    var dateStr = startedMatch.Groups["date"].Value + " " + startedMatch.Groups["time"].Value;
+                    DateTimeOffset.TryParseExact(dateStr, "yyyy/MM/dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out startedAt);
+                    hasStarted = true;
+                    entryStartIndex = i + 1;
+                    continue;
+                }
+            }
+
+            // Once we hit a non-metadata line, the rest is entries.
+            break;
+        }
+
+        if (!hasStarted) return null;
 
         // Parse entries and find hero.
         string? heroName = null;
         int? heroPosition = null;
         var entries = new List<(int Position, string Name, decimal? Prize)>();
-        for (var i = 5; i < block.Count; i++)
+        for (var i = entryStartIndex; i < block.Count; i++)
         {
-            var entryMatch = UnibetPatterns.SummaryEntry().Match(block[i]);
+            var line = block[i];
+
+            // Skip "still_playing" entries (tournament not yet finished for these players).
+            if (UnibetPatterns.SummaryStillPlaying().IsMatch(line))
+                continue;
+
+            var entryMatch = UnibetPatterns.SummaryEntry().Match(line);
             if (entryMatch.Success)
             {
                 if (!int.TryParse(entryMatch.Groups["position"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var pos))
@@ -128,7 +176,7 @@ public sealed class UnibetTournamentSummaryParser : ITournamentSummaryParser
                 continue;
             }
 
-            var heroFinish = UnibetPatterns.SummaryHeroFinish().Match(block[i]);
+            var heroFinish = UnibetPatterns.SummaryHeroFinish().Match(line);
             if (heroFinish.Success)
             {
                 if (int.TryParse(heroFinish.Groups["position"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var heroPos))
@@ -149,20 +197,28 @@ public sealed class UnibetTournamentSummaryParser : ITournamentSummaryParser
         // Find hero's prize from their entry.
         decimal? heroPrize = entries.Find(e => e.Name == heroName).Prize;
 
+        // Determine mode from player count and buy-in.
+        var isSng = registeredPlayers <= 10;
+        var mode = isSng ? "sng" : "mtt";
+        var speed = isSng ? "hyper" : null;
+        var tournamentName = isSng
+            ? $"Spin €{prizePoolBuyIn + fee:0.##}"
+            : $"Tournament €{prizePoolBuyIn + fee:0.##}";
+
         return new ParsedTournamentSummary
         {
             Room = PokerRoom.Unibet,
             ExternalTournamentId = externalId,
-            TournamentName = $"Spin €{prizePoolBuyIn + fee:0.##}",
+            TournamentName = tournamentName,
             PlayerName = heroName,
             PrizePoolBuyIn = prizePoolBuyIn,
             BountyBuyIn = null,
             Fee = fee,
             Currency = UnibetValues.Currency,
             RegisteredPlayers = registeredPlayers,
-            Mode = "sng",
+            Mode = mode,
             Type = null,
-            Speed = "hyper",
+            Speed = speed,
             FlightId = null,
             PrizePool = prizePool,
             StartedAt = startedAt,

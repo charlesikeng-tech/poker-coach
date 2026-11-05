@@ -7,6 +7,7 @@
 - **parser**: Support Betclic Spin & Rush format
 - **import**: Infer tournament summaries from Betclic hand data
 - **parser**: Support Unibet hand history and tournament summary format
+- **web**: Add Unibet room logo and register in supported rooms
 
 ## [2026.11.05-6c4e2a7] — 2026-11-05
 

@@ -42,6 +42,7 @@ internal sealed class UnibetHandReader(IReadOnlyList<string> lines, int startLin
     private decimal totalPrize;
     private DateTimeOffset startedAt;
     private long declaredPot;
+    private long? ante;
 
     private string? heroName;
     private List<Card> heroCards = [];
@@ -103,7 +104,7 @@ internal sealed class UnibetHandReader(IReadOnlyList<string> lines, int startLin
             MaxSeats = maxSeats,
             IsRealMoney = true,
             Level = 0,
-            Ante = null,
+            Ante = ante,
             SmallBlind = smallBlind,
             BigBlind = bigBlind,
             StartedAt = startedAt,
@@ -118,7 +119,7 @@ internal sealed class UnibetHandReader(IReadOnlyList<string> lines, int startLin
             TotalPot = invested,
             Rake = null,
             Stakes = null,
-            TournamentPrizePool = totalPrize,
+            TournamentPrizePool = totalPrize > 0 ? totalPrize : null,
             Eliminations = eliminations,
             BountyAwards = [],
             LineNumber = startLine + 1,
@@ -166,8 +167,11 @@ internal sealed class UnibetHandReader(IReadOnlyList<string> lines, int startLin
                 return Fail(ParseErrorCodes.InvalidNumber, index);
             if (!UnibetValues.TryParseChips(header.Groups["bb"].Value, out bigBlind))
                 return Fail(ParseErrorCodes.InvalidNumber, index);
-            if (!decimal.TryParse(header.Groups["prize"].Value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out totalPrize))
-                return Fail(ParseErrorCodes.InvalidNumber, index);
+            if (header.Groups["prize"].Success)
+            {
+                if (!decimal.TryParse(header.Groups["prize"].Value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out totalPrize))
+                    return Fail(ParseErrorCodes.InvalidNumber, index);
+            }
 
             var dateStr = header.Groups["date"].Value + " " + header.Groups["time"].Value;
             if (!DateTimeOffset.TryParseExact(dateStr, "yyyy/MM/dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out startedAt))
@@ -195,7 +199,7 @@ internal sealed class UnibetHandReader(IReadOnlyList<string> lines, int startLin
 
         if (!int.TryParse(match.Groups["seat"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var seatNumber))
             return Fail(ParseErrorCodes.InvalidNumber, index);
-        if (!long.TryParse(match.Groups["stack"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var stack))
+        if (!UnibetValues.TryParseChips(match.Groups["stack"].Value, out var stack))
             return Fail(ParseErrorCodes.InvalidNumber, index);
 
         var name = match.Groups["name"].Value;
@@ -216,11 +220,23 @@ internal sealed class UnibetHandReader(IReadOnlyList<string> lines, int startLin
             return true;
         }
 
+        var postAnte = UnibetPatterns.PostAnte().Match(text);
+        if (postAnte.Success)
+        {
+            var name = postAnte.Groups["name"].Value;
+            if (!UnibetValues.TryParseChips(postAnte.Groups["amount"].Value, out var amount))
+                return Fail(ParseErrorCodes.InvalidNumber, index);
+            ante ??= amount;
+            var anteAllIn = text.EndsWith("all-in", StringComparison.Ordinal);
+            AddAction(name, ParsedActionType.PostAnte, amount, null, anteAllIn);
+            return true;
+        }
+
         var post = UnibetPatterns.PostBlind().Match(text);
         if (post.Success)
         {
             var name = post.Groups["name"].Value;
-            if (!long.TryParse(post.Groups["amount"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var amount))
+            if (!UnibetValues.TryParseChips(post.Groups["amount"].Value, out var amount))
                 return Fail(ParseErrorCodes.InvalidNumber, index);
 
             var type = post.Groups["kind"].Value == "small blind"
@@ -297,7 +313,7 @@ internal sealed class UnibetHandReader(IReadOnlyList<string> lines, int startLin
         var call = UnibetPatterns.Call().Match(text);
         if (call.Success)
         {
-            if (!long.TryParse(call.Groups["amount"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var amount))
+            if (!UnibetValues.TryParseChips(call.Groups["amount"].Value, out var amount))
                 return Fail(ParseErrorCodes.InvalidNumber, index);
             var name = call.Groups["name"].Value;
             streetContributions[name] = streetContributions.GetValueOrDefault(name) + amount;
@@ -308,7 +324,7 @@ internal sealed class UnibetHandReader(IReadOnlyList<string> lines, int startLin
         var bet = UnibetPatterns.Bet().Match(text);
         if (bet.Success)
         {
-            if (!long.TryParse(bet.Groups["amount"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var amount))
+            if (!UnibetValues.TryParseChips(bet.Groups["amount"].Value, out var amount))
                 return Fail(ParseErrorCodes.InvalidNumber, index);
             var name = bet.Groups["name"].Value;
             streetContributions[name] = streetContributions.GetValueOrDefault(name) + amount;
@@ -320,9 +336,9 @@ internal sealed class UnibetHandReader(IReadOnlyList<string> lines, int startLin
         var raise = UnibetPatterns.Raise().Match(text);
         if (raise.Success)
         {
-            if (!long.TryParse(raise.Groups["increment"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var increment))
+            if (!UnibetValues.TryParseChips(raise.Groups["increment"].Value, out var increment))
                 return Fail(ParseErrorCodes.InvalidNumber, index);
-            if (!long.TryParse(raise.Groups["to"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var raiseTo))
+            if (!UnibetValues.TryParseChips(raise.Groups["to"].Value, out var raiseTo))
                 return Fail(ParseErrorCodes.InvalidNumber, index);
             var name = raise.Groups["name"].Value;
             streetContributions[name] = streetContributions.GetValueOrDefault(name) + increment;
@@ -361,7 +377,7 @@ internal sealed class UnibetHandReader(IReadOnlyList<string> lines, int startLin
         // "Total pot 170" — we read but don't use it directly (we derive from actions).
         if (text.StartsWith("Total pot ", StringComparison.Ordinal))
         {
-            if (long.TryParse(text["Total pot ".Length..], NumberStyles.None, CultureInfo.InvariantCulture, out var pot))
+            if (UnibetValues.TryParseChips(text["Total pot ".Length..], out var pot))
                 declaredPot = pot;
             return true;
         }
@@ -383,7 +399,7 @@ internal sealed class UnibetHandReader(IReadOnlyList<string> lines, int startLin
         var sidePot = UnibetPatterns.WinsSidePot().Match(text);
         if (sidePot.Success)
         {
-            if (!long.TryParse(sidePot.Groups["amount"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var amount))
+            if (!UnibetValues.TryParseChips(sidePot.Groups["amount"].Value, out var amount))
                 return Fail(ParseErrorCodes.InvalidNumber, index);
             if (!int.TryParse(sidePot.Groups["number"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var number))
                 return Fail(ParseErrorCodes.InvalidNumber, index);
@@ -395,7 +411,7 @@ internal sealed class UnibetHandReader(IReadOnlyList<string> lines, int startLin
         var mainPot = UnibetPatterns.WinsMainPot().Match(text);
         if (mainPot.Success)
         {
-            if (!long.TryParse(mainPot.Groups["amount"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var amount))
+            if (!UnibetValues.TryParseChips(mainPot.Groups["amount"].Value, out var amount))
                 return Fail(ParseErrorCodes.InvalidNumber, index);
             collections.Add(new ParsedPotCollection(mainPot.Groups["name"].Value, amount, PotKind.Main, null));
             return true;
@@ -405,7 +421,7 @@ internal sealed class UnibetHandReader(IReadOnlyList<string> lines, int startLin
         var mainSplit = UnibetPatterns.WinsMainSplit().Match(text);
         if (mainSplit.Success)
         {
-            if (!long.TryParse(mainSplit.Groups["amount"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var amount))
+            if (!UnibetValues.TryParseChips(mainSplit.Groups["amount"].Value, out var amount))
                 return Fail(ParseErrorCodes.InvalidNumber, index);
             collections.Add(new ParsedPotCollection(mainSplit.Groups["name"].Value, amount, PotKind.Main, null));
             return true;
@@ -415,7 +431,7 @@ internal sealed class UnibetHandReader(IReadOnlyList<string> lines, int startLin
         var single = UnibetPatterns.WinsSingle().Match(text);
         if (single.Success)
         {
-            if (!long.TryParse(single.Groups["amount"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var amount))
+            if (!UnibetValues.TryParseChips(single.Groups["amount"].Value, out var amount))
                 return Fail(ParseErrorCodes.InvalidNumber, index);
             collections.Add(new ParsedPotCollection(single.Groups["name"].Value, amount, PotKind.Single, null));
             return true;
@@ -452,7 +468,7 @@ internal sealed class UnibetHandReader(IReadOnlyList<string> lines, int startLin
 
     private bool ReadUncalledBet(Match uncalled, int index)
     {
-        if (!long.TryParse(uncalled.Groups["amount"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var amount))
+        if (!UnibetValues.TryParseChips(uncalled.Groups["amount"].Value, out var amount))
             return Fail(ParseErrorCodes.InvalidNumber, index);
         collections.Add(new ParsedPotCollection(uncalled.Groups["name"].Value, amount, PotKind.Single, null));
         return true;
