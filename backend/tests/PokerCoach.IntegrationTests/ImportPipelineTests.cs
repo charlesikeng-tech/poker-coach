@@ -13,6 +13,7 @@ using PokerCoach.Domain.Identity;
 using PokerCoach.Infrastructure.Import;
 using PokerCoach.Infrastructure.Persistence;
 using PokerCoach.Infrastructure.Poker;
+using PokerCoach.Infrastructure.Statistics;
 
 namespace PokerCoach.IntegrationTests;
 
@@ -198,6 +199,9 @@ public sealed class ImportPipelineTests(PostgresFixture fixture)
         while ((await backfill.ProcessBatchAsync(Ct)).HandsProcessed > 0)
         {
         }
+
+        // Mirror what ImportWorker does once all facts are up to date.
+        StatisticsReadStore.InvalidateUser(userId);
 
         var after = await statistics.GetAsync(userId, noFilter, StakesLevel.Low, Ct);
         Assert.Equal(0, after.PendingHands);
