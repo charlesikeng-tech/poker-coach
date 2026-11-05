@@ -135,6 +135,9 @@
           "next": "Suivant"
         },
         "step": "Étape {{n}} sur {{total}}"
+      },
+      "mtt": {
+        "title": "Tournois"
       }
     },
     "performance": {

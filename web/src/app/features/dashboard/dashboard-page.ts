@@ -1,8 +1,10 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { CircleAlert, Dumbbell, FileWarning, Upload, UserRound } from 'lucide';
 
+import { GameTypeService } from '../../core/game-type/game-type.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import {
   formatDateTime,
@@ -52,6 +54,7 @@ type LoadState = 'loading' | 'ready' | 'error';
 @Component({
   selector: 'app-dashboard-page',
   imports: [
+    NgTemplateOutlet,
     TranslocoDirective,
     RouterLink,
     PageHeader,
@@ -75,6 +78,7 @@ export class DashboardPage {
   private readonly trainingApi = inject(TrainingApi);
   private readonly varianceApi = inject(VarianceApi);
   private readonly session = inject(SessionService);
+  private readonly gameType = inject(GameTypeService);
   private readonly language = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
 
@@ -83,6 +87,7 @@ export class DashboardPage {
   protected readonly dueReviews = signal(0);
   protected readonly variance = signal<VarianceStats | null>(null);
   protected readonly icons = { CircleAlert, Dumbbell, FileWarning, Upload, UserRound };
+  protected readonly isCashMode = computed(() => this.gameType.current() === 'cashGame');
   protected readonly windowDays = WINDOW_DAYS;
   protected readonly firstName = computed(
     () => this.session.user()?.displayName.trim().split(/\s+/)[0] ?? '',

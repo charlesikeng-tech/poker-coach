@@ -51,7 +51,7 @@
 
       <h2 class="section-title">{{ t('window', { days: windowDays }) }}</h2>
 
-      @if (data.recent.totalCount > 0) {
+      <ng-template #mttBlock>
         <div class="totals">
           <app-stat-tile
             class="stat-tile--hero"
@@ -178,10 +178,9 @@
             </ul>
           </section>
         </div>
-      }
+      </ng-template>
 
-      @if (data.cash.totals.hands > 0) {
-        <h2 class="section-title">{{ t('cash.title') }}</h2>
+      <ng-template #cashBlock>
         <div class="totals">
           <app-stat-tile
             class="stat-tile--hero"
@@ -219,6 +218,24 @@
             <p class="hint">{{ t('cash.chartNotEnough', { days: windowDays }) }}</p>
           }
         </section>
+      </ng-template>
+
+      @if (isCashMode()) {
+        @if (data.cash.totals.hands > 0) {
+          <ng-container [ngTemplateOutlet]="cashBlock" />
+        }
+        @if (data.recent.totalCount > 0) {
+          <h2 class="section-title">{{ t('mtt.title') }}</h2>
+          <ng-container [ngTemplateOutlet]="mttBlock" />
+        }
+      } @else {
+        @if (data.recent.totalCount > 0) {
+          <ng-container [ngTemplateOutlet]="mttBlock" />
+        }
+        @if (data.cash.totals.hands > 0) {
+          <h2 class="section-title">{{ t('cash.title') }}</h2>
+          <ng-container [ngTemplateOutlet]="cashBlock" />
+        }
       }
     }
   } @else {

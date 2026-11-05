@@ -23,7 +23,7 @@ public sealed record WeekReview(string Headline, string Summary, IReadOnlyList<P
 /// <summary>What the model is asked: the week's plan and measured progress, written by us.</summary>
 /// <param name="GameType">Selects the coaching context (MTT or cash game instructions).</param>
 /// <param name="SubFormat">When non-null, selects the sub-format instructions (SNG, rebuy MTT).</param>
-public sealed record WeekReviewPrompt(string Language, string Facts, GameType GameType = GameType.Tournament, TournamentSubFormat? SubFormat = null);
+public sealed record WeekReviewPrompt(string Language, string Facts, GameType GameType = GameType.Tournament, TournamentSubFormat? SubFormat = null, StakesLevel StakesLevel = StakesLevel.Low);
 
 /// <summary>A priority as measured, shown next to the coach's note: our figures, not the model's.</summary>
 public sealed record ReviewedPriority(
@@ -119,7 +119,7 @@ public sealed class WeekReviewService(
         var outcome = await guard.RunAsync(
             userId,
             AiTask.WeekReview,
-            (model, ct) => model.ReviewWeekAsync(new WeekReviewPrompt(language, Facts(facts, priorities), facts.GameType, facts.Week.Plan.SubFormat), ct),
+            (model, ct) => model.ReviewWeekAsync(new WeekReviewPrompt(language, Facts(facts, priorities), facts.GameType, facts.Week.Plan.SubFormat, stakesLevel), ct),
             cancellationToken);
         if (outcome.Answer is not { } answer)
         {

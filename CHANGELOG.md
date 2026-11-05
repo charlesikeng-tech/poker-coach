@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **web**: Replace GitHub API call with static hud-latest.json on download page
+
 ## [2026.11.05-0528e7e] — 2026-11-05
 
 ### Fonctionnalités

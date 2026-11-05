@@ -123,7 +123,8 @@ public sealed class LeakCoachService(
                     language,
                     Facts(leak, analysis.Format, positionRates),
                     examples.Select((e, i) => (labels[i].Ref, HandNarrator.Tell(e, opponentTypes))).ToList(),
-                    gameType ?? GameType.Tournament);
+                    gameType ?? GameType.Tournament,
+                    stakesLevel);
                 return await model.ExplainAsync(prompt, ct);
             },
             cancellationToken);
@@ -152,7 +153,7 @@ public sealed class LeakCoachService(
         var result = $"Statistic: {leak.Stat}{where}, {(format == TableFormat.SixMax ? "6-max" : "full-ring")} tables. "
             + $"Player's rate: {Pct(leak.Rate)} over {leak.Opportunities} situations "
             + $"(95 % interval {Pct(leak.IntervalLow)}–{Pct(leak.IntervalHigh)}). "
-            + $"Reference for solid low-stakes MTT regulars: {Pct(leak.Range.Min)}–{Pct(leak.Range.Max)}. "
+            + $"Reference for solid regulars at these stakes: {Pct(leak.Range.Min)}–{Pct(leak.Range.Max)}. "
             + $"Direction: {(leak.Direction == LeakDirection.TooHigh ? "too high" : "too low")}; "
             + $"confidence: {(leak.Confidence == LeakConfidence.Confirmed ? "confirmed" : "possible, sample still small")}. "
             + "Only hands with 15+ big blinds are counted.";

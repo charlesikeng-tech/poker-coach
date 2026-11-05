@@ -135,6 +135,9 @@
           "next": "Next"
         },
         "step": "Step {{n}} of {{total}}"
+      },
+      "mtt": {
+        "title": "Tournaments"
       }
     },
     "performance": {

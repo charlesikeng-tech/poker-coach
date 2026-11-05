@@ -1,3 +1,4 @@
+using PokerCoach.Domain.Identity;
 using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Analysis;
 using PokerCoach.Domain.Poker.Leaks;
@@ -49,7 +50,7 @@ public sealed class CoachingOptions
 /// <param name="Facts">The leak and its figures, written by us.</param>
 /// <param name="Hands">Example hands: a short reference ("H1") and their anonymized story.</param>
 /// <param name="GameType">Selects the coaching context (MTT or cash game instructions).</param>
-public sealed record ExplanationPrompt(string Language, string Facts, IReadOnlyList<(string Ref, string Story)> Hands, GameType GameType = GameType.Tournament);
+public sealed record ExplanationPrompt(string Language, string Facts, IReadOnlyList<(string Ref, string Story)> Hands, GameType GameType = GameType.Tournament, StakesLevel StakesLevel = StakesLevel.Low);
 
 public sealed record HandNote(string Ref, string Note);
 
@@ -68,22 +69,22 @@ public sealed record ModelAnswer<T>(T Value, ModelUsage Usage);
 public sealed record MonthlyReport(string Headline, string Summary, IReadOnlyList<string> Progress, IReadOnlyList<string> WeakPoints, IReadOnlyList<string> NextMonth);
 
 /// <summary>What the model is asked for the monthly report. No player name or id.</summary>
-public sealed record MonthlyReportPrompt(string Language, string Facts);
+public sealed record MonthlyReportPrompt(string Language, string Facts, StakesLevel StakesLevel = StakesLevel.Low);
 
 /// <summary>What the model is asked for bankroll coaching. No player name or id.</summary>
 /// <param name="Language">BCP-47 code of the answer language (fr, en, es).</param>
 /// <param name="Facts">Bankroll figures assembled by <c>BankrollCoachService</c>.</param>
-public sealed record BankrollCoachPrompt(string Language, string Facts);
+public sealed record BankrollCoachPrompt(string Language, string Facts, StakesLevel StakesLevel = StakesLevel.Low);
 
 /// <summary>What the model is asked for tournament selection. No player name or id.</summary>
-public sealed record TournamentSelectionPrompt(string Language, string Facts);
+public sealed record TournamentSelectionPrompt(string Language, string Facts, StakesLevel StakesLevel = StakesLevel.Low);
 
 /// <summary>The model's tournament selection recommendation, after schema validation.</summary>
 public sealed record TournamentSelectionAdvice(string Headline, string Summary, IReadOnlyList<string> Strengths, IReadOnlyList<string> Avoid, IReadOnlyList<string> Recommendations);
 
 /// <summary>What the model is asked for the strategy plan. No player name or id.</summary>
 /// <param name="GameType">Selects the coaching context (MTT or cash game instructions).</param>
-public sealed record StrategyPlanPrompt(string Language, string Facts, GameType GameType = GameType.Tournament);
+public sealed record StrategyPlanPrompt(string Language, string Facts, GameType GameType = GameType.Tournament, StakesLevel StakesLevel = StakesLevel.Low);
 
 /// <summary>One buy-in band or stake level's strategic recommendation.</summary>
 /// <param name="Approach">"gto", "exploitative", or "mixed".</param>
@@ -93,7 +94,7 @@ public sealed record StrategyPlanBand(string Band, string Approach, string Ratio
 public sealed record StrategyPlanAdvice(string Headline, string Overview, IReadOnlyList<StrategyPlanBand> Bands, string Progression, IReadOnlyList<string> KeyFocus);
 
 /// <summary>What the model is asked for the player profile. No player name or id.</summary>
-public sealed record PlayerProfilePrompt(string Language, string Facts, GameType GameType = GameType.Tournament);
+public sealed record PlayerProfilePrompt(string Language, string Facts, GameType GameType = GameType.Tournament, StakesLevel StakesLevel = StakesLevel.Low);
 
 /// <summary>The model's player profile classification, after schema validation.</summary>
 /// <param name="Archetype">One of: nit, tag, lag, calling_station, maniac, shark.</param>
@@ -102,7 +103,7 @@ public sealed record PlayerProfile(string Archetype, string Title, string Descri
 /// <summary>What the model is asked for hand commentary. No player name or id.</summary>
 /// <param name="TournamentFacts">One-line tournament context (buy-in, field, stack, level).</param>
 /// <param name="Hands">Numbered hand stories (H1, H2…) with their context.</param>
-public sealed record HandCommentaryPrompt(string Language, string TournamentFacts, IReadOnlyList<(string Ref, string Story)> Hands);
+public sealed record HandCommentaryPrompt(string Language, string TournamentFacts, IReadOnlyList<(string Ref, string Story)> Hands, StakesLevel StakesLevel = StakesLevel.Low);
 
 /// <summary>The model's commentary on one hand.</summary>
 /// <param name="Verdict">"well_played", "mistake", "variance", "standard", or "routine".</param>
@@ -114,7 +115,7 @@ public sealed record HandCommentaryNote(string Ref, string Verdict, string Analy
 public sealed record HandCommentaryBatch(IReadOnlyList<HandCommentaryNote> Hands);
 
 /// <summary>What the model is asked for opponent coaching. No player name or id — opponent is anonymized.</summary>
-public sealed record OpponentCoachingPrompt(string Language, string Facts);
+public sealed record OpponentCoachingPrompt(string Language, string Facts, StakesLevel StakesLevel = StakesLevel.Low);
 
 /// <summary>One concrete adjustment when facing this opponent.</summary>
 /// <param name="Spot">The game situation where the adjustment applies.</param>
@@ -129,7 +130,7 @@ public sealed record OpponentAdjustment(string Spot, string Action, string Why);
 public sealed record OpponentCoachingAdvice(string Summary, IReadOnlyList<OpponentAdjustment> Adjustments, IReadOnlyList<string> KeyTips);
 
 /// <summary>What the model is asked for the phase strategy. No player name or id.</summary>
-public sealed record PhaseStrategyPrompt(string Language, string Facts);
+public sealed record PhaseStrategyPrompt(string Language, string Facts, StakesLevel StakesLevel = StakesLevel.Low);
 
 /// <summary>HUD player-note generation from stats text. Lightweight (Haiku).</summary>
 public sealed record HudNotePrompt(string StatsText);

@@ -68,7 +68,7 @@ public sealed class TournamentReviewService(
 
         if (missing.Count > 0)
         {
-            var failure = await GenerateCommentaryBatchAsync(userId, detail, missing, language, cancellationToken);
+            var failure = await GenerateCommentaryBatchAsync(userId, detail, missing, language, cancellationToken, stakesLevel);
             if (failure is not null) return ReportOutcome<TournamentReview>.Fail(failure.Value);
         }
 
@@ -95,7 +95,7 @@ public sealed class TournamentReviewService(
     }
 
     private async Task<CoachingFailure?> GenerateCommentaryBatchAsync(
-        Guid userId, TournamentDetail detail, IReadOnlyList<Guid> handIds, string language, CancellationToken cancellationToken)
+        Guid userId, TournamentDetail detail, IReadOnlyList<Guid> handIds, string language, CancellationToken cancellationToken, StakesLevel stakesLevel = StakesLevel.Low)
     {
         var exampleHands = await reports.LoadHandsAsync(userId, handIds, cancellationToken);
         if (exampleHands.Count == 0) return CoachingFailure.NotFound;
@@ -112,7 +112,8 @@ public sealed class TournamentReviewService(
         var prompt = new HandCommentaryPrompt(
             language,
             TournamentContext(detail),
-            stories.Select(s => (s.Ref, s.Story)).ToList());
+            stories.Select(s => (s.Ref, s.Story)).ToList(),
+            stakesLevel);
 
         var outcome = await guard.RunAsync(
             userId, AiTask.HandCommentary,

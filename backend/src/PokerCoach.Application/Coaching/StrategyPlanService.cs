@@ -69,7 +69,7 @@ public sealed class StrategyPlanService(
         var outcome = await guard.RunAsync(
             userId,
             AiTask.StrategyPlan,
-            (model, ct) => model.AdviseStrategyPlanAsync(new StrategyPlanPrompt(language, BuildFacts(facts), GameType.Tournament), ct),
+            (model, ct) => model.AdviseStrategyPlanAsync(new StrategyPlanPrompt(language, BuildFacts(facts), GameType.Tournament, stakesLevel), ct),
             cancellationToken);
         if (outcome.Answer is not { } answer)
             return ReportOutcome<StrategyPlanAdvice>.Fail(outcome.Failure!.Value);
@@ -96,7 +96,7 @@ public sealed class StrategyPlanService(
         var outcome = await guard.RunAsync(
             userId,
             AiTask.StrategyPlan,
-            (model, ct) => model.AdviseStrategyPlanAsync(new StrategyPlanPrompt(language, BuildCashFacts(facts), GameType.CashGame), ct),
+            (model, ct) => model.AdviseStrategyPlanAsync(new StrategyPlanPrompt(language, BuildCashFacts(facts), GameType.CashGame, stakesLevel), ct),
             cancellationToken);
         if (outcome.Answer is not { } answer)
             return ReportOutcome<StrategyPlanAdvice>.Fail(outcome.Failure!.Value);

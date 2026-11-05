@@ -71,7 +71,7 @@ public sealed class MonthlyReportService(
         var outcome = await guard.RunAsync(
             userId,
             AiTask.MonthlyReport,
-            (model, ct) => model.ReviewMonthAsync(new MonthlyReportPrompt(language, BuildFacts(facts)), ct),
+            (model, ct) => model.ReviewMonthAsync(new MonthlyReportPrompt(language, BuildFacts(facts), stakesLevel), ct),
             cancellationToken);
         if (outcome.Answer is not { } answer)
             return ReportOutcome<MonthlyReportData>.Fail(outcome.Failure!.Value);

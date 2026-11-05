@@ -48,7 +48,7 @@ public sealed class PhaseStrategyService(
         var outcome = await guard.RunAsync(
             userId,
             AiTask.PhaseStrategy,
-            (model, ct) => model.AdvisePhaseStrategyAsync(new PhaseStrategyPrompt(language, BuildFacts(facts)), ct),
+            (model, ct) => model.AdvisePhaseStrategyAsync(new PhaseStrategyPrompt(language, BuildFacts(facts), stakesLevel), ct),
             cancellationToken);
         if (outcome.Answer is not { } answer)
             return ReportOutcome<PhaseStrategyAdvice>.Fail(outcome.Failure!.Value);

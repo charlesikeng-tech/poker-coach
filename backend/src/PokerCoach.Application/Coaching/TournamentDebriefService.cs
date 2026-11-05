@@ -43,7 +43,8 @@ public sealed record DebriefPrompt(
     string Facts,
     IReadOnlyList<(string Ref, string Story)> Moments,
     TournamentSubFormat SubFormat = TournamentSubFormat.Mtt,
-    bool IsBounty = false);
+    bool IsBounty = false,
+    StakesLevel StakesLevel = StakesLevel.Low);
 
 /// <summary>A key moment as Poker Coach measured it, shown next to the coach's note: our facts, not the model's.</summary>
 public sealed record DebriefMoment(
@@ -158,7 +159,8 @@ public sealed class TournamentDebriefService(
                     Facts(detail, moments, analysis.Report.Leaks),
                     moments.Where(m => hands.ContainsKey(m.HandId)).Select(m => (m.Ref, HandNarrator.Tell(hands[m.HandId], opponentTypes))).ToList(),
                     subFormat,
-                    isBounty);
+                    isBounty,
+                    stakesLevel);
                 return await model.DebriefTournamentAsync(prompt, ct);
             },
             cancellationToken);
