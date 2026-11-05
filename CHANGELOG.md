@@ -5,6 +5,7 @@
 ### Correctifs
 
 - **web**: Replace GitHub API call with static hud-latest.json on download page
+- **coaching+dashboard**: Parameterize AI stakes context and respect game type toggle
 
 ## [2026.11.05-0528e7e] — 2026-11-05
 
