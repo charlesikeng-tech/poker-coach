@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.05-0260ac0] — 2026-11-05
+
+### Correctifs
+
+- **i18n**: Add missing actions column label in references page
+
 ## [hud-v0.3.0] — 2026-11-05
 
 ### Correctifs
