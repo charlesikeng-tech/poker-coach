@@ -672,6 +672,41 @@ ipcMain.handle("generate-ai-note", async (_event, statsText) => {
   }
 });
 
+// --- AI exploit tips generation ---
+ipcMain.handle("generate-exploit-tips", async (_event, statsText) => {
+  if (!statsText) {
+    console.warn("[exploit-tips] missing statsText");
+    return null;
+  }
+
+  if (!getToken(app)) {
+    console.warn("[exploit-tips] not authenticated");
+    return null;
+  }
+
+  try {
+    console.log("[exploit-tips] calling backend /api/hud/exploit-tips…");
+    const response = await apiFetch(app, "/api/hud/exploit-tips", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ statsText }),
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      console.log("[exploit-tips] backend response:", data.tips?.slice(0, 200));
+      return data.tips?.trim() || null;
+    }
+
+    const errBody = await response.text().catch(() => "(unreadable)");
+    console.warn(`[exploit-tips] backend ${response.status}:`, errBody);
+    return null;
+  } catch (e) {
+    console.error("[exploit-tips] backend unreachable:", e.message);
+    return null;
+  }
+});
+
 // --- HUD config persistence ---
 const CONFIG_DIR = path.join(app.getPath("appData"), "NutsIQ");
 const CONFIG_PATH = path.join(CONFIG_DIR, "hud-config.json");

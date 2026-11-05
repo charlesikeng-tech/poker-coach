@@ -757,3 +757,100 @@ body {
 .popup-note-text {
   flex: 1;
 }
+
+/* ── AI exploit tips ── */
+.popup-ai-tips {
+  padding: 6px 12px 10px;
+  border-top: 1px solid rgb(214 236 224 / 0.08);
+}
+
+.popup-ai-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid rgb(233 185 73 / 0.25);
+  border-radius: 6px;
+  background: rgb(233 185 73 / 0.08);
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.popup-ai-btn:hover {
+  background: rgb(233 185 73 / 0.15);
+  border-color: rgb(233 185 73 / 0.4);
+}
+
+.popup-ai-btn-icon {
+  font-size: 12px;
+}
+
+.popup-ai-btn-cost {
+  margin-left: auto;
+  font-size: 8px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* AI tips result */
+.popup-ai-tips-result {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.popup-ai-tips-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 2px;
+}
+
+.popup-ai-tips-icon {
+  font-size: 10px;
+}
+
+.popup-ai-tip-line {
+  font-family: var(--font-body);
+  font-size: 10px;
+  line-height: 1.4;
+  color: var(--text-dim);
+}
+
+/* AI tips loading */
+.popup-ai-tips-loading {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: 10px;
+  color: var(--accent);
+}
+
+.popup-ai-loading-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: badge-blink 1.2s ease-in-out infinite;
+}
+
+/* AI tips error */
+.popup-ai-tips-error {
+  font-family: var(--font-body);
+  font-size: 10px;
+  color: var(--text-muted);
+}

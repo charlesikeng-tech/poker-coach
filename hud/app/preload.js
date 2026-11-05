@@ -28,6 +28,8 @@ contextBridge.exposeInMainWorld("nutsiq", {
   },
   generateAiNote: (/** @type {string} */ statsText) =>
     ipcRenderer.invoke("generate-ai-note", statsText),
+  generateExploitTips: (/** @type {string} */ statsText) =>
+    ipcRenderer.invoke("generate-exploit-tips", statsText),
   // Auth
   authLogin: () => ipcRenderer.invoke("auth-login"),
   authLoginPassword: (

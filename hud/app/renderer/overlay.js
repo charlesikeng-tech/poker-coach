@@ -87,6 +87,10 @@ let customPositions = {};
 const prevOverlayStats = new Map();
 /** @type {Record<string, string>} cached player notes from config */
 let playerNotes = {};
+/** @type {Map<string, string>} cached AI exploit tips per player (session-scoped) */
+const aiExploitTipsCache = new Map();
+/** @type {boolean} */
+let isAuthenticated = false;
 
 /** @type {WebSocket|null} */
 let ws = null;
@@ -125,6 +129,14 @@ async function loadConfig() {
     /* defaults */
   }
   updateLockUI();
+  // Check authentication status for AI features.
+  try {
+    // @ts-ignore
+    const auth = await window.nutsiq.authStatus();
+    isAuthenticated = auth?.authenticated === true;
+  } catch {
+    isAuthenticated = false;
+  }
 }
 
 /** @param {any} cfg */
@@ -607,6 +619,19 @@ function openPopup(p, anchor) {
     tipsHtml += "</div>";
   }
 
+  // ── AI exploit tips ──
+  let aiTipsHtml = "";
+  const cachedAiTips = aiExploitTipsCache.get(p.playerName);
+  if (cachedAiTips) {
+    aiTipsHtml = buildAiTipsSection(cachedAiTips);
+  } else if (isAuthenticated && p.hands >= 15) {
+    aiTipsHtml = `<div class="popup-ai-tips">
+      <button class="popup-ai-btn" id="aiTipsBtn" type="button">
+        <span class="popup-ai-btn-icon">✨</span><span>AI Exploit Tips</span><span class="popup-ai-btn-cost">1 crédit</span>
+      </button>
+    </div>`;
+  }
+
   // ── Positional stats ──
   let posHtml = "";
   if (p.byPosition && p.byPosition.length > 0) {
@@ -637,8 +662,17 @@ function openPopup(p, anchor) {
     ? `<div class="popup-note"><span class="popup-note-icon">📝</span><span class="popup-note-text">${esc(note)}</span></div>`
     : "";
 
-  popupEl.innerHTML = headerHtml + statsHtml + posHtml + noteHtml + tipsHtml;
+  popupEl.innerHTML =
+    headerHtml + statsHtml + posHtml + noteHtml + tipsHtml + aiTipsHtml;
   popupEl.classList.remove("hidden");
+
+  // AI tips button handler.
+  const aiTipsBtn = document.getElementById("aiTipsBtn");
+  if (aiTipsBtn) {
+    aiTipsBtn.addEventListener("click", () => requestAiExploitTips(p), {
+      once: true,
+    });
+  }
 
   // Position: next to the stat box, prefer right side, flip if off-screen.
   const boxRect = anchor.getBoundingClientRect();
@@ -684,6 +718,80 @@ popupEl.addEventListener("mouseleave", () => {
     window.nutsiq.setIgnoreMouse(true);
   }
 });
+
+// ────────────────────────────────────────────
+// AI exploit tips
+// ────────────────────────────────────────────
+
+/** Build a concise stats summary for the AI prompt. @param {PlayerStats} p @returns {string} */
+function buildStatsTextForAi(p) {
+  const fmt = (/** @type {number|null} */ v) =>
+    v == null ? "N/A" : `${Math.round(v)}%`;
+  const fmtR = (/** @type {number|null} */ v) =>
+    v == null ? "N/A" : v.toFixed(1);
+  return [
+    `Hands: ${p.hands}`,
+    `VPIP: ${fmt(p.vpip)}, PFR: ${fmt(p.pfr)}, 3-Bet: ${fmt(p.threeBet)}`,
+    `RFI: ${fmt(p.rfi)}, Steal: ${fmt(p.steal)}, Fold to 3-Bet: ${fmt(p.foldToThreeBet)}`,
+    `C-bet Flop: ${fmt(p.cbetFlop)}, Fold to C-bet Flop: ${fmt(p.foldToCbetFlop)}`,
+    `C-bet Turn: ${fmt(p.cbetTurn)}, Fold to C-bet Turn: ${fmt(p.foldToCbetTurn)}`,
+    `WTSD: ${fmt(p.wtsd)}, W$SD: ${fmt(p.wsd)}, AF: ${fmtR(p.af)}`,
+    `Squeeze: ${fmt(p.squeeze)}, Check-Raise Flop: ${fmt(p.checkRaiseFlop)}`,
+    `Donk Bet Flop: ${fmt(p.donkBetFlop)}, Probe Bet Turn: ${fmt(p.probeBetTurn)}`,
+  ].join("\n");
+}
+
+/**
+ * Render the AI tips text as a styled section.
+ * @param {string} tipsText
+ * @returns {string}
+ */
+function buildAiTipsSection(tipsText) {
+  const lines = tipsText
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l.length > 0);
+  let html = '<div class="popup-ai-tips popup-ai-tips-result">';
+  html +=
+    '<div class="popup-ai-tips-header"><span class="popup-ai-tips-icon">✨</span><span>AI Exploit Tips</span></div>';
+  for (const line of lines) {
+    html += `<div class="popup-ai-tip-line">${esc(line)}</div>`;
+  }
+  html += "</div>";
+  return html;
+}
+
+/**
+ * Request AI exploit tips for a player and update the popup.
+ * @param {PlayerStats} p
+ */
+async function requestAiExploitTips(p) {
+  const container = document.querySelector(".popup-ai-tips");
+  if (!container) return;
+
+  // Show loading state.
+  container.innerHTML =
+    '<div class="popup-ai-tips-loading"><span class="popup-ai-loading-dot"></span><span>Analyse en cours…</span></div>';
+
+  try {
+    const statsText = buildStatsTextForAi(p);
+    // @ts-ignore
+    const tips = await window.nutsiq.generateExploitTips(statsText);
+    if (tips) {
+      aiExploitTipsCache.set(p.playerName, tips);
+      // Replace the container with the result (only if popup is still showing this player).
+      if (openPopupPlayer === p.playerName) {
+        container.outerHTML = buildAiTipsSection(tips);
+      }
+    } else {
+      container.innerHTML =
+        '<div class="popup-ai-tips-error">Indisponible — vérifiez vos crédits</div>';
+    }
+  } catch {
+    container.innerHTML =
+      '<div class="popup-ai-tips-error">Erreur de connexion</div>';
+  }
+}
 
 // ────────────────────────────────────────────
 // Exploit tips engine — rule-based, no AI

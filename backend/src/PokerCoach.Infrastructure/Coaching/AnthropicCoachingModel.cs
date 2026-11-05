@@ -975,6 +975,8 @@ internal sealed partial class AnthropicCoachingModel(
 
     private const int HudNoteMaxOutputTokens = 256;
 
+    private const int HudExploitTipsMaxOutputTokens = 384;
+
     /// <summary>Writing from given facts needs no up-front thinking; judging decisions benefits from it.</summary>
     private enum Reasoning
     {
@@ -1016,6 +1018,7 @@ internal sealed partial class AnthropicCoachingModel(
             AiTask.OpponentCoaching => OpponentCoachingMaxOutputTokens,
             AiTask.PhaseStrategy => PhaseStrategyMaxOutputTokens,
             AiTask.HudNote => HudNoteMaxOutputTokens,
+            AiTask.HudExploitTips => HudExploitTipsMaxOutputTokens,
             _ => settings.MaxOutputTokens,
         };
     }
@@ -1081,6 +1084,9 @@ internal sealed partial class AnthropicCoachingModel(
 
     public Task<ModelAnswer<HudNote>> GenerateHudNoteAsync(HudNotePrompt prompt, CancellationToken cancellationToken) =>
         LoggedAsync("hud-note", () => HudNoteCoreAsync(prompt, ModelFor(AiTask.HudNote), cancellationToken));
+
+    public Task<ModelAnswer<HudExploitTips>> GenerateHudExploitTipsAsync(HudExploitTipsPrompt prompt, CancellationToken cancellationToken) =>
+        LoggedAsync("hud-exploit-tips", () => HudExploitTipsCoreAsync(prompt, ModelFor(AiTask.HudExploitTips), cancellationToken));
 
     private const string HudNoteInstructions = """
         You are NutsIQ, a poker HUD assistant. You generate concise player notes from HUD statistics.
@@ -1162,6 +1168,90 @@ internal sealed partial class AnthropicCoachingModel(
         }
 
         return new ModelAnswer<HudNote>(new HudNote(text), usage);
+    }
+
+    private const string HudExploitTipsInstructions = """
+        You are NutsIQ, a poker HUD exploit advisor. From HUD statistics, you generate actionable adjustments to exploit an opponent's leaks during live play.
+
+        Rules:
+        - Use only the stats provided. Never invent data.
+        - Write in French, informal ("tu" tone).
+        - Return exactly 3-4 lines, one per exploit tip.
+        - Each line: one emoji icon + the exploit adjustment (e.g. "🎯 3-bet light profitable — fold to 3-bet 72%")
+        - Focus on the MOST exploitable leaks: fold frequencies, bet sizing tells, passivity, aggression imbalances.
+        - Be specific: cite the stat that justifies each tip.
+        - Use standard English poker terms (fold, call, raise, c-bet, 3-bet, barrel, float, etc.)
+        - No intro, no filler, no numbering. Just the tips.
+        - Suggested icons: 🎯 (high-EV play), 💰 (money spot), 🛡️ (defense), ⚠️ (caution), 🔥 (aggression), 💨 (bluff), 🧊 (tight play)
+        """;
+
+    /// <summary>
+    /// HUD exploit tips: plain text, no structured output. Uses Haiku for speed and cost.
+    /// </summary>
+    private async Task<ModelAnswer<HudExploitTips>> HudExploitTipsCoreAsync(HudExploitTipsPrompt prompt, string model, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(prompt);
+        var settings = options.Value;
+
+        var body = new JsonObject
+        {
+            ["model"] = model,
+            ["max_tokens"] = HudExploitTipsMaxOutputTokens,
+            ["thinking"] = new JsonObject { ["type"] = "disabled" },
+            ["system"] = new JsonArray(new JsonObject
+            {
+                ["type"] = "text",
+                ["text"] = HudExploitTipsInstructions,
+                ["cache_control"] = new JsonObject { ["type"] = "ephemeral" },
+            }),
+            ["messages"] = new JsonArray(new JsonObject { ["role"] = "user", ["content"] = prompt.StatsText }),
+        };
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(settings.BaseUrl, "v1/messages"))
+        {
+            Content = JsonContent.Create(body),
+        };
+        request.Headers.Add("x-api-key", settings.ApiKey);
+        request.Headers.Add("anthropic-version", "2023-06-01");
+
+        MessagesResponse response;
+        try
+        {
+            using var httpResponse = await http.SendAsync(request, cancellationToken);
+            if (!httpResponse.IsSuccessStatusCode)
+            {
+                var (type, message) = await ReadErrorAsync(httpResponse, cancellationToken);
+                httpResponse.Headers.TryGetValues("request-id", out var requestIds);
+                LogFailure(logger, (int)httpResponse.StatusCode, type, message, requestIds?.FirstOrDefault() ?? "-");
+                throw new CoachingModelException($"The model provider answered {(int)httpResponse.StatusCode}.", new ModelUsage(model, 0, 0, 0, 0));
+            }
+
+            response = await httpResponse.Content.ReadFromJsonAsync<MessagesResponse>(JsonOptions, cancellationToken)
+                ?? throw new CoachingModelException("Empty answer from the model provider.");
+        }
+        catch (HttpRequestException exception)
+        {
+            throw new CoachingModelException("The model provider could not be reached.", exception);
+        }
+        catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new CoachingModelException("The model provider timed out.", exception);
+        }
+
+        var usage = new ModelUsage(
+            response.Model ?? model,
+            response.Usage?.InputTokens ?? 0,
+            response.Usage?.OutputTokens ?? 0,
+            response.Usage?.CacheCreationInputTokens ?? 0,
+            response.Usage?.CacheReadInputTokens ?? 0);
+
+        var text = response.Content?.FirstOrDefault(c => c.Type == "text")?.Text?.Trim();
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            throw new CoachingModelException("Empty text response from the model.", usage);
+        }
+
+        return new ModelAnswer<HudExploitTips>(new HudExploitTips(text), usage);
     }
 
     /// <summary>Every rejected answer is logged with its reason: otherwise the player sees "try again" and nobody knows why.</summary>

@@ -13,6 +13,10 @@ public sealed record HudNoteRequest(string StatsText);
 
 public sealed record HudNoteResponse(string Note);
 
+public sealed record HudExploitTipsRequest(string StatsText);
+
+public sealed record HudExploitTipsResponse(string Tips);
+
 public sealed record HudAccountResponse(string Plan, int MonthlyCredits, int CreditsUsed, int PurchasedCreditsBalance);
 
 public static class HudEndpoints
@@ -24,6 +28,7 @@ public static class HudEndpoints
 
         group.MapGet("/account", GetAccountAsync);
         group.MapPost("/ai-note", GenerateAiNoteAsync);
+        group.MapPost("/exploit-tips", GenerateExploitTipsAsync);
 
         return endpoints;
     }
@@ -74,5 +79,35 @@ public static class HudEndpoints
         }
 
         return CoachingEndpoints.Problem(outcome.Failure!.Value, "HUD_NOTE_FAILED");
+    }
+
+    private static async Task<Results<Ok<HudExploitTipsResponse>, ProblemHttpResult, UnauthorizedHttpResult>> GenerateExploitTipsAsync(
+        HudExploitTipsRequest request,
+        HttpContext context,
+        AiUsageGuard guard,
+        CancellationToken cancellationToken)
+    {
+        if (!context.User.TryGetUserId(out var userId))
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        if (string.IsNullOrWhiteSpace(request.StatsText))
+        {
+            return ApiProblems.Validation("statsText", "Stats text is required.");
+        }
+
+        var outcome = await guard.RunAsync<HudExploitTips>(
+            userId,
+            AiTask.HudExploitTips,
+            async (model, ct) => await model.GenerateHudExploitTipsAsync(new HudExploitTipsPrompt(request.StatsText), ct),
+            cancellationToken);
+
+        if (outcome.Answer is { } answer)
+        {
+            return TypedResults.Ok(new HudExploitTipsResponse(answer.Value.Tips));
+        }
+
+        return CoachingEndpoints.Problem(outcome.Failure!.Value, "HUD_EXPLOIT_TIPS_FAILED");
     }
 }

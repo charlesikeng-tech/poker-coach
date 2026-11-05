@@ -19,6 +19,7 @@ public enum AiTask
     OpponentCoaching,
     PhaseStrategy,
     HudNote,
+    HudExploitTips,
 }
 
 public static class AiTasks
@@ -38,6 +39,7 @@ public static class AiTasks
         AiTask.OpponentCoaching => "opponent-coaching",
         AiTask.PhaseStrategy => "phase-strategy",
         AiTask.HudNote => "hud-note",
+        AiTask.HudExploitTips => "hud-exploit-tips",
         _ => "leak-explanation",
     };
 
@@ -56,6 +58,7 @@ public static class AiTasks
         AiTask.OpponentCoaching => 2,
         AiTask.PhaseStrategy => 3,
         AiTask.HudNote => 1,
+        AiTask.HudExploitTips => 1,
         _ => 1,
     };
 

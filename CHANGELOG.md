@@ -6,6 +6,7 @@
 
 - **hud**: Positional stats tracking (EP/MP/CO/BTN/SB/BB)
 - **hud**: Session tracker with auto-detection, hero stats and live UI
+- **hud**: Display positional stats in companion cards and overlay popup
 
 ## [2026.11.05-2a97bf1] — 2026-11-05
 
