@@ -454,6 +454,10 @@
             </svg>
             <span class="notif-badge hidden" id="notifBadge">0</span>
           </button>
+          <button class="tagged-btn" id="taggedBtn" title="Mains tagguées">
+            ★
+            <span class="tagged-badge hidden" id="taggedBadge">0</span>
+          </button>
           <button
             class="overlay-btn"
             id="overlayBtn"
@@ -485,6 +489,19 @@
           </div>
           <div class="notif-panel-list" id="notifList">
             <div class="notif-empty">Aucune alerte</div>
+          </div>
+        </div>
+
+        <!-- Tagged hands dropdown -->
+        <div class="tagged-panel hidden" id="taggedPanel">
+          <div class="tagged-panel-header">
+            <span>★ Mains tagguées</span>
+            <button class="tagged-clear-btn" id="taggedClearBtn">
+              Effacer
+            </button>
+          </div>
+          <div class="tagged-panel-list" id="taggedList">
+            <div class="notif-empty">Aucune main tagguée</div>
           </div>
         </div>
 
@@ -524,6 +541,13 @@
             <span class="replayer-icon">🃏</span>
             <span class="replayer-hand-id" id="replayerHandId"></span>
             <span class="replayer-blinds" id="replayerBlinds"></span>
+            <button
+              class="replayer-tag"
+              id="replayerTag"
+              title="Taguer cette main"
+            >
+              ☆
+            </button>
             <button class="replayer-close" id="replayerClose" title="Fermer">
               ✕
             </button>

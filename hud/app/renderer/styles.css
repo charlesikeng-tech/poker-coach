@@ -3091,6 +3091,199 @@ body::after {
   color: var(--text-primary);
 }
 
+.replayer-tag {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  transition: all var(--motion-fast);
+}
+
+.replayer-tag:hover {
+  color: var(--accent);
+}
+
+.replayer-tag.active {
+  color: var(--accent);
+  text-shadow: 0 0 6px var(--accent-glow);
+}
+
+/* Tagged hands button */
+.tagged-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--accent);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all var(--motion-fast);
+}
+
+.tagged-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+}
+
+.tagged-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 14px;
+  height: 14px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--surface-bg);
+  font-size: 9px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+}
+
+.tagged-badge.hidden {
+  display: none;
+}
+
+/* Tagged hands panel */
+.tagged-panel {
+  position: relative;
+  background: var(--glass-fill);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  box-shadow: 0 8px 32px rgb(0 0 0 / 0.3);
+  max-height: 280px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: rise var(--motion-slow) var(--ease-emph) 60ms both;
+}
+
+.tagged-panel.hidden {
+  display: none;
+}
+
+.tagged-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--accent);
+}
+
+.tagged-clear-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  transition: color var(--motion-fast);
+}
+
+.tagged-clear-btn:hover {
+  color: var(--text-primary);
+}
+
+.tagged-panel-list {
+  overflow-y: auto;
+  padding: var(--space-1);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-subtle) transparent;
+}
+
+.tagged-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  transition: background var(--motion-fast);
+}
+
+.tagged-item:hover {
+  background: var(--surface-hover);
+}
+
+.tagged-item-cards {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.tagged-item-cards .hud-card {
+  width: 22px;
+  height: 30px;
+  font-size: 0.6rem;
+}
+
+.tagged-item-cards .hud-card-rank {
+  font-size: 0.6rem;
+}
+
+.tagged-item-cards .hud-card-suit {
+  font-size: 0.5rem;
+}
+
+.tagged-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+
+.tagged-item-id {
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tagged-item-blinds {
+  font-family: var(--font-display);
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+.tagged-item-del {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  transition: all var(--motion-fast);
+}
+
+.tagged-item:hover .tagged-item-del {
+  opacity: 1;
+}
+
+.tagged-item-del:hover {
+  color: var(--danger);
+}
+
 /* Cards area */
 .replayer-cards {
   display: flex;

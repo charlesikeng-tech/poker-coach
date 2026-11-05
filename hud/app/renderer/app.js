@@ -96,6 +96,7 @@ let hudConfig = {
   alertCooldown: 60,
   alertSound: true,
   aiAutoNote: true,
+  taggedHands: /** @type {HandSummary[]} */ ([]),
 };
 
 async function loadConfig() {
@@ -161,6 +162,9 @@ async function loadConfig() {
     }
     if (saved && typeof saved.aiAutoNote === "boolean") {
       hudConfig.aiAutoNote = saved.aiAutoNote;
+    }
+    if (saved && Array.isArray(saved.taggedHands)) {
+      hudConfig.taggedHands = saved.taggedHands.slice(0, 50);
     }
   } catch (e) {
     console.warn("[config] Load failed, using defaults:", e);
@@ -379,6 +383,24 @@ const replayerResults = /** @type {HTMLElement} */ (
 );
 const replayerCloseBtn = /** @type {HTMLElement} */ (
   document.getElementById("replayerClose")
+);
+const replayerTagBtn = /** @type {HTMLElement} */ (
+  document.getElementById("replayerTag")
+);
+const taggedBtn = /** @type {HTMLElement} */ (
+  document.getElementById("taggedBtn")
+);
+const taggedBadge = /** @type {HTMLElement} */ (
+  document.getElementById("taggedBadge")
+);
+const taggedPanel = /** @type {HTMLElement} */ (
+  document.getElementById("taggedPanel")
+);
+const taggedList = /** @type {HTMLElement} */ (
+  document.getElementById("taggedList")
+);
+const taggedClearBtn = /** @type {HTMLElement} */ (
+  document.getElementById("taggedClearBtn")
 );
 const osFontSize = /** @type {HTMLInputElement} */ (
   document.getElementById("osFontSize")
@@ -2807,6 +2829,9 @@ function renderReplayer() {
   } else {
     replayerResults.innerHTML = "";
   }
+
+  // Tag button state.
+  updateTagButton();
 }
 
 // Street navigation — event delegation.
@@ -2822,6 +2847,127 @@ replayerEl.addEventListener("click", (e) => {
 replayerCloseBtn.addEventListener("click", () => {
   replayerVisible = false;
   replayerEl.classList.add("hidden");
+});
+
+// ── Hand tagging ──
+
+/** Check if a hand is tagged. */
+function isHandTagged(handId) {
+  return hudConfig.taggedHands.some((h) => h.handId === handId);
+}
+
+/** Toggle tag on the current hand. */
+function toggleTagHand() {
+  if (!lastHand) return;
+  const idx = hudConfig.taggedHands.findIndex(
+    (h) => h.handId === lastHand.handId,
+  );
+  if (idx >= 0) {
+    hudConfig.taggedHands.splice(idx, 1);
+  } else {
+    if (hudConfig.taggedHands.length >= 50) hudConfig.taggedHands.pop();
+    hudConfig.taggedHands.unshift(lastHand);
+  }
+  saveConfig();
+  updateTagButton();
+  updateTaggedBadge();
+}
+
+function updateTagButton() {
+  if (!lastHand) return;
+  const tagged = isHandTagged(lastHand.handId);
+  replayerTagBtn.textContent = tagged ? "★" : "☆";
+  replayerTagBtn.classList.toggle("active", tagged);
+  replayerTagBtn.title = tagged ? "Retirer le tag" : "Taguer cette main";
+}
+
+function updateTaggedBadge() {
+  const count = hudConfig.taggedHands.length;
+  if (count > 0) {
+    taggedBadge.textContent = count > 9 ? "9+" : String(count);
+    taggedBadge.classList.remove("hidden");
+  } else {
+    taggedBadge.classList.add("hidden");
+  }
+}
+
+replayerTagBtn.addEventListener("click", toggleTagHand);
+
+// Tagged hands panel.
+function renderTaggedPanel() {
+  if (hudConfig.taggedHands.length === 0) {
+    taggedList.innerHTML = '<div class="notif-empty">Aucune main tagguée</div>';
+    return;
+  }
+  taggedList.innerHTML = "";
+  for (const h of hudConfig.taggedHands) {
+    const item = document.createElement("div");
+    item.className = "tagged-item";
+    const cardsHtml =
+      h.heroCards && h.heroCards.length > 0
+        ? h.heroCards.map((c) => renderCard(c)).join("")
+        : "";
+    const shortId = h.handId.length > 12 ? "…" + h.handId.slice(-10) : h.handId;
+    item.innerHTML = `
+      <div class="tagged-item-cards">${cardsHtml}</div>
+      <div class="tagged-item-info">
+        <span class="tagged-item-id">${esc(shortId)}</span>
+        <span class="tagged-item-blinds">${formatChips(h.smallBlind)}/${formatChips(h.bigBlind)}</span>
+      </div>
+      <button class="tagged-item-del" title="Supprimer">✕</button>
+    `;
+    // Click to load in replayer.
+    item.querySelector(".tagged-item-info")?.addEventListener("click", () => {
+      lastHand = h;
+      replayerStreet = getMaxStreet(h);
+      replayerVisible = true;
+      renderReplayer();
+      updateTagButton();
+      taggedPanel.classList.add("hidden");
+    });
+    // Delete.
+    item.querySelector(".tagged-item-del")?.addEventListener("click", () => {
+      hudConfig.taggedHands = hudConfig.taggedHands.filter(
+        (t) => t.handId !== h.handId,
+      );
+      saveConfig();
+      updateTaggedBadge();
+      updateTagButton();
+      renderTaggedPanel();
+    });
+    taggedList.appendChild(item);
+  }
+}
+
+function toggleTaggedPanel() {
+  const isOpen = !taggedPanel.classList.contains("hidden");
+  if (isOpen) {
+    taggedPanel.classList.add("hidden");
+  } else {
+    renderTaggedPanel();
+    taggedPanel.classList.remove("hidden");
+  }
+}
+
+taggedBtn.addEventListener("click", toggleTaggedPanel);
+
+taggedClearBtn.addEventListener("click", () => {
+  hudConfig.taggedHands = [];
+  saveConfig();
+  updateTaggedBadge();
+  updateTagButton();
+  renderTaggedPanel();
+});
+
+// Close tagged panel on click outside.
+document.addEventListener("mousedown", (e) => {
+  if (
+    !taggedPanel.classList.contains("hidden") &&
+    !taggedPanel.contains(/** @type {Node} */ (e.target)) &&
+    !taggedBtn.contains(/** @type {Node} */ (e.target))
+  ) {
+    taggedPanel.classList.add("hidden");
+  }
 });
 
 // ────────────────────────────────────────────
@@ -2942,6 +3088,7 @@ recapModal.addEventListener("click", (e) => {
 // ────────────────────────────────────────────
 (async () => {
   await loadConfig();
+  updateTaggedBadge();
   // Show onboarding if no HH directory is configured (first run).
   const hasHhDir = Object.values(hudConfig.hhDirectories).some(
     (d) => d && d.trim(),

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **hud**: Session recap modal with stats and leak summary
+
 ## [hud-v0.5.0] — 2026-11-05
 
 ### Fonctionnalités
