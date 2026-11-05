@@ -11,6 +11,11 @@ previous="$(sed -n 's/^RELEASE=//p' .env)"
 sed -i "s/^RELEASE=.*/RELEASE=${release}/" .env
 echo "Deploying ${release} (was ${previous:-none})"
 
+# Remove unused images older than 24 h to prevent disk exhaustion. Images of running containers
+# are always kept (Docker considers them "in use"). The filter avoids removing images pulled very
+# recently in case this deploy is a quick rollback.
+docker image prune -a --filter "until=24h" -f >/dev/null 2>&1 || true
+
 docker compose pull app edge
 # Migrations first, while the previous version still serves: they must stay backward compatible (ADR-0011).
 docker compose --profile release run --rm migrate

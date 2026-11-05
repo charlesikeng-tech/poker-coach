@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- Clamp pot fraction to prevent numeric(5,4) overflow
+
 ## [2026.11.05-154bf01] — 2026-11-05
 
 ### Correctifs
