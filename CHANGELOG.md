@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Maintenance
+
+- **web**: Migrate Angular 21 → 22, TypeScript 6.0, Sentry 11.10
+
 ## [2026.11.05-0260ac0] — 2026-11-05
 
 ### Correctifs

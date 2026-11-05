@@ -26,33 +26,78 @@
             <span>{{ t('loading') }}</span>
           </div>
         } @else {
-          <div class="hero__actions">
-            @if (primaryAsset(); as asset) {
-              <a class="btn btn--primary" [href]="asset.url" download>
-                <svg class="btn__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <path fill="currentColor" d="M5 20h14v-2H5v2zm7-18v12m0 0l-4-4m4 4l4-4" />
+          <div class="platform-cards">
+            <!-- Windows card -->
+            <div class="platform-card" [class.platform-card--highlight]="platform === 'win'">
+              <div class="platform-card__icon-wrap" aria-hidden="true">
+                <!-- Windows logo -->
+                <svg class="platform-card__icon" viewBox="0 0 24 24" focusable="false">
                   <path
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    fill="none"
-                    d="M12 2v12m0 0l-4-4m4 4l4-4M5 20h14"
+                    fill="currentColor"
+                    d="M3 12.5v-5l7-1v6H3zm0 1h7v6l-7-1v-5zm8-6.5v6.5H21V3.5L11 5zm0 7.5v6.5l10 1.5V13H11z"
                   />
                 </svg>
-                <span class="btn__text">
-                  {{ t('downloadFor', { platform: t(primaryLabel()) }) }}
-                </span>
-                <span class="btn__meta">{{ formatSize(asset.size) }}</span>
-              </a>
-            }
+              </div>
+              <h2 class="platform-card__name">{{ t('windows') }}</h2>
+              <p class="platform-card__desc">{{ t('platform.win') }}</p>
+              @if (release()!.win; as asset) {
+                <a class="platform-card__btn" [href]="asset.url" download>
+                  <svg
+                    class="platform-card__dl"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      fill="none"
+                      d="M12 2v12m0 0l-4-4m4 4l4-4M5 20h14"
+                    />
+                  </svg>
+                  {{ t('download') }}
+                  <span class="platform-card__size">{{ formatSize(asset.size) }}</span>
+                </a>
+              }
+            </div>
 
-            @if (secondaryAsset(); as asset) {
-              <a class="btn btn--secondary" [href]="asset.url" download>
-                {{ t('downloadFor', { platform: t(secondaryLabel()) }) }}
-                <span class="btn__meta">{{ formatSize(asset.size) }}</span>
-              </a>
-            }
+            <!-- macOS card -->
+            <div class="platform-card" [class.platform-card--highlight]="platform !== 'win'">
+              <div class="platform-card__icon-wrap" aria-hidden="true">
+                <!-- Apple logo -->
+                <svg class="platform-card__icon" viewBox="0 0 24 24" focusable="false">
+                  <path
+                    fill="currentColor"
+                    d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"
+                  />
+                </svg>
+              </div>
+              <h2 class="platform-card__name">{{ t('macOS') }}</h2>
+              <p class="platform-card__desc">{{ t('platform.mac') }}</p>
+              @if (release()!.mac; as asset) {
+                <a class="platform-card__btn" [href]="asset.url" download>
+                  <svg
+                    class="platform-card__dl"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      fill="none"
+                      d="M12 2v12m0 0l-4-4m4 4l4-4M5 20h14"
+                    />
+                  </svg>
+                  {{ t('download') }}
+                  <span class="platform-card__size">{{ formatSize(asset.size) }}</span>
+                </a>
+              }
+            </div>
           </div>
 
           <p class="hero__version">
@@ -84,28 +129,6 @@
           <p>{{ t('features.overlay.description') }}</p>
         </li>
       </ul>
-    </section>
-
-    <section class="requirements">
-      <h2>{{ t('requirements.heading') }}</h2>
-      <div class="requirements__grid">
-        <div class="requirements__platform">
-          <h3>{{ t('macOS') }}</h3>
-          <ul>
-            <li>macOS 13+ (Ventura)</li>
-            <li>Apple Silicon (M1+)</li>
-            <li>{{ t('requirements.winamax') }}</li>
-          </ul>
-        </div>
-        <div class="requirements__platform">
-          <h3>{{ t('windows') }}</h3>
-          <ul>
-            <li>Windows 10+</li>
-            <li>x64</li>
-            <li>{{ t('requirements.winamax') }}</li>
-          </ul>
-        </div>
-      </div>
     </section>
   </div>
 </ng-container>

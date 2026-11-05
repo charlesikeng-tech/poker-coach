@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -22,24 +22,6 @@ export class DownloadPage {
   protected readonly release = toSignal(this.releaseService.latest$, { initialValue: null });
   protected readonly error = signal(false);
   protected readonly platform = detectPlatform();
-
-  protected readonly primaryAsset = computed(() => {
-    const r = this.release();
-    if (!r) return null;
-    return this.platform === 'win' ? r.win : r.mac;
-  });
-
-  protected readonly secondaryAsset = computed(() => {
-    const r = this.release();
-    if (!r) return null;
-    return this.platform === 'win' ? r.mac : r.win;
-  });
-
-  protected readonly primaryLabel = computed(() => (this.platform === 'win' ? 'windows' : 'macOS'));
-
-  protected readonly secondaryLabel = computed(() =>
-    this.platform === 'win' ? 'macOS' : 'windows',
-  );
 
   protected formatSize(bytes: number): string {
     return `${Math.round(bytes / 1024 / 1024)} Mo`;

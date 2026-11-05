@@ -3145,7 +3145,6 @@
       "subtitle": "The NutsIQ HUD overlays Winamax and displays your statistics while you play.",
       "error": "Could not fetch the latest version. Please try again later.",
       "loading": "Loading…",
-      "downloadFor": "Download for {{ platform }}",
       "releaseNotes": "Release notes",
       "macOS": "macOS",
       "windows": "Windows",
@@ -3164,9 +3163,10 @@
           "description": "The HUD stays on top of Winamax without blocking the game. Move it, resize it, or hide it with one click."
         }
       },
-      "requirements": {
-        "heading": "System requirements",
-        "winamax": "Winamax installed"
+      "download": "Download",
+      "platform": {
+        "mac": "macOS 13+ · Apple Silicon (M1+) · Winamax",
+        "win": "Windows 10 & 11 · 64-bit · Winamax"
       }
     },
     "references": {
