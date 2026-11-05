@@ -65,8 +65,10 @@ const RATES = [
 const POSTFLOP_RATES = [
   'cbetFlop',
   'cbetTurn',
+  'cbetRiver',
   'foldToCbetFlop',
   'foldToCbetTurn',
+  'foldToCbetRiver',
   'raiseCbetFlop',
   'checkRaiseFlop',
   'donkBetFlop',

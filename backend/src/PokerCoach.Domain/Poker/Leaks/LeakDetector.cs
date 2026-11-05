@@ -132,6 +132,8 @@ public static class LeakDetector
         LeakStat.DonkBetFlop => (c.DonkBetFlop, c.DonkBetFlopOpportunities),
         LeakStat.ProbeBetTurn => (c.ProbeBetTurn, c.ProbeBetTurnOpportunities),
         LeakStat.Squeeze => (c.Squeeze, c.SqueezeOpportunities),
+        LeakStat.CbetRiver => (c.CbetRiver, c.CbetRiverOpportunities),
+        LeakStat.FoldToCbetRiver => (c.FoldToCbetRiver, c.FoldToCbetRiverOpportunities),
         _ => throw new ArgumentOutOfRangeException(nameof(stat), stat, null),
     };
 

@@ -144,6 +144,16 @@ internal sealed class HandHeroFactsRecord
 
     public decimal? CbetTurnPotFraction { get; set; }
 
+    public bool CbetRiverOpportunity { get; set; }
+
+    public bool CbetRiver { get; set; }
+
+    public bool FoldToCbetRiverOpportunity { get; set; }
+
+    public bool FoldToCbetRiver { get; set; }
+
+    public decimal? CbetRiverPotFraction { get; set; }
+
     public void Apply(HeroHandFacts facts, int version)
     {
         FactsVersion = version;
@@ -203,6 +213,11 @@ internal sealed class HandHeroFactsRecord
         Squeeze = facts.Squeeze;
         CbetFlopPotFraction = facts.CbetFlopPotFraction;
         CbetTurnPotFraction = facts.CbetTurnPotFraction;
+        CbetRiverOpportunity = facts.CbetRiverOpportunity;
+        CbetRiver = facts.CbetRiver;
+        FoldToCbetRiverOpportunity = facts.FoldToCbetRiverOpportunity;
+        FoldToCbetRiver = facts.FoldToCbetRiver;
+        CbetRiverPotFraction = facts.CbetRiverPotFraction;
     }
 
     public HeroHandFacts ToDomain() => new(
@@ -261,7 +276,12 @@ internal sealed class HandHeroFactsRecord
         SqueezeOpportunity,
         Squeeze,
         CbetFlopPotFraction,
-        CbetTurnPotFraction);
+        CbetTurnPotFraction,
+        CbetRiverOpportunity,
+        CbetRiver,
+        FoldToCbetRiverOpportunity,
+        FoldToCbetRiver,
+        CbetRiverPotFraction);
 }
 
 internal sealed class HandHeroFactsConfiguration : IEntityTypeConfiguration<HandHeroFactsRecord>
@@ -284,6 +304,7 @@ internal sealed class HandHeroFactsConfiguration : IEntityTypeConfiguration<Hand
         builder.Property(f => f.ThreeBetToBigBlinds).HasPrecision(10, 2);
         builder.Property(f => f.CbetFlopPotFraction).HasPrecision(5, 4);
         builder.Property(f => f.CbetTurnPotFraction).HasPrecision(5, 4);
+        builder.Property(f => f.CbetRiverPotFraction).HasPrecision(5, 4);
         builder.Property(f => f.GameType).HasConversion<short>().HasDefaultValue(GameType.Tournament);
         builder.HasIndex(f => new { f.PokerAccountId, f.FactsVersion, f.GameType }).HasDatabaseName("ix_hand_hero_facts_account_version_game_type");
         builder.HasIndex(f => new { f.PokerAccountId, f.FactsVersion }).HasDatabaseName("ix_hand_hero_facts_poker_account_id_facts_version");

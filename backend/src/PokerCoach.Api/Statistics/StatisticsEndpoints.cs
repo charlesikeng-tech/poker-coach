@@ -45,7 +45,10 @@ public sealed record StatLineResponse(
     StatRateResponse FoldToCbetTurn,
     StatRateResponse DonkBetFlop,
     StatRateResponse ProbeBetTurn,
-    decimal? AllInAdjustedBb100)
+    decimal? AllInAdjustedBb100,
+    StatRateResponse CbetRiver,
+    StatRateResponse FoldToCbetRiver,
+    decimal? AverageCbetRiverSize)
 {
     public static StatLineResponse From(StatLine l) => new(
         l.Hands,
@@ -69,7 +72,10 @@ public sealed record StatLineResponse(
         Rate(l.FoldToCbetTurn),
         Rate(l.DonkBetFlop),
         Rate(l.ProbeBetTurn),
-        l.AllInAdjustedBb100);
+        l.AllInAdjustedBb100,
+        Rate(l.CbetRiver),
+        Rate(l.FoldToCbetRiver),
+        l.AverageCbetRiverSize);
 
     private static StatRateResponse Rate(StatRate r) => new(r.Made, r.Opportunities, r.Rate);
 }

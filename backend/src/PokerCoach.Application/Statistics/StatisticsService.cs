@@ -102,7 +102,10 @@ public sealed record StatLine(
     StatRate Squeeze,
     decimal? AverageCbetFlopSize,
     decimal? AverageCbetTurnSize,
-    decimal? AllInAdjustedBb100)
+    decimal? AllInAdjustedBb100,
+    StatRate CbetRiver,
+    StatRate FoldToCbetRiver,
+    decimal? AverageCbetRiverSize)
 {
     public static StatLine From(HeroStatCounts c)
     {
@@ -132,7 +135,10 @@ public sealed record StatLine(
             StatRate.Of(c.Squeeze, c.SqueezeOpportunities),
             c.CbetFlopSizingCount > 0 ? Math.Round(c.CbetFlopSizingSum / c.CbetFlopSizingCount, 4) : null,
             c.CbetTurnSizingCount > 0 ? Math.Round(c.CbetTurnSizingSum / c.CbetTurnSizingCount, 4) : null,
-            c.Hands == 0 ? null : Math.Round(c.AllInAdjustedNetBigBlinds / c.Hands * 100m, 2));
+            c.Hands == 0 ? null : Math.Round(c.AllInAdjustedNetBigBlinds / c.Hands * 100m, 2),
+            StatRate.Of(c.CbetRiver, c.CbetRiverOpportunities),
+            StatRate.Of(c.FoldToCbetRiver, c.FoldToCbetRiverOpportunities),
+            c.CbetRiverSizingCount > 0 ? Math.Round(c.CbetRiverSizingSum / c.CbetRiverSizingCount, 4) : null);
     }
 }
 

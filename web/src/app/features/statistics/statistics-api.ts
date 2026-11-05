@@ -43,6 +43,12 @@ export interface StatLine {
   readonly averageCbetTurnSize: number | null;
   /** BB/100 replacing actual results with expected equity on all-in hands; null without hands. */
   readonly allInAdjustedBb100: number | null;
+  /** River c-bet (triple barrel): continuing the aggression story after flop and turn c-bets. */
+  readonly cbetRiver: StatRate;
+  /** Folding to the third barrel (river c-bet from the PFR). */
+  readonly foldToCbetRiver: StatRate;
+  /** Average river c-bet sizing as a fraction of pot; null when no river c-bets. */
+  readonly averageCbetRiverSize: number | null;
 }
 
 export type PokerPosition =

@@ -92,6 +92,12 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
                     AllInAdjustedNetBigBlinds = g.Sum(x => x.F.AllInExpectedNetChips != null && x.F.BigBlind > 0
                         ? (decimal)x.F.AllInExpectedNetChips.Value / x.F.BigBlind
                         : x.F.NetBigBlinds),
+                    CbetRiverOpportunities = g.Count(x => x.F.CbetRiverOpportunity),
+                    CbetRiver = g.Count(x => x.F.CbetRiver),
+                    FoldToCbetRiverOpportunities = g.Count(x => x.F.FoldToCbetRiverOpportunity),
+                    FoldToCbetRiver = g.Count(x => x.F.FoldToCbetRiver),
+                    CbetRiverSizingSum = g.Sum(x => x.F.CbetRiverPotFraction ?? 0m),
+                    CbetRiverSizingCount = g.Count(x => x.F.CbetRiverPotFraction != null),
                 })
                 .ToListAsync(cancellationToken);
 
@@ -140,7 +146,13 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
                         r.CbetFlopSizingCount,
                         r.CbetTurnSizingSum,
                         r.CbetTurnSizingCount,
-                        r.AllInAdjustedNetBigBlinds)))
+                        r.AllInAdjustedNetBigBlinds,
+                        r.CbetRiverOpportunities,
+                        r.CbetRiver,
+                        r.FoldToCbetRiverOpportunities,
+                        r.FoldToCbetRiver,
+                        r.CbetRiverSizingSum,
+                        r.CbetRiverSizingCount)))
                 .GroupBy(r => r.Position)
                 .Select(g => (g.Key, g.Aggregate(HeroStatCounts.Zero, (total, r) => total.Add(r.Counts))))
                 .ToList();
@@ -207,6 +219,12 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
                     AllInAdjustedNetBigBlinds = g.Sum(x => x.F.AllInExpectedNetChips != null && x.F.BigBlind > 0
                         ? (decimal)x.F.AllInExpectedNetChips.Value / x.F.BigBlind
                         : x.F.NetBigBlinds),
+                    CbetRiverOpportunities = g.Count(x => x.F.CbetRiverOpportunity),
+                    CbetRiver = g.Count(x => x.F.CbetRiver),
+                    FoldToCbetRiverOpportunities = g.Count(x => x.F.FoldToCbetRiverOpportunity),
+                    FoldToCbetRiver = g.Count(x => x.F.FoldToCbetRiver),
+                    CbetRiverSizingSum = g.Sum(x => x.F.CbetRiverPotFraction ?? 0m),
+                    CbetRiverSizingCount = g.Count(x => x.F.CbetRiverPotFraction != null),
                 })
                 .ToListAsync(cancellationToken);
 
@@ -223,7 +241,10 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
                     r.SqueezeOpportunities, r.Squeeze,
                     r.CbetFlopSizingSum, r.CbetFlopSizingCount,
                     r.CbetTurnSizingSum, r.CbetTurnSizingCount,
-                    r.AllInAdjustedNetBigBlinds)))
+                    r.AllInAdjustedNetBigBlinds,
+                    r.CbetRiverOpportunities, r.CbetRiver,
+                    r.FoldToCbetRiverOpportunities, r.FoldToCbetRiver,
+                    r.CbetRiverSizingSum, r.CbetRiverSizingCount)))
                 .ToList();
             return result;
         });
@@ -288,6 +309,12 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
                 AllInAdjustedNetBigBlinds = g.Sum(x => x.F.AllInExpectedNetChips != null && x.F.BigBlind > 0
                     ? (decimal)x.F.AllInExpectedNetChips.Value / x.F.BigBlind
                     : x.F.NetBigBlinds),
+                CbetRiverOpportunities = g.Count(x => x.F.CbetRiverOpportunity),
+                CbetRiver = g.Count(x => x.F.CbetRiver),
+                FoldToCbetRiverOpportunities = g.Count(x => x.F.FoldToCbetRiverOpportunity),
+                FoldToCbetRiver = g.Count(x => x.F.FoldToCbetRiver),
+                CbetRiverSizingSum = g.Sum(x => x.F.CbetRiverPotFraction ?? 0m),
+                CbetRiverSizingCount = g.Count(x => x.F.CbetRiverPotFraction != null),
             })
             .ToListAsync(cancellationToken);
 
@@ -319,7 +346,10 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
                         r.SqueezeOpportunities, r.Squeeze,
                         r.CbetFlopSizingSum, r.CbetFlopSizingCount,
                         r.CbetTurnSizingSum, r.CbetTurnSizingCount,
-                        r.AllInAdjustedNetBigBlinds));
+                        r.AllInAdjustedNetBigBlinds,
+                        r.CbetRiverOpportunities, r.CbetRiver,
+                        r.FoldToCbetRiverOpportunities, r.FoldToCbetRiver,
+                        r.CbetRiverSizingSum, r.CbetRiverSizingCount));
             })
             .GroupBy(r => (r.WeekStart, r.Position))
             .Select(g => (g.Key.WeekStart, g.Key.Position, g.Aggregate(HeroStatCounts.Zero, (total, r) => total.Add(r.Counts))))
@@ -752,6 +782,12 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
                 AllInAdjustedNetBigBlinds = g.Sum(x => x.F.AllInExpectedNetChips != null && x.F.BigBlind > 0
                     ? (decimal)x.F.AllInExpectedNetChips.Value / x.F.BigBlind
                     : x.F.NetBigBlinds),
+                CbetRiverOpportunities = g.Count(x => x.F.CbetRiverOpportunity),
+                CbetRiver = g.Count(x => x.F.CbetRiver),
+                FoldToCbetRiverOpportunities = g.Count(x => x.F.FoldToCbetRiverOpportunity),
+                FoldToCbetRiver = g.Count(x => x.F.FoldToCbetRiver),
+                CbetRiverSizingSum = g.Sum(x => x.F.CbetRiverPotFraction ?? 0m),
+                CbetRiverSizingCount = g.Count(x => x.F.CbetRiverPotFraction != null),
             })
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -774,7 +810,10 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
             row.SqueezeOpportunities, row.Squeeze,
             row.CbetFlopSizingSum, row.CbetFlopSizingCount,
             row.CbetTurnSizingSum, row.CbetTurnSizingCount,
-            row.AllInAdjustedNetBigBlinds);
+            row.AllInAdjustedNetBigBlinds,
+            row.CbetRiverOpportunities, row.CbetRiver,
+            row.FoldToCbetRiverOpportunities, row.FoldToCbetRiver,
+            row.CbetRiverSizingSum, row.CbetRiverSizingCount);
     }
 
     public Task<int> CountPendingCashAsync(Guid userId, int factsVersion, CancellationToken cancellationToken) =>

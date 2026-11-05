@@ -43,7 +43,13 @@ public sealed record HeroStatCounts(
     int CbetFlopSizingCount = 0,
     decimal CbetTurnSizingSum = 0m,
     int CbetTurnSizingCount = 0,
-    decimal AllInAdjustedNetBigBlinds = 0m)
+    decimal AllInAdjustedNetBigBlinds = 0m,
+    int CbetRiverOpportunities = 0,
+    int CbetRiver = 0,
+    int FoldToCbetRiverOpportunities = 0,
+    int FoldToCbetRiver = 0,
+    decimal CbetRiverSizingSum = 0m,
+    int CbetRiverSizingCount = 0)
 {
     public static readonly HeroStatCounts Zero = new(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0m);
 
@@ -98,7 +104,13 @@ public sealed record HeroStatCounts(
             facts.CbetFlopPotFraction is not null ? 1 : 0,
             facts.CbetTurnPotFraction ?? 0m,
             facts.CbetTurnPotFraction is not null ? 1 : 0,
-            adjusted);
+            adjusted,
+            One(facts.CbetRiverOpportunity),
+            One(facts.CbetRiver),
+            One(facts.FoldToCbetRiverOpportunity),
+            One(facts.FoldToCbetRiver),
+            facts.CbetRiverPotFraction ?? 0m,
+            facts.CbetRiverPotFraction is not null ? 1 : 0);
     }
 
     public HeroStatCounts Add(HeroStatCounts other)
@@ -146,6 +158,12 @@ public sealed record HeroStatCounts(
             CbetFlopSizingCount + other.CbetFlopSizingCount,
             CbetTurnSizingSum + other.CbetTurnSizingSum,
             CbetTurnSizingCount + other.CbetTurnSizingCount,
-            AllInAdjustedNetBigBlinds + other.AllInAdjustedNetBigBlinds);
+            AllInAdjustedNetBigBlinds + other.AllInAdjustedNetBigBlinds,
+            CbetRiverOpportunities + other.CbetRiverOpportunities,
+            CbetRiver + other.CbetRiver,
+            FoldToCbetRiverOpportunities + other.FoldToCbetRiverOpportunities,
+            FoldToCbetRiver + other.FoldToCbetRiver,
+            CbetRiverSizingSum + other.CbetRiverSizingSum,
+            CbetRiverSizingCount + other.CbetRiverSizingCount);
     }
 }

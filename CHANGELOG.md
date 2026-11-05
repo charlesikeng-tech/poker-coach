@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **statistics**: Add all-in adjusted BB/100
+
 ## [2026.11.05-277626b] — 2026-11-05
 
 ### Documentation

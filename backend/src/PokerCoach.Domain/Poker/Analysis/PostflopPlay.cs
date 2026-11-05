@@ -35,7 +35,12 @@ internal sealed record PostflopPlayFacts(
     bool ProbeBetTurnOpportunity,
     bool ProbeBetTurn,
     decimal? CbetFlopPotFraction,
-    decimal? CbetTurnPotFraction);
+    decimal? CbetTurnPotFraction,
+    bool CbetRiverOpportunity,
+    bool CbetRiver,
+    bool FoldToCbetRiverOpportunity,
+    bool FoldToCbetRiver,
+    decimal? CbetRiverPotFraction);
 
 internal static class PostflopPlay
 {
@@ -43,11 +48,12 @@ internal static class PostflopPlay
     {
         if (!sawFlop)
         {
-            return new PostflopPlayFacts(false, false, false, false, false, false, false, false, 0, 0, false, false, false, false, false, false, null, null);
+            return new PostflopPlayFacts(false, false, false, false, false, false, false, false, 0, 0, false, false, false, false, false, false, null, null, false, false, false, false, null);
         }
 
         var flop = hand.Actions.Where(a => a.Street == Street.Flop).ToList();
         var turn = hand.Actions.Where(a => a.Street == Street.Turn).ToList();
+        var river = hand.Actions.Where(a => a.Street == Street.River).ToList();
 
         var (facingCbet, foldToCbet, raiseCbet) = AgainstCbet(flop, hero, preflopRaiser);
         var (checkRaiseOpportunity, checkRaise) = CheckRaise(flop, hero);
@@ -55,6 +61,8 @@ internal static class PostflopPlay
         var (foldToCbetTurnOpportunity, foldToCbetTurn) = AgainstSecondBarrel(flop, turn, hero, preflopRaiser);
         var (donkOpportunity, donk) = DonkBet(flop, hero, preflopRaiser);
         var (probeOpportunity, probe) = ProbeBet(flop, turn, hero, preflopRaiser);
+        var (riverOpportunity, riverCbet) = ThirdBarrel(turn, river, hero, turnCbet);
+        var (foldToCbetRiverOpportunity, foldToCbetRiver) = AgainstThirdBarrel(turn, river, hero, preflopRaiser);
 
         var postflop = hand.Actions.Where(a => a.Street != Street.Preflop && a.Player == hero).ToList();
         var aggressive = postflop.Count(a => a.Kind is ActionKind.Bet or ActionKind.Raise);
@@ -63,6 +71,7 @@ internal static class PostflopPlay
         // Sizing as pot fraction: only when the hero actually bet that street.
         var cbetFlopFraction = heroCbetFlop ? PotCalculator.FirstBetFraction(hand.Actions, hero, Street.Flop) : null;
         var cbetTurnFraction = turnCbet ? PotCalculator.FirstBetFraction(hand.Actions, hero, Street.Turn) : null;
+        var cbetRiverFraction = riverCbet ? PotCalculator.FirstBetFraction(hand.Actions, hero, Street.River) : null;
 
         return new PostflopPlayFacts(
             facingCbet,
@@ -82,7 +91,12 @@ internal static class PostflopPlay
             probeOpportunity,
             probe,
             cbetFlopFraction,
-            cbetTurnFraction);
+            cbetTurnFraction,
+            riverOpportunity,
+            riverCbet,
+            foldToCbetRiverOpportunity,
+            foldToCbetRiver,
+            cbetRiverFraction);
     }
 
     private static (bool Opportunity, bool Fold, bool Raise) AgainstCbet(List<HandAction> flop, string hero, string? preflopRaiser)
@@ -298,6 +312,98 @@ internal static class PostflopPlay
             }
 
             if (action.Kind is ActionKind.Bet or ActionKind.Raise)
+            {
+                return (false, false);
+            }
+        }
+
+        return (false, false);
+    }
+
+    /// <summary>
+    /// Hero c-bet flop and turn (second barrel), was only called on the turn, and the river is checked
+    /// to him (or he acts first): triple barrel opportunity.
+    /// </summary>
+    private static (bool Opportunity, bool Made) ThirdBarrel(List<HandAction> turn, List<HandAction> river, string hero, bool heroCbetTurn)
+    {
+        if (!heroCbetTurn || turn.Any(a => a.Kind == ActionKind.Raise) || !river.Any(a => a.Player == hero))
+        {
+            return (false, false);
+        }
+
+        foreach (var action in river)
+        {
+            if (action.Player == hero)
+            {
+                return action.Kind is ActionKind.Bet or ActionKind.Check
+                    ? (true, action.Kind == ActionKind.Bet)
+                    : (false, false);
+            }
+
+            if (action.Kind is ActionKind.Bet or ActionKind.Raise)
+            {
+                return (false, false);
+            }
+        }
+
+        return (false, false);
+    }
+
+    /// <summary>
+    /// Hero called the turn barrel from the PFR, faces a river bet from the same player (third barrel),
+    /// and has to answer it without anyone raising before him.
+    /// </summary>
+    private static (bool Opportunity, bool Fold) AgainstThirdBarrel(List<HandAction> turn, List<HandAction> river, string hero, string? preflopRaiser)
+    {
+        if (preflopRaiser is null || preflopRaiser == hero || river.Count == 0)
+        {
+            return (false, false);
+        }
+
+        // The hero must have called a turn bet from the PFR.
+        var calledTurnBet = false;
+        var turnBetSeen = false;
+        foreach (var action in turn)
+        {
+            if (!turnBetSeen && action.Kind == ActionKind.Bet && action.Player == preflopRaiser)
+            {
+                turnBetSeen = true;
+                continue;
+            }
+
+            if (turnBetSeen && action.Player == hero)
+            {
+                calledTurnBet = action.Kind == ActionKind.Call;
+                break;
+            }
+
+            if (turnBetSeen && action.Kind is ActionKind.Raise)
+            {
+                break;
+            }
+        }
+
+        if (!calledTurnBet)
+        {
+            return (false, false);
+        }
+
+        // On the river: the PFR bets again, hero faces it.
+        var riverBetSeen = false;
+        foreach (var action in river)
+        {
+            if (!riverBetSeen && action.Kind == ActionKind.Bet && action.Player == preflopRaiser)
+            {
+                riverBetSeen = true;
+                continue;
+            }
+
+            if (riverBetSeen && action.Player == hero)
+            {
+                return (true, action.Kind == ActionKind.Fold);
+            }
+
+            if (riverBetSeen && action.Kind is ActionKind.Raise)
             {
                 return (false, false);
             }

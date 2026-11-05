@@ -750,7 +750,9 @@
           "foldToCbetTurn": "Fold to C-Bet Turn",
           "checkRaiseFlop": "Check-Raise Flop",
           "donkBetFlop": "Donk Bet Flop",
-          "probeBetTurn": "Probe Bet Turn"
+          "probeBetTurn": "Probe Bet Turn",
+          "cbetRiver": "C-Bet River",
+          "foldToCbetRiver": "Fold to C-Bet River"
         },
         "tagsTitle": "Tags",
         "tagsPlaceholder": "tag1, tag2, tag3",
@@ -911,7 +913,13 @@
         "averageCbetFlopSize": "Sizing c-bet flop",
         "averageCbetFlopSizeHint": "Taille moyenne du c-bet flop en fraction du pot",
         "averageCbetTurnSize": "Sizing barrel turn",
-        "averageCbetTurnSizeHint": "Taille moyenne du 2nd barrel turn en fraction du pot"
+        "averageCbetTurnSizeHint": "Taille moyenne du 2nd barrel turn en fraction du pot",
+        "cbetRiver": "C-bet river",
+        "cbetRiverHint": "A bet la river après c-bet flop et turn (triple barrel)",
+        "foldToCbetRiver": "Fold to c-bet river",
+        "foldToCbetRiverHint": "A fold la river face au 3e barrel du preflop raiser",
+        "averageCbetRiverSize": "Sizing barrel river",
+        "averageCbetRiverSizeHint": "Taille moyenne du 3e barrel river en fraction du pot"
       },
       "short": {
         "vpip": "VPIP",
@@ -934,7 +942,9 @@
         "foldToCbetTurn": "FCB T",
         "donkBetFlop": "Donk",
         "probeBetTurn": "Probe",
-        "squeeze": "Squeeze"
+        "squeeze": "Squeeze",
+        "cbetRiver": "CB R",
+        "foldToCbetRiver": "FCB R"
       },
       "positions": {
         "utg": "UTG",
@@ -1361,7 +1371,9 @@
         "foldToCbetTurn": "Fold to c-bet turn",
         "donkBetFlop": "Donk bet flop",
         "probeBetTurn": "Probe bet turn",
-        "squeeze": "Squeeze"
+        "squeeze": "Squeeze",
+        "cbetRiver": "C-bet river",
+        "foldToCbetRiver": "Fold to c-bet river"
       },
       "items": {
         "vpip": {
@@ -1602,6 +1614,30 @@
             "title": "Tu squeeze rarement",
             "why": "Tu ne squeeze que {{rate}} quand un joueur a open et au moins un autre a call (repère {{min}}–{{max}}). Tu laisses des spots profitables inexploités.",
             "work": "Ajoute des squeezes en bluff avec des mains à bon blocage (Ax suited, petites paires) surtout en position tardive."
+          }
+        },
+        "cbetRiver": {
+          "tooHigh": {
+            "title": "Tu triple barrel trop souvent",
+            "why": "Tu fires la river {{rate}} après c-bet flop et turn (repère {{min}}–{{max}}). Les adversaires à ce niveau callent assez wide pour punir les value bets légers et les bluffs.",
+            "work": "Réserve les barrels river pour les mains de value fortes et les bluffs avec bons blockers. Abandonne les tirages ratés sans blockers."
+          },
+          "tooLow": {
+            "title": "Tu triple barrel trop rarement",
+            "why": "Tu ne fires la river que {{rate}} après c-bet flop et turn (repère {{min}}–{{max}}). Tu perds de la value river et tu abandonnes trop de bluffs.",
+            "work": "Bet la river pour value avec tes mains les plus fortes et ajoute des bluffs avec bons blockers sur les complétions de board effrayantes."
+          }
+        },
+        "foldToCbetRiver": {
+          "tooHigh": {
+            "title": "Tu fold trop souvent face aux barrels river",
+            "why": "Tu fold {{rate}} à la river face à un triple barrel (repère {{min}}–{{max}}). Les adversaires peuvent te bluffer profitablement à la river.",
+            "work": "Call avec des bluff-catchers qui battent le ratio value/bluff du vilain. Ne fold pas les bonnes top paires juste parce que c'est la river."
+          },
+          "tooLow": {
+            "title": "Tu call trop les barrels river",
+            "why": "Tu ne fold que {{rate}} à la river face à un triple barrel (repère {{min}}–{{max}}). Les ranges river sont polarisées : caller trop light brûle des jetons.",
+            "work": "Resserre ta range de call river. Lâche les mains medium quand le sizing crie value."
           }
         }
       },
@@ -3212,7 +3248,9 @@
         "foldToCbetTurn": "Fold to c-bet turn",
         "donkBetFlop": "Donk bet flop",
         "probeBetTurn": "Probe bet turn",
-        "squeeze": "Squeeze"
+        "squeeze": "Squeeze",
+        "cbetRiver": "C-bet river",
+        "foldToCbetRiver": "Fold to c-bet river"
       },
       "positions": {
         "utg": "UTG",
