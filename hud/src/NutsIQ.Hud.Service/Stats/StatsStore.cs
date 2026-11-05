@@ -45,6 +45,28 @@ public sealed class StatsStore : IDisposable
                     existingColumns.Add(reader.GetString(1));
             }
 
+            // Table doesn't exist — EnsureCreated missed it (DB predates this entity).
+            // Create it now via raw SQL generated from the model.
+            if (existingColumns.Count == 0)
+            {
+                var script = _db.Database.GenerateCreateScript();
+                // Extract only the CREATE TABLE statement for this table.
+                foreach (var statement in script.Split(';', StringSplitOptions.RemoveEmptyEntries))
+                {
+                    var trimmed = statement.Trim();
+                    if (trimmed.StartsWith($"CREATE TABLE \"{tableName}\"", StringComparison.OrdinalIgnoreCase))
+                    {
+                        using var create = connection.CreateCommand();
+                        create.CommandText = trimmed;
+                        create.ExecuteNonQuery();
+                        Console.WriteLine($"  [migrate] created table '{tableName}'");
+                        break;
+                    }
+                }
+
+                continue;
+            }
+
             // Add any column present in the EF model but missing in the database.
             foreach (var property in entityType.GetProperties())
             {
@@ -198,6 +220,73 @@ public sealed class StatsStore : IDisposable
         _db.SaveChanges();
     }
 
+    // --- Positional stats persistence ---
+
+    /// <summary>Loads all per-position stats, grouped by player name.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<HudPosition, PositionalStatCounts>> LoadAllPositional()
+    {
+        var rows = _db.PositionalStats.AsNoTracking().ToList();
+        return rows
+            .GroupBy(r => r.PlayerName, StringComparer.Ordinal)
+            .ToDictionary(
+                g => g.Key,
+                g => (IReadOnlyDictionary<HudPosition, PositionalStatCounts>)g.ToDictionary(
+                    r => (HudPosition)r.Position,
+                    r => new PositionalStatCounts
+                    {
+                        Hands = r.Hands,
+                        Vpip = r.Vpip,
+                        Pfr = r.Pfr,
+                        RfiOpportunity = r.RfiOpportunity,
+                        Rfi = r.Rfi,
+                        StealOpportunity = r.StealOpportunity,
+                        Steal = r.Steal,
+                    }),
+                StringComparer.Ordinal);
+    }
+
+    /// <summary>Saves all per-position stats (upsert).</summary>
+    public void SaveAllPositional(IReadOnlyDictionary<string, IReadOnlyDictionary<HudPosition, PositionalStatCounts>> snapshots)
+    {
+        var existing = _db.PositionalStats
+            .ToDictionary(r => (r.PlayerName, r.Position));
+
+        foreach (var (playerName, positions) in snapshots)
+        {
+            foreach (var (pos, counts) in positions)
+            {
+                var key = (playerName, Position: (int)pos);
+                if (existing.TryGetValue(key, out var row))
+                {
+                    row.Hands = counts.Hands;
+                    row.Vpip = counts.Vpip;
+                    row.Pfr = counts.Pfr;
+                    row.RfiOpportunity = counts.RfiOpportunity;
+                    row.Rfi = counts.Rfi;
+                    row.StealOpportunity = counts.StealOpportunity;
+                    row.Steal = counts.Steal;
+                }
+                else
+                {
+                    _db.PositionalStats.Add(new PositionalStatsRow
+                    {
+                        PlayerName = playerName,
+                        Position = (int)pos,
+                        Hands = counts.Hands,
+                        Vpip = counts.Vpip,
+                        Pfr = counts.Pfr,
+                        RfiOpportunity = counts.RfiOpportunity,
+                        Rfi = counts.Rfi,
+                        StealOpportunity = counts.StealOpportunity,
+                        Steal = counts.Steal,
+                    });
+                }
+            }
+        }
+
+        _db.SaveChanges();
+    }
+
     public void Dispose() => _db.Dispose();
 }
 
@@ -209,6 +298,7 @@ internal sealed class StatsDbContext : DbContext
 
     public DbSet<PlayerStatsRow> Players => Set<PlayerStatsRow>();
     public DbSet<FileOffsetRow> FileOffsets => Set<FileOffsetRow>();
+    public DbSet<PositionalStatsRow> PositionalStats => Set<PositionalStatsRow>();
 
     protected override void OnConfiguring(DbContextOptionsBuilder options) =>
         options.UseSqlite($"Data Source={_dbPath}");
@@ -261,6 +351,21 @@ internal sealed class StatsDbContext : DbContext
             e.Property(f => f.FilePath).HasColumnName("file_path").HasMaxLength(512);
             e.Property(f => f.Offset).HasColumnName("offset");
         });
+
+        model.Entity<PositionalStatsRow>(e =>
+        {
+            e.ToTable("player_positional_stats");
+            e.HasKey(p => new { p.PlayerName, p.Position });
+            e.Property(p => p.PlayerName).HasColumnName("player_name").HasMaxLength(50);
+            e.Property(p => p.Position).HasColumnName("position");
+            e.Property(p => p.Hands).HasColumnName("hands");
+            e.Property(p => p.Vpip).HasColumnName("vpip");
+            e.Property(p => p.Pfr).HasColumnName("pfr");
+            e.Property(p => p.RfiOpportunity).HasColumnName("rfi_opportunity");
+            e.Property(p => p.Rfi).HasColumnName("rfi");
+            e.Property(p => p.StealOpportunity).HasColumnName("steal_opportunity");
+            e.Property(p => p.Steal).HasColumnName("steal");
+        });
     }
 }
 
@@ -305,4 +410,17 @@ internal sealed class FileOffsetRow
 {
     public required string FilePath { get; set; }
     public long Offset { get; set; }
+}
+
+internal sealed class PositionalStatsRow
+{
+    public required string PlayerName { get; set; }
+    public int Position { get; set; }
+    public int Hands { get; set; }
+    public int Vpip { get; set; }
+    public int Pfr { get; set; }
+    public int RfiOpportunity { get; set; }
+    public int Rfi { get; set; }
+    public int StealOpportunity { get; set; }
+    public int Steal { get; set; }
 }

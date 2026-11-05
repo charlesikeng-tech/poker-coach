@@ -32,6 +32,13 @@ if (saved.Count > 0)
     Console.WriteLine($"  Restored stats for {saved.Count} players.");
 }
 
+var savedPositional = store.LoadAllPositional();
+if (savedPositional.Count > 0)
+{
+    tracker.RestorePositionalStats(savedPositional);
+    Console.WriteLine($"  Restored positional stats for {savedPositional.Count} players.");
+}
+
 using var server = new HudWebSocketServer(port, tracker);
 server.Start();
 Console.WriteLine("  WebSocket server started.");
@@ -65,6 +72,8 @@ using var persistTimer = new Timer(_ =>
     {
         var snapshots = tracker.GetAllSnapshots();
         if (snapshots.Count > 0) store.SaveAll(snapshots);
+        var positionalSnapshots = tracker.GetAllPositionalSnapshots();
+        if (positionalSnapshots.Count > 0) store.SaveAllPositional(positionalSnapshots);
         var offsets = watcher.GetOffsets();
         if (offsets.Count > 0) store.SaveFileOffsets(offsets);
     }
@@ -91,6 +100,8 @@ Console.WriteLine("Shutting down...");
 // Final persistence.
 var finalSnapshots = tracker.GetAllSnapshots();
 if (finalSnapshots.Count > 0) store.SaveAll(finalSnapshots);
+var finalPositional = tracker.GetAllPositionalSnapshots();
+if (finalPositional.Count > 0) store.SaveAllPositional(finalPositional);
 var finalOffsets = watcher.GetOffsets();
 if (finalOffsets.Count > 0) store.SaveFileOffsets(finalOffsets);
 Console.WriteLine($"Saved stats for {finalSnapshots.Count} players, {finalOffsets.Count} file offsets. Goodbye.");

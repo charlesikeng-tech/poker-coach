@@ -24,4 +24,14 @@ public sealed record PlayerStats(
     double? CheckRaiseFlop = null,
     double? DonkBetFlop = null,
     double? ProbeBetTurn = null,
-    int? SeatNumber = null);
+    int? SeatNumber = null,
+    IReadOnlyList<PositionalStats>? ByPosition = null);
+
+/// <summary>Computed stats for a single position (EP, MP, CO, BTN, SB, BB).</summary>
+public sealed record PositionalStats(
+    string Position,
+    int Hands,
+    double? Vpip,
+    double? Pfr,
+    double? Rfi,
+    double? Steal);

@@ -10,6 +10,7 @@ public sealed class PlayerStatsAccumulator
 {
     private readonly string _playerName;
     private readonly PlayerStatCounts _counts = new();
+    private readonly Dictionary<HudPosition, PositionalStatCounts> _positional = [];
 
     public PlayerStatsAccumulator(string playerName)
     {
@@ -20,8 +21,8 @@ public sealed class PlayerStatsAccumulator
     public string PlayerName => _playerName;
     public int Hands => _counts.Hands;
 
-    /// <summary>Adds one hand's facts to the running totals.</summary>
-    public void Add(OpponentHandFacts facts)
+    /// <summary>Adds one hand's facts to the running totals, optionally with position.</summary>
+    public void Add(OpponentHandFacts facts, HudPosition? position = null)
     {
         ArgumentNullException.ThrowIfNull(facts);
         if (!facts.HadDecision) return;
@@ -58,6 +59,56 @@ public sealed class PlayerStatsAccumulator
         if (facts.DonkBetFlop) _counts.DonkBetFlop++;
         if (facts.ProbeBetTurnOpportunity) _counts.ProbeBetTurnOpportunity++;
         if (facts.ProbeBetTurn) _counts.ProbeBetTurn++;
+
+        // Per-position accumulation.
+        if (position is { } pos)
+        {
+            if (!_positional.TryGetValue(pos, out var pc))
+            {
+                pc = new PositionalStatCounts();
+                _positional[pos] = pc;
+            }
+
+            pc.Hands++;
+            if (facts.Vpip) pc.Vpip++;
+            if (facts.Pfr) pc.Pfr++;
+            if (facts.RfiOpportunity) pc.RfiOpportunity++;
+            if (facts.Rfi) pc.Rfi++;
+            if (facts.StealOpportunity) pc.StealOpportunity++;
+            if (facts.Steal) pc.Steal++;
+        }
+    }
+
+    /// <summary>Returns a snapshot of per-position counters for persistence.</summary>
+    public IReadOnlyDictionary<HudPosition, PositionalStatCounts> PositionalSnapshot() =>
+        _positional.ToDictionary(kvp => kvp.Key, kvp => new PositionalStatCounts
+        {
+            Hands = kvp.Value.Hands,
+            Vpip = kvp.Value.Vpip,
+            Pfr = kvp.Value.Pfr,
+            RfiOpportunity = kvp.Value.RfiOpportunity,
+            Rfi = kvp.Value.Rfi,
+            StealOpportunity = kvp.Value.StealOpportunity,
+            Steal = kvp.Value.Steal,
+        });
+
+    /// <summary>Restores per-position counters from a persisted snapshot.</summary>
+    public void RestorePositional(IReadOnlyDictionary<HudPosition, PositionalStatCounts> snapshot)
+    {
+        _positional.Clear();
+        foreach (var (pos, counts) in snapshot)
+        {
+            _positional[pos] = new PositionalStatCounts
+            {
+                Hands = counts.Hands,
+                Vpip = counts.Vpip,
+                Pfr = counts.Pfr,
+                RfiOpportunity = counts.RfiOpportunity,
+                Rfi = counts.Rfi,
+                StealOpportunity = counts.StealOpportunity,
+                Steal = counts.Steal,
+            };
+        }
     }
 
     /// <summary>Restores counts from a persisted snapshot (e.g. SQLite) instead of replaying hands.</summary>
@@ -136,26 +187,43 @@ public sealed class PlayerStatsAccumulator
     };
 
     /// <summary>Computes display-ready stats from the accumulated counts.</summary>
-    public PlayerStats ToStats() => new(
-        _playerName,
-        _counts.Hands,
-        Rate(_counts.Vpip, _counts.Hands),
-        Rate(_counts.Pfr, _counts.Hands),
-        Rate(_counts.Rfi, _counts.RfiOpportunity),
-        Rate(_counts.Steal, _counts.StealOpportunity),
-        Rate(_counts.ThreeBet, _counts.ThreeBetOpportunity),
-        Rate(_counts.FoldToThreeBet, _counts.FoldToThreeBetOpportunity),
-        Rate(_counts.CbetFlop, _counts.CbetFlopOpportunity),
-        Rate(_counts.FoldToCbetFlop, _counts.FoldToCbetFlopOpportunity),
-        Rate(_counts.WentToShowdown, _counts.SawFlop),
-        Rate(_counts.WonAtShowdown, _counts.WentToShowdown),
-        AggressionFactor(_counts.PostflopAggressive, _counts.PostflopDecisions),
-        Rate(_counts.Squeeze, _counts.SqueezeOpportunity),
-        Rate(_counts.CbetTurn, _counts.CbetTurnOpportunity),
-        Rate(_counts.FoldToCbetTurn, _counts.FoldToCbetTurnOpportunity),
-        Rate(_counts.CheckRaiseFlop, _counts.CheckRaiseFlopOpportunity),
-        Rate(_counts.DonkBetFlop, _counts.DonkBetFlopOpportunity),
-        Rate(_counts.ProbeBetTurn, _counts.ProbeBetTurnOpportunity));
+    public PlayerStats ToStats()
+    {
+        var positional = _positional.Count == 0
+            ? null
+            : _positional
+                .OrderBy(kvp => (int)kvp.Key)
+                .Select(kvp => new PositionalStats(
+                    HudPositionMapper.Label(kvp.Key),
+                    kvp.Value.Hands,
+                    Rate(kvp.Value.Vpip, kvp.Value.Hands),
+                    Rate(kvp.Value.Pfr, kvp.Value.Hands),
+                    Rate(kvp.Value.Rfi, kvp.Value.RfiOpportunity),
+                    Rate(kvp.Value.Steal, kvp.Value.StealOpportunity)))
+                .ToList();
+
+        return new PlayerStats(
+            _playerName,
+            _counts.Hands,
+            Rate(_counts.Vpip, _counts.Hands),
+            Rate(_counts.Pfr, _counts.Hands),
+            Rate(_counts.Rfi, _counts.RfiOpportunity),
+            Rate(_counts.Steal, _counts.StealOpportunity),
+            Rate(_counts.ThreeBet, _counts.ThreeBetOpportunity),
+            Rate(_counts.FoldToThreeBet, _counts.FoldToThreeBetOpportunity),
+            Rate(_counts.CbetFlop, _counts.CbetFlopOpportunity),
+            Rate(_counts.FoldToCbetFlop, _counts.FoldToCbetFlopOpportunity),
+            Rate(_counts.WentToShowdown, _counts.SawFlop),
+            Rate(_counts.WonAtShowdown, _counts.WentToShowdown),
+            AggressionFactor(_counts.PostflopAggressive, _counts.PostflopDecisions),
+            Rate(_counts.Squeeze, _counts.SqueezeOpportunity),
+            Rate(_counts.CbetTurn, _counts.CbetTurnOpportunity),
+            Rate(_counts.FoldToCbetTurn, _counts.FoldToCbetTurnOpportunity),
+            Rate(_counts.CheckRaiseFlop, _counts.CheckRaiseFlopOpportunity),
+            Rate(_counts.DonkBetFlop, _counts.DonkBetFlopOpportunity),
+            Rate(_counts.ProbeBetTurn, _counts.ProbeBetTurnOpportunity),
+            ByPosition: positional);
+    }
 
     private static double? Rate(int count, int total) =>
         total == 0 ? null : Math.Round(100.0 * count / total, 1);

@@ -154,13 +154,24 @@ public sealed class TableTrackerTests
         tracker.ProcessHands("/fake/file.txt", [MakeHand()]);
 
         var snapshots = tracker.GetAllSnapshots();
+        var positionalSnapshots = tracker.GetAllPositionalSnapshots();
 
         var newTracker = new TableTracker();
         newTracker.RestoreStats(snapshots);
+        newTracker.RestorePositionalStats(positionalSnapshots);
 
         var original = tracker.GetPlayerStats("VillainA");
         var restored = newTracker.GetPlayerStats("VillainA");
         Assert.NotNull(original);
-        Assert.Equal(original, restored);
+        Assert.NotNull(restored);
+        // Record equality uses reference equality for IReadOnlyList; compare without ByPosition,
+        // then verify positional data separately.
+        Assert.Equal(original with { ByPosition = null }, restored with { ByPosition = null });
+        Assert.Equal(original.ByPosition?.Count ?? 0, restored.ByPosition?.Count ?? 0);
+        if (original.ByPosition is not null)
+        {
+            for (var i = 0; i < original.ByPosition.Count; i++)
+                Assert.Equal(original.ByPosition[i], restored!.ByPosition![i]);
+        }
     }
 }

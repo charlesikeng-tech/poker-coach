@@ -1,5 +1,6 @@
 using NutsIQ.Hud.Service.Stats;
 using PokerCoach.Application.Statistics;
+using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Analysis;
 using PokerCoach.HandHistories;
 
@@ -64,10 +65,14 @@ public sealed class TableTracker
                 var analysis = HandForAnalysisMapper.From(hand);
                 if (analysis is null) continue;
 
+                // Resolve positions for positional stats tracking.
+                var positions = PositionResolver.Resolve(analysis);
+
                 var opponentFacts = OpponentFactsExtractor.Extract(analysis);
                 foreach (var (playerName, facts) in opponentFacts)
                 {
-                    AccumulateFacts(playerName, facts);
+                    var hudPos = ResolveHudPosition(positions, playerName);
+                    AccumulateFacts(playerName, facts, hudPos);
                 }
 
                 // Extract hero facts: re-run the extractor with a dummy hero so the
@@ -80,7 +85,8 @@ public sealed class TableTracker
                     var heroFacts = OpponentFactsExtractor.Extract(heroAnalysis);
                     if (heroFacts.TryGetValue(analysis.Hero, out var hf))
                     {
-                        AccumulateFacts(analysis.Hero, hf);
+                        var heroPos = ResolveHudPosition(positions, analysis.Hero);
+                        AccumulateFacts(analysis.Hero, hf, heroPos);
                     }
                 }
             }
@@ -98,7 +104,7 @@ public sealed class TableTracker
         }
     }
 
-    private void AccumulateFacts(string playerName, OpponentHandFacts facts)
+    private void AccumulateFacts(string playerName, OpponentHandFacts facts, HudPosition? position)
     {
         if (!_accumulators.TryGetValue(playerName, out var acc))
         {
@@ -106,8 +112,12 @@ public sealed class TableTracker
             _accumulators[playerName] = acc;
         }
 
-        acc.Add(facts);
+        acc.Add(facts, position);
     }
+
+    private static HudPosition? ResolveHudPosition(
+        IReadOnlyDictionary<string, PokerPosition> positions, string playerName) =>
+        positions.TryGetValue(playerName, out var pos) ? HudPositionMapper.FromPokerPosition(pos) : null;
 
     /// <summary>Gets computed stats for a specific player, or null if unknown.</summary>
     public PlayerStats? GetPlayerStats(string playerName)
@@ -127,6 +137,33 @@ public sealed class TableTracker
                 kvp => kvp.Key,
                 kvp => kvp.Value.Snapshot(),
                 StringComparer.Ordinal);
+        }
+    }
+
+    /// <summary>Gets all per-position stats (for persistence).</summary>
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<HudPosition, PositionalStatCounts>> GetAllPositionalSnapshots()
+    {
+        lock (_lock)
+        {
+            return _accumulators
+                .Where(kvp => kvp.Value.PositionalSnapshot().Count > 0)
+                .ToDictionary(
+                    kvp => kvp.Key,
+                    kvp => kvp.Value.PositionalSnapshot(),
+                    StringComparer.Ordinal);
+        }
+    }
+
+    /// <summary>Restores per-position stats (called on startup).</summary>
+    public void RestorePositionalStats(IReadOnlyDictionary<string, IReadOnlyDictionary<HudPosition, PositionalStatCounts>> snapshots)
+    {
+        lock (_lock)
+        {
+            foreach (var (playerName, positional) in snapshots)
+            {
+                if (_accumulators.TryGetValue(playerName, out var acc))
+                    acc.RestorePositional(positional);
+            }
         }
     }
 

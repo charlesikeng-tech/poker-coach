@@ -1,10 +1,21 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.05-2a97bf1] — 2026-11-05
+
+### Maintenance
+
+- **web**: Update hud-latest.json to v0.3.2
+- **deps-dev**: Bump electron
+
+## [hud-v0.3.2] — 2026-11-05
 
 ### Correctifs
 
 - **ci**: Replace heredocs with echo in hud-release workflow
+
+### Maintenance
+
+- **hud**: Bump version to 0.3.2
 
 ## [hud-v0.3.1] — 2026-11-05
 
