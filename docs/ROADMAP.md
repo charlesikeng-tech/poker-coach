@@ -86,7 +86,8 @@ Open:
 - [x] Migration `Rebuys`
 - [x] Statistics say what they rest on (hands, tournaments, complete histories) and can be
       restricted to complete histories
-- [ ] Per-entry attribution of hands, postflop statistics
+- [x] Per-entry attribution of hands
+- [ ] Postflop statistics
 
 ## Ranges (ADR-0009)
 

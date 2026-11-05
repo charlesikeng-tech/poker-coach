@@ -75,5 +75,4 @@ Complete = no gap, no break, end seen, start not known missing, entries seen = s
 
 ## Not covered yet
 
-- Per-entry attribution of hands (re-entries) for statistics by entry.
 - Postflop beyond flop c-bet and showdown; all-in adjusted results.
