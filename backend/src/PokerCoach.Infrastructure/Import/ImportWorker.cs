@@ -43,6 +43,7 @@ internal sealed partial class ImportWorker(
         var factsDue = true;
         var factsCheckedAt = DateTimeOffset.MinValue;
         var affectedUserIds = new HashSet<Guid>();
+        var cacheInvalidated = false;
         while (!stoppingToken.IsCancellationRequested)
         {
             TimeSpan? delay;
@@ -64,6 +65,15 @@ internal sealed partial class ImportWorker(
 
                     if (factsComputed == 0)
                     {
+                        // All facts are current: invalidate the stats cache once so users see the final figures.
+                        // Deferred from HandFactsStore.SaveAsync to avoid repeated cache-cold queries during a recompute.
+                        if (!cacheInvalidated && affectedUserIds.Count > 0)
+                        {
+                            foreach (var uid in affectedUserIds)
+                                StatisticsReadStore.InvalidateUser(uid);
+                            cacheInvalidated = true;
+                        }
+
                         factsComputed = await scope.ServiceProvider.GetRequiredService<OpponentStatsBackfill>().ProcessBatchAsync(stoppingToken);
                     }
 
@@ -86,6 +96,7 @@ internal sealed partial class ImportWorker(
                     {
                         _ = SyncContactsAsync(scopes, affectedUserIds, logger);
                         affectedUserIds = [];
+                        cacheInvalidated = false;
                     }
                 }
 

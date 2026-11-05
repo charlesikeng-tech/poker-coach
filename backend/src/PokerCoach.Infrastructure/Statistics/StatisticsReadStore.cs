@@ -930,23 +930,23 @@ internal sealed class StatisticsReadStore(IDbContextFactory<PokerCoachDbContext>
     {
         await using var db = dbFactory.CreateDbContext();
         return await (from h in db.Set<HandRecord>()
-         join a in db.Set<PokerAccountRecord>() on h.PokerAccountId equals a.Id
-         join f in db.Set<HandHeroFactsRecord>() on h.Id equals f.HandId into facts
-         from f in facts.DefaultIfEmpty()
-         where a.UserId == userId && a.ConfirmedAt != null && h.GameType == GameType.CashGame
-               && (f == null || f.FactsVersion != factsVersion)
-         select h.Id).CountAsync(cancellationToken);
+                      join a in db.Set<PokerAccountRecord>() on h.PokerAccountId equals a.Id
+                      join f in db.Set<HandHeroFactsRecord>() on h.Id equals f.HandId into facts
+                      from f in facts.DefaultIfEmpty()
+                      where a.UserId == userId && a.ConfirmedAt != null && h.GameType == GameType.CashGame
+                            && (f == null || f.FactsVersion != factsVersion)
+                      select h.Id).CountAsync(cancellationToken);
     }
 
     public async Task<int> CountPendingAsync(Guid userId, int factsVersion, CancellationToken cancellationToken)
     {
         await using var db = dbFactory.CreateDbContext();
         return await (from h in db.Set<HandRecord>()
-         join a in db.Set<PokerAccountRecord>() on h.PokerAccountId equals a.Id
-         join f in db.Set<HandHeroFactsRecord>() on h.Id equals f.HandId into facts
-         from f in facts.DefaultIfEmpty()
-         where a.UserId == userId && a.ConfirmedAt != null && (f == null || f.FactsVersion != factsVersion)
-         select h.Id).CountAsync(cancellationToken);
+                      join a in db.Set<PokerAccountRecord>() on h.PokerAccountId equals a.Id
+                      join f in db.Set<HandHeroFactsRecord>() on h.Id equals f.HandId into facts
+                      from f in facts.DefaultIfEmpty()
+                      where a.UserId == userId && a.ConfirmedAt != null && (f == null || f.FactsVersion != factsVersion)
+                      select h.Id).CountAsync(cancellationToken);
     }
 
     public Task<IReadOnlyList<PokerRoom>> ListRoomsAsync(Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken) =>

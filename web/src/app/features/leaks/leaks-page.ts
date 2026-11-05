@@ -35,7 +35,7 @@ type CoachState =
   | { readonly status: 'ready'; readonly explanation: LeakExplanation }
   | { readonly status: 'error'; readonly code: string };
 
-const PENDING_REFRESH_MS = 3000;
+const PENDING_REFRESH_MS = 5000;
 
 @Component({
   selector: 'app-leaks-page',

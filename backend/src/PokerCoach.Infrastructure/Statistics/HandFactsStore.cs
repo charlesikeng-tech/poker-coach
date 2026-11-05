@@ -77,8 +77,8 @@ internal sealed class HandFactsStore(PokerCoachDbContext db) : IHandFactsStore
             .Select(a => a.UserId)
             .Distinct()
             .ToListAsync(cancellationToken);
-        foreach (var userId in userIds)
-            StatisticsReadStore.InvalidateUser(userId);
+        // Cache invalidation is deferred to ImportWorker: it fires once when all facts are up to date,
+        // instead of after every batch (which would cause repeated cache-cold queries during a recompute).
 
         return userIds;
     }

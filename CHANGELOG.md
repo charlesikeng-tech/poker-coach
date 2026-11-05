@@ -5,6 +5,7 @@
 ### Performance
 
 - **statistics**: Parallelize independent DB queries in stats and leaks
+- Defer cache invalidation to end of facts backfill, slow refresh polling
 
 ## [2026.11.05-a7e9b0c] — 2026-11-05
 

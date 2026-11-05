@@ -81,7 +81,7 @@ const POSTFLOP_RATES = [
 type RateKey = (typeof RATES)[number] | (typeof POSTFLOP_RATES)[number];
 
 /** While hands are still being analyzed, refresh this often. */
-const PENDING_REFRESH_MS = 3000;
+const PENDING_REFRESH_MS = 5000;
 
 @Component({
   selector: 'app-statistics-page',
