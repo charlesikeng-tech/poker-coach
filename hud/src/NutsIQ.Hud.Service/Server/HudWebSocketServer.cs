@@ -16,18 +16,20 @@ public sealed class HudWebSocketServer : IDisposable
     private readonly HttpListener _listener;
     private readonly TableTracker _tracker;
     private readonly SessionTracker? _sessionTracker;
+    private readonly HudLeakEngine? _leakEngine;
     private readonly ConcurrentDictionary<Guid, WebSocket> _clients = new();
     private readonly CancellationTokenSource _cts = new();
     private Task? _acceptLoop;
 
     public int Port { get; }
 
-    public HudWebSocketServer(int port, TableTracker tracker, SessionTracker? sessionTracker = null)
+    public HudWebSocketServer(int port, TableTracker tracker, SessionTracker? sessionTracker = null, HudLeakEngine? leakEngine = null)
     {
         ArgumentNullException.ThrowIfNull(tracker);
         Port = port;
         _tracker = tracker;
         _sessionTracker = sessionTracker;
+        _leakEngine = leakEngine;
         _listener = new HttpListener();
         _listener.Prefixes.Add($"http://localhost:{port}/");
     }
@@ -40,6 +42,8 @@ public sealed class HudWebSocketServer : IDisposable
         _tracker.TableUpdated += OnTableUpdated;
         if (_sessionTracker is not null)
             _sessionTracker.SessionUpdated += OnSessionUpdated;
+        if (_leakEngine is not null)
+            _leakEngine.LeakAlertRaised += OnLeakAlert;
     }
 
     private async Task AcceptLoopAsync(CancellationToken ct)
@@ -140,6 +144,12 @@ public sealed class HudWebSocketServer : IDisposable
         _ = BroadcastAsync(message);
     }
 
+    private void OnLeakAlert(HudLeakAlert alert)
+    {
+        var message = HudProtocol.LeakAlert(alert);
+        _ = BroadcastAsync(message);
+    }
+
     private async Task BroadcastAsync(string message)
     {
         var dead = new List<Guid>();
@@ -196,6 +206,8 @@ public sealed class HudWebSocketServer : IDisposable
         _tracker.TableUpdated -= OnTableUpdated;
         if (_sessionTracker is not null)
             _sessionTracker.SessionUpdated -= OnSessionUpdated;
+        if (_leakEngine is not null)
+            _leakEngine.LeakAlertRaised -= OnLeakAlert;
         _cts.Cancel();
         _listener.Stop();
         _acceptLoop?.GetAwaiter().GetResult();

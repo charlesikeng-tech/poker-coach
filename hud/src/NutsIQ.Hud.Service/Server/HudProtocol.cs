@@ -35,6 +35,12 @@ public static class HudProtocol
             snapshots.Select(kv => new PlayerStatCountsDto(kv.Key, kv.Value)).ToList(),
             JsonOptions);
 
+    /// <summary>Serializes a leak alert to JSON for WebSocket broadcast.</summary>
+    public static string LeakAlert(HudLeakAlert alert) =>
+        JsonSerializer.Serialize(new LeakAlertMessage("leakAlert", alert.Stat.ToString(), alert.Direction.ToString(),
+            Math.Round(alert.Rate * 100, 1), Math.Round(alert.RangeMin * 100, 1), Math.Round(alert.RangeMax * 100, 1)), JsonOptions);
+
+    public sealed record LeakAlertMessage(string Type, string Stat, string Direction, decimal Rate, decimal RangeMin, decimal RangeMax);
     public sealed record TableUpdateMessage(string Type, string Table, IReadOnlyList<PlayerStats> Players);
     public sealed record SessionUpdateMessage(string Type, SessionInfo Session);
     public sealed record InitialStateMessage(string Type, string? Hero, IReadOnlyList<TableSnapshot> Tables, SessionInfo? Session);
@@ -64,6 +70,7 @@ public static class HudProtocol
             c.CbetTurnOpportunity, c.CbetTurn, c.FoldToCbetTurnOpportunity, c.FoldToCbetTurn,
             c.CheckRaiseFlopOpportunity, c.CheckRaiseFlop,
             c.DonkBetFlopOpportunity, c.DonkBetFlop,
-            c.ProbeBetTurnOpportunity, c.ProbeBetTurn) { }
+            c.ProbeBetTurnOpportunity, c.ProbeBetTurn)
+        { }
     }
 }

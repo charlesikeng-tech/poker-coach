@@ -82,6 +82,7 @@ const DEFAULT_ALERT_TYPES = {
   "score-up": true,
   "score-down": true,
   steal: true,
+  leak: true,
 };
 let hudConfig = {
   profile: "standard",
@@ -489,6 +490,10 @@ function handleMessage(msg) {
     case "sessionUpdate":
       currentSession = msg.session || null;
       renderSession();
+      break;
+
+    case "leakAlert":
+      handleLeakAlert(msg);
       break;
   }
 }
@@ -1319,6 +1324,7 @@ const ALERT_TYPE_DEFS = [
   { key: "score-up", icon: "📈", label: "Table s'adoucit" },
   { key: "score-down", icon: "📉", label: "Table se durcit" },
   { key: "steal", icon: "🎯", label: "Steal profitable" },
+  { key: "leak", icon: "⚠️", label: "Leak détecté (héros)" },
 ];
 
 function renderAlertSettings() {
@@ -2390,6 +2396,48 @@ document.addEventListener("mousedown", (e) => {
     notifPanel.classList.add("hidden");
   }
 });
+
+// ────────────────────────────────────────────
+// Leak alert handling
+// ────────────────────────────────────────────
+/** @type {Record<string, string>} LeakStat enum name → short display label */
+const LEAK_STAT_LABELS = {
+  Vpip: "VPIP",
+  Pfr: "PFR",
+  VpipPfrGap: "VPIP-PFR Gap",
+  Rfi: "RFI",
+  Limp: "Limp",
+  Steal: "Steal",
+  ThreeBet: "3-Bet",
+  FoldToThreeBet: "Fold to 3-Bet",
+  CbetFlop: "C-Bet Flop",
+  WentToShowdown: "WTSD",
+  WonAtShowdown: "W$SD",
+  FoldToCbetFlop: "Fold to C-Bet",
+  CbetTurn: "C-Bet Turn",
+  CheckRaiseFlop: "Check-Raise Flop",
+  WonWhenSawFlop: "Won When Saw Flop",
+  PostflopAggression: "Aggression",
+  FoldToCbetTurn: "Fold to C-Bet Turn",
+  DonkBetFlop: "Donk Bet",
+  ProbeBetTurn: "Probe Bet Turn",
+  Squeeze: "Squeeze",
+  CbetRiver: "C-Bet River",
+  FoldToCbetRiver: "Fold to C-Bet River",
+};
+
+/** @param {{ stat: string, direction: string, rate: number, rangeMin: number, rangeMax: number }} msg */
+function handleLeakAlert(msg) {
+  const label = LEAK_STAT_LABELS[msg.stat] || msg.stat;
+  const dir = msg.direction === "TooLow" ? "trop bas" : "trop haut";
+  pushAlert(
+    `leak:${msg.stat}`,
+    "⚠️",
+    `Leak : ${label} ${dir}`,
+    `${msg.rate.toFixed(1)}% — range normal ${msg.rangeMin.toFixed(0)}–${msg.rangeMax.toFixed(0)}%`,
+    "leak",
+  );
+}
 
 // ────────────────────────────────────────────
 // Sidecar status listener

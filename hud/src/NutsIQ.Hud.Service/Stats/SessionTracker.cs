@@ -35,6 +35,13 @@ public sealed class SessionTracker
         }
     }
 
+    /// <summary>Returns the hero's raw stat counts for the current session, or null if no session.</summary>
+    public PlayerStatCounts? HeroSnapshot()
+    {
+        lock (_lock)
+            return _heroAcc?.Snapshot();
+    }
+
     /// <summary>
     /// Records a hero hand. Starts a new session if needed (first hand or after timeout).
     /// </summary>

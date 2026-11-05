@@ -2570,6 +2570,9 @@ body::after {
 .alert--steal {
   border-left-color: var(--accent);
 }
+.alert--leak {
+  border-left-color: #f59e0b;
+}
 
 .alert-icon {
   font-size: 18px;
@@ -2653,6 +2656,9 @@ body::after {
 }
 .alert--steal .alert-timer-fill {
   background: var(--accent);
+}
+.alert--leak .alert-timer-fill {
+  background: #f59e0b;
 }
 
 @keyframes timer-shrink {
