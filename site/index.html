@@ -914,7 +914,64 @@
         border-radius: var(--radius-md);
       }
 
-      @media (prefers-reduced-motion: no-preference) {
+      /* HUD Desktop section */
+      .hud-section {
+        border-block: 1px solid var(--line);
+        background:
+          radial-gradient(
+            600px 400px at 30% 60%,
+            rgb(233 185 73 / 0.06),
+            transparent 70%
+          ),
+          var(--felt-raised);
+      }
+      .hud-section h2 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+      .hud-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1.25rem;
+        margin-top: 2.5rem;
+      }
+      .hud-grid article {
+        padding: 1.5rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        background: rgb(22 36 30 / 0.5);
+      }
+      .hud-grid h3 {
+        display: flex;
+        gap: 0.6rem;
+        align-items: center;
+        font-size: 1.15rem;
+        font-weight: 600;
+      }
+      .hud-grid h3 svg {
+        flex: none;
+        width: 1.25rem;
+        height: 1.25rem;
+        color: var(--gold);
+      }
+      .hud-grid p {
+        margin-top: 0.55rem;
+        color: var(--ink-2);
+      }
+      .hud-footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 2rem;
+      }
+      .hud-specs {
+        color: var(--ink-3);
+        font-size: 0.88rem;
+      }
+
+      @media (max-width: 720px) {
         @keyframes fadeUp {
           from { opacity: 0; transform: translateY(18px); }
           to   { opacity: 1; transform: translateY(0); }
@@ -999,7 +1056,8 @@
         .steps,
         .features,
         .coverage,
-        .plans {
+        .plans,
+        .hud-grid {
           grid-template-columns: minmax(0, 1fr);
         }
         .signin {
@@ -1108,7 +1166,7 @@
             "name": "Faut-il installer quelque chose ?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Non. Tout se passe dans le navigateur : tu importes le .zip de ton dossier d'historique. Une application de bureau qui importe toute seule après chaque session est prévue."
+              "text": "L'appli web fonctionne dans le navigateur, sans installation. Pour voir tes stats en temps réel pendant que tu joues, le HUD Desktop se télécharge et s'installe en quelques secondes (macOS et Windows)."
             }
           },
           {
@@ -1116,7 +1174,7 @@
             "name": "Est-ce que NutsIQ joue à ma place ou s'utilise pendant les parties ?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Non. NutsIQ analyse des mains déjà jouées, entre les sessions. Il n'affiche rien pendant que tu joues."
+              "text": "NutsIQ ne joue jamais à ta place. L'appli web analyse tes mains entre les sessions. Le HUD Desktop, lui, affiche tes stats et un coaching en temps réel sur ta table Winamax — mais les décisions restent les tiennes."
             }
           },
           {
@@ -1232,6 +1290,7 @@
           <a href="#comment">Comment</a>
           <a href="#couverture">Rooms</a>
           <a href="#fonctions">Fonctions</a>
+          <a href="#hud">HUD</a>
           <a href="/outils.html">Outils</a>
           <a href="#tarifs">Tarifs</a>
           <a href="#faq">FAQ</a>
@@ -1635,6 +1694,66 @@
                 13×13, simulation Monte Carlo).
               </p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="hud" class="hud-section">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">HUD Desktop</p>
+            <h2>Tes stats à l'écran. <em>Pendant que tu joues.</em></h2>
+            <p>
+              Le HUD NutsIQ se superpose à ta table Winamax et affiche tes
+              statistiques en temps réel : VPIP, PFR, 3-bet, c-bet et plus,
+              sans quitter ta session.
+            </p>
+          </div>
+          <div class="hud-grid">
+            <article>
+              <h3>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>
+                </svg>
+                Stats en temps réel
+              </h3>
+              <p>
+                VPIP, PFR, 3-bet, fold to 3-bet, c-bet… affichés sur ta
+                table, mis à jour main après main.
+              </p>
+            </article>
+            <article>
+              <h3>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <path d="M12 3l1.9 5.8L20 10l-5 3.6L16.8 20 12 16.6 7.2 20 9 13.6 4 10l6.1-1.2z"/>
+                </svg>
+                Coaching IA intégré
+              </h3>
+              <p>
+                Un conseil du coach après chaque main décisive, directement
+                dans l'overlay, avec tes propres chiffres.
+              </p>
+            </article>
+            <article>
+              <h3>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                  <rect x="2" y="3" width="20" height="14" rx="2"/>
+                  <path d="M8 21h8M12 17v4"/>
+                </svg>
+                Overlay transparent
+              </h3>
+              <p>
+                Le HUD reste au-dessus de Winamax sans gêner le jeu. Tu le
+                déplaces, le redimensionnes, ou le masques d'un clic.
+              </p>
+            </article>
+          </div>
+          <div class="hud-footer">
+            <p class="hud-specs">
+              macOS 13+ (Apple Silicon) · Windows 10+ (x64) · Inclus avec Pro,
+              Elite et Ultimate.
+            </p>
+            <a class="btn btn--gold" href="https://app.nutsiq.com/download">Télécharger le HUD</a>
           </div>
         </div>
       </section>
@@ -2128,9 +2247,10 @@
             <details>
               <summary>Faut-il installer quelque chose ?</summary>
               <p>
-                Non. Tout se passe dans le navigateur : tu importes le .zip de
-                ton dossier d'historique. Une application de bureau qui importe
-                toute seule après chaque session est prévue.
+                L'appli web fonctionne dans le navigateur, sans installation.
+                Pour voir tes stats en temps réel pendant que tu joues, le
+                <a href="#hud">HUD Desktop</a> se télécharge et s'installe en
+                quelques secondes (macOS et Windows).
               </p>
             </details>
             <details>
@@ -2139,8 +2259,10 @@
                 parties ?
               </summary>
               <p>
-                Non. NutsIQ analyse des mains déjà jouées, entre les sessions.
-                Il n'affiche rien pendant que tu joues.
+                NutsIQ ne joue jamais à ta place. L'appli web analyse tes
+                mains entre les sessions. Le <a href="#hud">HUD Desktop</a>,
+                lui, affiche tes stats et un coaching en temps réel sur ta
+                table Winamax — mais les décisions restent les tiennes.
               </p>
             </details>
             <details>
@@ -2192,6 +2314,7 @@
           <a href="/cgv.html">Conditions de vente</a>
           <a href="https://app.nutsiq.com/privacy">Confidentialité</a>
           <a href="/outils.html">Outils</a>
+          <a href="https://app.nutsiq.com/download">HUD Desktop</a>
           <a href="#coachs">Partenaires</a>
           <a href="https://discord.gg/jrjxm7h2q" target="_blank" rel="noopener" aria-label="Discord NutsIQ">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.031.056a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>

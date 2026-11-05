@@ -3101,6 +3101,36 @@
       "notesSave": "Save",
       "notesCancel": "Cancel",
       "notesEdit": "Edit note"
+    },
+    "download": {
+      "product": "NutsIQ HUD",
+      "title": "Your stats on your table. In real time.",
+      "subtitle": "The NutsIQ HUD overlays Winamax and displays your statistics while you play.",
+      "error": "Could not fetch the latest version. Please try again later.",
+      "loading": "Loading…",
+      "downloadFor": "Download for {{ platform }}",
+      "releaseNotes": "Release notes",
+      "macOS": "macOS",
+      "windows": "Windows",
+      "features": {
+        "heading": "What the HUD does for you",
+        "realtime": {
+          "title": "Real-time stats",
+          "description": "VPIP, PFR, 3-bet, fold to 3-bet, c-bet… displayed on your table, updated hand by hand."
+        },
+        "ai": {
+          "title": "Built-in AI coaching",
+          "description": "A coach tip after every key hand, right in the overlay."
+        },
+        "overlay": {
+          "title": "Transparent overlay",
+          "description": "The HUD stays on top of Winamax without blocking the game. Move it, resize it, or hide it with one click."
+        }
+      },
+      "requirements": {
+        "heading": "System requirements",
+        "winamax": "Winamax installed"
+      }
     }
   },
   "rangeSelector": {

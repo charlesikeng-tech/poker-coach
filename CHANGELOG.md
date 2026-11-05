@@ -5,8 +5,9 @@
 ### Fonctionnalités
 
 - **web**: Add HUD download link in navigation and sign-in page
+- **web**: Add HUD Desktop row to subscription plan comparison
 
-## [hud-v0.2.2] — 2026-11-05
+## [2026.11.05-2fe649c] — 2026-11-05
 
 ### Maintenance
 
