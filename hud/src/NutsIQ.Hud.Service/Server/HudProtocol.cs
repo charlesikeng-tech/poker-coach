@@ -44,7 +44,14 @@ public static class HudProtocol
         JsonSerializer.Serialize(new LeakAlertMessage("leakAlert", alert.Stat.ToString(), alert.Direction.ToString(),
             Math.Round(alert.Rate * 100, 1), Math.Round(alert.RangeMin * 100, 1), Math.Round(alert.RangeMax * 100, 1)), JsonOptions);
 
+    /// <summary>Serializes a session end recap for the companion panel.</summary>
+    public static string SessionEnd(SessionInfo session, IReadOnlyList<HudLeakAlert> leaks) =>
+        JsonSerializer.Serialize(new SessionEndMessage("sessionEnd", session,
+            leaks.Select(a => new LeakAlertMessage("leakAlert", a.Stat.ToString(), a.Direction.ToString(),
+                Math.Round(a.Rate * 100, 1), Math.Round(a.RangeMin * 100, 1), Math.Round(a.RangeMax * 100, 1))).ToList()), JsonOptions);
+
     public sealed record LeakAlertMessage(string Type, string Stat, string Direction, decimal Rate, decimal RangeMin, decimal RangeMax);
+    public sealed record SessionEndMessage(string Type, SessionInfo Session, IReadOnlyList<LeakAlertMessage> Leaks);
     public sealed record HandCompleteMessage(string Type, HudHandSummary Hand);
     public sealed record TableUpdateMessage(string Type, string Table, IReadOnlyList<PlayerStats> Players);
     public sealed record SessionUpdateMessage(string Type, SessionInfo Session);

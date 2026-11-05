@@ -44,7 +44,10 @@ public sealed class HudWebSocketServer : IDisposable
         if (_sessionTracker is not null)
             _sessionTracker.SessionUpdated += OnSessionUpdated;
         if (_leakEngine is not null)
+        {
             _leakEngine.LeakAlertRaised += OnLeakAlert;
+            _leakEngine.SessionRecapReady += OnSessionRecapReady;
+        }
     }
 
     private async Task AcceptLoopAsync(CancellationToken ct)
@@ -157,6 +160,12 @@ public sealed class HudWebSocketServer : IDisposable
         _ = BroadcastAsync(message);
     }
 
+    private void OnSessionRecapReady(SessionInfo session, IReadOnlyList<HudLeakAlert> leaks)
+    {
+        var message = HudProtocol.SessionEnd(session, leaks);
+        _ = BroadcastAsync(message);
+    }
+
     private async Task BroadcastAsync(string message)
     {
         var dead = new List<Guid>();
@@ -215,7 +224,10 @@ public sealed class HudWebSocketServer : IDisposable
         if (_sessionTracker is not null)
             _sessionTracker.SessionUpdated -= OnSessionUpdated;
         if (_leakEngine is not null)
+        {
             _leakEngine.LeakAlertRaised -= OnLeakAlert;
+            _leakEngine.SessionRecapReady -= OnSessionRecapReady;
+        }
         _cts.Cancel();
         _listener.Stop();
         _acceptLoop?.GetAwaiter().GetResult();

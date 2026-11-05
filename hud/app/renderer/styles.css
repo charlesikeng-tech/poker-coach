@@ -3340,3 +3340,213 @@ body::after {
 .replayer-result-amount.loss {
   color: var(--danger);
 }
+
+/* ── Session recap modal ── */
+.recap-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 0.5);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  animation: fade-in 0.2s ease both;
+}
+
+.recap-modal.hidden {
+  display: none;
+}
+
+.recap-panel {
+  width: 380px;
+  max-height: 85vh;
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  background: var(--surface-bg);
+  border: 1px solid var(--border-subtle);
+  box-shadow: 0 16px 64px rgb(0 0 0 / 0.5);
+  animation: modal-in 0.3s var(--ease-emph) both;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-subtle) transparent;
+}
+
+.recap-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border-subtle);
+  position: sticky;
+  top: 0;
+  background: var(--surface-bg);
+  z-index: 1;
+}
+
+.recap-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  color: var(--text-primary);
+}
+
+.recap-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  transition: all var(--motion-fast);
+}
+
+.recap-close:hover {
+  color: var(--text-primary);
+  background: var(--glass-highlight);
+}
+
+.recap-body {
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+/* Recap metric row */
+.recap-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+}
+
+.recap-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-2);
+  background: var(--glass-fill);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.recap-metric-value {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-bold);
+  color: var(--accent);
+  line-height: 1.2;
+}
+
+.recap-metric-label {
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: var(--fw-semibold);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Recap hero stats */
+.recap-stats {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: center;
+}
+
+.recap-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  background: var(--glass-fill);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  min-width: 56px;
+}
+
+.recap-stat-value {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.recap-stat-label {
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: var(--fw-semibold);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Recap section titles */
+.recap-section-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-bold);
+  color: var(--text-secondary);
+  margin-bottom: var(--space-1);
+}
+
+/* Recap leaks list */
+.recap-leaks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.recap-leak {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: rgb(245 158 11 / 0.08);
+  border: 1px solid rgb(245 158 11 / 0.2);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-xs);
+}
+
+.recap-leak-icon {
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.recap-leak-label {
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+}
+
+.recap-leak-detail {
+  color: var(--text-muted);
+  margin-left: auto;
+  font-family: var(--font-display);
+  white-space: nowrap;
+}
+
+/* Recap no-leak state */
+.recap-clean {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  background: rgb(61 220 151 / 0.08);
+  border: 1px solid rgb(61 220 151 / 0.2);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-xs);
+  color: var(--success);
+  font-weight: var(--fw-semibold);
+}
+
+/* Recap tables list */
+.recap-tables {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}

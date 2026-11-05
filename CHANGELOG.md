@@ -1,6 +1,6 @@
 # Changelog
 
-## [Non publié]
+## [hud-v0.5.0] — 2026-11-05
 
 ### Fonctionnalités
 
@@ -8,6 +8,10 @@
 - **hud**: Web UI for HUD opponent stats with source toggle
 - **hud**: Live leak detection during session
 - **hud**: Mini-replayer with four-color cards and street navigation
+
+### Maintenance
+
+- **hud**: Bump version to 0.5.0
 
 ## [2026.11.05-4387866] — 2026-11-05
 

@@ -29,6 +29,7 @@ public sealed class HudLeakEngine
 
     private readonly SessionTracker _session;
     private readonly HashSet<LeakStat> _alerted = [];
+    private readonly List<HudLeakAlert> _sessionLeaks = [];
 
     /// <summary>Raised when a new confirmed leak is detected during the session.</summary>
     public event Action<HudLeakAlert>? LeakAlertRaised;
@@ -59,12 +60,28 @@ public sealed class HudLeakEngine
             if (leak.Confidence != LeakConfidence.Confirmed) continue;
             if (!_alerted.Add(leak.Stat)) continue;
 
-            LeakAlertRaised?.Invoke(new HudLeakAlert(
-                leak.Stat, leak.Direction, leak.Rate, leak.Range.Min, leak.Range.Max));
+            var alert = new HudLeakAlert(
+                leak.Stat, leak.Direction, leak.Rate, leak.Range.Min, leak.Range.Max);
+            _sessionLeaks.Add(alert);
+            LeakAlertRaised?.Invoke(alert);
         }
     }
 
-    private void OnSessionEnded(SessionInfo info) => _alerted.Clear();
+    /// <summary>Returns all leaks detected during the current (or just-ended) session.</summary>
+    public IReadOnlyList<HudLeakAlert> GetSessionLeaks() => [.. _sessionLeaks];
+
+    /// <summary>Raised when a session ends, carrying the final list of detected leaks.</summary>
+    public event Action<SessionInfo, IReadOnlyList<HudLeakAlert>>? SessionRecapReady;
+
+    private void OnSessionEnded(SessionInfo info)
+    {
+        // Emit recap before clearing — subscribers get the full leak list.
+        var leaks = GetSessionLeaks();
+        SessionRecapReady?.Invoke(info, leaks);
+
+        _alerted.Clear();
+        _sessionLeaks.Clear();
+    }
 
     /// <summary>
     /// Maps the sidecar's <see cref="PlayerStatCounts"/> (opponent-style accumulation) to the

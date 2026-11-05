@@ -347,6 +347,15 @@ const coachingBody = /** @type {HTMLElement} */ (
 const coachingClose = /** @type {HTMLElement} */ (
   document.getElementById("coachingClose")
 );
+const recapModal = /** @type {HTMLElement} */ (
+  document.getElementById("recapModal")
+);
+const recapBody = /** @type {HTMLElement} */ (
+  document.getElementById("recapBody")
+);
+const recapCloseBtn = /** @type {HTMLElement} */ (
+  document.getElementById("recapClose")
+);
 const replayerEl = /** @type {HTMLElement} */ (
   document.getElementById("replayer")
 );
@@ -533,6 +542,14 @@ function handleMessage(msg) {
         replayerStreet = getMaxStreet(lastHand);
         replayerVisible = true;
         renderReplayer();
+      }
+      break;
+
+    case "sessionEnd":
+      currentSession = null;
+      renderSession();
+      if (msg.session) {
+        showSessionRecap(msg.session, msg.leaks || []);
       }
       break;
   }
@@ -2805,6 +2822,119 @@ replayerEl.addEventListener("click", (e) => {
 replayerCloseBtn.addEventListener("click", () => {
   replayerVisible = false;
   replayerEl.classList.add("hidden");
+});
+
+// ────────────────────────────────────────────
+// Session recap
+// ────────────────────────────────────────────
+/**
+ * Show the session recap modal when a session ends.
+ * @param {{ id: string, startedAt: string, endedAt: string|null, hands: number, tables: string[], vpip: number|null, pfr: number|null, af: number|null }} session
+ * @param {{ stat: string, direction: string, rate: number, rangeMin: number, rangeMax: number }[]} leaks
+ */
+function showSessionRecap(session, leaks) {
+  // Duration.
+  const start = new Date(session.startedAt).getTime();
+  const end = session.endedAt
+    ? new Date(session.endedAt).getTime()
+    : Date.now();
+  const elapsed = Math.max(0, Math.floor((end - start) / 1000));
+  const h = Math.floor(elapsed / 3600);
+  const m = Math.floor((elapsed % 3600) / 60);
+  const durationStr = h > 0 ? `${h}h${String(m).padStart(2, "0")}` : `${m}min`;
+
+  // Tables.
+  const tableNames = (session.tables || [])
+    .map((t) => shortenTableName(t))
+    .join(", ");
+
+  // Metrics row.
+  const metricsHtml = `
+    <div class="recap-metrics">
+      <div class="recap-metric">
+        <span class="recap-metric-value">${durationStr}</span>
+        <span class="recap-metric-label">Durée</span>
+      </div>
+      <div class="recap-metric">
+        <span class="recap-metric-value">${session.hands}</span>
+        <span class="recap-metric-label">Mains</span>
+      </div>
+      <div class="recap-metric">
+        <span class="recap-metric-value">${(session.tables || []).length}</span>
+        <span class="recap-metric-label">Table${(session.tables || []).length !== 1 ? "s" : ""}</span>
+      </div>
+    </div>
+  `;
+
+  // Hero stats.
+  let statsHtml = "";
+  const statItems = [];
+  if (session.vpip != null)
+    statItems.push({ label: "VPIP", value: Math.round(session.vpip) });
+  if (session.pfr != null)
+    statItems.push({ label: "PFR", value: Math.round(session.pfr) });
+  if (session.af != null)
+    statItems.push({ label: "AF", value: session.af.toFixed(1) });
+  if (statItems.length > 0) {
+    statsHtml = `
+      <div>
+        <div class="recap-section-title">🎯 Tes stats</div>
+        <div class="recap-stats">
+          ${statItems.map((s) => `<div class="recap-stat"><span class="recap-stat-value">${s.value}</span><span class="recap-stat-label">${s.label}</span></div>`).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  // Leaks section.
+  let leaksHtml = "";
+  if (leaks.length > 0) {
+    const leakItems = leaks
+      .map((l) => {
+        const label = LEAK_STAT_LABELS[l.stat] || l.stat;
+        const dir = l.direction === "TooLow" ? "↓" : "↑";
+        return `
+        <div class="recap-leak">
+          <span class="recap-leak-icon">⚠️</span>
+          <span class="recap-leak-label">${esc(label)} ${dir}</span>
+          <span class="recap-leak-detail">${l.rate.toFixed(1)}% vs ${l.rangeMin.toFixed(0)}–${l.rangeMax.toFixed(0)}%</span>
+        </div>`;
+      })
+      .join("");
+    leaksHtml = `
+      <div>
+        <div class="recap-section-title">⚠️ Leaks détectés (${leaks.length})</div>
+        <div class="recap-leaks">${leakItems}</div>
+      </div>
+    `;
+  } else {
+    leaksHtml = `
+      <div>
+        <div class="recap-section-title">✅ Leaks</div>
+        <div class="recap-clean">
+          <span>✅</span>
+          <span>Aucun leak détecté — bien joué !</span>
+        </div>
+      </div>
+    `;
+  }
+
+  // Tables.
+  const tablesHtml = tableNames
+    ? `<div class="recap-tables">📍 ${esc(tableNames)}</div>`
+    : "";
+
+  recapBody.innerHTML = metricsHtml + statsHtml + leaksHtml + tablesHtml;
+  recapModal.classList.remove("hidden");
+}
+
+function closeRecap() {
+  recapModal.classList.add("hidden");
+}
+
+recapCloseBtn.addEventListener("click", closeRecap);
+recapModal.addEventListener("click", (e) => {
+  if (e.target === recapModal) closeRecap();
 });
 
 // ────────────────────────────────────────────
