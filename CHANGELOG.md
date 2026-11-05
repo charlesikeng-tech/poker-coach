@@ -1,11 +1,12 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.05-0528e7e] — 2026-11-05
 
 ### Fonctionnalités
 
 - **web**: Add HUD download link in navigation and sign-in page
 - **web**: Add HUD Desktop row to subscription plan comparison
+- **site+web**: Add HUD section to landing pages and fix download page i18n
 
 ## [2026.11.05-2fe649c] — 2026-11-05
 

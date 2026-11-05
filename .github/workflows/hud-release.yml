@@ -186,3 +186,55 @@ jobs:
             --notes-file /tmp/public-notes.md \
             --latest \
             "${FILES[@]}"
+
+  # ─── Update static hud-latest.json in the web app ───
+  update-web:
+    needs: [release]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - name: Compute version
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "VERSION=${{ inputs.version }}" >> "$GITHUB_ENV"
+            echo "TAG=hud-v${{ inputs.version }}" >> "$GITHUB_ENV"
+          else
+            TAG="${GITHUB_REF#refs/tags/}"
+            echo "TAG=$TAG" >> "$GITHUB_ENV"
+            echo "VERSION=${TAG#hud-v}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Generate hud-latest.json
+        env:
+          GH_TOKEN: ${{ secrets.HUD_RELEASES_TOKEN }}
+        run: |
+          PUBLIC_REPO="charlesikeng-tech/nutsiq-hud-releases"
+          gh api "repos/${PUBLIC_REPO}/releases/latest" \
+            | jq '{
+                version: (.tag_name | ltrimstr("hud-v")),
+                publishedAt: .published_at,
+                htmlUrl: .html_url,
+                assets: {
+                  mac: ([.assets[] | select(.name | endswith(".dmg"))] | first // null
+                        | if . then {name, url: .browser_download_url, size} else null end),
+                  win: ([.assets[] | select((.name | endswith(".exe")) and (.name | contains("uninstaller") | not))] | first // null
+                        | if . then {name, url: .browser_download_url, size} else null end)
+                }
+              }' > web/public/hud-latest.json
+          echo "Generated hud-latest.json:"
+          cat web/public/hud-latest.json
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add web/public/hud-latest.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore(web): update hud-latest.json to v${VERSION}"
+            git push origin main
+          fi
