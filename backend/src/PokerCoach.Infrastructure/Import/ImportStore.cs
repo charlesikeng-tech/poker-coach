@@ -26,6 +26,12 @@ internal sealed class ImportStore(PokerCoachDbContext db, TimeProvider time) : I
 
     internal static readonly TimeSpan RetryDelay = TimeSpan.FromMinutes(1);
 
+    /// <summary>
+    /// Commands per <see cref="NpgsqlBatch"/>. Larger batches mean fewer round-trips; 2 000 keeps the
+    /// parameter count well under PostgreSQL's 65 535 limit even for the widest INSERT (22 params × 2 000 = 44 000).
+    /// </summary>
+    private const int BatchChunkSize = 2_000;
+
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     private NpgsqlTransaction? transaction;
@@ -366,7 +372,7 @@ internal sealed class ImportStore(PokerCoachDbContext db, TimeProvider time) : I
         var now = time.GetUtcNow();
         var result = new Dictionary<(Guid, string), Guid>(tournaments.Count);
 
-        const int ChunkSize = 500;
+        const int ChunkSize = BatchChunkSize;
         for (var offset = 0; offset < tournaments.Count; offset += ChunkSize)
         {
             var end = Math.Min(offset + ChunkSize, tournaments.Count);
@@ -534,7 +540,7 @@ internal sealed class ImportStore(PokerCoachDbContext db, TimeProvider time) : I
         // Step 1: batch-upsert all tournament rows, collecting (index → id).
         var tournamentIds = new Guid[summaries.Count];
 
-        const int ChunkSize = 500;
+        const int ChunkSize = BatchChunkSize;
         for (var offset = 0; offset < summaries.Count; offset += ChunkSize)
         {
             var end = Math.Min(offset + ChunkSize, summaries.Count);
@@ -654,7 +660,7 @@ internal sealed class ImportStore(PokerCoachDbContext db, TimeProvider time) : I
         var now = time.GetUtcNow();
         var inserted = new HashSet<string>(StringComparer.Ordinal);
 
-        const int ChunkSize = 500;
+        const int ChunkSize = BatchChunkSize;
         for (var offset = 0; offset < hands.Count; offset += ChunkSize)
         {
             var end = Math.Min(offset + ChunkSize, hands.Count);
@@ -767,7 +773,7 @@ internal sealed class ImportStore(PokerCoachDbContext db, TimeProvider time) : I
 
         var now = time.GetUtcNow();
 
-        const int ChunkSize = 500;
+        const int ChunkSize = BatchChunkSize;
         for (var offset = 0; offset < stats.Count; offset += ChunkSize)
         {
             var end = Math.Min(offset + ChunkSize, stats.Count);

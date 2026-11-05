@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Performance
+
+- **import**: Batch tournament and summary DB operations
+
 ## [2026.11.05-7003d16] — 2026-11-05
 
 ### Correctifs
