@@ -15,6 +15,7 @@
 - **sizing**: Add pot calculator and postflop c-bet sizing extraction
 - **opponents**: Add postflop stats and squeeze exploit tips
 - **hud**: Add postflop stats to HUD sidecar and Electron overlay
+- **drill**: Add sizing step to c-bet drill after bet decision
 
 ## [2026.11.05-0528e7e] — 2026-11-05
 
