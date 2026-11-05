@@ -26,6 +26,10 @@ public static class HudProtocol
     public static string SessionUpdate(SessionInfo session) =>
         JsonSerializer.Serialize(new SessionUpdateMessage("sessionUpdate", session), JsonOptions);
 
+    /// <summary>Serializes a completed hand summary for the mini-replayer.</summary>
+    public static string HandComplete(HudHandSummary summary) =>
+        JsonSerializer.Serialize(new HandCompleteMessage("handComplete", summary), JsonOptions);
+
     public static TableSnapshot ToSnapshot(ActiveTable table, IReadOnlyList<PlayerStats> stats) =>
         new(table.TableName, stats);
 
@@ -41,6 +45,7 @@ public static class HudProtocol
             Math.Round(alert.Rate * 100, 1), Math.Round(alert.RangeMin * 100, 1), Math.Round(alert.RangeMax * 100, 1)), JsonOptions);
 
     public sealed record LeakAlertMessage(string Type, string Stat, string Direction, decimal Rate, decimal RangeMin, decimal RangeMax);
+    public sealed record HandCompleteMessage(string Type, HudHandSummary Hand);
     public sealed record TableUpdateMessage(string Type, string Table, IReadOnlyList<PlayerStats> Players);
     public sealed record SessionUpdateMessage(string Type, SessionInfo Session);
     public sealed record InitialStateMessage(string Type, string? Hero, IReadOnlyList<TableSnapshot> Tables, SessionInfo? Session);

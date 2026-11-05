@@ -231,6 +231,13 @@ let currentSession = null;
 /** @type {ReturnType<typeof setInterval>|null} */
 let sessionDurationTimer = null;
 
+// Replayer state
+/** @typedef {{ handId: string, table: string, smallBlind: number, bigBlind: number, buttonSeat: number, hero: string|null, heroCards: string[], board: string[], players: { name: string, seat: number, stack: number }[], actions: { street: string, player: string, type: string, amount: number, allIn: boolean }[], results: { player: string, amount: number }[] }} HandSummary */
+/** @type {HandSummary|null} */
+let lastHand = null;
+let replayerStreet = 0;
+let replayerVisible = true;
+
 // ────────────────────────────────────────────
 // DOM refs
 // ────────────────────────────────────────────
@@ -339,6 +346,30 @@ const coachingBody = /** @type {HTMLElement} */ (
 );
 const coachingClose = /** @type {HTMLElement} */ (
   document.getElementById("coachingClose")
+);
+const replayerEl = /** @type {HTMLElement} */ (
+  document.getElementById("replayer")
+);
+const replayerHandId = /** @type {HTMLElement} */ (
+  document.getElementById("replayerHandId")
+);
+const replayerBlinds = /** @type {HTMLElement} */ (
+  document.getElementById("replayerBlinds")
+);
+const replayerHeroCards = /** @type {HTMLElement} */ (
+  document.getElementById("replayerHeroCards")
+);
+const replayerBoard = /** @type {HTMLElement} */ (
+  document.getElementById("replayerBoard")
+);
+const replayerActions = /** @type {HTMLElement} */ (
+  document.getElementById("replayerActions")
+);
+const replayerResults = /** @type {HTMLElement} */ (
+  document.getElementById("replayerResults")
+);
+const replayerCloseBtn = /** @type {HTMLElement} */ (
+  document.getElementById("replayerClose")
 );
 const osFontSize = /** @type {HTMLInputElement} */ (
   document.getElementById("osFontSize")
@@ -494,6 +525,15 @@ function handleMessage(msg) {
 
     case "leakAlert":
       handleLeakAlert(msg);
+      break;
+
+    case "handComplete":
+      if (msg.hand) {
+        lastHand = msg.hand;
+        replayerStreet = getMaxStreet(lastHand);
+        replayerVisible = true;
+        renderReplayer();
+      }
       break;
   }
 }
@@ -2588,6 +2628,184 @@ function updateSessionDuration() {
       ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
       : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
+
+// ────────────────────────────────────────────
+// Mini-replayer
+// ────────────────────────────────────────────
+/** @type {Record<string, { symbol: string, name: string }>} */
+const SUITS = {
+  s: { symbol: "♠", name: "spades" },
+  h: { symbol: "♥", name: "hearts" },
+  d: { symbol: "♦", name: "diamonds" },
+  c: { symbol: "♣", name: "clubs" },
+};
+
+const STREET_NAMES = ["Preflop", "Flop", "Turn", "River"];
+const STREET_KEYS = ["Preflop", "Flop", "Turn", "River"];
+
+/** @type {Record<string, string>} action type → display label */
+const ACTION_LABELS = {
+  Fold: "fold",
+  Check: "check",
+  Call: "call",
+  Bet: "bet",
+  Raise: "raise",
+};
+
+/**
+ * Render a single card as HTML.
+ * @param {string} card  e.g. "Ah", "Tc", "2d"
+ * @param {number} [index] for stagger animation delay
+ * @returns {string}
+ */
+function renderCard(card, index) {
+  if (!card || card.length !== 2 || !SUITS[card[1]]) {
+    return '<span class="hud-card-back"></span>';
+  }
+  const rank = card[0] === "T" ? "10" : card[0];
+  const suit = SUITS[card[1]];
+  const style =
+    typeof index === "number" ? ` style="--card-index:${index}"` : "";
+  const boardAttr = typeof index === "number" ? " data-board" : "";
+  return `<span class="hud-card" data-suit="${suit.name}"${boardAttr}${style}><span class="hud-card-rank">${rank}</span><span class="hud-card-suit">${suit.symbol}</span></span>`;
+}
+
+/**
+ * Get the maximum street index present in the hand's actions or board.
+ * @param {HandSummary} hand
+ * @returns {number} 0=Preflop, 1=Flop, 2=Turn, 3=River
+ */
+function getMaxStreet(hand) {
+  let max = 0;
+  for (const a of hand.actions) {
+    const idx = STREET_KEYS.indexOf(a.street);
+    if (idx > max) max = idx;
+  }
+  // Also check board length: 3=Flop, 4=Turn, 5=River.
+  if (hand.board.length >= 5) max = Math.max(max, 3);
+  else if (hand.board.length >= 4) max = Math.max(max, 2);
+  else if (hand.board.length >= 3) max = Math.max(max, 1);
+  return max;
+}
+
+/**
+ * Get the board cards visible at a given street.
+ * @param {string[]} board
+ * @param {number} street
+ * @returns {string[]}
+ */
+function boardAtStreet(board, street) {
+  if (street <= 0) return [];
+  if (street === 1) return board.slice(0, 3);
+  if (street === 2) return board.slice(0, 4);
+  return board.slice(0, 5);
+}
+
+/**
+ * Format a chip amount as a compact string.
+ * @param {number} amount
+ * @returns {string}
+ */
+function formatChips(amount) {
+  if (amount >= 1000000) return `${(amount / 1000000).toFixed(1)}M`;
+  if (amount >= 10000) return `${(amount / 1000).toFixed(0)}k`;
+  if (amount >= 1000) return `${(amount / 1000).toFixed(1)}k`;
+  return amount.toLocaleString("fr-FR");
+}
+
+function renderReplayer() {
+  if (!lastHand || !replayerVisible) {
+    replayerEl.classList.add("hidden");
+    return;
+  }
+
+  replayerEl.classList.remove("hidden");
+
+  // Header.
+  const shortId =
+    lastHand.handId.length > 12
+      ? "…" + lastHand.handId.slice(-10)
+      : lastHand.handId;
+  replayerHandId.textContent = `Main ${shortId}`;
+  replayerBlinds.textContent = `${formatChips(lastHand.smallBlind)}/${formatChips(lastHand.bigBlind)}`;
+
+  // Hero cards.
+  if (lastHand.heroCards && lastHand.heroCards.length > 0) {
+    replayerHeroCards.innerHTML = lastHand.heroCards
+      .map((c) => renderCard(c))
+      .join("");
+  } else {
+    replayerHeroCards.innerHTML =
+      '<span class="hud-card-back"></span><span class="hud-card-back"></span>';
+  }
+
+  // Board cards (revealed per street).
+  const visibleBoard = boardAtStreet(lastHand.board, replayerStreet);
+  replayerBoard.innerHTML =
+    visibleBoard.length > 0
+      ? visibleBoard.map((c, i) => renderCard(c, i)).join("")
+      : "";
+
+  // Street buttons.
+  const maxStreet = getMaxStreet(lastHand);
+  const streetBtns = replayerEl.querySelectorAll(".replayer-street-btn");
+  for (const btn of streetBtns) {
+    const s = Number(btn.getAttribute("data-street"));
+    btn.classList.toggle("active", s === replayerStreet);
+    /** @type {HTMLButtonElement} */ (btn).disabled = s > maxStreet;
+  }
+
+  // Actions for current street.
+  const streetKey = STREET_KEYS[replayerStreet];
+  const streetActions = lastHand.actions.filter((a) => a.street === streetKey);
+  if (streetActions.length > 0) {
+    replayerActions.innerHTML = streetActions
+      .map((a) => {
+        const isHero = lastHand.hero && a.player === lastHand.hero;
+        const heroClass = isHero ? " hero" : "";
+        const label = ACTION_LABELS[a.type] || a.type.toLowerCase();
+        const amountHtml =
+          a.amount > 0
+            ? `<span class="replayer-action-amount">${formatChips(a.amount)}</span>`
+            : "";
+        const allInHtml = a.allIn
+          ? '<span class="replayer-action-allin">all-in</span>'
+          : "";
+        return `<div class="replayer-action"><span class="replayer-action-player${heroClass}">${esc(a.player)}</span><span class="replayer-action-type">${label}</span>${amountHtml}${allInHtml}</div>`;
+      })
+      .join("");
+  } else {
+    replayerActions.innerHTML = "";
+  }
+
+  // Results.
+  if (lastHand.results && lastHand.results.length > 0) {
+    replayerResults.innerHTML = lastHand.results
+      .map((r) => {
+        const isHero = lastHand.hero && r.player === lastHand.hero;
+        const heroClass = isHero ? " hero" : "";
+        return `<span class="replayer-result"><span class="replayer-result-player${heroClass}">${esc(r.player)}</span><span class="replayer-result-amount">+${formatChips(r.amount)}</span></span>`;
+      })
+      .join("");
+  } else {
+    replayerResults.innerHTML = "";
+  }
+}
+
+// Street navigation — event delegation.
+replayerEl.addEventListener("click", (e) => {
+  const btn = /** @type {HTMLElement} */ (e.target).closest(
+    ".replayer-street-btn",
+  );
+  if (!btn || /** @type {HTMLButtonElement} */ (btn).disabled) return;
+  replayerStreet = Number(btn.getAttribute("data-street"));
+  renderReplayer();
+});
+
+replayerCloseBtn.addEventListener("click", () => {
+  replayerVisible = false;
+  replayerEl.classList.add("hidden");
+});
 
 // ────────────────────────────────────────────
 // Init

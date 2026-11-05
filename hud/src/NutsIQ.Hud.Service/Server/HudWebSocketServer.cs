@@ -40,6 +40,7 @@ public sealed class HudWebSocketServer : IDisposable
         _listener.Start();
         _acceptLoop = AcceptLoopAsync(_cts.Token);
         _tracker.TableUpdated += OnTableUpdated;
+        _tracker.HandComplete += OnHandComplete;
         if (_sessionTracker is not null)
             _sessionTracker.SessionUpdated += OnSessionUpdated;
         if (_leakEngine is not null)
@@ -150,6 +151,12 @@ public sealed class HudWebSocketServer : IDisposable
         _ = BroadcastAsync(message);
     }
 
+    private void OnHandComplete(HudHandSummary summary)
+    {
+        var message = HudProtocol.HandComplete(summary);
+        _ = BroadcastAsync(message);
+    }
+
     private async Task BroadcastAsync(string message)
     {
         var dead = new List<Guid>();
@@ -204,6 +211,7 @@ public sealed class HudWebSocketServer : IDisposable
     public void Dispose()
     {
         _tracker.TableUpdated -= OnTableUpdated;
+        _tracker.HandComplete -= OnHandComplete;
         if (_sessionTracker is not null)
             _sessionTracker.SessionUpdated -= OnSessionUpdated;
         if (_leakEngine is not null)

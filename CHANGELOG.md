@@ -6,6 +6,7 @@
 
 - **hud**: Sync HUD stats to backend via POST /api/hud/sync
 - **hud**: Web UI for HUD opponent stats with source toggle
+- **hud**: Live leak detection during session
 
 ## [2026.11.05-4387866] — 2026-11-05
 

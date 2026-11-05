@@ -507,6 +507,46 @@
         <!-- Dynamic alerts -->
         <div class="alerts-container" id="alertsContainer"></div>
 
+        <!-- Mini-replayer (last hand) -->
+        <div class="replayer hidden" id="replayer">
+          <div class="replayer-header">
+            <span class="replayer-icon">🃏</span>
+            <span class="replayer-hand-id" id="replayerHandId"></span>
+            <span class="replayer-blinds" id="replayerBlinds"></span>
+            <button class="replayer-close" id="replayerClose" title="Fermer">
+              ✕
+            </button>
+          </div>
+          <div class="replayer-cards">
+            <div class="replayer-hero-cards" id="replayerHeroCards"></div>
+            <div class="replayer-board" id="replayerBoard"></div>
+          </div>
+          <div class="replayer-streets">
+            <button
+              class="replayer-street-btn active"
+              data-street="0"
+              id="streetPreflop"
+            >
+              Preflop
+            </button>
+            <button class="replayer-street-btn" data-street="1" id="streetFlop">
+              Flop
+            </button>
+            <button class="replayer-street-btn" data-street="2" id="streetTurn">
+              Turn
+            </button>
+            <button
+              class="replayer-street-btn"
+              data-street="3"
+              id="streetRiver"
+            >
+              River
+            </button>
+          </div>
+          <div class="replayer-actions" id="replayerActions"></div>
+          <div class="replayer-results" id="replayerResults"></div>
+        </div>
+
         <!-- Player cards -->
         <div id="playersContainer">
           <div class="empty-state" id="emptyState">

@@ -24,6 +24,9 @@ public sealed class TableTracker
     /// <summary>Raised when a hero hand is processed (table name, hero facts, hand time).</summary>
     public event Action<string, OpponentHandFacts, DateTimeOffset>? HeroHandProcessed;
 
+    /// <summary>Raised after a hand is fully processed, with a compact summary for the mini-replayer.</summary>
+    public event Action<HudHandSummary>? HandComplete;
+
     /// <summary>The hero's name, detected from the first hand with a hero.</summary>
     public string? HeroName
     {
@@ -42,6 +45,8 @@ public sealed class TableTracker
     public void ProcessHands(string filePath, IReadOnlyList<ParsedHand> hands)
     {
         if (hands.Count == 0) return;
+
+        ParsedHand? lastHand = null;
 
         lock (_lock)
         {
@@ -93,6 +98,8 @@ public sealed class TableTracker
                         HeroHandProcessed?.Invoke(hand.TableName, hf, hand.StartedAt);
                     }
                 }
+
+                lastHand = hand;
             }
 
             // Notify with the updated stats for the table's current players.
@@ -105,6 +112,12 @@ public sealed class TableTracker
 
                 TableUpdated?.Invoke(updatedTable, stats);
             }
+        }
+
+        // Emit hand summary for the mini-replayer (outside lock).
+        if (lastHand is not null)
+        {
+            HandComplete?.Invoke(ToSummary(lastHand));
         }
     }
 
@@ -184,4 +197,20 @@ public sealed class TableTracker
             }
         }
     }
+
+    private static HudHandSummary ToSummary(ParsedHand hand) => new(
+        hand.ExternalHandId,
+        hand.TableName,
+        hand.SmallBlind,
+        hand.BigBlind,
+        hand.ButtonSeat,
+        hand.HeroName,
+        hand.HeroCards.Select(c => c.ToString()).ToList(),
+        hand.Board.Select(c => c.ToString()).ToList(),
+        hand.Seats.Select(s => new HudHandPlayer(s.PlayerName, s.SeatNumber, s.Stack)).ToList(),
+        hand.Actions
+            .Where(a => a.Type is not (ParsedActionType.PostAnte or ParsedActionType.PostSmallBlind or ParsedActionType.PostBigBlind))
+            .Select(a => new HudHandAction(a.Street.ToString(), a.PlayerName, a.Type.ToString(), a.Amount, a.IsAllIn))
+            .ToList(),
+        hand.Collections.Select(c => new HudHandResult(c.PlayerName, c.Amount)).ToList());
 }
