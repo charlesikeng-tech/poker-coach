@@ -5,6 +5,7 @@
 ### Fonctionnalités
 
 - **statistics**: Add all-in adjusted BB/100
+- **statistics**: Add river play stats (facts v10)
 
 ## [2026.11.05-277626b] — 2026-11-05
 

@@ -87,7 +87,7 @@ Open:
 - [x] Statistics say what they rest on (hands, tournaments, complete histories) and can be
       restricted to complete histories
 - [x] Per-entry attribution of hands
-- [ ] Postflop statistics
+- [x] Postflop statistics
 
 ## Ranges (ADR-0009)
 

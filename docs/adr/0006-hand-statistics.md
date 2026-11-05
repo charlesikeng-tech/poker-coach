@@ -75,4 +75,4 @@ Complete = no gap, no break, end seen, start not known missing, entries seen = s
 
 ## Not covered yet
 
-- Postflop beyond flop c-bet and showdown; all-in adjusted results.
+(All planned items delivered.)
