@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Correctifs
+
+- **hud**: Display name or email instead of user ID in account tab
+
 ### Fonctionnalités
 
 - **hud**: Positional stats tracking (EP/MP/CO/BTN/SB/BB)
