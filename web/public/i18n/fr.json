@@ -2397,7 +2397,14 @@
           "elite": "bilan chaque semaine, débrief et revue IA main par main de chaque tournoi",
           "ultimate": "bilans, débriefs et revues IA main par main illimités"
         },
-        "separator": " :"
+        "separator": " :",
+        "hud": {
+          "label": "HUD Desktop",
+          "starter": "—",
+          "pro": "overlay, stats temps réel, coaching IA",
+          "elite": "overlay, stats temps réel, coaching IA",
+          "ultimate": "overlay, stats temps réel, coaching IA"
+        }
       },
       "errors": {
         "ALREADY_SUBSCRIBED": "Tu as déjà un abonnement : change d’offre depuis « Gérer mon abonnement ».",

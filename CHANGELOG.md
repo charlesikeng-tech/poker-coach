@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **web**: Add HUD download link in navigation and sign-in page
+
 ## [hud-v0.2.2] — 2026-11-05
 
 ### Maintenance

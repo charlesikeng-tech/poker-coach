@@ -28,7 +28,7 @@ const ACTIVATION_POLLS = 10;
 const ACTIVATION_DELAY_MS = 2000;
 
 /** The rows of the offer table (ADR-0016); each cell's text is pages.subscription.rows.<row>.<plan>. */
-const ROWS = ['history', 'credits', 'leaks', 'ranges', 'training', 'reports'] as const;
+const ROWS = ['history', 'credits', 'leaks', 'ranges', 'training', 'reports', 'hud'] as const;
 
 /**
  * The player's plan (ADR-0014, ADR-0016): the three offers side by side, Stripe Checkout for a paid one,

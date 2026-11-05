@@ -2397,7 +2397,14 @@
           "elite": "review every week, debrief and AI hand review of every tournament",
           "ultimate": "unlimited reviews, debriefs and AI hand reviews"
         },
-        "separator": ":"
+        "separator": ":",
+        "hud": {
+          "label": "HUD Desktop",
+          "starter": "—",
+          "pro": "overlay, real-time stats, AI coaching",
+          "elite": "overlay, real-time stats, AI coaching",
+          "ultimate": "overlay, real-time stats, AI coaching"
+        }
       },
       "errors": {
         "ALREADY_SUBSCRIBED": "You already have a subscription: change plan from \"Manage my subscription\".",

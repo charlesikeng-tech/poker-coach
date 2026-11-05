@@ -2397,7 +2397,14 @@
           "elite": "balance cada semana, análisis y revisión IA mano a mano de cada torneo",
           "ultimate": "balances, análisis y revisiones IA mano a mano ilimitados"
         },
-        "separator": ":"
+        "separator": ":",
+        "hud": {
+          "label": "HUD Desktop",
+          "starter": "—",
+          "pro": "overlay, stats en tiempo real, coaching IA",
+          "elite": "overlay, stats en tiempo real, coaching IA",
+          "ultimate": "overlay, stats en tiempo real, coaching IA"
+        }
       },
       "errors": {
         "ALREADY_SUBSCRIBED": "Ya tienes una suscripción: cambia de plan desde «Gestionar mi suscripción».",
