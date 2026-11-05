@@ -3185,7 +3185,7 @@
         "default": "Défaut",
         "min": "Min",
         "max": "Max",
-        "actions": ""
+        "actions": "Actions"
       },
       "global": "Global",
       "resetAll": "Tout réinitialiser",
