@@ -1,10 +1,14 @@
 # Changelog
 
-## [Non publié]
+## [hud-v0.2.1] — 2026-11-04
 
 ### Correctifs
 
 - **ci**: Handle spaces in HUD artifact filenames
+
+### Maintenance
+
+- **hud**: Bump version to 0.2.1
 
 ## [hud-v0.2.0] — 2026-11-04
 
