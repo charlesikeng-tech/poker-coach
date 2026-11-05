@@ -1,6 +1,6 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.05-7003d16] — 2026-11-05
 
 ### Correctifs
 
@@ -9,6 +9,7 @@
 - **parser**: Normalize Unibet hero name to bare ID for account dedup
 - **parser**: Use named regex group for Unibet hero name normalization
 - **web**: Add Unibet to SUPPORTED_ROOMS test assertion
+- **ai**: Send thinking between_tools for all models including Haiku
 
 ### Fonctionnalités
 

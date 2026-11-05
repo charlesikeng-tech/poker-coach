@@ -100,10 +100,11 @@ public sealed class ImportProcessor(IImportStore store, IEnumerable<IHandHistory
     {
         var result = provider.HandHistories.Parse(text);
         var rejections = new List<ParseError>(result.Errors);
-        var accounts = new Dictionary<string, Guid>(StringComparer.Ordinal);
-        var tournaments = new Dictionary<(Guid, string), Guid>();
-        var handsToInsert = new List<HandToInsert>(result.Hands.Count);
-        Guid? firstAccountId = null;
+
+        // Phase 1: validate hands and collect unique hero names + tournament keys.
+        var validHands = new List<ParsedHand>(result.Hands.Count);
+        var heroNames = new HashSet<string>(StringComparer.Ordinal);
+        var tournamentFirstHand = new Dictionary<(string HeroName, string ExternalId), ParsedHand>();
 
         foreach (var hand in result.Hands)
         {
@@ -119,45 +120,58 @@ public sealed class ImportProcessor(IImportStore store, IEnumerable<IHandHistory
                 continue;
             }
 
-            if (!accounts.TryGetValue(hand.HeroName, out var accountId))
-            {
-                accountId = await store.GetOrCreatePokerAccountAsync(file.UserId, provider.Room, hand.HeroName, cancellationToken);
-                accounts[hand.HeroName] = accountId;
-            }
-
-            firstAccountId ??= accountId;
-
-            Guid? tournamentId = null;
+            validHands.Add(hand);
+            heroNames.Add(hand.HeroName);
             if (hand.ExternalTournamentId is not null)
-            {
-                if (!tournaments.TryGetValue((accountId, hand.ExternalTournamentId), out var tid))
-                {
-                    tid = await store.EnsureTournamentAsync(accountId, hand.ExternalTournamentId, hand, cancellationToken);
-                    tournaments[(accountId, hand.ExternalTournamentId)] = tid;
-                }
-
-                tournamentId = tid;
-            }
-
-            handsToInsert.Add(new HandToInsert(accountId, tournamentId, file.Id, hand));
+                tournamentFirstHand.TryAdd((hand.HeroName, hand.ExternalTournamentId), hand);
         }
 
-        if (handsToInsert.Count == 0)
+        if (validHands.Count == 0)
         {
             return (Failed(ImportErrorCodes.NoValidHand, ImportFileKind.HandHistory, rejections), null);
+        }
+
+        // Phase 2: resolve accounts (usually 1 per file).
+        var accounts = new Dictionary<string, Guid>(heroNames.Count, StringComparer.Ordinal);
+        foreach (var heroName in heroNames)
+            accounts[heroName] = await store.GetOrCreatePokerAccountAsync(file.UserId, provider.Room, heroName, cancellationToken);
+
+        var firstAccountId = accounts[heroNames.First()];
+
+        // Phase 3: batch-ensure all unique tournaments in one round-trip batch.
+        var tournamentsToEnsure = new List<TournamentToEnsure>(tournamentFirstHand.Count);
+        foreach (var ((heroName, externalId), firstHand) in tournamentFirstHand)
+            tournamentsToEnsure.Add(new TournamentToEnsure(accounts[heroName], externalId, firstHand));
+
+        var tournamentIds = await store.EnsureTournamentsAsync(tournamentsToEnsure, cancellationToken);
+
+        // Phase 4: build handsToInsert using resolved IDs.
+        var handsToInsert = new List<HandToInsert>(validHands.Count);
+        foreach (var hand in validHands)
+        {
+            var accountId = accounts[hand.HeroName!];
+            Guid? tournamentId = hand.ExternalTournamentId is not null
+                ? tournamentIds[(accountId, hand.ExternalTournamentId)]
+                : null;
+            handsToInsert.Add(new HandToInsert(accountId, tournamentId, file.Id, hand));
         }
 
         var insertedIds = await store.BulkInsertHandsAsync(handsToInsert, cancellationToken);
         var alreadyPresent = handsToInsert.Count - insertedIds.Count;
 
-        // Infer tournament summaries from hand data when the provider supports it (e.g. Betclic Spin).
+        // Infer tournament summaries from hand data when the provider supports it (e.g. Betclic Spin, Unibet).
         var inferredSummaries = provider.HandHistories.InferTournamentSummaries(result.Hands);
-        foreach (var summary in inferredSummaries)
+        if (inferredSummaries.Count > 0)
         {
-            if (accounts.TryGetValue(summary.PlayerName, out var summaryAccountId))
+            var summariesToUpsert = new List<SummaryToUpsert>(inferredSummaries.Count);
+            foreach (var summary in inferredSummaries)
             {
-                await store.UpsertTournamentSummaryAsync(summaryAccountId, summary, cancellationToken);
+                if (accounts.TryGetValue(summary.PlayerName, out var summaryAccountId))
+                    summariesToUpsert.Add(new SummaryToUpsert(summaryAccountId, summary));
             }
+
+            if (summariesToUpsert.Count > 0)
+                await store.UpsertTournamentSummariesAsync(summariesToUpsert, cancellationToken);
         }
 
         // Aggregate stats in-memory (CPU-only); the actual DB upsert is deferred to after the transaction.

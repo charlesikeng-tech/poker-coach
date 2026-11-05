@@ -40,7 +40,15 @@ public interface IImportStore
     /// <summary>Creates the tournament on its first hand; later hands only complete what is still unknown.</summary>
     Task<Guid> EnsureTournamentAsync(Guid pokerAccountId, string externalTournamentId, ParsedHand hand, CancellationToken cancellationToken);
 
+    /// <summary>Batch version: ensures all tournaments exist in batched round-trips instead of one per tournament.</summary>
+    Task<IReadOnlyDictionary<(Guid AccountId, string ExternalId), Guid>> EnsureTournamentsAsync(
+        IReadOnlyList<TournamentToEnsure> tournaments, CancellationToken cancellationToken);
+
     Task UpsertTournamentSummaryAsync(Guid pokerAccountId, ParsedTournamentSummary summary, CancellationToken cancellationToken);
+
+    /// <summary>Batch version: upserts multiple inferred tournament summaries in batched round-trips.</summary>
+    Task UpsertTournamentSummariesAsync(
+        IReadOnlyList<SummaryToUpsert> summaries, CancellationToken cancellationToken);
 
     /// <returns>The set of <see cref="ParsedHand.ExternalHandId"/> values actually inserted; duplicates are silently skipped.</returns>
     Task<IReadOnlySet<string>> BulkInsertHandsAsync(IReadOnlyList<HandToInsert> hands, CancellationToken cancellationToken);
@@ -50,6 +58,10 @@ public interface IImportStore
 }
 
 public sealed record HandToInsert(Guid PokerAccountId, Guid? TournamentId, Guid ImportedFileId, ParsedHand Hand);
+
+public sealed record TournamentToEnsure(Guid PokerAccountId, string ExternalTournamentId, ParsedHand Hand);
+
+public sealed record SummaryToUpsert(Guid PokerAccountId, ParsedTournamentSummary Summary);
 
 public sealed record OpponentStatsToUpsert(
     Guid PokerAccountId,

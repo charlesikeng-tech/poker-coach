@@ -341,6 +341,70 @@ internal sealed class ImportStore(PokerCoachDbContext db, TimeProvider time) : I
         return (Guid)(await command.ExecuteScalarAsync(cancellationToken))!;
     }
 
+    private const string EnsureTournamentBatchSql = """
+        INSERT INTO poker.tournaments
+            (id, poker_account_id, external_tournament_id, name, currency, buy_in_excluding_fee, fee, first_hand_at, created_at)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        ON CONFLICT (poker_account_id, external_tournament_id) DO UPDATE
+            SET currency = COALESCE(tournaments.currency, EXCLUDED.currency),
+                buy_in_excluding_fee = COALESCE(tournaments.buy_in_excluding_fee, EXCLUDED.buy_in_excluding_fee),
+                fee = COALESCE(tournaments.fee, EXCLUDED.fee),
+                first_hand_at = LEAST(tournaments.first_hand_at, EXCLUDED.first_hand_at)
+        RETURNING id
+        """;
+
+    public async Task<IReadOnlyDictionary<(Guid AccountId, string ExternalId), Guid>> EnsureTournamentsAsync(
+        IReadOnlyList<TournamentToEnsure> tournaments, CancellationToken cancellationToken)
+    {
+        if (tournaments.Count == 0)
+            return new Dictionary<(Guid, string), Guid>();
+
+        var connection = (NpgsqlConnection)db.Database.GetDbConnection();
+        if (connection.State != System.Data.ConnectionState.Open)
+            await db.Database.OpenConnectionAsync(cancellationToken);
+
+        var now = time.GetUtcNow();
+        var result = new Dictionary<(Guid, string), Guid>(tournaments.Count);
+
+        const int ChunkSize = 500;
+        for (var offset = 0; offset < tournaments.Count; offset += ChunkSize)
+        {
+            var end = Math.Min(offset + ChunkSize, tournaments.Count);
+            using var batch = new NpgsqlBatch(connection, transaction);
+
+            for (var i = offset; i < end; i++)
+            {
+                var t = tournaments[i];
+                var cmd = new NpgsqlBatchCommand(EnsureTournamentBatchSql);
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = Guid.CreateVersion7(now) });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = t.PokerAccountId });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Text, Value = t.ExternalTournamentId });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Text, Value = (object?)t.Hand.TournamentName ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Text, Value = (object?)t.Hand.BuyIn?.Currency ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Numeric, Value = (object?)t.Hand.BuyIn?.AmountExcludingFee ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Numeric, Value = (object?)t.Hand.BuyIn?.Fee ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.TimestampTz, Value = t.Hand.StartedAt.ToUniversalTime() });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.TimestampTz, Value = now });
+                batch.BatchCommands.Add(cmd);
+            }
+
+            await using var reader = await batch.ExecuteReaderAsync(cancellationToken);
+            var idx = offset;
+            do
+            {
+                while (await reader.ReadAsync(cancellationToken))
+                {
+                    var t = tournaments[idx];
+                    result[(t.PokerAccountId, t.ExternalTournamentId)] = reader.GetGuid(0);
+                }
+
+                idx++;
+            } while (await reader.NextResultAsync(cancellationToken));
+        }
+
+        return result;
+    }
+
     public async Task UpsertTournamentSummaryAsync(Guid pokerAccountId, ParsedTournamentSummary summary, CancellationToken cancellationToken)
     {
         // The summary is the authoritative record of the tournament: its values replace earlier ones.
@@ -430,6 +494,144 @@ internal sealed class ImportStore(PokerCoachDbContext db, TimeProvider time) : I
         }
     }
 
+    private const string UpsertTournamentSummaryBatchSql = """
+        INSERT INTO poker.tournaments
+            (id, poker_account_id, external_tournament_id, name, currency, fee, prize_pool_buy_in, bounty_buy_in,
+             rebuy_cost, addon_cost, registered_players, mode, sub_format, tournament_type, speed, flight_id, prize_pool,
+             started_at, summary_imported_at, created_at)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17, $18, $19, $20)
+        ON CONFLICT (poker_account_id, external_tournament_id) DO UPDATE
+            SET name = EXCLUDED.name, currency = EXCLUDED.currency, fee = EXCLUDED.fee,
+                prize_pool_buy_in = EXCLUDED.prize_pool_buy_in, bounty_buy_in = EXCLUDED.bounty_buy_in,
+                rebuy_cost = EXCLUDED.rebuy_cost, addon_cost = EXCLUDED.addon_cost,
+                registered_players = EXCLUDED.registered_players, mode = EXCLUDED.mode,
+                sub_format = EXCLUDED.sub_format,
+                tournament_type = EXCLUDED.tournament_type, speed = EXCLUDED.speed, flight_id = EXCLUDED.flight_id,
+                prize_pool = EXCLUDED.prize_pool, started_at = EXCLUDED.started_at,
+                summary_imported_at = EXCLUDED.summary_imported_at
+        RETURNING id
+        """;
+
+    private const string DeleteEntriesBatchSql = "DELETE FROM poker.tournament_entries WHERE tournament_id = $1";
+
+    private const string InsertEntryBatchSql = """
+        INSERT INTO poker.tournament_entries
+            (id, tournament_id, entry_number, late_registration, played_duration, finish_position, prize_winnings,
+             bounty_winnings, rebuys, addons)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
+        """;
+
+    public async Task UpsertTournamentSummariesAsync(IReadOnlyList<SummaryToUpsert> summaries, CancellationToken cancellationToken)
+    {
+        if (summaries.Count == 0) return;
+
+        var connection = (NpgsqlConnection)db.Database.GetDbConnection();
+        if (connection.State != System.Data.ConnectionState.Open)
+            await db.Database.OpenConnectionAsync(cancellationToken);
+
+        var now = time.GetUtcNow();
+
+        // Step 1: batch-upsert all tournament rows, collecting (index → id).
+        var tournamentIds = new Guid[summaries.Count];
+
+        const int ChunkSize = 500;
+        for (var offset = 0; offset < summaries.Count; offset += ChunkSize)
+        {
+            var end = Math.Min(offset + ChunkSize, summaries.Count);
+            using var batch = new NpgsqlBatch(connection, transaction);
+
+            for (var i = offset; i < end; i++)
+            {
+                var s = summaries[i];
+                var summary = s.Summary;
+                var cmd = new NpgsqlBatchCommand(UpsertTournamentSummaryBatchSql);
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = Guid.CreateVersion7(now) });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = s.PokerAccountId });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Text, Value = summary.ExternalTournamentId });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Text, Value = (object?)summary.TournamentName ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Text, Value = (object?)summary.Currency ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Numeric, Value = (object?)summary.Fee ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Numeric, Value = (object?)summary.PrizePoolBuyIn ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Numeric, Value = (object?)summary.BountyBuyIn ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Numeric, Value = (object?)summary.RebuyCost ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Numeric, Value = (object?)summary.AddonCost ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Integer, Value = (object?)summary.RegisteredPlayers ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Text, Value = (object?)summary.Mode ?? DBNull.Value });
+                var subFormatValue = summary.Mode switch
+                {
+                    "sng" => (object)(int)TournamentSubFormat.Sng,
+                    "mtt" => (object)(int)TournamentSubFormat.RebuyMtt,
+                    not null => (object)(int)TournamentSubFormat.Mtt,
+                    _ => DBNull.Value,
+                };
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Integer, Value = subFormatValue });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Text, Value = (object?)summary.Type ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Text, Value = (object?)summary.Speed ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Text, Value = (object?)summary.FlightId ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Numeric, Value = (object?)summary.PrizePool ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.TimestampTz, Value = summary.StartedAt.ToUniversalTime() });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.TimestampTz, Value = now });
+                batch.BatchCommands.Add(cmd);
+            }
+
+            await using var reader = await batch.ExecuteReaderAsync(cancellationToken);
+            var idx = offset;
+            do
+            {
+                while (await reader.ReadAsync(cancellationToken))
+                    tournamentIds[idx] = reader.GetGuid(0);
+                idx++;
+            } while (await reader.NextResultAsync(cancellationToken));
+        }
+
+        // Step 2: batch-delete old entries for all tournaments.
+        for (var offset = 0; offset < summaries.Count; offset += ChunkSize)
+        {
+            var end = Math.Min(offset + ChunkSize, summaries.Count);
+            using var batch = new NpgsqlBatch(connection, transaction);
+            for (var i = offset; i < end; i++)
+            {
+                var cmd = new NpgsqlBatchCommand(DeleteEntriesBatchSql);
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = tournamentIds[i] });
+                batch.BatchCommands.Add(cmd);
+            }
+
+            await batch.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        // Step 3: batch-insert all entries.
+        var allEntries = new List<(Guid TournamentId, ParsedTournamentEntry Entry)>();
+        for (var i = 0; i < summaries.Count; i++)
+        {
+            foreach (var entry in summaries[i].Summary.Entries)
+                allEntries.Add((tournamentIds[i], entry));
+        }
+
+        for (var offset = 0; offset < allEntries.Count; offset += ChunkSize)
+        {
+            var end = Math.Min(offset + ChunkSize, allEntries.Count);
+            using var batch = new NpgsqlBatch(connection, transaction);
+            for (var i = offset; i < end; i++)
+            {
+                var (tournamentId, entry) = allEntries[i];
+                var cmd = new NpgsqlBatchCommand(InsertEntryBatchSql);
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = Guid.CreateVersion7(now) });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = tournamentId });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Integer, Value = (object?)entry.EntryNumber ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Boolean, Value = (object?)entry.LateRegistration ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Interval, Value = (object?)entry.PlayedDuration ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Integer, Value = (object?)entry.FinishPosition ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Numeric, Value = (object?)entry.PrizeWinnings ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Numeric, Value = (object?)entry.BountyWinnings ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Integer, Value = (object?)entry.Rebuys ?? DBNull.Value });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Integer, Value = (object?)entry.Addons ?? DBNull.Value });
+                batch.BatchCommands.Add(cmd);
+            }
+
+            await batch.ExecuteNonQueryAsync(cancellationToken);
+        }
+    }
+
     private const string InsertHandSql = """
         INSERT INTO poker.hands
             (id, poker_account_id, tournament_id, imported_file_id, game_type, external_hand_id, started_at, level, small_blind,
@@ -455,13 +657,11 @@ internal sealed class ImportStore(PokerCoachDbContext db, TimeProvider time) : I
         const int ChunkSize = 500;
         for (var offset = 0; offset < hands.Count; offset += ChunkSize)
         {
-            var chunk = hands.Count - offset >= ChunkSize
-                ? hands.Skip(offset).Take(ChunkSize).ToList()
-                : hands.Skip(offset).ToList();
-
+            var end = Math.Min(offset + ChunkSize, hands.Count);
             using var batch = new NpgsqlBatch(connection, transaction);
-            foreach (var item in chunk)
+            for (var i = offset; i < end; i++)
             {
+                var item = hands[i];
                 var cmd = new NpgsqlBatchCommand(InsertHandSql);
                 var heroSeat = item.Hand.HeroName is null ? null : item.Hand.Seats.FirstOrDefault(s => s.PlayerName == item.Hand.HeroName);
                 cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = Guid.CreateVersion7(now) });
@@ -570,13 +770,11 @@ internal sealed class ImportStore(PokerCoachDbContext db, TimeProvider time) : I
         const int ChunkSize = 500;
         for (var offset = 0; offset < stats.Count; offset += ChunkSize)
         {
-            var chunk = stats.Count - offset >= ChunkSize
-                ? stats.Skip(offset).Take(ChunkSize).ToList()
-                : stats.Skip(offset).ToList();
-
+            var end = Math.Min(offset + ChunkSize, stats.Count);
             using var batch = new NpgsqlBatch(connection, transaction);
-            foreach (var s in chunk)
+            for (var j = offset; j < end; j++)
             {
+                var s = stats[j];
                 var cmd = new NpgsqlBatchCommand(UpsertOpponentStatsSql);
                 cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = Guid.CreateVersion7(now) });
                 cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = s.PokerAccountId });

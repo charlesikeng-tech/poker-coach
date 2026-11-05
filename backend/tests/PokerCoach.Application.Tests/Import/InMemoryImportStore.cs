@@ -75,10 +75,30 @@ internal sealed class InMemoryImportStore : IImportStore
     public Task<Guid> EnsureTournamentAsync(Guid pokerAccountId, string externalTournamentId, ParsedHand hand, CancellationToken cancellationToken) =>
         Task.FromResult(TournamentId(pokerAccountId, externalTournamentId));
 
+    public Task<IReadOnlyDictionary<(Guid AccountId, string ExternalId), Guid>> EnsureTournamentsAsync(
+        IReadOnlyList<TournamentToEnsure> tournaments, CancellationToken cancellationToken)
+    {
+        var result = new Dictionary<(Guid, string), Guid>(tournaments.Count);
+        foreach (var t in tournaments)
+            result[(t.PokerAccountId, t.ExternalTournamentId)] = TournamentId(t.PokerAccountId, t.ExternalTournamentId);
+        return Task.FromResult<IReadOnlyDictionary<(Guid AccountId, string ExternalId), Guid>>(result);
+    }
+
     public Task UpsertTournamentSummaryAsync(Guid pokerAccountId, ParsedTournamentSummary summary, CancellationToken cancellationToken)
     {
         TournamentId(pokerAccountId, summary.ExternalTournamentId);
         Summaries[(pokerAccountId, summary.ExternalTournamentId)] = summary;
+        return Task.CompletedTask;
+    }
+
+    public Task UpsertTournamentSummariesAsync(IReadOnlyList<SummaryToUpsert> summaries, CancellationToken cancellationToken)
+    {
+        foreach (var s in summaries)
+        {
+            TournamentId(s.PokerAccountId, s.Summary.ExternalTournamentId);
+            Summaries[(s.PokerAccountId, s.Summary.ExternalTournamentId)] = s.Summary;
+        }
+
         return Task.CompletedTask;
     }
 
