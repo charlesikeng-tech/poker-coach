@@ -17,19 +17,22 @@ public sealed class HudWebSocketServer : IDisposable
     private readonly TableTracker _tracker;
     private readonly SessionTracker? _sessionTracker;
     private readonly HudLeakEngine? _leakEngine;
+    private readonly Func<IReadOnlyList<SessionInfo>>? _loadSessions;
     private readonly ConcurrentDictionary<Guid, WebSocket> _clients = new();
     private readonly CancellationTokenSource _cts = new();
     private Task? _acceptLoop;
 
     public int Port { get; }
 
-    public HudWebSocketServer(int port, TableTracker tracker, SessionTracker? sessionTracker = null, HudLeakEngine? leakEngine = null)
+    public HudWebSocketServer(int port, TableTracker tracker, SessionTracker? sessionTracker = null,
+        HudLeakEngine? leakEngine = null, Func<IReadOnlyList<SessionInfo>>? loadSessions = null)
     {
         ArgumentNullException.ThrowIfNull(tracker);
         Port = port;
         _tracker = tracker;
         _sessionTracker = sessionTracker;
         _leakEngine = leakEngine;
+        _loadSessions = loadSessions;
         _listener = new HttpListener();
         _listener.Prefixes.Add($"http://localhost:{port}/");
     }
@@ -65,6 +68,11 @@ public sealed class HudWebSocketServer : IDisposable
                          && context.Request.Url?.AbsolutePath == "/stats")
                 {
                     HandleStatsDump(context);
+                }
+                else if (context.Request.HttpMethod == "GET"
+                         && context.Request.Url?.AbsolutePath == "/sessions")
+                {
+                    HandleSessionsDump(context);
                 }
                 else
                 {
@@ -206,6 +214,30 @@ public sealed class HudWebSocketServer : IDisposable
         catch (Exception ex)
         {
             Console.Error.WriteLine($"[stats-dump] {ex.Message}");
+            context.Response.StatusCode = 500;
+        }
+        finally
+        {
+            context.Response.Close();
+        }
+    }
+
+    /// <summary>Responds with the last N completed sessions as JSON.</summary>
+    private void HandleSessionsDump(HttpListenerContext context)
+    {
+        try
+        {
+            var sessions = _loadSessions?.Invoke() ?? [];
+            var json = HudProtocol.SessionsDump(sessions);
+            var bytes = Encoding.UTF8.GetBytes(json);
+            context.Response.StatusCode = 200;
+            context.Response.ContentType = "application/json";
+            context.Response.ContentLength64 = bytes.Length;
+            context.Response.OutputStream.Write(bytes);
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[sessions-dump] {ex.Message}");
             context.Response.StatusCode = 500;
         }
         finally

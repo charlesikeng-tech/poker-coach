@@ -5,6 +5,7 @@
 ### Fonctionnalités
 
 - **hud**: Session recap modal with stats and leak summary
+- **hud**: Hand tagging from mini-replayer with tagged hands panel
 
 ## [hud-v0.5.0] — 2026-11-05
 

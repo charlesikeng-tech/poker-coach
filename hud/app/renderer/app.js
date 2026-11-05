@@ -402,6 +402,9 @@ const taggedList = /** @type {HTMLElement} */ (
 const taggedClearBtn = /** @type {HTMLElement} */ (
   document.getElementById("taggedClearBtn")
 );
+const sessionsListEl = /** @type {HTMLElement} */ (
+  document.getElementById("sessionsList")
+);
 const osFontSize = /** @type {HTMLInputElement} */ (
   document.getElementById("osFontSize")
 );
@@ -1296,6 +1299,7 @@ function switchSettingsPage(pageId) {
   for (const page of settingsPanel.querySelectorAll(".settings-page")) {
     page.classList.toggle("active", page.getAttribute("data-page") === pageId);
   }
+  if (pageId === "sessions") fetchSessions();
 }
 
 settingsNav.addEventListener("click", (e) => {
@@ -3082,6 +3086,110 @@ recapCloseBtn.addEventListener("click", closeRecap);
 recapModal.addEventListener("click", (e) => {
   if (e.target === recapModal) closeRecap();
 });
+
+// ────────────────────────────────────────────
+// Session history
+// ────────────────────────────────────────────
+const SESSIONS_URL = "http://localhost:9876/sessions";
+const MONTH_NAMES = [
+  "jan",
+  "fév",
+  "mar",
+  "avr",
+  "mai",
+  "jun",
+  "jul",
+  "aoû",
+  "sep",
+  "oct",
+  "nov",
+  "déc",
+];
+
+async function fetchSessions() {
+  sessionsListEl.innerHTML = '<div class="sessions-loading">Chargement…</div>';
+  try {
+    const res = await fetch(SESSIONS_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const sessions = await res.json();
+    renderSessionHistory(sessions);
+  } catch (e) {
+    console.error("[sessions]", e);
+    sessionsListEl.innerHTML =
+      '<div class="sessions-error">Impossible de charger les sessions</div>';
+  }
+}
+
+/**
+ * @param {{ id: string, startedAt: string, endedAt: string|null, hands: number, tables: string[], vpip: number|null, pfr: number|null, af: number|null }[]} sessions
+ */
+function renderSessionHistory(sessions) {
+  if (!sessions || sessions.length === 0) {
+    sessionsListEl.innerHTML =
+      '<div class="sessions-empty">Aucune session enregistrée</div>';
+    return;
+  }
+
+  sessionsListEl.innerHTML = "";
+  for (const s of sessions) {
+    const start = new Date(s.startedAt);
+    const end = s.endedAt ? new Date(s.endedAt) : null;
+
+    // Duration.
+    const elapsed = end
+      ? Math.max(0, Math.floor((end.getTime() - start.getTime()) / 1000))
+      : 0;
+    const h = Math.floor(elapsed / 3600);
+    const m = Math.floor((elapsed % 3600) / 60);
+    const durationStr =
+      h > 0 ? `${h}h${String(m).padStart(2, "0")}` : `${m}min`;
+
+    // Date.
+    const day = start.getDate();
+    const month = MONTH_NAMES[start.getMonth()];
+
+    // Tables.
+    const tableNames = (s.tables || [])
+      .map((t) => shortenTableName(t))
+      .join(", ");
+
+    // Stats.
+    let statsHtml = "";
+    const parts = [];
+    if (s.vpip != null)
+      parts.push(
+        `<span class="shi-stat"><span class="shi-stat-label">VPIP</span><span class="shi-stat-value">${Math.round(s.vpip)}</span></span>`,
+      );
+    if (s.pfr != null)
+      parts.push(
+        `<span class="shi-stat"><span class="shi-stat-label">PFR</span><span class="shi-stat-value">${Math.round(s.pfr)}</span></span>`,
+      );
+    if (s.af != null)
+      parts.push(
+        `<span class="shi-stat"><span class="shi-stat-label">AF</span><span class="shi-stat-value">${s.af.toFixed(1)}</span></span>`,
+      );
+    if (parts.length > 0)
+      statsHtml = `<div class="shi-stats">${parts.join("")}</div>`;
+
+    const item = document.createElement("div");
+    item.className = "session-history-item";
+    item.innerHTML = `
+      <div class="shi-date">
+        <span class="shi-day">${day}</span>
+        <span class="shi-month">${month}</span>
+      </div>
+      <div class="shi-body">
+        <div class="shi-row">
+          <span class="shi-duration">${esc(durationStr)}</span>
+          <span class="shi-hands">${s.hands} main${s.hands !== 1 ? "s" : ""}</span>
+        </div>
+        ${statsHtml}
+        ${tableNames ? `<div class="shi-tables">${esc(tableNames)}</div>` : ""}
+      </div>
+    `;
+    sessionsListEl.appendChild(item);
+  }
+}
 
 // ────────────────────────────────────────────
 // Init

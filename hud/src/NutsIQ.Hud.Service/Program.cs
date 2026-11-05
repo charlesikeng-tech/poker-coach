@@ -56,7 +56,8 @@ var leakEngine = new HudLeakEngine(sessionTracker);
 leakEngine.LeakAlertRaised += alert =>
     Console.WriteLine($"  ⚠ Leak detected: {alert.Stat} {alert.Direction} ({alert.Rate:P1}) — range [{alert.RangeMin:P0}–{alert.RangeMax:P0}]");
 
-using var server = new HudWebSocketServer(port, tracker, sessionTracker, leakEngine);
+using var server = new HudWebSocketServer(port, tracker, sessionTracker, leakEngine,
+    loadSessions: () => store.LoadSessions());
 server.Start();
 Console.WriteLine("  WebSocket server started.");
 

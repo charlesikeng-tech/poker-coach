@@ -39,6 +39,10 @@ public static class HudProtocol
             snapshots.Select(kv => new PlayerStatCountsDto(kv.Key, kv.Value)).ToList(),
             JsonOptions);
 
+    /// <summary>Serializes completed sessions as JSON for the /sessions endpoint.</summary>
+    public static string SessionsDump(IReadOnlyList<SessionInfo> sessions) =>
+        JsonSerializer.Serialize(sessions, JsonOptions);
+
     /// <summary>Serializes a leak alert to JSON for WebSocket broadcast.</summary>
     public static string LeakAlert(HudLeakAlert alert) =>
         JsonSerializer.Serialize(new LeakAlertMessage("leakAlert", alert.Stat.ToString(), alert.Direction.ToString(),

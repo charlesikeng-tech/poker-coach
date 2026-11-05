@@ -3743,3 +3743,123 @@ body::after {
   font-size: var(--fs-xs);
   color: var(--text-muted);
 }
+
+/* ────────────────────────────────────────────
+   Session history (settings page)
+   ──────────────────────────────────────────── */
+.sessions-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sessions-loading,
+.sessions-empty {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  text-align: center;
+  padding: var(--space-4) 0;
+}
+
+.sessions-error {
+  font-size: var(--fs-sm);
+  color: var(--danger);
+  text-align: center;
+  padding: var(--space-4) 0;
+}
+
+.session-history-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.15s ease;
+  animation: rise 0.3s ease both;
+}
+
+.session-history-item:hover {
+  border-color: var(--accent-subtle);
+}
+
+.shi-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 48px;
+}
+
+.shi-day {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  color: var(--accent);
+  line-height: 1;
+}
+
+.shi-month {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.shi-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.shi-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.shi-duration {
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-semibold);
+  color: var(--text-primary);
+}
+
+.shi-hands {
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+
+.shi-tables {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shi-stats {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.shi-stat {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--fs-xs);
+}
+
+.shi-stat-label {
+  color: var(--text-muted);
+  font-weight: var(--fw-medium);
+}
+
+.shi-stat-value {
+  color: var(--text-primary);
+  font-weight: var(--fw-semibold);
+  font-family: var(--font-display);
+}
