@@ -73,6 +73,12 @@ internal sealed partial class ImportWorker(
                             .ProcessBatchAsync(HeroHandFacts.Version, stoppingToken);
                     }
 
+                    if (factsComputed == 0)
+                    {
+                        factsComputed = await scope.ServiceProvider.GetRequiredService<EntryAttributionBackfill>()
+                            .ProcessBatchAsync(HeroHandFacts.Version, stoppingToken);
+                    }
+
                     factsCheckedAt = time.GetUtcNow();
                     factsDue = factsComputed > 0;
 

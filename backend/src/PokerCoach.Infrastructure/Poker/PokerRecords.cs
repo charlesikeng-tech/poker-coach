@@ -121,6 +121,9 @@ internal sealed class HandRecord
 
     public Guid? TournamentId { get; set; }
 
+    /// <summary>Set by the entry-attribution backfill; null until attribution runs or for cash hands.</summary>
+    public Guid? TournamentEntryId { get; set; }
+
     public Guid? ImportedFileId { get; set; }
 
     public GameType GameType { get; set; }
@@ -241,8 +244,11 @@ internal sealed class HandConfiguration : IEntityTypeConfiguration<HandRecord>
         builder.HasIndex(h => h.ImportedFileId);
         builder.HasIndex(h => new { h.PokerAccountId, h.GameType });
 
+        builder.HasIndex(h => h.TournamentEntryId).HasFilter("tournament_entry_id IS NOT NULL");
+
         builder.HasOne<PokerAccountRecord>().WithMany().HasForeignKey(h => h.PokerAccountId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<TournamentRecord>().WithMany().HasForeignKey(h => h.TournamentId).IsRequired(false).OnDelete(DeleteBehavior.SetNull);
+        builder.HasOne<TournamentEntryRecord>().WithMany().HasForeignKey(h => h.TournamentEntryId).IsRequired(false).OnDelete(DeleteBehavior.SetNull);
         builder.HasOne<Import.ImportedFileRecord>().WithMany().HasForeignKey(h => h.ImportedFileId).OnDelete(DeleteBehavior.SetNull);
     }
 }

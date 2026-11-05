@@ -1215,6 +1215,10 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("total_pot");
 
+                    b.Property<Guid?>("TournamentEntryId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tournament_entry_id");
+
                     b.Property<Guid?>("TournamentId")
                         .HasColumnType("uuid")
                         .HasColumnName("tournament_id");
@@ -1224,6 +1228,10 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ImportedFileId")
                         .HasDatabaseName("ix_hands_imported_file_id");
+
+                    b.HasIndex("TournamentEntryId")
+                        .HasDatabaseName("ix_hands_tournament_entry_id")
+                        .HasFilter("tournament_entry_id IS NOT NULL");
 
                     b.HasIndex("PokerAccountId", "ExternalHandId")
                         .IsUnique()
@@ -2504,6 +2512,12 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_hands_poker_accounts_poker_account_id");
+
+                    b.HasOne("PokerCoach.Infrastructure.Poker.TournamentEntryRecord", null)
+                        .WithMany()
+                        .HasForeignKey("TournamentEntryId")
+                        .OnDelete(DeleteBehavior.SetNull)
+                        .HasConstraintName("fk_hands_tournament_entries_tournament_entry_id");
 
                     b.HasOne("PokerCoach.Infrastructure.Poker.TournamentRecord", null)
                         .WithMany()

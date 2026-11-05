@@ -1,6 +1,10 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.05-d9be2ab] — 2026-11-05
+
+### Correctifs
+
+- **ci**: Fix heredoc variable interpolation in HUD release notes
 
 ### Fonctionnalités
 
@@ -9,6 +13,7 @@
 ### Maintenance
 
 - **web**: Migrate Angular 21 → 22, TypeScript 6.0, Sentry 11.10
+- **web**: Update hud-latest.json to v0.3.0
 
 ## [2026.11.05-0260ac0] — 2026-11-05
 

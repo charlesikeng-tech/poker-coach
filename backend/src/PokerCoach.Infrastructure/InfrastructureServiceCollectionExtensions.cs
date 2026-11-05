@@ -85,6 +85,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<ITournamentDetailStore>(sp => sp.GetRequiredService<TournamentReadStore>());
         services.AddScoped<ITournamentDeleteStore, TournamentDeleteStore>();
         services.AddScoped<ICoverageStore, CoverageStore>();
+        services.AddScoped<IEntryAttributionStore, EntryAttributionStore>();
         services.AddScoped<IHandFactsStore, HandFactsStore>();
         services.AddScoped<IOpponentStatsBackfillStore, OpponentStatsBackfillStore>();
         services.AddScoped<IOpponentStore, OpponentStore>();
