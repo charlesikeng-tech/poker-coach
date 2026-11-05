@@ -662,8 +662,36 @@ function openPopup(p, anchor) {
     ? `<div class="popup-note"><span class="popup-note-icon">📝</span><span class="popup-note-text">${esc(note)}</span></div>`
     : "";
 
+  // Coaching summary — condensed weaknesses + primary exploit.
+  let coachingHtml = "";
+  const coaching = generateCoachingSummary(p, type);
+  if (coaching) {
+    const weakHtml =
+      coaching.weaknesses.length > 0
+        ? coaching.weaknesses
+            .map(
+              (w) =>
+                `<div class="popup-coaching-item"><span class="popup-coaching-bullet">–</span>${esc(w)}</div>`,
+            )
+            .join("")
+        : "";
+    const exploitHtml = coaching.exploit
+      ? `<div class="popup-coaching-exploit"><span class="popup-coaching-exploit-icon">🎯</span>${esc(coaching.exploit)}</div>`
+      : "";
+    coachingHtml = `<div class="popup-coaching">
+      <div class="popup-coaching-title">🧠 Coaching</div>
+      ${weakHtml}${exploitHtml}
+    </div>`;
+  }
+
   popupEl.innerHTML =
-    headerHtml + statsHtml + posHtml + noteHtml + tipsHtml + aiTipsHtml;
+    headerHtml +
+    statsHtml +
+    posHtml +
+    noteHtml +
+    coachingHtml +
+    tipsHtml +
+    aiTipsHtml;
   popupEl.classList.remove("hidden");
 
   // AI tips button handler.
@@ -791,6 +819,63 @@ async function requestAiExploitTips(p) {
     container.innerHTML =
       '<div class="popup-ai-tips-error">Erreur de connexion</div>';
   }
+}
+
+// ────────────────────────────────────────────
+// Coaching summary — condensed weaknesses + primary exploit
+// ────────────────────────────────────────────
+/**
+ * Generate a compact coaching summary for the popup overlay.
+ * @param {PlayerStats} p
+ * @param {string} type
+ * @returns {{ weaknesses: string[], exploit: string } | null}
+ */
+function generateCoachingSummary(p, type) {
+  if (p.hands < MIN_HANDS_FOR_TYPE) return null;
+  const vpip = p.vpip ?? 0;
+  const pfr = p.pfr ?? 0;
+  const gap = vpip - pfr;
+  const af = p.af ?? 1.5;
+
+  /** @type {string[]} */
+  const weaknesses = [];
+
+  if (vpip > 35) weaknesses.push(`VPIP trop large (${Math.round(vpip)})`);
+  if (vpip < 15) weaknesses.push(`Trop serré (VPIP ${Math.round(vpip)})`);
+  if (gap > 15) weaknesses.push(`Calling station (gap ${Math.round(gap)}pts)`);
+  if (pfr < 10 && vpip > 25)
+    weaknesses.push(`Ne relance pas (PFR ${Math.round(pfr)})`);
+  if (af < 0.8) weaknesses.push(`Très passif postflop (AF ${af.toFixed(1)})`);
+  if (af > 4) weaknesses.push(`Hyper agressif (AF ${af.toFixed(1)})`);
+  if (p.foldToThreeBet != null && p.foldToThreeBet > 70)
+    weaknesses.push(`Fold trop aux 3-bets (${Math.round(p.foldToThreeBet)}%)`);
+  if (p.cbetFlop != null && p.cbetFlop > 80)
+    weaknesses.push(`C-bet excessif (${Math.round(p.cbetFlop)}%)`);
+  if (p.wtsd != null && p.wtsd > 35)
+    weaknesses.push(`Showdown monkey (WTSD ${Math.round(p.wtsd)}%)`);
+  if (p.wtsd != null && p.wtsd < 18)
+    weaknesses.push(`Fold trop postflop (WTSD ${Math.round(p.wtsd)}%)`);
+
+  // Primary exploit based on type.
+  let exploit = "";
+  if (type === "fish" || type === "whale") {
+    exploit = "Value bet large et fréquent — il call trop";
+  } else if (type === "nit" || type === "rock") {
+    exploit = "Voler ses blinds, respecter ses raises";
+  } else if (type === "tag") {
+    exploit = "Jouer en position, float ses c-bets IP";
+  } else if (type === "lag") {
+    exploit = "Élargir les calls en position, check-raise les boards connectés";
+  } else if (type === "maniac") {
+    exploit = "Resserrer les bluffs, trap les monstres";
+  } else if (p.foldToThreeBet != null && p.foldToThreeBet > 65) {
+    exploit = "3-bet light profitable";
+  } else if (p.foldToCbetFlop != null && p.foldToCbetFlop > 60) {
+    exploit = "C-bet fréquent — il fold souvent";
+  }
+
+  if (weaknesses.length === 0 && !exploit) return null;
+  return { weaknesses: weaknesses.slice(0, 3), exploit };
 }
 
 // ────────────────────────────────────────────
