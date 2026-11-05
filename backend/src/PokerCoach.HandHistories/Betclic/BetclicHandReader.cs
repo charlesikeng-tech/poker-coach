@@ -198,11 +198,14 @@ internal sealed class BetclicHandReader(IReadOnlyList<SourceLine> block)
 
         if (text.StartsWith("Game Mode: ", StringComparison.Ordinal))
         {
-            isTournament = text["Game Mode: ".Length..] == "Tournament";
+            var mode = text["Game Mode: ".Length..];
+            isTournament = mode is "Tournament" or "Spin";
             return true;
         }
 
-        if (text.StartsWith("Tournament Type: ", StringComparison.Ordinal))
+        if (text.StartsWith("Tournament Type: ", StringComparison.Ordinal)
+            || text.StartsWith("Prize pool: ", StringComparison.Ordinal)
+            || text.StartsWith("Multiplier: ", StringComparison.Ordinal))
         {
             return true;
         }

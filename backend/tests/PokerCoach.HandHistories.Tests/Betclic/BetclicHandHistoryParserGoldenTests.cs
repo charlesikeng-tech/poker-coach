@@ -369,4 +369,111 @@ public sealed class BetclicHandHistoryParserGoldenTests
         Assert.Null(hand.Ante);
         Assert.DoesNotContain(hand.Actions, a => a.Type == ParsedActionType.PostAnte);
     }
+
+    // --- Spin & Rush golden tests ---
+
+    [Fact]
+    public void Every_spin_hand_is_accepted()
+    {
+        var result = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicSpinRush));
+
+        Assert.Empty(result.Errors);
+        Assert.Equal(5, result.Hands.Count);
+    }
+
+    [Fact]
+    public void Every_spin_hand_balances_and_identifies_hero()
+    {
+        var hands = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicSpinRush)).Hands;
+
+        Assert.All(hands, hand =>
+        {
+            Assert.Equal(hand.Actions.Sum(a => a.Amount), hand.TotalPot);
+            Assert.Equal(hand.TotalPot, hand.Collections.Sum(c => c.Amount));
+            Assert.Equal("Hero", hand.HeroName);
+            Assert.Equal(GameType.Tournament, hand.GameType);
+            Assert.Equal("Spin & Rush 10€", hand.TournamentName);
+            Assert.NotNull(hand.BuyIn);
+            Assert.Equal(new HandBuyIn(10.00m, 0m, "EUR"), hand.BuyIn);
+            Assert.Null(hand.Rake);
+            Assert.Null(hand.Stakes);
+            Assert.All(hand.Actions, action =>
+                Assert.Contains(hand.Seats, seat => seat.PlayerName == action.PlayerName));
+        });
+    }
+
+    [Fact]
+    public void Spin_reads_first_hand_fields()
+    {
+        var hand = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicSpinRush)).Hands[0];
+
+        Assert.Equal(PokerRoom.Betclic, hand.Room);
+        Assert.Equal("01M6CJGNSJCXZK45W577B9M8VD", hand.ExternalHandId);
+        Assert.Equal("01M6CJ2QMSSY3GVXPXVEF8P4J4", hand.ExternalTournamentId);
+        Assert.Equal(new DateTimeOffset(2026, 11, 1, 22, 8, 40, TimeSpan.Zero), hand.StartedAt);
+        Assert.Equal(80, hand.SmallBlind);
+        Assert.Equal(160, hand.BigBlind);
+        Assert.Null(hand.Ante);
+        // Declared 120; NormalizeUncalledBetReturn adds the 100 excess (BB 160 - hero all-in 60).
+        Assert.Equal(220, hand.TotalPot);
+
+        Assert.Equal(2, hand.Seats.Count);
+        Assert.Equal(new ParsedSeat(2, "Hero", 60, null), hand.Seats[0]);
+        Assert.Equal(new ParsedSeat(3, "Vilain1", 1440, null), hand.Seats[1]);
+    }
+
+    [Fact]
+    public void Spin_parses_finished_with_prize()
+    {
+        // Hand 0: Vilain1 finished 1st and wins 30.00 EUR, Hero finished 2nd.
+        var hand = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicSpinRush)).Hands[0];
+
+        Assert.Equal(2, hand.Eliminations.Count);
+        Assert.Contains(hand.Eliminations, e => e.PlayerName == "Vilain1" && e.FinishPosition == 1);
+        Assert.Contains(hand.Eliminations, e => e.PlayerName == "Hero" && e.FinishPosition == 2);
+    }
+
+    [Fact]
+    public void Spin_3_player_side_pot_and_eliminations()
+    {
+        // Hand 3: 3-way all-in, main pot + 1st side pot, three eliminations.
+        var hand = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicSpinRush)).Hands[3];
+
+        Assert.Equal(3, hand.Seats.Count);
+        Assert.Equal(3, hand.MaxSeats);
+        Assert.True(hand.Collections.Count >= 2);
+        Assert.Equal(PotKind.Main, hand.Collections[0].Kind);
+        Assert.Equal(PotKind.Side, hand.Collections[1].Kind);
+        Assert.Equal(1, hand.Collections[1].SidePotNumber);
+
+        Assert.Equal(3, hand.Eliminations.Count);
+        Assert.Contains(hand.Eliminations, e => e.PlayerName == "Vilain3" && e.FinishPosition == 1);
+        Assert.Contains(hand.Eliminations, e => e.PlayerName == "Hero" && e.FinishPosition == 2);
+        Assert.Contains(hand.Eliminations, e => e.PlayerName == "Vilain2" && e.FinishPosition == 3);
+    }
+
+    [Fact]
+    public void Spin_fold_preflop_hand()
+    {
+        // Hand 2: Hero folds SB preflop.
+        var hand = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicSpinRush)).Hands[2];
+
+        Assert.Equal(180, hand.TotalPot);
+        Assert.Empty(hand.Board);
+        Assert.Empty(hand.ShownCards);
+        Assert.Contains(hand.Actions, a => a.PlayerName == "Hero" && a.Type == ParsedActionType.Fold);
+    }
+
+    [Fact]
+    public void Spin_limp_shove_hand()
+    {
+        // Hand 4: Vilain4 limps, Hero shoves, Vilain4 folds.
+        var hand = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicSpinRush)).Hands[4];
+
+        Assert.Equal(996, hand.TotalPot);
+        Assert.Empty(hand.Board);
+        Assert.Contains(hand.Actions, a => a.PlayerName == "Vilain4" && a.Type == ParsedActionType.Call);
+        Assert.Contains(hand.Actions, a => a.PlayerName == "Hero" && a.Type == ParsedActionType.Raise && a.IsAllIn);
+        Assert.Contains(hand.Actions, a => a.PlayerName == "Vilain4" && a.Type == ParsedActionType.Fold);
+    }
 }

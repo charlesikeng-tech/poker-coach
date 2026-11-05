@@ -60,6 +60,9 @@ internal static class GoldenFiles
     /// <summary>2 hands: SKO with ante (140 chips) and without (Ante: 0), elimination + bounty.</summary>
     public const string BetclicTournamentSkoAnte = "tournament_sko_ante.txt";
 
+    /// <summary>5 hands: Spin &amp; Rush 10€, 3-max, side pot, eliminations with prize, fold preflop, limp-shove.</summary>
+    public const string BetclicSpinRush = "spin_rush_10.txt";
+
     /// <summary>7 hands: fold preflop, 3-bet + flop/turn, hero DEALER walk, hero wins + mucks, all-in showdown, raise + all-in turn, 4-bet all-in preflop.</summary>
     public const string PmuCash6Max = "cash_nlhe_025_050_6max.txt";
 

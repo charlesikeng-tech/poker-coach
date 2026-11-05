@@ -5,6 +5,7 @@
 ### Correctifs
 
 - **ai**: Remove thinking disabled for Haiku HUD calls
+- **hud**: Batch sync to respect 500 player server limit
 
 ## [2026.11.05-2ba6846] — 2026-11-05
 

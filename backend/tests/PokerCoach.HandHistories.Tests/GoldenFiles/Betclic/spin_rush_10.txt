@@ -1,0 +1,176 @@
+*** HEADER ***
+Site: Betclic.fr
+Game Mode: Spin
+Game Type: NL Texas Hold'em
+Game Name: Spin & Rush 10€
+Game ID: 01M6CJ2QMSSY3GVXPXVEF8P4J4
+Prize pool: 30.00€
+Multiplier: x3
+Buy In: 10.00€
+Hand ID: 01M6CJGNSJCXZK45W577B9M8VD
+Date & Time: 2026-11-01 22:08:40 (UTC)
+Table ID: 01M6CJ2QN5422FMBDGASZ49PN0
+Blinds: 80/160
+Total Pot: 120
+Rake: 0
+*** PLAYERS ***
+Seat 2: Hero (60) [BTN SB Hero]
+Seat 3: Vilain1 (1440) [BB]
+*** HOLE CARDS ***
+Hero: [Th Ac]
+Vilain1: [3s 6h]
+*** PRE-FLOP ***
+22:08:40 - Hero: Posts SB 60 and is all-in
+22:08:40 - Vilain1: Posts BB 160
+*** FLOP *** [6c 5h As]
+*** TURN *** [6c 5h As 3c]
+*** RIVER *** [6c 5h As 3c 7c]
+*** SHOWDOWN ***
+Vilain1 shows [3s 6h] (Two Pair) [6h 6c 3s 3c As]
+Hero shows [Th Ac] (Pair) [As Ac Th 7c 6c]
+*** SUMMARY ***
+Vilain1 wins main pot of 120
+Vilain1 finished 1st and wins 30.00 EUR
+Hero finished 2nd
+
+------------
+
+*** HEADER ***
+Site: Betclic.fr
+Game Mode: Spin
+Game Type: NL Texas Hold'em
+Game Name: Spin & Rush 10€
+Game ID: 01M6CJ2QMSSY3GVXPXVEF8P4J4
+Prize pool: 30.00€
+Multiplier: x3
+Buy In: 10.00€
+Hand ID: 01M6CJFVNCRPSNXR9D7C0S6RSC
+Date & Time: 2026-11-01 22:08:13 (UTC)
+Table ID: 01M6CJ2QN5422FMBDGASZ49PN0
+Blinds: 60/120
+Total Pot: 1440
+Rake: 0
+*** PLAYERS ***
+Seat 2: Hero (780) [BB Hero]
+Seat 3: Vilain1 (720) [BTN SB]
+*** HOLE CARDS ***
+Hero: [Tc 8d]
+Vilain1: [7c Jd]
+*** PRE-FLOP ***
+22:08:13 - Vilain1: Posts SB 60
+22:08:13 - Hero: Posts BB 120
+22:08:16 - Vilain1: Raises to 720 and is all-in
+22:08:28 - Hero: Calls 600
+*** FLOP *** [6s 2d 2c]
+*** TURN *** [6s 2d 2c 3d]
+*** RIVER *** [6s 2d 2c 3d 4c]
+*** SHOWDOWN ***
+Hero shows [Tc 8d] (Pair) [2d 2c Tc 8d 6s]
+Vilain1 shows [7c Jd] (Pair) [2d 2c Jd 7c 6s]
+*** SUMMARY ***
+Vilain1 wins main pot of 1440
+
+------------
+
+*** HEADER ***
+Site: Betclic.fr
+Game Mode: Spin
+Game Type: NL Texas Hold'em
+Game Name: Spin & Rush 10€
+Game ID: 01M6CJ2QMSSY3GVXPXVEF8P4J4
+Prize pool: 30.00€
+Multiplier: x3
+Buy In: 10.00€
+Hand ID: 01M6CJFH6ZKE25HKCB17PHQTH9
+Date & Time: 2026-11-01 22:08:02 (UTC)
+Table ID: 01M6CJ2QN5422FMBDGASZ49PN0
+Blinds: 60/120
+Total Pot: 180
+Rake: 0
+*** PLAYERS ***
+Seat 2: Hero (840) [BTN SB Hero]
+Seat 3: Vilain1 (660) [BB]
+*** HOLE CARDS ***
+Hero: [4h Td]
+*** PRE-FLOP ***
+22:08:02 - Hero: Posts SB 60
+22:08:02 - Vilain1: Posts BB 120
+22:08:10 - Hero: Folds
+*** SUMMARY ***
+Vilain1 wins main pot of 180
+
+------------
+
+*** HEADER ***
+Site: Betclic.fr
+Game Mode: Spin
+Game Type: NL Texas Hold'em
+Game Name: Spin & Rush 10€
+Game ID: 01M6CJ2X5VB8BQNAPTS96FXVPJ
+Prize pool: 30.00€
+Multiplier: x3
+Buy In: 10.00€
+Hand ID: 01M6CJ9WWHCR6E96AYM73C2H72
+Date & Time: 2026-11-01 22:04:58 (UTC)
+Table ID: 01M6CJ2X678RFN26X8FMYJ3B1E
+Blinds: 30/60
+Total Pot: 1212
+Rake: 0
+*** PLAYERS ***
+Seat 1: Vilain2 (192) [BB]
+Seat 2: Hero (510) [BTN Hero]
+Seat 3: Vilain3 (798) [SB]
+*** HOLE CARDS ***
+Vilain2: [Qs 3c]
+Hero: [Ah 2d]
+Vilain3: [As Th]
+*** PRE-FLOP ***
+22:04:58 - Vilain3: Posts SB 30
+22:04:58 - Vilain2: Posts BB 60
+22:05:01 - Hero: Raises to 510 and is all-in
+22:05:03 - Vilain3: Calls 480
+22:05:06 - Vilain2: Calls 132 and is all-in
+*** FLOP *** [Td 9s 4s]
+*** TURN *** [Td 9s 4s Kh]
+*** RIVER *** [Td 9s 4s Kh Ks]
+*** SHOWDOWN ***
+Vilain3 shows [As Th] (Two Pair) [Ks Kh Th Td As]
+Hero shows [Ah 2d] (Pair) [Ks Kh Ah Td 9s]
+Vilain2 shows [Qs 3c] (Pair) [Ks Kh Qs Td 9s]
+*** SUMMARY ***
+Vilain3 wins main pot of 576
+Vilain3 wins 1st side pot of 636
+Vilain3 finished 1st and wins 30.00 EUR
+Hero finished 2nd
+Vilain2 finished 3rd
+
+------------
+
+*** HEADER ***
+Site: Betclic.fr
+Game Mode: Spin
+Game Type: NL Texas Hold'em
+Game Name: Spin & Rush 10€
+Game ID: 01M6CHNZ435X39DSJZG1RZF1JK
+Prize pool: 50.00€
+Multiplier: x5
+Buy In: 10.00€
+Hand ID: 01M6CJ96EJY5B3K5PTSMMJY1FY
+Date & Time: 2026-11-01 22:04:35 (UTC)
+Table ID: 01M6CHNZ4EF3CB9KZ9KXC3FYZG
+Blinds: 60/120
+Total Pot: 996
+Rake: 0
+*** PLAYERS ***
+Seat 2: Hero (876) [BB Hero]
+Seat 3: Vilain4 (624) [BTN SB]
+*** HOLE CARDS ***
+Hero: [8s 2d]
+*** PRE-FLOP ***
+22:04:35 - Vilain4: Posts SB 60
+22:04:35 - Hero: Posts BB 120
+22:04:37 - Vilain4: Calls 60
+22:04:43 - Hero: Raises to 876 and is all-in
+22:04:46 - Vilain4: Folds
+*** SUMMARY ***
+Hero wins main pot of 996
