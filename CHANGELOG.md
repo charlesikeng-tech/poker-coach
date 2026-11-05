@@ -11,6 +11,7 @@
 
 - **coaching**: Add AI evaluation set with 21 cases (ADR-0008, ADR-0012)
 - **leaks**: Add adjustable reference ranges (Elite-gated)
+- **leaks**: Add squeeze detection for hero and opponents
 
 ## [2026.11.05-0528e7e] — 2026-11-05
 

@@ -895,7 +895,11 @@
         "probeBetTurn": "Probe bet turn",
         "probeBetTurnHint": "Apostó en el turn cuando el preflop raiser pasó en el flop",
         "squeeze": "Squeeze",
-        "squeezeHint": "3-bet cuando hay un raise y al menos un caller en el bote"
+        "squeezeHint": "3-bet cuando hay un raise y al menos un caller en el bote",
+        "averageCbetFlopSize": "Sizing c-bet flop",
+        "averageCbetFlopSizeHint": "Tamaño promedio del c-bet en el flop como fracción del bote",
+        "averageCbetTurnSize": "Sizing barrel turn",
+        "averageCbetTurnSizeHint": "Tamaño promedio del barrel en el turn como fracción del bote"
       },
       "short": {
         "vpip": "VPIP",

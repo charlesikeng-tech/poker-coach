@@ -37,6 +37,10 @@ export interface StatLine {
   readonly donkBetFlop: StatRate;
   readonly probeBetTurn: StatRate;
   readonly squeeze: StatRate;
+  /** Average c-bet flop sizing as a fraction of pot; null when no c-bets. */
+  readonly averageCbetFlopSize: number | null;
+  /** Average turn barrel sizing as a fraction of pot; null when no turn barrels. */
+  readonly averageCbetTurnSize: number | null;
 }
 
 export type PokerPosition =

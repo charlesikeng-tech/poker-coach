@@ -94,7 +94,9 @@ public static class HandAnalyzer
             preflop.CallThreeBet,
             preflop.FourBet,
             preflop.SqueezeOpportunity,
-            preflop.Squeeze);
+            preflop.Squeeze,
+            play.CbetFlopPotFraction,
+            play.CbetTurnPotFraction);
     }
 
     private static PreflopFacts Preflop(HandForAnalysis hand, string hero, PokerPosition? position, IReadOnlyDictionary<string, PokerPosition> positions)

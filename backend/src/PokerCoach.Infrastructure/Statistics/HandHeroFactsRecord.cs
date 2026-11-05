@@ -140,6 +140,10 @@ internal sealed class HandHeroFactsRecord
 
     public bool Squeeze { get; set; }
 
+    public decimal? CbetFlopPotFraction { get; set; }
+
+    public decimal? CbetTurnPotFraction { get; set; }
+
     public void Apply(HeroHandFacts facts, int version)
     {
         FactsVersion = version;
@@ -197,6 +201,8 @@ internal sealed class HandHeroFactsRecord
         FourBet = facts.FourBet;
         SqueezeOpportunity = facts.SqueezeOpportunity;
         Squeeze = facts.Squeeze;
+        CbetFlopPotFraction = facts.CbetFlopPotFraction;
+        CbetTurnPotFraction = facts.CbetTurnPotFraction;
     }
 
     public HeroHandFacts ToDomain() => new(
@@ -253,7 +259,9 @@ internal sealed class HandHeroFactsRecord
         CallThreeBet,
         FourBet,
         SqueezeOpportunity,
-        Squeeze);
+        Squeeze,
+        CbetFlopPotFraction,
+        CbetTurnPotFraction);
 }
 
 internal sealed class HandHeroFactsConfiguration : IEntityTypeConfiguration<HandHeroFactsRecord>
@@ -274,6 +282,8 @@ internal sealed class HandHeroFactsConfiguration : IEntityTypeConfiguration<Hand
         builder.Property(f => f.FacingOpenToBigBlinds).HasPrecision(10, 2);
         builder.Property(f => f.FacingOpenEffectiveStack).HasPrecision(10, 2);
         builder.Property(f => f.ThreeBetToBigBlinds).HasPrecision(10, 2);
+        builder.Property(f => f.CbetFlopPotFraction).HasPrecision(5, 4);
+        builder.Property(f => f.CbetTurnPotFraction).HasPrecision(5, 4);
         builder.Property(f => f.GameType).HasConversion<short>().HasDefaultValue(GameType.Tournament);
         builder.HasIndex(f => new { f.PokerAccountId, f.FactsVersion, f.GameType }).HasDatabaseName("ix_hand_hero_facts_account_version_game_type");
         builder.HasIndex(f => new { f.PokerAccountId, f.FactsVersion }).HasDatabaseName("ix_hand_hero_facts_poker_account_id_facts_version");

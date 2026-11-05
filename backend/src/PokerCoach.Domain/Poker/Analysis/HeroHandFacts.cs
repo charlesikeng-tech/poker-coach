@@ -82,11 +82,13 @@ public sealed record HeroHandFacts(
     bool CallThreeBet = false,
     bool FourBet = false,
     bool SqueezeOpportunity = false,
-    bool Squeeze = false)
+    bool Squeeze = false,
+    decimal? CbetFlopPotFraction = null,
+    decimal? CbetTurnPotFraction = null)
 {
     /// <summary>Bump on any change of a definition below or in <see cref="HandAnalyzer"/>.</summary>
-    /// <remarks>2: all-in EV. 3: postflop play (see PostflopPlay). 4: defence against an open (ADR-0018). 5: open and 3-bet sizes (ADR-0020). 6: fold to turn c-bet, donk bet, probe bet. 7: vs 3-bet ranges (opener facing a 3-bet: call, 4-bet, fold). 8: squeeze detection.</remarks>
-    public const int Version = 8;
+    /// <remarks>2: all-in EV. 3: postflop play (see PostflopPlay). 4: defence against an open (ADR-0018). 5: open and 3-bet sizes (ADR-0020). 6: fold to turn c-bet, donk bet, probe bet. 7: vs 3-bet ranges (opener facing a 3-bet: call, 4-bet, fold). 8: squeeze detection. 9: postflop c-bet sizing as pot fraction.</remarks>
+    public const int Version = 9;
 
     /// <summary>Expected result of an all-in in big blinds, comparable across levels and tournaments.</summary>
     public decimal? AllInExpectedNetBigBlinds(long bigBlind) =>

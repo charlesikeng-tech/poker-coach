@@ -38,7 +38,11 @@ public sealed record HeroStatCounts(
     int ProbeBetTurnOpportunities = 0,
     int ProbeBetTurn = 0,
     int SqueezeOpportunities = 0,
-    int Squeeze = 0)
+    int Squeeze = 0,
+    decimal CbetFlopSizingSum = 0m,
+    int CbetFlopSizingCount = 0,
+    decimal CbetTurnSizingSum = 0m,
+    int CbetTurnSizingCount = 0)
 {
     public static readonly HeroStatCounts Zero = new(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0m);
 
@@ -84,7 +88,11 @@ public sealed record HeroStatCounts(
             One(facts.ProbeBetTurnOpportunity),
             One(facts.ProbeBetTurn),
             One(facts.SqueezeOpportunity),
-            One(facts.Squeeze));
+            One(facts.Squeeze),
+            facts.CbetFlopPotFraction ?? 0m,
+            facts.CbetFlopPotFraction is not null ? 1 : 0,
+            facts.CbetTurnPotFraction ?? 0m,
+            facts.CbetTurnPotFraction is not null ? 1 : 0);
     }
 
     public HeroStatCounts Add(HeroStatCounts other)
@@ -127,6 +135,10 @@ public sealed record HeroStatCounts(
             ProbeBetTurnOpportunities + other.ProbeBetTurnOpportunities,
             ProbeBetTurn + other.ProbeBetTurn,
             SqueezeOpportunities + other.SqueezeOpportunities,
-            Squeeze + other.Squeeze);
+            Squeeze + other.Squeeze,
+            CbetFlopSizingSum + other.CbetFlopSizingSum,
+            CbetFlopSizingCount + other.CbetFlopSizingCount,
+            CbetTurnSizingSum + other.CbetTurnSizingSum,
+            CbetTurnSizingCount + other.CbetTurnSizingCount);
     }
 }

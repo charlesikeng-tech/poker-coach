@@ -161,6 +161,24 @@
             </app-stat-tile>
           </div>
         }
+        @if (report.overall.averageCbetFlopSize !== null) {
+          <app-stat-tile
+            [label]="t('stats.averageCbetFlopSize')"
+            [value]="report.overall.averageCbetFlopSize"
+            [format]="formats().share"
+          >
+            <small class="sample">{{ t('stats.averageCbetFlopSizeHint') }}</small>
+          </app-stat-tile>
+        }
+        @if (report.overall.averageCbetTurnSize !== null) {
+          <app-stat-tile
+            [label]="t('stats.averageCbetTurnSize')"
+            [value]="report.overall.averageCbetTurnSize"
+            [format]="formats().share"
+          >
+            <small class="sample">{{ t('stats.averageCbetTurnSizeHint') }}</small>
+          </app-stat-tile>
+        }
       </div>
       <p class="hint">{{ t('sections.postflopHint') }}</p>
 

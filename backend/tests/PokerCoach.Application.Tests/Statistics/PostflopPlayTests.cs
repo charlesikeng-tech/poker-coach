@@ -84,6 +84,48 @@ public sealed class PostflopPlayTests
     }
 
     [Fact]
+    public void Cbet_flop_pot_fraction_is_bet_over_pot()
+    {
+        // Preflop: SB 100 + BB 200 + Hero raise 500 + Villain call 300 = pot 1100
+        // Flop: Hero bets 550 → 550/1100 = 0.5
+        var facts = Analyze(
+            Pre("Hero", Raise, 500), Pre("Villain", Call, 300),
+            Flop("Villain", Check), Flop("Hero", Bet, 550), Flop("Villain", Call, 550));
+
+        Assert.True(facts.CbetFlop);
+        Assert.Equal(0.5m, facts.CbetFlopPotFraction);
+        Assert.Null(facts.CbetTurnPotFraction);
+    }
+
+    [Fact]
+    public void Cbet_turn_pot_fraction_is_barrel_over_pot()
+    {
+        // Preflop: 100 + 200 + 500 + 300 = 1100
+        // Flop: bet 550 + call 550 → pot before turn = 2200
+        // Turn: hero bets 1100 → 1100/2200 = 0.5
+        var facts = Analyze(
+            Pre("Hero", Raise, 500), Pre("Villain", Call, 300),
+            Flop("Villain", Check), Flop("Hero", Bet, 550), Flop("Villain", Call, 550),
+            Turn("Villain", Check), Turn("Hero", Bet, 1100), Turn("Villain", Fold));
+
+        Assert.True(facts.CbetTurn);
+        Assert.Equal(0.5m, facts.CbetFlopPotFraction);
+        Assert.Equal(0.5m, facts.CbetTurnPotFraction);
+    }
+
+    [Fact]
+    public void No_cbet_means_null_pot_fraction()
+    {
+        // Hero checks the flop (no c-bet)
+        var facts = Analyze(
+            Pre("Hero", Raise, 500), Pre("Villain", Call, 300),
+            Flop("Villain", Check), Flop("Hero", Check));
+
+        Assert.False(facts.CbetFlop);
+        Assert.Null(facts.CbetFlopPotFraction);
+    }
+
+    [Fact]
     public void Winning_chips_after_seeing_the_flop_counts_even_without_showdown()
     {
         var facts = Analyze(

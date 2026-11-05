@@ -33,7 +33,9 @@ internal sealed record PostflopPlayFacts(
     bool DonkBetFlopOpportunity,
     bool DonkBetFlop,
     bool ProbeBetTurnOpportunity,
-    bool ProbeBetTurn);
+    bool ProbeBetTurn,
+    decimal? CbetFlopPotFraction,
+    decimal? CbetTurnPotFraction);
 
 internal static class PostflopPlay
 {
@@ -41,7 +43,7 @@ internal static class PostflopPlay
     {
         if (!sawFlop)
         {
-            return new PostflopPlayFacts(false, false, false, false, false, false, false, false, 0, 0, false, false, false, false, false, false);
+            return new PostflopPlayFacts(false, false, false, false, false, false, false, false, 0, 0, false, false, false, false, false, false, null, null);
         }
 
         var flop = hand.Actions.Where(a => a.Street == Street.Flop).ToList();
@@ -57,6 +59,10 @@ internal static class PostflopPlay
         var postflop = hand.Actions.Where(a => a.Street != Street.Preflop && a.Player == hero).ToList();
         var aggressive = postflop.Count(a => a.Kind is ActionKind.Bet or ActionKind.Raise);
         var decisions = postflop.Count(a => a.Kind is ActionKind.Bet or ActionKind.Raise or ActionKind.Call or ActionKind.Fold);
+
+        // Sizing as pot fraction: only when the hero actually bet that street.
+        var cbetFlopFraction = heroCbetFlop ? PotCalculator.FirstBetFraction(hand.Actions, hero, Street.Flop) : null;
+        var cbetTurnFraction = turnCbet ? PotCalculator.FirstBetFraction(hand.Actions, hero, Street.Turn) : null;
 
         return new PostflopPlayFacts(
             facingCbet,
@@ -74,7 +80,9 @@ internal static class PostflopPlay
             donkOpportunity,
             donk,
             probeOpportunity,
-            probe);
+            probe,
+            cbetFlopFraction,
+            cbetTurnFraction);
     }
 
     private static (bool Opportunity, bool Fold, bool Raise) AgainstCbet(List<HandAction> flop, string hero, string? preflopRaiser)

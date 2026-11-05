@@ -1521,6 +1521,11 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("cbet_flop_opportunity");
 
+                    b.Property<decimal?>("CbetFlopPotFraction")
+                        .HasPrecision(5, 4)
+                        .HasColumnType("numeric(5,4)")
+                        .HasColumnName("cbet_flop_pot_fraction");
+
                     b.Property<bool>("CbetTurn")
                         .HasColumnType("boolean")
                         .HasColumnName("cbet_turn");
@@ -1528,6 +1533,11 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                     b.Property<bool>("CbetTurnOpportunity")
                         .HasColumnType("boolean")
                         .HasColumnName("cbet_turn_opportunity");
+
+                    b.Property<decimal?>("CbetTurnPotFraction")
+                        .HasPrecision(5, 4)
+                        .HasColumnType("numeric(5,4)")
+                        .HasColumnName("cbet_turn_pot_fraction");
 
                     b.Property<bool>("CheckRaiseFlop")
                         .HasColumnType("boolean")

@@ -85,6 +85,10 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
                     ProbeBetTurn = g.Count(x => x.F.ProbeBetTurn),
                     SqueezeOpportunities = g.Count(x => x.F.SqueezeOpportunity),
                     Squeeze = g.Count(x => x.F.Squeeze),
+                    CbetFlopSizingSum = g.Sum(x => x.F.CbetFlopPotFraction ?? 0m),
+                    CbetFlopSizingCount = g.Count(x => x.F.CbetFlopPotFraction != null),
+                    CbetTurnSizingSum = g.Sum(x => x.F.CbetTurnPotFraction ?? 0m),
+                    CbetTurnSizingCount = g.Count(x => x.F.CbetTurnPotFraction != null),
                 })
                 .ToListAsync(cancellationToken);
 
@@ -128,7 +132,11 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
                         r.ProbeBetTurnOpportunities,
                         r.ProbeBetTurn,
                         r.SqueezeOpportunities,
-                        r.Squeeze)))
+                        r.Squeeze,
+                        r.CbetFlopSizingSum,
+                        r.CbetFlopSizingCount,
+                        r.CbetTurnSizingSum,
+                        r.CbetTurnSizingCount)))
                 .GroupBy(r => r.Position)
                 .Select(g => (g.Key, g.Aggregate(HeroStatCounts.Zero, (total, r) => total.Add(r.Counts))))
                 .ToList();
@@ -188,6 +196,10 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
                     ProbeBetTurn = g.Count(x => x.F.ProbeBetTurn),
                     SqueezeOpportunities = g.Count(x => x.F.SqueezeOpportunity),
                     Squeeze = g.Count(x => x.F.Squeeze),
+                    CbetFlopSizingSum = g.Sum(x => x.F.CbetFlopPotFraction ?? 0m),
+                    CbetFlopSizingCount = g.Count(x => x.F.CbetFlopPotFraction != null),
+                    CbetTurnSizingSum = g.Sum(x => x.F.CbetTurnPotFraction ?? 0m),
+                    CbetTurnSizingCount = g.Count(x => x.F.CbetTurnPotFraction != null),
                 })
                 .ToListAsync(cancellationToken);
 
@@ -201,7 +213,9 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
                     r.CheckRaiseFlopOpportunities, r.CheckRaiseFlop, r.WonWhenSawFlop, r.PostflopAggressive, r.PostflopDecisions,
                     r.FoldToCbetTurnOpportunities, r.FoldToCbetTurn, r.DonkBetFlopOpportunities, r.DonkBetFlop,
                     r.ProbeBetTurnOpportunities, r.ProbeBetTurn,
-                    r.SqueezeOpportunities, r.Squeeze)))
+                    r.SqueezeOpportunities, r.Squeeze,
+                    r.CbetFlopSizingSum, r.CbetFlopSizingCount,
+                    r.CbetTurnSizingSum, r.CbetTurnSizingCount)))
                 .ToList();
             return result;
         });
@@ -259,6 +273,10 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
                 ProbeBetTurn = g.Count(x => x.F.ProbeBetTurn),
                 SqueezeOpportunities = g.Count(x => x.F.SqueezeOpportunity),
                 Squeeze = g.Count(x => x.F.Squeeze),
+                CbetFlopSizingSum = g.Sum(x => x.F.CbetFlopPotFraction ?? 0m),
+                CbetFlopSizingCount = g.Count(x => x.F.CbetFlopPotFraction != null),
+                CbetTurnSizingSum = g.Sum(x => x.F.CbetTurnPotFraction ?? 0m),
+                CbetTurnSizingCount = g.Count(x => x.F.CbetTurnPotFraction != null),
             })
             .ToListAsync(cancellationToken);
 
@@ -287,7 +305,9 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
                         r.FoldToCbetTurnOpportunities, r.FoldToCbetTurn,
                         r.DonkBetFlopOpportunities, r.DonkBetFlop,
                         r.ProbeBetTurnOpportunities, r.ProbeBetTurn,
-                        r.SqueezeOpportunities, r.Squeeze));
+                        r.SqueezeOpportunities, r.Squeeze,
+                        r.CbetFlopSizingSum, r.CbetFlopSizingCount,
+                        r.CbetTurnSizingSum, r.CbetTurnSizingCount));
             })
             .GroupBy(r => (r.WeekStart, r.Position))
             .Select(g => (g.Key.WeekStart, g.Key.Position, g.Aggregate(HeroStatCounts.Zero, (total, r) => total.Add(r.Counts))))
@@ -713,6 +733,10 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
                 ProbeBetTurn = g.Count(x => x.F.ProbeBetTurn),
                 SqueezeOpportunities = g.Count(x => x.F.SqueezeOpportunity),
                 Squeeze = g.Count(x => x.F.Squeeze),
+                CbetFlopSizingSum = g.Sum(x => x.F.CbetFlopPotFraction ?? 0m),
+                CbetFlopSizingCount = g.Count(x => x.F.CbetFlopPotFraction != null),
+                CbetTurnSizingSum = g.Sum(x => x.F.CbetTurnPotFraction ?? 0m),
+                CbetTurnSizingCount = g.Count(x => x.F.CbetTurnPotFraction != null),
             })
             .FirstOrDefaultAsync(cancellationToken);
 
@@ -732,7 +756,9 @@ internal sealed class StatisticsReadStore(PokerCoachDbContext db, IMemoryCache c
             row.FoldToCbetTurnOpportunities, row.FoldToCbetTurn,
             row.DonkBetFlopOpportunities, row.DonkBetFlop,
             row.ProbeBetTurnOpportunities, row.ProbeBetTurn,
-            row.SqueezeOpportunities, row.Squeeze);
+            row.SqueezeOpportunities, row.Squeeze,
+            row.CbetFlopSizingSum, row.CbetFlopSizingCount,
+            row.CbetTurnSizingSum, row.CbetTurnSizingCount);
     }
 
     public Task<int> CountPendingCashAsync(Guid userId, int factsVersion, CancellationToken cancellationToken) =>

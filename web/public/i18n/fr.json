@@ -895,7 +895,11 @@
         "probeBetTurn": "Probe bet turn",
         "probeBetTurnHint": "A bet la turn quand le preflop raiser a check-back le flop",
         "squeeze": "Squeeze",
-        "squeezeHint": "A 3-bet quand un joueur a open et au moins un autre a call"
+        "squeezeHint": "A 3-bet quand un joueur a open et au moins un autre a call",
+        "averageCbetFlopSize": "Sizing c-bet flop",
+        "averageCbetFlopSizeHint": "Taille moyenne du c-bet flop en fraction du pot",
+        "averageCbetTurnSize": "Sizing barrel turn",
+        "averageCbetTurnSizeHint": "Taille moyenne du 2nd barrel turn en fraction du pot"
       },
       "short": {
         "vpip": "VPIP",
