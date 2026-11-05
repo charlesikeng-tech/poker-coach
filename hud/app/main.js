@@ -146,6 +146,9 @@ app.whenReady().then(async () => {
   // Start tracking — overlays appear automatically when Winamax table windows are detected.
   startTracking();
 
+  // Start periodic HUD→Backend sync.
+  startSyncTimer();
+
   // ── Auto-update (only in packaged mode) ──
   if (app.isPackaged) {
     autoUpdater.autoDownload = true;
@@ -210,6 +213,9 @@ app.on("before-quit", async (e) => {
   if (!isQuitting) {
     isQuitting = true;
     e.preventDefault();
+    stopSyncTimer();
+    // Final sync before shutdown (best-effort, short timeout).
+    await performSync().catch(() => {});
     await stopSidecar();
     app.quit();
   }
@@ -705,6 +711,85 @@ ipcMain.handle("generate-exploit-tips", async (_event, statsText) => {
     console.error("[exploit-tips] backend unreachable:", e.message);
     return null;
   }
+});
+
+// --- HUD stats sync (HUD → Backend) ---
+const SYNC_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
+/** @type {ReturnType<typeof setInterval> | null} */
+let syncTimer = null;
+
+/**
+ * Fetches all raw player stat counts from the sidecar HTTP endpoint,
+ * then POSTs them to the NutsIQ backend for persistence.
+ * @returns {Promise<{synced: number} | null>}
+ */
+async function performSync() {
+  if (!getToken(app)) {
+    return null;
+  }
+
+  // 1. Fetch raw stats from sidecar.
+  /** @type {any[]} */
+  let players;
+  try {
+    const res = await fetch("http://localhost:9876/stats");
+    if (!res.ok) {
+      console.warn(`[sync] sidecar /stats returned ${res.status}`);
+      return null;
+    }
+    players = await res.json();
+  } catch (e) {
+    console.warn("[sync] sidecar unreachable:", e.message);
+    return null;
+  }
+
+  if (!Array.isArray(players) || players.length === 0) {
+    return null;
+  }
+
+  // 2. POST to backend.
+  try {
+    const response = await apiFetch(app, "/api/hud/sync", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ players }),
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      console.log(`[sync] synced ${data.synced} players`);
+      return data;
+    }
+
+    const errBody = await response.text().catch(() => "(unreadable)");
+    console.warn(`[sync] backend ${response.status}:`, errBody);
+    return null;
+  } catch (e) {
+    console.error("[sync] backend unreachable:", e.message);
+    return null;
+  }
+}
+
+function startSyncTimer() {
+  if (syncTimer) return;
+  syncTimer = setInterval(() => {
+    performSync().catch((e) => console.error("[sync] unhandled:", e.message));
+  }, SYNC_INTERVAL_MS);
+  // Also sync immediately on start (with a short delay for sidecar startup).
+  setTimeout(() => {
+    performSync().catch((e) => console.error("[sync] initial:", e.message));
+  }, 10_000);
+}
+
+function stopSyncTimer() {
+  if (syncTimer) {
+    clearInterval(syncTimer);
+    syncTimer = null;
+  }
+}
+
+ipcMain.handle("sync-stats", async () => {
+  return performSync();
 });
 
 // --- HUD config persistence ---

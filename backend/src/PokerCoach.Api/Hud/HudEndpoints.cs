@@ -4,6 +4,7 @@ using PokerCoach.Api.Billing;
 using PokerCoach.Api.Coaching;
 using PokerCoach.Api.Errors;
 using PokerCoach.Application.Coaching;
+using PokerCoach.Application.Hud;
 using PokerCoach.Application.Subscriptions;
 using PokerCoach.Domain.Subscriptions;
 
@@ -17,6 +18,45 @@ public sealed record HudExploitTipsRequest(string StatsText);
 
 public sealed record HudExploitTipsResponse(string Tips);
 
+public sealed record HudSyncRequest(IReadOnlyList<HudSyncPlayer> Players);
+
+public sealed record HudSyncPlayer(
+    string Name,
+    int Hands,
+    int Vpip,
+    int Pfr,
+    int RfiOpportunity,
+    int Rfi,
+    int StealOpportunity,
+    int Steal,
+    int ThreeBetOpportunity,
+    int ThreeBet,
+    int FoldToThreeBetOpportunity,
+    int FoldToThreeBet,
+    int SawFlop,
+    int CbetFlopOpportunity,
+    int CbetFlop,
+    int FoldToCbetFlopOpportunity,
+    int FoldToCbetFlop,
+    int WentToShowdown,
+    int WonAtShowdown,
+    int PostflopAggressive,
+    int PostflopDecisions,
+    int SqueezeOpportunity,
+    int Squeeze,
+    int CbetTurnOpportunity,
+    int CbetTurn,
+    int FoldToCbetTurnOpportunity,
+    int FoldToCbetTurn,
+    int CheckRaiseFlopOpportunity,
+    int CheckRaiseFlop,
+    int DonkBetFlopOpportunity,
+    int DonkBetFlop,
+    int ProbeBetTurnOpportunity,
+    int ProbeBetTurn);
+
+public sealed record HudSyncResponse(int Synced);
+
 public sealed record HudAccountResponse(string Plan, int MonthlyCredits, int CreditsUsed, int PurchasedCreditsBalance);
 
 public static class HudEndpoints
@@ -29,6 +69,7 @@ public static class HudEndpoints
         group.MapGet("/account", GetAccountAsync);
         group.MapPost("/ai-note", GenerateAiNoteAsync);
         group.MapPost("/exploit-tips", GenerateExploitTipsAsync);
+        group.MapPost("/sync", SyncStatsAsync);
 
         return endpoints;
     }
@@ -109,5 +150,46 @@ public static class HudEndpoints
         }
 
         return CoachingEndpoints.Problem(outcome.Failure!.Value, "HUD_EXPLOIT_TIPS_FAILED");
+    }
+
+    private static async Task<Results<Ok<HudSyncResponse>, ProblemHttpResult, UnauthorizedHttpResult>> SyncStatsAsync(
+        HudSyncRequest request,
+        HttpContext context,
+        IHudSyncStore store,
+        CancellationToken cancellationToken)
+    {
+        if (!context.User.TryGetUserId(out var userId))
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        if (request.Players is null || request.Players.Count == 0)
+        {
+            return TypedResults.Ok(new HudSyncResponse(0));
+        }
+
+        if (request.Players.Count > 500)
+        {
+            return ApiProblems.Validation("players", "Too many players (max 500 per sync).");
+        }
+
+        var snapshots = request.Players
+            .Where(p => !string.IsNullOrWhiteSpace(p.Name) && p.Hands > 0)
+            .Select(p => new HudPlayerSnapshot(
+                p.Name,
+                p.Hands, p.Vpip, p.Pfr,
+                p.RfiOpportunity, p.Rfi, p.StealOpportunity, p.Steal,
+                p.ThreeBetOpportunity, p.ThreeBet, p.FoldToThreeBetOpportunity, p.FoldToThreeBet,
+                p.SawFlop, p.CbetFlopOpportunity, p.CbetFlop, p.FoldToCbetFlopOpportunity, p.FoldToCbetFlop,
+                p.WentToShowdown, p.WonAtShowdown, p.PostflopAggressive, p.PostflopDecisions,
+                p.SqueezeOpportunity, p.Squeeze,
+                p.CbetTurnOpportunity, p.CbetTurn, p.FoldToCbetTurnOpportunity, p.FoldToCbetTurn,
+                p.CheckRaiseFlopOpportunity, p.CheckRaiseFlop,
+                p.DonkBetFlopOpportunity, p.DonkBetFlop,
+                p.ProbeBetTurnOpportunity, p.ProbeBetTurn))
+            .ToList();
+
+        await store.SyncAsync(userId, snapshots, cancellationToken);
+        return TypedResults.Ok(new HudSyncResponse(snapshots.Count));
     }
 }

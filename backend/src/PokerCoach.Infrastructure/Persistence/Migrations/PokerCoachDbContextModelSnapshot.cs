@@ -954,6 +954,164 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                     b.ToTable("user_credit_balances", "coaching");
                 });
 
+            modelBuilder.Entity("PokerCoach.Infrastructure.Hud.HudOpponentStatsRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("CbetFlop")
+                        .HasColumnType("integer")
+                        .HasColumnName("cbet_flop");
+
+                    b.Property<int>("CbetFlopOpportunity")
+                        .HasColumnType("integer")
+                        .HasColumnName("cbet_flop_opportunity");
+
+                    b.Property<int>("CbetTurn")
+                        .HasColumnType("integer")
+                        .HasColumnName("cbet_turn");
+
+                    b.Property<int>("CbetTurnOpportunity")
+                        .HasColumnType("integer")
+                        .HasColumnName("cbet_turn_opportunity");
+
+                    b.Property<int>("CheckRaiseFlop")
+                        .HasColumnType("integer")
+                        .HasColumnName("check_raise_flop");
+
+                    b.Property<int>("CheckRaiseFlopOpportunity")
+                        .HasColumnType("integer")
+                        .HasColumnName("check_raise_flop_opportunity");
+
+                    b.Property<int>("DonkBetFlop")
+                        .HasColumnType("integer")
+                        .HasColumnName("donk_bet_flop");
+
+                    b.Property<int>("DonkBetFlopOpportunity")
+                        .HasColumnType("integer")
+                        .HasColumnName("donk_bet_flop_opportunity");
+
+                    b.Property<int>("FoldToCbetFlop")
+                        .HasColumnType("integer")
+                        .HasColumnName("fold_to_cbet_flop");
+
+                    b.Property<int>("FoldToCbetFlopOpportunity")
+                        .HasColumnType("integer")
+                        .HasColumnName("fold_to_cbet_flop_opportunity");
+
+                    b.Property<int>("FoldToCbetTurn")
+                        .HasColumnType("integer")
+                        .HasColumnName("fold_to_cbet_turn");
+
+                    b.Property<int>("FoldToCbetTurnOpportunity")
+                        .HasColumnType("integer")
+                        .HasColumnName("fold_to_cbet_turn_opportunity");
+
+                    b.Property<int>("FoldToThreeBet")
+                        .HasColumnType("integer")
+                        .HasColumnName("fold_to_three_bet");
+
+                    b.Property<int>("FoldToThreeBetOpportunity")
+                        .HasColumnType("integer")
+                        .HasColumnName("fold_to_three_bet_opportunity");
+
+                    b.Property<int>("Hands")
+                        .HasColumnType("integer")
+                        .HasColumnName("hands");
+
+                    b.Property<string>("OpponentName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("opponent_name");
+
+                    b.Property<int>("Pfr")
+                        .HasColumnType("integer")
+                        .HasColumnName("pfr");
+
+                    b.Property<int>("PostflopAggressive")
+                        .HasColumnType("integer")
+                        .HasColumnName("postflop_aggressive");
+
+                    b.Property<int>("PostflopDecisions")
+                        .HasColumnType("integer")
+                        .HasColumnName("postflop_decisions");
+
+                    b.Property<int>("ProbeBetTurn")
+                        .HasColumnType("integer")
+                        .HasColumnName("probe_bet_turn");
+
+                    b.Property<int>("ProbeBetTurnOpportunity")
+                        .HasColumnType("integer")
+                        .HasColumnName("probe_bet_turn_opportunity");
+
+                    b.Property<int>("Rfi")
+                        .HasColumnType("integer")
+                        .HasColumnName("rfi");
+
+                    b.Property<int>("RfiOpportunity")
+                        .HasColumnType("integer")
+                        .HasColumnName("rfi_opportunity");
+
+                    b.Property<int>("SawFlop")
+                        .HasColumnType("integer")
+                        .HasColumnName("saw_flop");
+
+                    b.Property<int>("Squeeze")
+                        .HasColumnType("integer")
+                        .HasColumnName("squeeze");
+
+                    b.Property<int>("SqueezeOpportunity")
+                        .HasColumnType("integer")
+                        .HasColumnName("squeeze_opportunity");
+
+                    b.Property<int>("Steal")
+                        .HasColumnType("integer")
+                        .HasColumnName("steal");
+
+                    b.Property<int>("StealOpportunity")
+                        .HasColumnType("integer")
+                        .HasColumnName("steal_opportunity");
+
+                    b.Property<DateTimeOffset>("SyncedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("synced_at");
+
+                    b.Property<int>("ThreeBet")
+                        .HasColumnType("integer")
+                        .HasColumnName("three_bet");
+
+                    b.Property<int>("ThreeBetOpportunity")
+                        .HasColumnType("integer")
+                        .HasColumnName("three_bet_opportunity");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Vpip")
+                        .HasColumnType("integer")
+                        .HasColumnName("vpip");
+
+                    b.Property<int>("WentToShowdown")
+                        .HasColumnType("integer")
+                        .HasColumnName("went_to_showdown");
+
+                    b.Property<int>("WonAtShowdown")
+                        .HasColumnType("integer")
+                        .HasColumnName("won_at_showdown");
+
+                    b.HasKey("Id")
+                        .HasName("pk_hud_opponent_stats");
+
+                    b.HasIndex("UserId", "OpponentName")
+                        .IsUnique()
+                        .HasDatabaseName("ux_hud_opponent_stats_user_id_opponent_name");
+
+                    b.ToTable("hud_opponent_stats", "poker");
+                });
+
             modelBuilder.Entity("PokerCoach.Infrastructure.Import.ImportedFileRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2491,6 +2649,16 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_credit_balances_users_user_id");
+                });
+
+            modelBuilder.Entity("PokerCoach.Infrastructure.Hud.HudOpponentStatsRecord", b =>
+                {
+                    b.HasOne("PokerCoach.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_hud_opponent_stats_users_user_id");
                 });
 
             modelBuilder.Entity("PokerCoach.Infrastructure.Import.ImportedFileRecord", b =>

@@ -53,6 +53,11 @@ public sealed class HudWebSocketServer : IDisposable
                 {
                     _ = HandleClientAsync(context, ct);
                 }
+                else if (context.Request.HttpMethod == "GET"
+                         && context.Request.Url?.AbsolutePath == "/stats")
+                {
+                    HandleStatsDump(context);
+                }
                 else
                 {
                     context.Response.StatusCode = 400;
@@ -157,6 +162,30 @@ public sealed class HudWebSocketServer : IDisposable
         }
 
         foreach (var id in dead) _clients.TryRemove(id, out _);
+    }
+
+    /// <summary>Responds with all raw player stat counts as JSON (used by HUD→Backend sync).</summary>
+    private void HandleStatsDump(HttpListenerContext context)
+    {
+        try
+        {
+            var snapshots = _tracker.GetAllSnapshots();
+            var json = HudProtocol.StatsDump(snapshots);
+            var bytes = Encoding.UTF8.GetBytes(json);
+            context.Response.StatusCode = 200;
+            context.Response.ContentType = "application/json";
+            context.Response.ContentLength64 = bytes.Length;
+            context.Response.OutputStream.Write(bytes);
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"[stats-dump] {ex.Message}");
+            context.Response.StatusCode = 500;
+        }
+        finally
+        {
+            context.Response.Close();
+        }
     }
 
     private static Task SendAsync(WebSocket ws, string message, CancellationToken ct) =>

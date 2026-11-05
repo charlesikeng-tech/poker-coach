@@ -17,6 +17,7 @@ using PokerCoach.Application.Ranges;
 using PokerCoach.Application.Statistics;
 using PokerCoach.Application.Subscriptions;
 using PokerCoach.Application.Tournaments;
+using PokerCoach.Application.Hud;
 using PokerCoach.Application.Training;
 using PokerCoach.Infrastructure.Bankroll;
 using PokerCoach.Infrastructure.Billing;
@@ -72,6 +73,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<ICoachInvitationStore, CoachInvitationStore>();
         services.AddScoped<ICoachBookmarkStore, CoachBookmarkStore>();
         services.AddScoped<IHudTokenStore, HudTokenStore>();
+        services.AddScoped<IHudSyncStore, Hud.HudSyncStore>();
         services.AddSingleton<IPasswordHasher, AspNetPasswordHasher>();
         services.AddScoped<IImportStore, ImportStore>();
         services.AddScoped<IPokerAccountStore, PokerAccountStore>();

@@ -29,8 +29,41 @@ public static class HudProtocol
     public static TableSnapshot ToSnapshot(ActiveTable table, IReadOnlyList<PlayerStats> stats) =>
         new(table.TableName, stats);
 
+    /// <summary>Serializes all raw player stat counts for the sync endpoint.</summary>
+    public static string StatsDump(IReadOnlyDictionary<string, PlayerStatCounts> snapshots) =>
+        JsonSerializer.Serialize(
+            snapshots.Select(kv => new PlayerStatCountsDto(kv.Key, kv.Value)).ToList(),
+            JsonOptions);
+
     public sealed record TableUpdateMessage(string Type, string Table, IReadOnlyList<PlayerStats> Players);
     public sealed record SessionUpdateMessage(string Type, SessionInfo Session);
     public sealed record InitialStateMessage(string Type, string? Hero, IReadOnlyList<TableSnapshot> Tables, SessionInfo? Session);
     public sealed record TableSnapshot(string Table, IReadOnlyList<PlayerStats> Players);
+
+    /// <summary>DTO for raw stat counts used by the HUD→Backend sync.</summary>
+    public sealed record PlayerStatCountsDto(
+        string Name,
+        int Hands, int Vpip, int Pfr,
+        int RfiOpportunity, int Rfi, int StealOpportunity, int Steal,
+        int ThreeBetOpportunity, int ThreeBet, int FoldToThreeBetOpportunity, int FoldToThreeBet,
+        int SawFlop, int CbetFlopOpportunity, int CbetFlop, int FoldToCbetFlopOpportunity, int FoldToCbetFlop,
+        int WentToShowdown, int WonAtShowdown, int PostflopAggressive, int PostflopDecisions,
+        int SqueezeOpportunity, int Squeeze,
+        int CbetTurnOpportunity, int CbetTurn, int FoldToCbetTurnOpportunity, int FoldToCbetTurn,
+        int CheckRaiseFlopOpportunity, int CheckRaiseFlop,
+        int DonkBetFlopOpportunity, int DonkBetFlop,
+        int ProbeBetTurnOpportunity, int ProbeBetTurn)
+    {
+        public PlayerStatCountsDto(string name, PlayerStatCounts c) : this(
+            name, c.Hands, c.Vpip, c.Pfr,
+            c.RfiOpportunity, c.Rfi, c.StealOpportunity, c.Steal,
+            c.ThreeBetOpportunity, c.ThreeBet, c.FoldToThreeBetOpportunity, c.FoldToThreeBet,
+            c.SawFlop, c.CbetFlopOpportunity, c.CbetFlop, c.FoldToCbetFlopOpportunity, c.FoldToCbetFlop,
+            c.WentToShowdown, c.WonAtShowdown, c.PostflopAggressive, c.PostflopDecisions,
+            c.SqueezeOpportunity, c.Squeeze,
+            c.CbetTurnOpportunity, c.CbetTurn, c.FoldToCbetTurnOpportunity, c.FoldToCbetTurn,
+            c.CheckRaiseFlopOpportunity, c.CheckRaiseFlop,
+            c.DonkBetFlopOpportunity, c.DonkBetFlop,
+            c.ProbeBetTurnOpportunity, c.ProbeBetTurn) { }
+    }
 }

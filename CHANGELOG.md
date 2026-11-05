@@ -1,6 +1,6 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.05-4387866] — 2026-11-05
 
 ### Correctifs
 
@@ -12,6 +12,10 @@
 - **hud**: Session tracker with auto-detection, hero stats and live UI
 - **hud**: Display positional stats in companion cards and overlay popup
 - **hud**: AI exploit tips in overlay popup via backend Haiku endpoint
+
+### Maintenance
+
+- **hud**: Bump version to 0.4.0
 
 ## [2026.11.05-2a97bf1] — 2026-11-05
 
