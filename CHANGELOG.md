@@ -1,10 +1,14 @@
 # Changelog
 
-## [Non publié]
+## [hud-v0.3.1] — 2026-11-05
 
 ### Fonctionnalités
 
 - **hud**: SIGTERM graceful shutdown, auto-migrate DB schema, Winamax logo
+
+### Maintenance
+
+- **hud**: Bump version to 0.3.1
 
 ## [2026.11.05-3ba0c34] — 2026-11-05
 
