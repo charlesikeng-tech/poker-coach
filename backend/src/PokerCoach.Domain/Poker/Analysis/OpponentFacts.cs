@@ -26,7 +26,17 @@ public sealed record OpponentHandFacts(
     int PostflopAggressive,
     int PostflopDecisions,
     bool SqueezeOpportunity = false,
-    bool Squeeze = false);
+    bool Squeeze = false,
+    bool CbetTurnOpportunity = false,
+    bool CbetTurn = false,
+    bool FoldToCbetTurnOpportunity = false,
+    bool FoldToCbetTurn = false,
+    bool CheckRaiseFlopOpportunity = false,
+    bool CheckRaiseFlop = false,
+    bool DonkBetFlopOpportunity = false,
+    bool DonkBetFlop = false,
+    bool ProbeBetTurnOpportunity = false,
+    bool ProbeBetTurn = false);
 
 /// <summary>
 /// Extracts per-opponent preflop and postflop facts from one hand. Same definitions as
@@ -135,9 +145,11 @@ public static class OpponentFactsExtractor
         var foldToCbetOpp = new Dictionary<string, bool>(StringComparer.Ordinal);
         var foldToCbet = new Dictionary<string, bool>(StringComparer.Ordinal);
 
+        var flopActions = hand.Actions.Where(a => a.Street == Street.Flop).ToList();
+        var turnActions = hand.Actions.Where(a => a.Street == Street.Turn).ToList();
+
         if (lastRaiser is not null && sawFlop.Count > 0)
         {
-            var flopActions = hand.Actions.Where(a => a.Street == Street.Flop).ToList();
             var betBefore = false;
             string? cbettor = null;
 
@@ -174,6 +186,157 @@ public static class OpponentFactsExtractor
                     foldToCbetOpp[action.Player] = true;
                     foldToCbet[action.Player] = action.Kind == ActionKind.Fold;
                     break;
+                }
+            }
+        }
+
+        // Per-opponent postflop stats: c-bet turn, fold-to-cbet turn, check-raise flop, donk bet, probe bet.
+        var cbetTurnOpp = new Dictionary<string, bool>(StringComparer.Ordinal);
+        var cbetTurnDone = new Dictionary<string, bool>(StringComparer.Ordinal);
+        var foldToCbetTurnOpp = new Dictionary<string, bool>(StringComparer.Ordinal);
+        var foldToCbetTurnDone = new Dictionary<string, bool>(StringComparer.Ordinal);
+        var checkRaiseFlopOpp = new Dictionary<string, bool>(StringComparer.Ordinal);
+        var checkRaiseFlopDone = new Dictionary<string, bool>(StringComparer.Ordinal);
+        var donkBetOpp = new Dictionary<string, bool>(StringComparer.Ordinal);
+        var donkBetDone = new Dictionary<string, bool>(StringComparer.Ordinal);
+        var probeBetOpp = new Dictionary<string, bool>(StringComparer.Ordinal);
+        var probeBetDone = new Dictionary<string, bool>(StringComparer.Ordinal);
+
+        // C-bet turn: opponent c-bet the flop, was only called, and bet the turn.
+        foreach (var opp in opponents)
+        {
+            if (!cbetDone.GetValueOrDefault(opp)) continue;
+            // Flop was not raised after the c-bet?
+            if (flopActions.Any(a => a.Kind == ActionKind.Raise)) continue;
+            // Opponent present on the turn?
+            if (!turnActions.Any(a => a.Player == opp)) continue;
+
+            foreach (var action in turnActions)
+            {
+                if (action.Player == opp)
+                {
+                    if (action.Kind is ActionKind.Bet or ActionKind.Check)
+                    {
+                        cbetTurnOpp[opp] = true;
+                        cbetTurnDone[opp] = action.Kind == ActionKind.Bet;
+                    }
+                    break;
+                }
+                if (action.Kind is ActionKind.Bet or ActionKind.Raise)
+                    break; // Someone else led; not a turn c-bet spot.
+            }
+        }
+
+        // Fold to c-bet turn: hero c-bet flop, was only called, bet the turn, opponent faces it.
+        if (lastRaiser == hand.Hero && cbetDone.Count == 0 /* hero was the cbetter */)
+        {
+            // Check if hero c-bet flop (he was lastRaiser and bet the flop first)
+            var heroCbetFlop = false;
+            foreach (var action in flopActions)
+            {
+                if (action.Player == hand.Hero)
+                {
+                    heroCbetFlop = action.Kind == ActionKind.Bet;
+                    break;
+                }
+                if (action.Kind is ActionKind.Bet or ActionKind.Raise) break;
+            }
+
+            if (heroCbetFlop && !flopActions.Any(a => a.Kind == ActionKind.Raise))
+            {
+                // Hero bet the turn?
+                var heroBetTurn = false;
+                foreach (var action in turnActions)
+                {
+                    if (action.Player == hand.Hero)
+                    {
+                        heroBetTurn = action.Kind == ActionKind.Bet;
+                        break;
+                    }
+                    if (action.Kind is ActionKind.Bet or ActionKind.Raise) break;
+                }
+
+                if (heroBetTurn)
+                {
+                    foreach (var action in turnActions)
+                    {
+                        if (action.Player == hand.Hero) continue;
+                        if (!sawFlop.Contains(action.Player)) continue;
+                        if (action.Kind == ActionKind.Check) continue;
+
+                        foldToCbetTurnOpp[action.Player] = true;
+                        foldToCbetTurnDone[action.Player] = action.Kind == ActionKind.Fold;
+                        break;
+                    }
+                }
+            }
+        }
+
+        // Check-raise flop: opponent checked then raised on the flop.
+        foreach (var opp in opponents)
+        {
+            if (!sawFlop.Contains(opp)) continue;
+            var oppFlopActions = flopActions.Where(a => a.Player == opp).ToList();
+            if (oppFlopActions.Count < 2 || oppFlopActions[0].Kind != ActionKind.Check) continue;
+
+            checkRaiseFlopOpp[opp] = true;
+            checkRaiseFlopDone[opp] = oppFlopActions[1].Kind == ActionKind.Raise;
+        }
+
+        // Donk bet flop: opponent is not the PFR and bets into the PFR on the flop first.
+        foreach (var opp in opponents)
+        {
+            if (!sawFlop.Contains(opp)) continue;
+            if (lastRaiser is null || lastRaiser == opp) continue;
+
+            var foundOpp = false;
+            foreach (var action in flopActions)
+            {
+                if (action.Player == opp)
+                {
+                    if (action.Kind is ActionKind.Bet or ActionKind.Check)
+                    {
+                        donkBetOpp[opp] = true;
+                        donkBetDone[opp] = action.Kind == ActionKind.Bet;
+                    }
+                    foundOpp = true;
+                    break;
+                }
+                if (action.Kind is ActionKind.Bet or ActionKind.Raise) break;
+            }
+            _ = foundOpp; // Side-effect only.
+        }
+
+        // Probe bet turn: PFR checked back the flop, opponent bets the turn first.
+        if (lastRaiser is not null)
+        {
+            var pfrCheckedFlop = false;
+            foreach (var action in flopActions)
+            {
+                if (action.Kind is ActionKind.Bet or ActionKind.Raise) break;
+                if (action.Player == lastRaiser && action.Kind == ActionKind.Check)
+                    pfrCheckedFlop = true;
+            }
+
+            if (pfrCheckedFlop)
+            {
+                foreach (var opp in opponents)
+                {
+                    if (!sawFlop.Contains(opp) || opp == lastRaiser) continue;
+
+                    foreach (var action in turnActions)
+                    {
+                        if (action.Player == opp)
+                        {
+                            if (action.Kind is ActionKind.Bet or ActionKind.Check)
+                            {
+                                probeBetOpp[opp] = true;
+                                probeBetDone[opp] = action.Kind == ActionKind.Bet;
+                            }
+                            break;
+                        }
+                        if (action.Kind is ActionKind.Bet or ActionKind.Raise) break;
+                    }
                 }
             }
         }
@@ -241,7 +404,17 @@ public static class OpponentFactsExtractor
                 aggressive.GetValueOrDefault(p),
                 decisions.GetValueOrDefault(p),
                 ps.SqueezeOpportunity,
-                ps.Squeeze);
+                ps.Squeeze,
+                cbetTurnOpp.GetValueOrDefault(p),
+                cbetTurnDone.GetValueOrDefault(p),
+                foldToCbetTurnOpp.GetValueOrDefault(p),
+                foldToCbetTurnDone.GetValueOrDefault(p),
+                checkRaiseFlopOpp.GetValueOrDefault(p),
+                checkRaiseFlopDone.GetValueOrDefault(p),
+                donkBetOpp.GetValueOrDefault(p),
+                donkBetDone.GetValueOrDefault(p),
+                probeBetOpp.GetValueOrDefault(p),
+                probeBetDone.GetValueOrDefault(p));
         }
 
         return result;

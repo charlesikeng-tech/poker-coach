@@ -61,6 +61,26 @@ internal sealed class OpponentStatsRecord
 
     public int Squeeze { get; set; }
 
+    public int CbetTurnOpportunity { get; set; }
+
+    public int CbetTurn { get; set; }
+
+    public int FoldToCbetTurnOpportunity { get; set; }
+
+    public int FoldToCbetTurn { get; set; }
+
+    public int CheckRaiseFlopOpportunity { get; set; }
+
+    public int CheckRaiseFlop { get; set; }
+
+    public int DonkBetFlopOpportunity { get; set; }
+
+    public int DonkBetFlop { get; set; }
+
+    public int ProbeBetTurnOpportunity { get; set; }
+
+    public int ProbeBetTurn { get; set; }
+
     public DateTimeOffset FirstSeenAt { get; set; }
 
     public DateTimeOffset LastSeenAt { get; set; }

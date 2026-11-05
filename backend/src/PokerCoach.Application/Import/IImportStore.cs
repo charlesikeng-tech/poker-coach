@@ -76,6 +76,16 @@ public sealed record OpponentStatsToUpsert(
     int PostflopDecisions,
     int SqueezeOpportunity,
     int Squeeze,
+    int CbetTurnOpportunity,
+    int CbetTurn,
+    int FoldToCbetTurnOpportunity,
+    int FoldToCbetTurn,
+    int CheckRaiseFlopOpportunity,
+    int CheckRaiseFlop,
+    int DonkBetFlopOpportunity,
+    int DonkBetFlop,
+    int ProbeBetTurnOpportunity,
+    int ProbeBetTurn,
     DateTimeOffset HandStartedAt,
     string? TournamentExternalId);
 

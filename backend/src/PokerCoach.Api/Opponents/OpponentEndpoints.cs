@@ -39,7 +39,13 @@ public sealed record OpponentStatsResponse(
     decimal? FoldToCbetFlopRate,
     decimal AggressionFrequency,
     decimal WtsdRate,
-    decimal? WsdRate);
+    decimal? WsdRate,
+    decimal? SqueezeRate,
+    decimal? CbetTurnRate,
+    decimal? FoldToCbetTurnRate,
+    decimal? CheckRaiseFlopRate,
+    decimal? DonkBetFlopRate,
+    decimal? ProbeBetTurnRate);
 
 public sealed record OpponentDetailResponse(
     Guid Id,
@@ -273,7 +279,10 @@ public static class OpponentEndpoints
                 d.Stats.RfiRate, d.Stats.StealRate,
                 d.Stats.ThreeBetRate, d.Stats.FoldToThreeBetRate,
                 d.Stats.CbetFlopRate, d.Stats.FoldToCbetFlopRate,
-                d.Stats.AggressionFrequency, d.Stats.WtsdRate, d.Stats.WsdRate),
+                d.Stats.AggressionFrequency, d.Stats.WtsdRate, d.Stats.WsdRate,
+                d.Stats.SqueezeRate,
+                d.Stats.CbetTurnRate, d.Stats.FoldToCbetTurnRate,
+                d.Stats.CheckRaiseFlopRate, d.Stats.DonkBetFlopRate, d.Stats.ProbeBetTurnRate),
             d.Type, d.Note, d.Tags, d.FirstSeenAt, d.LastSeenAt, d.DistinctTournaments);
 
     private static bool TryParseSort(string? value, out OpponentSort sort)

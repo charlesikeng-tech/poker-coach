@@ -82,6 +82,30 @@
         <span class="stat__label">W$SD</span>
         <span class="stat__value numeric">{{ percent(d.stats.wsdRate) }}</span>
       </div>
+      <div class="stat glass">
+        <span class="stat__label">{{ t('stats.squeeze') }}</span>
+        <span class="stat__value numeric">{{ percent(d.stats.squeezeRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">{{ t('stats.cbetTurn') }}</span>
+        <span class="stat__value numeric">{{ percent(d.stats.cbetTurnRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">{{ t('stats.foldToCbetTurn') }}</span>
+        <span class="stat__value numeric">{{ percent(d.stats.foldToCbetTurnRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">{{ t('stats.checkRaiseFlop') }}</span>
+        <span class="stat__value numeric">{{ percent(d.stats.checkRaiseFlopRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">{{ t('stats.donkBetFlop') }}</span>
+        <span class="stat__value numeric">{{ percent(d.stats.donkBetFlopRate) }}</span>
+      </div>
+      <div class="stat glass">
+        <span class="stat__label">{{ t('stats.probeBetTurn') }}</span>
+        <span class="stat__value numeric">{{ percent(d.stats.probeBetTurnRate) }}</span>
+      </div>
     </div>
 
     <!-- Exploit tips -->

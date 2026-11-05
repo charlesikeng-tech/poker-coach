@@ -79,6 +79,16 @@ public sealed class OpponentStatsBackfill(IOpponentStatsBackfillStore store, IIm
                 a.Decisions += f.PostflopDecisions;
                 a.SqueezeOpp += f.SqueezeOpportunity ? 1 : 0;
                 a.Squeeze += f.Squeeze ? 1 : 0;
+                a.CbetTurnOpp += f.CbetTurnOpportunity ? 1 : 0;
+                a.CbetTurn += f.CbetTurn ? 1 : 0;
+                a.FoldToCbetTurnOpp += f.FoldToCbetTurnOpportunity ? 1 : 0;
+                a.FoldToCbetTurn += f.FoldToCbetTurn ? 1 : 0;
+                a.CheckRaiseFlopOpp += f.CheckRaiseFlopOpportunity ? 1 : 0;
+                a.CheckRaiseFlop += f.CheckRaiseFlop ? 1 : 0;
+                a.DonkBetFlopOpp += f.DonkBetFlopOpportunity ? 1 : 0;
+                a.DonkBetFlop += f.DonkBetFlop ? 1 : 0;
+                a.ProbeBetTurnOpp += f.ProbeBetTurnOpportunity ? 1 : 0;
+                a.ProbeBetTurn += f.ProbeBetTurn ? 1 : 0;
 
                 if (a.FirstSeen == DateTimeOffset.MinValue || item.StartedAt < a.FirstSeen)
                     a.FirstSeen = item.StartedAt;
@@ -102,6 +112,11 @@ public sealed class OpponentStatsBackfill(IOpponentStatsBackfillStore store, IIm
             kv.Value.Wtsd, kv.Value.Wsd,
             kv.Value.Aggressive, kv.Value.Decisions,
             kv.Value.SqueezeOpp, kv.Value.Squeeze,
+            kv.Value.CbetTurnOpp, kv.Value.CbetTurn,
+            kv.Value.FoldToCbetTurnOpp, kv.Value.FoldToCbetTurn,
+            kv.Value.CheckRaiseFlopOpp, kv.Value.CheckRaiseFlop,
+            kv.Value.DonkBetFlopOpp, kv.Value.DonkBetFlop,
+            kv.Value.ProbeBetTurnOpp, kv.Value.ProbeBetTurn,
             kv.Value.FirstSeen, null)).ToList();
     }
 
@@ -112,6 +127,9 @@ public sealed class OpponentStatsBackfill(IOpponentStatsBackfillStore store, IIm
         public int ThreeBetOpp, ThreeBet, FoldToThreeBetOpp, FoldToThreeBet;
         public int SawFlop, CbetFlopOpp, CbetFlop, FoldToCbetOpp, FoldToCbet;
         public int Wtsd, Wsd, Aggressive, Decisions, SqueezeOpp, Squeeze;
+        public int CbetTurnOpp, CbetTurn, FoldToCbetTurnOpp, FoldToCbetTurn;
+        public int CheckRaiseFlopOpp, CheckRaiseFlop, DonkBetFlopOpp, DonkBetFlop;
+        public int ProbeBetTurnOpp, ProbeBetTurn;
         public DateTimeOffset FirstSeen, LastSeen;
         public HashSet<string> Tournaments = new(StringComparer.Ordinal);
     }

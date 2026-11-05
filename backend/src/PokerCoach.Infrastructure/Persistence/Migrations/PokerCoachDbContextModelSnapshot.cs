@@ -1796,9 +1796,33 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("cbet_flop_opportunity");
 
+                    b.Property<int>("CbetTurn")
+                        .HasColumnType("integer")
+                        .HasColumnName("cbet_turn");
+
+                    b.Property<int>("CbetTurnOpportunity")
+                        .HasColumnType("integer")
+                        .HasColumnName("cbet_turn_opportunity");
+
+                    b.Property<int>("CheckRaiseFlop")
+                        .HasColumnType("integer")
+                        .HasColumnName("check_raise_flop");
+
+                    b.Property<int>("CheckRaiseFlopOpportunity")
+                        .HasColumnType("integer")
+                        .HasColumnName("check_raise_flop_opportunity");
+
                     b.Property<int>("DistinctTournaments")
                         .HasColumnType("integer")
                         .HasColumnName("distinct_tournaments");
+
+                    b.Property<int>("DonkBetFlop")
+                        .HasColumnType("integer")
+                        .HasColumnName("donk_bet_flop");
+
+                    b.Property<int>("DonkBetFlopOpportunity")
+                        .HasColumnType("integer")
+                        .HasColumnName("donk_bet_flop_opportunity");
 
                     b.Property<DateTimeOffset>("FirstSeenAt")
                         .HasColumnType("timestamp with time zone")
@@ -1811,6 +1835,14 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                     b.Property<int>("FoldToCbetFlopOpportunity")
                         .HasColumnType("integer")
                         .HasColumnName("fold_to_cbet_flop_opportunity");
+
+                    b.Property<int>("FoldToCbetTurn")
+                        .HasColumnType("integer")
+                        .HasColumnName("fold_to_cbet_turn");
+
+                    b.Property<int>("FoldToCbetTurnOpportunity")
+                        .HasColumnType("integer")
+                        .HasColumnName("fold_to_cbet_turn_opportunity");
 
                     b.Property<int>("FoldToThreeBet")
                         .HasColumnType("integer")
@@ -1854,6 +1886,14 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                     b.Property<int>("PostflopDecisions")
                         .HasColumnType("integer")
                         .HasColumnName("postflop_decisions");
+
+                    b.Property<int>("ProbeBetTurn")
+                        .HasColumnType("integer")
+                        .HasColumnName("probe_bet_turn");
+
+                    b.Property<int>("ProbeBetTurnOpportunity")
+                        .HasColumnType("integer")
+                        .HasColumnName("probe_bet_turn_opportunity");
 
                     b.Property<int>("Rfi")
                         .HasColumnType("integer")

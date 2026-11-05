@@ -743,7 +743,13 @@
         "stats": {
           "foldTo3bet": "Fold to 3-Bet",
           "foldToCbet": "Fold to C-Bet",
-          "aggression": "Aggression"
+          "aggression": "Aggression",
+          "squeeze": "Squeeze",
+          "cbetTurn": "C-Bet Turn",
+          "foldToCbetTurn": "Fold to C-Bet Turn",
+          "checkRaiseFlop": "Check-Raise Flop",
+          "donkBetFlop": "Donk Bet Flop",
+          "probeBetTurn": "Probe Bet Turn"
         },
         "tagsTitle": "Tags",
         "tagsPlaceholder": "tag1, tag2, tag3",
@@ -790,7 +796,11 @@
             "bluffScareBoardsMore": "Bluff scare boards more — they can find folds",
             "playGto": "Play your GTO game — don't try to exploit",
             "dontDeviate": "Don't deviate — they'll adjust and punish you",
-            "mixFrequencies": "Mix your frequencies — stay unpredictable"
+            "mixFrequencies": "Mix your frequencies — stay unpredictable",
+            "squeezeMoreVsNit": "Squeeze more often — they fold most of their opens under pressure",
+            "dontSqueezeLight": "Don't squeeze light — they'll call and force you into a big pot out of position",
+            "squeezeVsLagOpen": "Squeeze their opens — their range is wide and they rarely resist well",
+            "squeezeWideVsManiac": "Squeeze wide when they open — they play too many hands and rarely fold well"
           }
         },
         "coaching": {

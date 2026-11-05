@@ -743,7 +743,13 @@
         "stats": {
           "foldTo3bet": "Fold to 3-Bet",
           "foldToCbet": "Fold to C-Bet",
-          "aggression": "Agresión"
+          "aggression": "Agresión",
+          "squeeze": "Squeeze",
+          "cbetTurn": "C-Bet Turn",
+          "foldToCbetTurn": "Fold to C-Bet Turn",
+          "checkRaiseFlop": "Check-Raise Flop",
+          "donkBetFlop": "Donk Bet Flop",
+          "probeBetTurn": "Probe Bet Turn"
         },
         "tagsTitle": "Tags",
         "tagsPlaceholder": "tag1, tag2, tag3",
@@ -790,7 +796,11 @@
             "bluffScareBoardsMore": "Bluffea los scare boards — pueden foldear",
             "playGto": "Juega tu juego GTO — no intentes explotar",
             "dontDeviate": "No desvíes — se van a ajustar y castigar",
-            "mixFrequencies": "Mezcla tus frecuencias — mantente impredecible"
+            "mixFrequencies": "Mezcla tus frecuencias — mantente impredecible",
+            "squeezeMoreVsNit": "Squeeze más a menudo — foldean la mayoría de sus opens bajo presión",
+            "dontSqueezeLight": "No hagas squeeze light — van a hacer call y te obligarán a jugar un pot grande fuera de posición",
+            "squeezeVsLagOpen": "Squeeze sus opens — su rango es wide y rara vez resisten bien",
+            "squeezeWideVsManiac": "Squeeze wide cuando abren — juegan demasiadas manos y rara vez foldean bien"
           }
         },
         "coaching": {

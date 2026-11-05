@@ -38,6 +38,12 @@ export interface OpponentStats {
   readonly aggressionFrequency: number;
   readonly wtsdRate: number;
   readonly wsdRate: number | null;
+  readonly squeezeRate: number | null;
+  readonly cbetTurnRate: number | null;
+  readonly foldToCbetTurnRate: number | null;
+  readonly checkRaiseFlopRate: number | null;
+  readonly donkBetFlopRate: number | null;
+  readonly probeBetTurnRate: number | null;
 }
 
 export interface OpponentDetail {

@@ -35,7 +35,17 @@ public sealed record OpponentStats(
     int PostflopAggressive,
     int PostflopDecisions,
     int SqueezeOpportunity = 0,
-    int Squeeze = 0)
+    int Squeeze = 0,
+    int CbetTurnOpportunity = 0,
+    int CbetTurn = 0,
+    int FoldToCbetTurnOpportunity = 0,
+    int FoldToCbetTurn = 0,
+    int CheckRaiseFlopOpportunity = 0,
+    int CheckRaiseFlop = 0,
+    int DonkBetFlopOpportunity = 0,
+    int DonkBetFlop = 0,
+    int ProbeBetTurnOpportunity = 0,
+    int ProbeBetTurn = 0)
 {
     public const int MinHandsForClassification = 20;
 
@@ -52,6 +62,11 @@ public sealed record OpponentStats(
     public decimal WtsdRate => SawFlop > 0 ? (decimal)WentToShowdown / SawFlop : 0;
     public decimal? WsdRate => WentToShowdown > 0 ? (decimal)WonAtShowdown / WentToShowdown : null;
     public decimal? SqueezeRate => SqueezeOpportunity > 0 ? (decimal)Squeeze / SqueezeOpportunity : null;
+    public decimal? CbetTurnRate => CbetTurnOpportunity > 0 ? (decimal)CbetTurn / CbetTurnOpportunity : null;
+    public decimal? FoldToCbetTurnRate => FoldToCbetTurnOpportunity > 0 ? (decimal)FoldToCbetTurn / FoldToCbetTurnOpportunity : null;
+    public decimal? CheckRaiseFlopRate => CheckRaiseFlopOpportunity > 0 ? (decimal)CheckRaiseFlop / CheckRaiseFlopOpportunity : null;
+    public decimal? DonkBetFlopRate => DonkBetFlopOpportunity > 0 ? (decimal)DonkBetFlop / DonkBetFlopOpportunity : null;
+    public decimal? ProbeBetTurnRate => ProbeBetTurnOpportunity > 0 ? (decimal)ProbeBetTurn / ProbeBetTurnOpportunity : null;
 
     /// <summary>
     /// Deterministic classification by thresholds. Order matters: maniac before LAG (superset),

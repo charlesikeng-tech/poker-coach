@@ -167,6 +167,132 @@ public sealed class OpponentFactsExtractorTests
         Assert.DoesNotContain("P2", facts.Keys);
     }
 
+    [Fact]
+    public void Opponent_who_cbets_flop_and_bets_turn_has_cbet_turn()
+    {
+        // P3 raises preflop, Hero calls. P3 bets flop (cbet), Hero calls. P3 bets turn (2nd barrel).
+        var facts = Extract(
+            Blinds(),
+            Pre("P3", Raise, 500), Pre("P4", Fold), Pre("P5", Fold),
+            Pre("Hero", Call, 500), Pre("P1", Fold), Pre("P2", Fold),
+            new HandAction(Street.Flop, "Hero", Check, 0, false),
+            new HandAction(Street.Flop, "P3", Bet, 600, false),
+            new HandAction(Street.Flop, "Hero", Call, 600, false),
+            new HandAction(Street.Turn, "Hero", Check, 0, false),
+            new HandAction(Street.Turn, "P3", Bet, 1200, false),
+            new HandAction(Street.Turn, "Hero", Fold, 0, false));
+
+        Assert.True(facts["P3"].CbetFlopOpportunity);
+        Assert.True(facts["P3"].CbetFlop);
+        Assert.True(facts["P3"].CbetTurnOpportunity);
+        Assert.True(facts["P3"].CbetTurn);
+    }
+
+    [Fact]
+    public void Opponent_who_cbets_flop_and_checks_turn_has_cbet_turn_opportunity_but_no_cbet_turn()
+    {
+        var facts = Extract(
+            Blinds(),
+            Pre("P3", Raise, 500), Pre("P4", Fold), Pre("P5", Fold),
+            Pre("Hero", Call, 500), Pre("P1", Fold), Pre("P2", Fold),
+            new HandAction(Street.Flop, "Hero", Check, 0, false),
+            new HandAction(Street.Flop, "P3", Bet, 600, false),
+            new HandAction(Street.Flop, "Hero", Call, 600, false),
+            new HandAction(Street.Turn, "Hero", Check, 0, false),
+            new HandAction(Street.Turn, "P3", Check, 0, false));
+
+        Assert.True(facts["P3"].CbetTurnOpportunity);
+        Assert.False(facts["P3"].CbetTurn);
+    }
+
+    [Fact]
+    public void Opponent_folds_to_hero_turn_cbet_has_fold_to_cbet_turn()
+    {
+        // Hero raises preflop, P2 calls. Hero bets flop (cbet), P2 calls. Hero bets turn, P2 folds.
+        var facts = Extract(
+            Blinds(),
+            Pre("P3", Fold), Pre("P4", Fold), Pre("P5", Fold),
+            Pre("Hero", Raise, 500), Pre("P1", Fold), Pre("P2", Call, 500),
+            new HandAction(Street.Flop, "P2", Check, 0, false),
+            new HandAction(Street.Flop, "Hero", Bet, 600, false),
+            new HandAction(Street.Flop, "P2", Call, 600, false),
+            new HandAction(Street.Turn, "P2", Check, 0, false),
+            new HandAction(Street.Turn, "Hero", Bet, 1200, false),
+            new HandAction(Street.Turn, "P2", Fold, 0, false));
+
+        Assert.True(facts["P2"].FoldToCbetTurnOpportunity);
+        Assert.True(facts["P2"].FoldToCbetTurn);
+    }
+
+    [Fact]
+    public void Opponent_who_check_raises_flop_has_check_raise_flop()
+    {
+        var facts = Extract(
+            Blinds(),
+            Pre("P3", Fold), Pre("P4", Fold), Pre("P5", Fold),
+            Pre("Hero", Raise, 500), Pre("P1", Fold), Pre("P2", Call, 500),
+            new HandAction(Street.Flop, "P2", Check, 0, false),
+            new HandAction(Street.Flop, "Hero", Bet, 600, false),
+            new HandAction(Street.Flop, "P2", Raise, 1500, false),
+            new HandAction(Street.Flop, "Hero", Fold, 0, false));
+
+        Assert.True(facts["P2"].CheckRaiseFlopOpportunity);
+        Assert.True(facts["P2"].CheckRaiseFlop);
+    }
+
+    [Fact]
+    public void Opponent_who_donk_bets_flop_into_pfr_has_donk_bet()
+    {
+        // Hero raises preflop, P2 calls. P2 leads into Hero on the flop (donk bet).
+        var facts = Extract(
+            Blinds(),
+            Pre("P3", Fold), Pre("P4", Fold), Pre("P5", Fold),
+            Pre("Hero", Raise, 500), Pre("P1", Fold), Pre("P2", Call, 500),
+            new HandAction(Street.Flop, "P2", Bet, 400, false),
+            new HandAction(Street.Flop, "Hero", Call, 400, false));
+
+        Assert.True(facts["P2"].DonkBetFlopOpportunity);
+        Assert.True(facts["P2"].DonkBetFlop);
+    }
+
+    [Fact]
+    public void Opponent_who_checks_flop_when_not_pfr_has_donk_opportunity_but_no_donk()
+    {
+        var facts = Extract(
+            Blinds(),
+            Pre("P3", Fold), Pre("P4", Fold), Pre("P5", Fold),
+            Pre("Hero", Raise, 500), Pre("P1", Fold), Pre("P2", Call, 500),
+            new HandAction(Street.Flop, "P2", Check, 0, false),
+            new HandAction(Street.Flop, "Hero", Bet, 400, false),
+            new HandAction(Street.Flop, "P2", Call, 400, false));
+
+        Assert.True(facts["P2"].DonkBetFlopOpportunity);
+        Assert.False(facts["P2"].DonkBetFlop);
+    }
+
+    [Fact]
+    public void Opponent_probe_bets_turn_after_pfr_checks_back_flop()
+    {
+        // P3 raises preflop, Hero calls, P2 calls. P2 checks flop, P3 (PFR) checks flop.
+        // Turn: P2 bets (probe bet — PFR showed weakness).
+        var facts = Extract(
+            Blinds(),
+            Pre("P3", Raise, 500), Pre("P4", Fold), Pre("P5", Fold),
+            Pre("Hero", Call, 500), Pre("P1", Fold), Pre("P2", Call, 500),
+            new HandAction(Street.Flop, "Hero", Check, 0, false),
+            new HandAction(Street.Flop, "P2", Check, 0, false),
+            new HandAction(Street.Flop, "P3", Check, 0, false),
+            new HandAction(Street.Turn, "Hero", Check, 0, false),
+            new HandAction(Street.Turn, "P2", Bet, 800, false),
+            new HandAction(Street.Turn, "P3", Fold, 0, false),
+            new HandAction(Street.Turn, "Hero", Fold, 0, false));
+
+        Assert.True(facts["P2"].ProbeBetTurnOpportunity);
+        Assert.True(facts["P2"].ProbeBetTurn);
+        // P3 was the PFR, should not have probe opportunity
+        Assert.False(facts["P3"].ProbeBetTurnOpportunity);
+    }
+
     private static IReadOnlyDictionary<string, OpponentHandFacts> Extract(HandAction[] forced, params HandAction[] actions) =>
         OpponentFactsExtractor.Extract(new HandForAnalysis(
             6,
