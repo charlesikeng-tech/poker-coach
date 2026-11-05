@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **hud**: SIGTERM graceful shutdown, auto-migrate DB schema, Winamax logo
+
 ## [2026.11.05-3ba0c34] — 2026-11-05
 
 ### Correctifs
