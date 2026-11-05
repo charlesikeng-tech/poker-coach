@@ -3084,9 +3084,12 @@
         "sizing": "Recommended sizing"
       },
       "sizing": {
+        "prompt": "What size?",
         "Small": "Small (⅓ pot)",
         "Medium": "Medium (½ pot)",
-        "Large": "Large (¾ pot)"
+        "Large": "Large (¾ pot)",
+        "correct": "Right sizing!",
+        "wrong": "Wrong sizing — you chose {{answer}}, the reference is {{expected}}"
       },
       "explanation": {
         "Dry": {

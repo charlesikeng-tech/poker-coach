@@ -11,7 +11,7 @@ import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { PlayingCard } from '../../shared/ui/playing-card/playing-card';
 import { CbetApi, CbetDecision, CbetResult, CbetSpot } from './cbet-api';
 
-type LoadState = 'loading' | 'ready' | 'answered' | 'error';
+type LoadState = 'loading' | 'ready' | 'sizing' | 'answered' | 'error';
 
 @Component({
   selector: 'app-cbet-drill-page',
@@ -34,6 +34,8 @@ export class CbetDrillPage {
   protected readonly session = signal({ answered: 0, correct: 0 });
   protected readonly busy = signal(false);
   protected readonly streak = signal(0);
+  protected readonly sizingAnswer = signal<string | null>(null);
+  protected readonly sizingCorrect = signal<boolean | null>(null);
   protected readonly icons = { Check, CircleAlert, Flame, X };
 
   protected readonly accuracy = computed(() => {
@@ -69,13 +71,28 @@ export class CbetDrillPage {
         correct: s.correct + (result.correct ? 1 : 0),
       }));
       this.streak.update((s) => (result.correct ? s + 1 : 0));
-      this.state.set('answered');
+      // If the player chose "bet", ask for sizing before showing the full result.
+      if (decision === 'bet') {
+        this.state.set('sizing');
+      } else {
+        this.state.set('answered');
+      }
     } catch {
       this.answer.set(null);
       this.state.set('error');
     } finally {
       this.busy.set(false);
     }
+  }
+
+  protected chooseSizing(size: string): void {
+    const result = this.result();
+    if (!result || this.sizingAnswer() !== null) {
+      return;
+    }
+    this.sizingAnswer.set(size);
+    this.sizingCorrect.set(size.toLowerCase() === result.recommendedSize.toLowerCase());
+    this.state.set('answered');
   }
 
   protected changeFormat(format: TableFormat): void {
@@ -103,6 +120,17 @@ export class CbetDrillPage {
         event.preventDefault();
         void this.choose('check');
       }
+    } else if (this.state() === 'sizing' && this.sizingAnswer() === null) {
+      if (key === '1') {
+        event.preventDefault();
+        this.chooseSizing('Small');
+      } else if (key === '2') {
+        event.preventDefault();
+        this.chooseSizing('Medium');
+      } else if (key === '3') {
+        event.preventDefault();
+        this.chooseSizing('Large');
+      }
     } else if (this.state() === 'answered' && (key === ' ' || key === 'enter')) {
       if (!target?.closest('button')) {
         event.preventDefault();
@@ -115,6 +143,8 @@ export class CbetDrillPage {
     this.state.set('loading');
     this.answer.set(null);
     this.result.set(null);
+    this.sizingAnswer.set(null);
+    this.sizingCorrect.set(null);
     try {
       const spot = await this.api.spot(this.format());
       this.spot.set(spot);

@@ -90,8 +90,44 @@
           </div>
         }
 
+        <!-- Sizing step: shown after choosing "bet" -->
+        @if (state() === 'sizing') {
+          <div class="sizing-step" aria-live="polite">
+            <p class="sizing-prompt">{{ t('sizing.prompt') }}</p>
+            <div class="sizing-actions">
+              <button
+                type="button"
+                class="action-btn action-btn--sizing"
+                (click)="chooseSizing('Small')"
+              >
+                {{ t('sizing.Small') }}
+                <small>25–33 %</small>
+                <kbd>1</kbd>
+              </button>
+              <button
+                type="button"
+                class="action-btn action-btn--sizing"
+                (click)="chooseSizing('Medium')"
+              >
+                {{ t('sizing.Medium') }}
+                <small>50–66 %</small>
+                <kbd>2</kbd>
+              </button>
+              <button
+                type="button"
+                class="action-btn action-btn--sizing"
+                (click)="chooseSizing('Large')"
+              >
+                {{ t('sizing.Large') }}
+                <small>75–100 %</small>
+                <kbd>3</kbd>
+              </button>
+            </div>
+          </div>
+        }
+
         <!-- Result feedback -->
-        @if (result(); as r) {
+        @if (state() === 'answered' && result(); as r) {
           <div
             class="result"
             [class.result--correct]="r.correct"
@@ -107,6 +143,26 @@
                 <span>{{ t('result.wrong') }}</span>
               }
             </div>
+            @if (sizingAnswer(); as sa) {
+              <div
+                class="sizing-verdict"
+                [class.sizing-verdict--correct]="sizingCorrect()"
+                [class.sizing-verdict--wrong]="sizingCorrect() === false"
+              >
+                @if (sizingCorrect()) {
+                  <app-icon [icon]="icons.Check" class="result-icon" />
+                  {{ t('sizing.correct') }}
+                } @else {
+                  <app-icon [icon]="icons.X" class="result-icon" />
+                  {{
+                    t('sizing.wrong', {
+                      answer: t('sizing.' + sa),
+                      expected: t('sizing.' + r.recommendedSize),
+                    })
+                  }}
+                }
+              </div>
+            }
             <dl class="result-details">
               <div>
                 <dt>{{ t('result.expected') }}</dt>

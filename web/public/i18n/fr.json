@@ -3084,9 +3084,12 @@
         "sizing": "Sizing recommandé"
       },
       "sizing": {
+        "prompt": "Quel sizing ?",
         "Small": "Petit (⅓ pot)",
         "Medium": "Moyen (½ pot)",
-        "Large": "Gros (¾ pot)"
+        "Large": "Gros (¾ pot)",
+        "correct": "Bon sizing !",
+        "wrong": "Sizing incorrect — tu as choisi {{answer}}, le repère est {{expected}}"
       },
       "explanation": {
         "Dry": {

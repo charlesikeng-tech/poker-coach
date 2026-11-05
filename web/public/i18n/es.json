@@ -3084,9 +3084,12 @@
         "sizing": "Sizing recomendado"
       },
       "sizing": {
+        "prompt": "¿Qué tamaño?",
         "Small": "Pequeño (⅓ bote)",
         "Medium": "Mediano (½ bote)",
-        "Large": "Grande (¾ bote)"
+        "Large": "Grande (¾ bote)",
+        "correct": "¡Buen sizing!",
+        "wrong": "Sizing incorrecto — elegiste {{answer}}, la referencia es {{expected}}"
       },
       "explanation": {
         "Dry": {
