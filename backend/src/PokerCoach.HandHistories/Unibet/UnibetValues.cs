@@ -1,8 +1,9 @@
 using System.Globalization;
+using System.Text.RegularExpressions;
 
 namespace PokerCoach.HandHistories.Unibet;
 
-internal static class UnibetValues
+internal static partial class UnibetValues
 {
     internal const string FileHeader = "=== HAND HISTORIES ===";
     internal const string SummaryFileHeader = "=== TOURNAMENT SUMMARIES ===";
@@ -17,6 +18,17 @@ internal static class UnibetValues
 
     internal static string[] SplitLines(string content) =>
         content.Split(["\r\n", "\n"], StringSplitOptions.None);
+
+    /// <summary>
+    /// Unibet HH files prefix the hero's Unibet ID with their chosen pseudonym:
+    /// <c>JeanNemarre[Unibet_97afc7739ac4638e]</c>. Summary files use the bare ID.
+    /// Normalizing to the bare ID ensures both file types create the same poker account.
+    /// </summary>
+    internal static string NormalizePlayerName(string line) =>
+        PlayerNameTag().Replace(line, "${id}");
+
+    [GeneratedRegex(@"\w+\[(Unibet_[0-9a-f]+)\]", RegexOptions.CultureInvariant)]
+    private static partial Regex PlayerNameTag();
 
     internal static bool TryParseChips(string text, out long chips)
     {

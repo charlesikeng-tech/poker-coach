@@ -53,7 +53,7 @@ internal sealed class UnibetHandReader(IReadOnlyList<string> lines, int startLin
     {
         for (var i = 0; i < lines.Count; i++)
         {
-            var text = lines[i];
+            var text = UnibetValues.NormalizePlayerName(lines[i]);
             if (text.Length > MaxLineLength)
             {
                 Fail(ParseErrorCodes.LineTooLong, i);
@@ -266,8 +266,8 @@ internal sealed class UnibetHandReader(IReadOnlyList<string> lines, int startLin
             if (!TryParseCards(dealt.Groups["cards"].Value, out var cards) || cards.Count != 2)
                 return Fail(ParseErrorCodes.InvalidHoleCards, index);
 
-            // The hero is identified by having the [Unibet_...] suffix in their name.
-            if (name.Contains("[Unibet_", StringComparison.Ordinal))
+            // After normalization, the hero's name is their bare Unibet ID (e.g. "Unibet_97afc7739ac4638e").
+            if (name.StartsWith("Unibet_", StringComparison.Ordinal))
             {
                 heroName = name;
                 heroCards = cards;

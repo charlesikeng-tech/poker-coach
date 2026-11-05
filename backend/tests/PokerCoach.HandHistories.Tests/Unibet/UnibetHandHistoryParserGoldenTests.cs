@@ -28,7 +28,7 @@ public sealed class UnibetHandHistoryParserGoldenTests
             Assert.Equal(hand.Actions.Sum(a => a.Amount), hand.TotalPot);
             Assert.Equal(hand.TotalPot, hand.Collections.Sum(c => c.Amount));
             Assert.NotNull(hand.HeroName);
-            Assert.Contains("[Unibet_", hand.HeroName);
+            Assert.StartsWith("Unibet_", hand.HeroName);
             Assert.Equal(2, hand.HeroCards.Count);
             Assert.Equal(GameType.Tournament, hand.GameType);
             Assert.NotNull(hand.BuyIn);
@@ -63,11 +63,11 @@ public sealed class UnibetHandHistoryParserGoldenTests
         Assert.Equal(15m, hand.TournamentPrizePool);
 
         Assert.Equal(3, hand.Seats.Count);
-        Assert.Equal(new ParsedSeat(1, "Hero[Unibet_0000000000000000]", 500, null), hand.Seats[0]);
+        Assert.Equal(new ParsedSeat(1, "Unibet_0000000000000000", 500, null), hand.Seats[0]);
         Assert.Equal(new ParsedSeat(3, "Vilain1", 500, null), hand.Seats[1]);
         Assert.Equal(new ParsedSeat(5, "Vilain2", 500, null), hand.Seats[2]);
 
-        Assert.Equal("Hero[Unibet_0000000000000000]", hand.HeroName);
+        Assert.Equal("Unibet_0000000000000000", hand.HeroName);
         Assert.Equal([new Card(Rank.Five, Suit.Clubs), new Card(Rank.Queen, Suit.Spades)], hand.HeroCards);
 
         Assert.Equal(170, hand.TotalPot);
@@ -98,7 +98,7 @@ public sealed class UnibetHandHistoryParserGoldenTests
         Assert.Empty(hand.Board);
         Assert.Empty(hand.ShownCards);
         Assert.Equal(520, hand.TotalPot);
-        Assert.Contains(hand.Actions, a => a.PlayerName == "Hero[Unibet_0000000000000000]" && a.Type == ParsedActionType.Fold);
+        Assert.Contains(hand.Actions, a => a.PlayerName == "Unibet_0000000000000000" && a.Type == ParsedActionType.Fold);
     }
 
     [Fact]
@@ -114,8 +114,8 @@ public sealed class UnibetHandHistoryParserGoldenTests
 
         // 3 collections: uncalled bet return (455) + 2 main pot split wins (105 each).
         Assert.Equal(3, hand.Collections.Count);
-        Assert.Contains(hand.Collections, c => c.PlayerName == "Hero[Unibet_0000000000000000]" && c.Amount == 455);
-        Assert.Contains(hand.Collections, c => c.PlayerName == "Hero[Unibet_0000000000000000]" && c.Amount == 105 && c.Kind == PotKind.Main);
+        Assert.Contains(hand.Collections, c => c.PlayerName == "Unibet_0000000000000000" && c.Amount == 455);
+        Assert.Contains(hand.Collections, c => c.PlayerName == "Unibet_0000000000000000" && c.Amount == 105 && c.Kind == PotKind.Main);
         Assert.Contains(hand.Collections, c => c.PlayerName == "Vilain6" && c.Amount == 105 && c.Kind == PotKind.Main);
     }
 
@@ -135,7 +135,7 @@ public sealed class UnibetHandHistoryParserGoldenTests
 
         Assert.Equal(3, hand.Eliminations.Count);
         Assert.Contains(hand.Eliminations, e => e.PlayerName == "Vilain9" && e.FinishPosition == 3 && e.PrizeWinnings == null);
-        Assert.Contains(hand.Eliminations, e => e.PlayerName == "Hero[Unibet_0000000000000000]" && e.FinishPosition == 2 && e.PrizeWinnings == null);
+        Assert.Contains(hand.Eliminations, e => e.PlayerName == "Unibet_0000000000000000" && e.FinishPosition == 2 && e.PrizeWinnings == null);
         Assert.Contains(hand.Eliminations, e => e.PlayerName == "Vilain8" && e.FinishPosition == 1 && e.PrizeWinnings == 20m);
     }
 
@@ -150,7 +150,7 @@ public sealed class UnibetHandHistoryParserGoldenTests
         Assert.Equal(500, hand.TotalPot);
         Assert.Empty(hand.Board);
         Assert.Empty(hand.ShownCards);
-        Assert.Contains(hand.Actions, a => a.PlayerName == "Hero[Unibet_0000000000000000]" && a.Type == ParsedActionType.Raise && a.IsAllIn);
+        Assert.Contains(hand.Actions, a => a.PlayerName == "Unibet_0000000000000000" && a.Type == ParsedActionType.Raise && a.IsAllIn);
         Assert.Contains(hand.Actions, a => a.PlayerName == "Vilain7" && a.Type == ParsedActionType.Fold);
     }
 
@@ -168,12 +168,12 @@ public sealed class UnibetHandHistoryParserGoldenTests
 
         Assert.Equal(2, hand.Eliminations.Count);
         Assert.Contains(hand.Eliminations, e => e.PlayerName == "Vilain10" && e.FinishPosition == 2 && e.PrizeWinnings == null);
-        Assert.Contains(hand.Eliminations, e => e.PlayerName == "Hero[Unibet_0000000000000000]" && e.FinishPosition == 1 && e.PrizeWinnings == 30m);
+        Assert.Contains(hand.Eliminations, e => e.PlayerName == "Unibet_0000000000000000" && e.FinishPosition == 1 && e.PrizeWinnings == 30m);
 
         // 2 collections: uncalled bet return (130) + main pot win (1370).
         Assert.Equal(2, hand.Collections.Count);
-        Assert.Contains(hand.Collections, c => c.PlayerName == "Hero[Unibet_0000000000000000]" && c.Amount == 130);
-        Assert.Contains(hand.Collections, c => c.PlayerName == "Hero[Unibet_0000000000000000]" && c.Amount == 1370);
+        Assert.Contains(hand.Collections, c => c.PlayerName == "Unibet_0000000000000000" && c.Amount == 130);
+        Assert.Contains(hand.Collections, c => c.PlayerName == "Unibet_0000000000000000" && c.Amount == 1370);
     }
 
     // --- Tournament summary parser ---
@@ -259,7 +259,7 @@ public sealed class UnibetHandHistoryParserGoldenTests
 
         var s = summaries.First(s => s.ExternalTournamentId == "90000006");
         Assert.Equal(PokerRoom.Unibet, s.Room);
-        Assert.Equal("Hero[Unibet_0000000000000000]", s.PlayerName);
+        Assert.Equal("Unibet_0000000000000000", s.PlayerName);
         Assert.Equal(9.30m, s.PrizePoolBuyIn);
         Assert.Equal(0.70m, s.Fee);
         Assert.Equal("EUR", s.Currency);
