@@ -1,6 +1,10 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.05-154bf01] — 2026-11-05
+
+### Correctifs
+
+- Register EntryAttributionBackfill in DI container
 
 ### Documentation
 

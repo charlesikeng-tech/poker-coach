@@ -19,7 +19,9 @@ public static class PotCalculator
         {
             if (action.Street == street && action.Player == player && action.Kind == ActionKind.Bet)
             {
-                return pot > 0 ? Math.Round((decimal)action.Amount / pot, 4) : null;
+                // Clamped to 9.9999 to fit numeric(5,4); fractions above 10× pot are extreme overbets
+                // with no analytical value beyond "very large".
+                return pot > 0 ? Math.Min(Math.Round((decimal)action.Amount / pot, 4), 9.9999m) : null;
             }
 
             pot += action.Amount;
