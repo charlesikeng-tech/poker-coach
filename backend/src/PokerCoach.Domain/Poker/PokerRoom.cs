@@ -7,4 +7,5 @@ public enum PokerRoom
     PokerStars = 2,
     Betclic = 3,
     Pmu = 4,
+    Unibet = 5,
 }

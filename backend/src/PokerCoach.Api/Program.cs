@@ -43,6 +43,7 @@ using PokerCoach.HandHistories;
 using PokerCoach.HandHistories.Betclic;
 using PokerCoach.HandHistories.Pmu;
 using PokerCoach.HandHistories.PokerStars;
+using PokerCoach.HandHistories.Unibet;
 using PokerCoach.HandHistories.Winamax;
 using PokerCoach.Infrastructure;
 
@@ -105,6 +106,7 @@ builder.Services.AddSingleton<IHandHistoryProvider, WinamaxHandHistoryProvider>(
 builder.Services.AddSingleton<IHandHistoryProvider, PokerStarsHandHistoryProvider>();
 builder.Services.AddSingleton<IHandHistoryProvider, BetclicHandHistoryProvider>();
 builder.Services.AddSingleton<IHandHistoryProvider, PmuHandHistoryProvider>();
+builder.Services.AddSingleton<IHandHistoryProvider, UnibetHandHistoryProvider>();
 builder.Services.AddScoped<ImportService>();
 builder.Services.AddScoped<ImportProcessor>();
 builder.Services.AddScoped<PokerAccountService>();

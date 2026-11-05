@@ -75,6 +75,15 @@ internal static class GoldenFiles
     public static string ReadPmu(string fileName) =>
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "GoldenFiles", "Pmu", fileName));
 
+    /// <summary>6 hands: Spin 3-max, showdown, fold preflop, all-in split pot, side pot, HU shove, elimination + prize.</summary>
+    public const string UnibetSpin3Max = "spin_3max.txt";
+
+    /// <summary>3 summaries: hero 3rd, hero 2nd, hero 1st with prize.</summary>
+    public const string UnibetSpin3MaxSummaries = "spin_3max_summaries.txt";
+
+    public static string ReadUnibet(string fileName) =>
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "GoldenFiles", "Unibet", fileName));
+
     /// <summary>Replaces the first occurrence only, and fails loudly if the text is not there.</summary>
     public static string ReplaceFirst(string content, string oldValue, string newValue)
     {

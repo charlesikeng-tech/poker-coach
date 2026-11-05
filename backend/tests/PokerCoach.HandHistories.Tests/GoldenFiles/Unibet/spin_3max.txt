@@ -1,0 +1,201 @@
+=== HAND HISTORIES ===
+
+Unibet Hand #1000000001, Tournament #90000001, €4.65 + €0.35 - 10.00/20.00 - No Limit Hold'Em - Total prize €15 - UTC 08:44:12 2026/03/24
+Table "79361983" 3-max
+*** Seated players ***
+Seat 1: Hero[Unibet_0000000000000000] (500)
+Seat 3: Vilain1 (500)
+Seat 5: Vilain2 (500)
+*** Blinds and button ***
+Vilain2 has the button
+Hero[Unibet_0000000000000000] posts small blind 10
+Vilain1 posts big blind 20
+*** Hole cards ***
+Dealt to Hero[Unibet_0000000000000000] [5c Qs]
+Dealt to Vilain1 [2c Jh]
+Dealt to Vilain2 [4c As]
+*** Preflop ***
+Vilain2 calls 20
+Hero[Unibet_0000000000000000] folds
+Vilain1 checks
+*** Flop *** [4d 7d 2s]
+Vilain1 bets 20
+Vilain2 calls 20
+*** Turn *** [4d 7d 2s] [5d]
+Vilain1 bets 20
+Vilain2 calls 20
+*** River *** [4d 7d 2s] [5d] [Ac]
+Vilain1 checks
+Vilain2 bets 20
+Vilain1 calls 20
+*** Showdown ***
+Vilain1 shows [2c Jh], A Pair of Deuces
+Vilain2 shows [4c As], Two pairs, Aces up
+Vilain2 wins 170
+*** Summary ***
+Total pot 170
+Seat 1: Hero[Unibet_0000000000000000]: bet 10 and won 0, net result: -10
+Seat 3: Vilain1: bet 80 and won 0, net result: -80
+Seat 5: Vilain2: bet 80 and won 170, net result: 90
+
+
+Unibet Hand #1000000002, Tournament #90000002, €4.65 + €0.35 - 10.00/20.00 - No Limit Hold'Em - Total prize €15 - UTC 08:44:03 2026/03/24
+Table "79361980" 3-max
+*** Seated players ***
+Seat 1: Vilain3 (500)
+Seat 3: Vilain4 (500)
+Seat 5: Hero[Unibet_0000000000000000] (500)
+*** Blinds and button ***
+Hero[Unibet_0000000000000000] has the button
+Vilain3 posts small blind 10
+Vilain4 posts big blind 20
+*** Hole cards ***
+Dealt in Vilain3
+Dealt in Vilain4
+Dealt to Hero[Unibet_0000000000000000] [2c 6d]
+*** Preflop ***
+Hero[Unibet_0000000000000000] folds
+Vilain3 is disconnected
+Vilain3 calls 10
+Vilain3 is reconnected
+Vilain4 raises 480 to 500, and is all-in
+Vilain3 folds
+Vilain4 wins 520
+*** Summary ***
+Total pot 520
+Seat 1: Vilain3: bet 20 and won 0, net result: -20
+Seat 3: Vilain4: bet 500 and won 520, net result: 20
+
+
+Unibet Hand #1000000003, Tournament #90000003, €4.65 + €0.35 - 10.00/20.00 - No Limit Hold'Em - Total prize €15 - UTC 08:45:29 2026/03/24
+Table "79361971" 3-max
+*** Seated players ***
+Seat 1: Vilain5 (855)
+Seat 3: Hero[Unibet_0000000000000000] (550)
+Seat 5: Vilain6 (95)
+*** Blinds and button ***
+Vilain6 has the button
+Vilain5 posts small blind 10
+Hero[Unibet_0000000000000000] posts big blind 20
+*** Hole cards ***
+Dealt in Vilain5
+Dealt to Hero[Unibet_0000000000000000] [Ad 8d]
+Dealt to Vilain6 [Ac 4d]
+*** Preflop ***
+Vilain6 calls 20
+Vilain5 calls 10
+Hero[Unibet_0000000000000000] raises 530 to 550, and is all-in
+Vilain6 calls 75, and is all-in
+Vilain5 folds
+Uncalled bet returned to Hero[Unibet_0000000000000000]: 455
+*** Showdown ***
+*** Flop *** [Qs Kh As]
+*** Turn *** [Qs Kh As] [9c]
+*** River *** [Qs Kh As] [9c] [Jh]
+Hero[Unibet_0000000000000000] shows [Ad 8d], A Pair of Aces, tied
+Vilain6 shows [Ac 4d], A Pair of Aces, tied
+Vilain6 wins 105 from main pot
+Hero[Unibet_0000000000000000] wins 105 from main pot
+*** Summary ***
+Total pot 210
+Seat 1: Vilain5: bet 20 and won 0, net result: -20
+Seat 3: Hero[Unibet_0000000000000000]: bet 550 and won 560, net result: 10
+Seat 5: Vilain6: bet 95 and won 105, net result: 10
+
+
+Unibet Hand #1000000004, Tournament #90000004, €9.30 + €0.70 - 30.00/60.00 - No Limit Hold'Em - Total prize €20 - UTC 20:20:30 2026/03/30
+Table "79951993" 3-max
+*** Seated players ***
+Seat 1: Vilain8 (768)
+Seat 3: Vilain9 (107)
+Seat 5: Hero[Unibet_0000000000000000] (625)
+*** Blinds and button ***
+Vilain9 has the button
+Hero[Unibet_0000000000000000] posts small blind 30
+Vilain8 posts big blind 60
+*** Hole cards ***
+Dealt to Hero[Unibet_0000000000000000] [7c 7s]
+Dealt to Vilain8 [Ah Kd]
+Dealt to Vilain9 [5h Qd]
+*** Preflop ***
+Vilain9 raises 107 to 107, and is all-in
+Hero[Unibet_0000000000000000] raises 595 to 625, and is all-in
+Vilain8 calls 565
+*** Showdown ***
+*** Flop *** [Ac Td Tc]
+*** Turn *** [Ac Td Tc] [9s]
+*** River *** [Ac Td Tc] [9s] [Jc]
+Vilain8 shows [Ah Kd], Two pairs, Aces up
+Vilain9 shows [5h Qd], A Pair of Tens
+Hero[Unibet_0000000000000000] shows [7c 7s], Two pairs, Tens up
+Vilain8 wins main pot, 321
+Vilain8 wins side pot #1, 1036
+Vilain9 finished the tournament in 3rd place
+Hero[Unibet_0000000000000000] finished the tournament in 2nd place
+Vilain8 finished the tournament in 1st place, and won €20
+*** Summary ***
+Total pot 1357
+Seat 1: Vilain8: bet 625 and won 1357, net result: 732
+Seat 3: Vilain9: bet 107 and won 0, net result: -107
+Seat 5: Hero[Unibet_0000000000000000]: bet 625 and won 0, net result: -625
+
+
+Unibet Hand #1000000005, Tournament #90000005, €4.65 + €0.35 - 20.00/40.00 - No Limit Hold'Em - Total prize €10 - UTC 08:46:20 2026/03/24
+Table "79361986" 3-max
+*** Seated players ***
+Seat 1: Vilain7 (1040)
+Seat 3: Hero[Unibet_0000000000000000] (460)
+*** Blinds and button ***
+Vilain7 has the button
+Vilain7 posts small blind 20
+Hero[Unibet_0000000000000000] posts big blind 40
+*** Hole cards ***
+Dealt to Hero[Unibet_0000000000000000] [Ks 3d]
+Dealt in Vilain7
+*** Preflop ***
+Vilain7 calls 20
+Hero[Unibet_0000000000000000] raises 420 to 460, and is all-in
+Vilain7 folds
+Hero[Unibet_0000000000000000] wins 500
+*** Summary ***
+Total pot 500
+Seat 1: Vilain7: bet 40 and won 0, net result: -40
+Seat 3: Hero[Unibet_0000000000000000]: bet 460 and won 500, net result: 40
+
+
+Unibet Hand #1000000006, Tournament #90000006, €9.30 + €0.70 - 30.00/60.00 - No Limit Hold'Em - Total prize €30 - UTC 08:15:57 2026/03/31
+Table "79985573" 3-max
+*** Seated players ***
+Seat 1: Vilain10 (685)
+Seat 3: Hero[Unibet_0000000000000000] (815)
+*** Blinds and button ***
+Vilain10 has the button
+Vilain10 posts small blind 30
+Hero[Unibet_0000000000000000] posts big blind 60
+*** Hole cards ***
+Dealt to Hero[Unibet_0000000000000000] [Qs Kh]
+Dealt to Vilain10 [Jh 9h]
+*** Preflop ***
+Vilain10 raises 90 to 120
+Hero[Unibet_0000000000000000] calls 60
+*** Flop *** [Kd Js 4h]
+Hero[Unibet_0000000000000000] checks
+Vilain10 bets 150
+Hero[Unibet_0000000000000000] calls 150
+*** Turn *** [Kd Js 4h] [Kc]
+Hero[Unibet_0000000000000000] checks
+Vilain10 bets 180
+Hero[Unibet_0000000000000000] raises 545 to 545, and is all-in
+Vilain10 calls 235, and is all-in
+Uncalled bet returned to Hero[Unibet_0000000000000000]: 130
+*** Showdown ***
+*** River *** [Kd Js 4h] [Kc] [2c]
+Vilain10 shows [Jh 9h], Two pairs, Kings up
+Hero[Unibet_0000000000000000] shows [Qs Kh], Three of a kind, Kings
+Hero[Unibet_0000000000000000] wins 1370
+Vilain10 finished the tournament in 2nd place
+Hero[Unibet_0000000000000000] finished the tournament in 1st place, and won €30
+*** Summary ***
+Total pot 1370
+Seat 1: Vilain10: bet 685 and won 0, net result: -685
+Seat 3: Hero[Unibet_0000000000000000]: bet 815 and won 1500, net result: 685

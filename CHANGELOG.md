@@ -5,7 +5,7 @@
 ### Fonctionnalités
 
 - **parser**: Support Betclic Spin & Rush format
-- **import**: Infer tournament summaries from Betclic Spin hand data
+- **import**: Infer tournament summaries from Betclic hand data
 
 ## [2026.11.05-6c4e2a7] — 2026-11-05
 
