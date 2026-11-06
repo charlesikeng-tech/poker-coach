@@ -39,4 +39,7 @@ public sealed class PlayerStatCounts
     public int DonkBetFlop { get; set; }
     public int ProbeBetTurnOpportunity { get; set; }
     public int ProbeBetTurn { get; set; }
+
+    /// <summary>MaxSeats of the format where this player has been seen the most.</summary>
+    public int PredominantMaxSeats { get; set; } = 6;
 }

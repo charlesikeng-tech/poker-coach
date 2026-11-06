@@ -54,7 +54,8 @@ public sealed record HudSyncPlayer(
     int DonkBetFlopOpportunity,
     int DonkBetFlop,
     int ProbeBetTurnOpportunity,
-    int ProbeBetTurn);
+    int ProbeBetTurn,
+    int PredominantMaxSeats = 6);
 
 public sealed record HudSyncResponse(int Synced);
 
@@ -226,7 +227,8 @@ public static class HudEndpoints
                 p.CbetTurnOpportunity, p.CbetTurn, p.FoldToCbetTurnOpportunity, p.FoldToCbetTurn,
                 p.CheckRaiseFlopOpportunity, p.CheckRaiseFlop,
                 p.DonkBetFlopOpportunity, p.DonkBetFlop,
-                p.ProbeBetTurnOpportunity, p.ProbeBetTurn))
+                p.ProbeBetTurnOpportunity, p.ProbeBetTurn,
+                p.PredominantMaxSeats))
             .ToList();
 
         await store.SyncAsync(userId, snapshots, cancellationToken);

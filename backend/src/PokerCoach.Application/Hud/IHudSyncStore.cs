@@ -37,7 +37,8 @@ public sealed record HudPlayerSnapshot(
     int DonkBetFlopOpportunity,
     int DonkBetFlop,
     int ProbeBetTurnOpportunity,
-    int ProbeBetTurn);
+    int ProbeBetTurn,
+    int PredominantMaxSeats = 6);
 
 /// <summary>Persists HUD-collected opponent stats (snapshot replacement, not additive).</summary>
 public interface IHudSyncStore

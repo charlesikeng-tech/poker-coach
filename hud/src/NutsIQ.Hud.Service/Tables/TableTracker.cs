@@ -80,7 +80,7 @@ public sealed class TableTracker
                 foreach (var (playerName, facts) in opponentFacts)
                 {
                     var hudPos = ResolveHudPosition(positions, playerName);
-                    AccumulateFacts(playerName, facts, hudPos);
+                    AccumulateFacts(playerName, facts, hudPos, hand.MaxSeats);
                 }
 
                 // Extract hero facts: re-run the extractor with a dummy hero so the
@@ -94,7 +94,7 @@ public sealed class TableTracker
                     if (heroFacts.TryGetValue(analysis.Hero, out var hf))
                     {
                         var heroPos = ResolveHudPosition(positions, analysis.Hero);
-                        AccumulateFacts(analysis.Hero, hf, heroPos);
+                        AccumulateFacts(analysis.Hero, hf, heroPos, hand.MaxSeats);
                         HeroHandProcessed?.Invoke(hand.TableName, hf, hand.StartedAt);
                     }
                 }
@@ -121,7 +121,7 @@ public sealed class TableTracker
         }
     }
 
-    private void AccumulateFacts(string playerName, OpponentHandFacts facts, HudPosition? position)
+    private void AccumulateFacts(string playerName, OpponentHandFacts facts, HudPosition? position, int? maxSeats = null)
     {
         if (!_accumulators.TryGetValue(playerName, out var acc))
         {
@@ -129,7 +129,7 @@ public sealed class TableTracker
             _accumulators[playerName] = acc;
         }
 
-        acc.Add(facts, position);
+        acc.Add(facts, position, maxSeats);
     }
 
     private static HudPosition? ResolveHudPosition(

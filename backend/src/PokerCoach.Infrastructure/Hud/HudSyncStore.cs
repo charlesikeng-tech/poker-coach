@@ -22,11 +22,11 @@ internal sealed class HudSyncStore(PokerCoachDbContext db, TimeProvider time) : 
              cbet_turn_opportunity, cbet_turn, fold_to_cbet_turn_opportunity, fold_to_cbet_turn,
              check_raise_flop_opportunity, check_raise_flop, donk_bet_flop_opportunity, donk_bet_flop,
              probe_bet_turn_opportunity, probe_bet_turn,
-             synced_at)
+             predominant_max_seats, synced_at)
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14,
                 $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25,
                 $26, $27, $28, $29, $30, $31, $32, $33, $34, $35,
-                $36)
+                $36, $37)
         ON CONFLICT (user_id, opponent_name) DO UPDATE SET
             hands = excluded.hands,
             vpip = excluded.vpip,
@@ -60,6 +60,7 @@ internal sealed class HudSyncStore(PokerCoachDbContext db, TimeProvider time) : 
             donk_bet_flop = excluded.donk_bet_flop,
             probe_bet_turn_opportunity = excluded.probe_bet_turn_opportunity,
             probe_bet_turn = excluded.probe_bet_turn,
+            predominant_max_seats = excluded.predominant_max_seats,
             synced_at = excluded.synced_at
         """;
 
@@ -114,7 +115,8 @@ internal sealed class HudSyncStore(PokerCoachDbContext db, TimeProvider time) : 
             cmd.Parameters.AddWithValue(p.DonkBetFlop);               // $33
             cmd.Parameters.AddWithValue(p.ProbeBetTurnOpportunity);   // $34
             cmd.Parameters.AddWithValue(p.ProbeBetTurn);              // $35
-            cmd.Parameters.AddWithValue(now);                         // $36 synced_at
+            cmd.Parameters.AddWithValue(p.PredominantMaxSeats);       // $36
+            cmd.Parameters.AddWithValue(now);                         // $37 synced_at
             batch.BatchCommands.Add(cmd);
         }
 

@@ -11,6 +11,7 @@ public sealed class PlayerStatsAccumulator
     private readonly string _playerName;
     private readonly PlayerStatCounts _counts = new();
     private readonly Dictionary<HudPosition, PositionalStatCounts> _positional = [];
+    private readonly Dictionary<int, int> _handsByMaxSeats = [];
 
     public PlayerStatsAccumulator(string playerName)
     {
@@ -21,8 +22,8 @@ public sealed class PlayerStatsAccumulator
     public string PlayerName => _playerName;
     public int Hands => _counts.Hands;
 
-    /// <summary>Adds one hand's facts to the running totals, optionally with position.</summary>
-    public void Add(OpponentHandFacts facts, HudPosition? position = null)
+    /// <summary>Adds one hand's facts to the running totals, optionally with position and table size.</summary>
+    public void Add(OpponentHandFacts facts, HudPosition? position = null, int? maxSeats = null)
     {
         ArgumentNullException.ThrowIfNull(facts);
         if (!facts.HadDecision) return;
@@ -77,7 +78,18 @@ public sealed class PlayerStatsAccumulator
             if (facts.StealOpportunity) pc.StealOpportunity++;
             if (facts.Steal) pc.Steal++;
         }
+
+        // Track table size distribution.
+        if (maxSeats is { } ms)
+        {
+            _handsByMaxSeats.TryGetValue(ms, out var cnt);
+            _handsByMaxSeats[ms] = cnt + 1;
+        }
     }
+
+    /// <summary>The MaxSeats value where this player has been seen the most (defaults to 6).</summary>
+    public int PredominantMaxSeats =>
+        _handsByMaxSeats.Count > 0 ? _handsByMaxSeats.MaxBy(x => x.Value).Key : 6;
 
     /// <summary>Returns a snapshot of per-position counters for persistence.</summary>
     public IReadOnlyDictionary<HudPosition, PositionalStatCounts> PositionalSnapshot() =>
@@ -147,6 +159,10 @@ public sealed class PlayerStatsAccumulator
         _counts.DonkBetFlop = counts.DonkBetFlop;
         _counts.ProbeBetTurnOpportunity = counts.ProbeBetTurnOpportunity;
         _counts.ProbeBetTurn = counts.ProbeBetTurn;
+        _counts.PredominantMaxSeats = counts.PredominantMaxSeats;
+        // Seed the distribution so PredominantMaxSeats returns the restored value.
+        _handsByMaxSeats.Clear();
+        _handsByMaxSeats[counts.PredominantMaxSeats] = counts.Hands;
     }
 
     /// <summary>Returns a snapshot of the raw counts, suitable for persistence.</summary>
@@ -184,6 +200,7 @@ public sealed class PlayerStatsAccumulator
         DonkBetFlop = _counts.DonkBetFlop,
         ProbeBetTurnOpportunity = _counts.ProbeBetTurnOpportunity,
         ProbeBetTurn = _counts.ProbeBetTurn,
+        PredominantMaxSeats = PredominantMaxSeats,
     };
 
     /// <summary>Computes display-ready stats from the accumulated counts.</summary>

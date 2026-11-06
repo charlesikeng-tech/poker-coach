@@ -128,6 +128,7 @@ public sealed class StatsStore : IDisposable
                     DonkBetFlop = p.DonkBetFlop,
                     ProbeBetTurnOpportunity = p.ProbeBetTurnOpportunity,
                     ProbeBetTurn = p.ProbeBetTurn,
+                    PredominantMaxSeats = p.PredominantMaxSeats,
                 },
                 StringComparer.Ordinal);
     }
@@ -188,6 +189,7 @@ public sealed class StatsStore : IDisposable
         row.DonkBetFlop = counts.DonkBetFlop;
         row.ProbeBetTurnOpportunity = counts.ProbeBetTurnOpportunity;
         row.ProbeBetTurn = counts.ProbeBetTurn;
+        row.PredominantMaxSeats = counts.PredominantMaxSeats;
     }
 
     // --- File offset persistence ---
@@ -459,6 +461,7 @@ internal sealed class PlayerStatsRow
     public int DonkBetFlop { get; set; }
     public int ProbeBetTurnOpportunity { get; set; }
     public int ProbeBetTurn { get; set; }
+    public int PredominantMaxSeats { get; set; } = 6;
 }
 
 internal sealed class FileOffsetRow

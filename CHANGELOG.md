@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **domain,infra**: Format-aware classification in backend via predominant_max_seats
+
 ## [2026.11.06-42e6748] — 2026-11-06
 
 ### Maintenance
