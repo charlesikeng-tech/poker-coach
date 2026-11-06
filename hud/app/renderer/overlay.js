@@ -41,8 +41,13 @@ let activeOverlayStats = [...DEFAULT_OVERLAY_STAT_KEYS];
 
 // ── Multi-table filter ──
 // When this overlay is assigned to a specific Winamax window, only show the matching table.
+// When no title is available (no Accessibility permission), use tableIndex to pick one
+// distinct table per overlay so they don't all show the same data.
 const urlParams = new URLSearchParams(window.location.search);
 const windowTitle = urlParams.get("windowTitle") || "";
+const tableIndex = parseInt(urlParams.get("tableIndex") || "0", 10);
+/** @type {string|null} Table name assigned by index when no title is available. */
+let assignedTable = null;
 
 /**
  * Check if a WebSocket table name matches this overlay's Winamax window.
@@ -224,8 +229,21 @@ function handleMessage(msg) {
       heroName = msg.hero;
       tables.clear();
       tableLastSeen.clear();
-      for (const t of msg.tables || []) {
-        if (matchesThisOverlay(t.table)) tables.set(t.table, t.players);
+      assignedTable = null;
+      {
+        const allTables = msg.tables || [];
+        if (windowTitle) {
+          // Title available — filter by match.
+          for (const t of allTables) {
+            if (matchesThisOverlay(t.table)) tables.set(t.table, t.players);
+          }
+        } else if (allTables.length > 0) {
+          // No title — pick one table by index so each overlay shows distinct data.
+          const idx = Math.min(tableIndex, allTables.length - 1);
+          const t = allTables[idx];
+          tables.set(t.table, t.players);
+          assignedTable = t.table;
+        }
       }
       activeTable = tables.size > 0 ? tables.keys().next().value : null;
       render();
@@ -233,6 +251,7 @@ function handleMessage(msg) {
 
     case "tableUpdate": {
       // Only process tables that match this overlay's window.
+      if (assignedTable && msg.table !== assignedTable) break;
       if (!matchesThisOverlay(msg.table)) break;
 
       const isNew = !tableLastSeen.has(msg.table);

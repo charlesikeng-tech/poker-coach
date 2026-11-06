@@ -286,8 +286,9 @@ ipcMain.handle("sidecar-status", () => {
  * @param {string} windowKey  Unique key for this overlay (window title or fallback).
  * @param {string} windowTitle  Window title used to match WebSocket table names.
  * @param {{ x: number, y: number, w: number, h: number }} bounds
+ * @param {number} tableIndex  Position index among detected windows (fallback when no title).
  */
-function createOverlayForWindow(windowKey, windowTitle, bounds) {
+function createOverlayForWindow(windowKey, windowTitle, bounds, tableIndex) {
   if (overlayWindows.has(windowKey)) return;
 
   const overlayWin = new BrowserWindow({
@@ -311,7 +312,7 @@ function createOverlayForWindow(windowKey, windowTitle, bounds) {
   });
 
   overlayWin.loadFile(path.join(__dirname, "renderer", "overlay.html"), {
-    query: { windowTitle },
+    query: { windowTitle, tableIndex: String(tableIndex) },
   });
 
   overlayWin.once("ready-to-show", () => {
@@ -497,7 +498,8 @@ function syncOverlays() {
 
     const detectedKeys = new Set();
 
-    for (const win of windows) {
+    for (let i = 0; i < windows.length; i++) {
+      const win = windows[i];
       // Use window title as key; fall back to position-based key if no title.
       const key = win.title || `untitled-${win.x}-${win.y}-${win.w}x${win.h}`;
       detectedKeys.add(key);
@@ -524,7 +526,7 @@ function syncOverlays() {
           y: win.y,
           w: win.w,
           h: win.h,
-        });
+        }, i);
       }
     }
 

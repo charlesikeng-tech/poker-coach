@@ -1,10 +1,14 @@
 # Changelog
 
-## [Non publié]
+## [hud-v0.6.4] — 2026-11-06
 
 ### Correctifs
 
 - **hud**: Prompt for Accessibility and fallback to CGWindowList titles
+
+### Maintenance
+
+- **hud**: Bump version to 0.6.4
 
 ## [hud-v0.6.3] — 2026-11-06
 
