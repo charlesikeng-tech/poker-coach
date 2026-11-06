@@ -159,6 +159,7 @@ builder.Services.AddScoped<StatisticsService>();
 builder.Services.AddScoped<AllInLuckService>();
 builder.Services.AddScoped<CashPerformanceService>();
 builder.Services.AddScoped<CashSessionService>();
+builder.Services.AddScoped<SpinSessionService>();
 builder.Services.AddScoped<ILeakService, LeakService>();
 builder.Services.AddOptions<CoachingOptions>()
     .BindConfiguration(CoachingOptions.SectionName)
@@ -259,6 +260,7 @@ app.MapHandEndpoints();
 app.MapStatisticsEndpoints();
 app.MapCashPerformanceEndpoints();
 app.MapCashSessionEndpoints();
+app.MapSpinSessionEndpoints();
 app.MapRangeEndpoints();
 app.MapTrainingEndpoints();
 app.MapSizingEndpoints();

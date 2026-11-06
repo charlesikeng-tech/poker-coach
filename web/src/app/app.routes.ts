@@ -119,6 +119,12 @@ export const routes: Routes = [
           },
         ],
       },
+      {
+        path: 'spin-sessions',
+        title: 'nav.spinSessions',
+        loadComponent: () =>
+          import('./features/spin-sessions/spin-sessions-page').then((m) => m.SpinSessionsPage),
+      },
       // The Sessions placeholder became the bankroll (roadmap step 1): keep old links working.
       { path: 'sessions', redirectTo: 'bankroll' },
       {

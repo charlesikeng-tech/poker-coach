@@ -68,6 +68,12 @@ export const PRIMARY_NAVIGATION: readonly NavigationSection[] = [
         icon: Layers,
         visibleFor: 'cashGame',
       },
+      {
+        path: '/spin-sessions',
+        labelKey: 'nav.spinSessions',
+        icon: Shuffle,
+        visibleFor: 'tournament',
+      },
       { path: '/performance', labelKey: 'nav.performance', icon: TrendingUp },
       { path: '/bankroll', labelKey: 'nav.bankroll', icon: Wallet },
     ],

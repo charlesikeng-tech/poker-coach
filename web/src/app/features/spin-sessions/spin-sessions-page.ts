@@ -1,0 +1,131 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+} from '@angular/core';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { ChevronLeft, ChevronRight, CircleAlert, Upload } from 'lucide';
+
+import { LanguageService } from '../../core/i18n/language.service';
+import { formatDateTime, formatSignedMoney } from '../../shared/format/format';
+import { Button } from '../../shared/ui/button/button';
+import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { Icon } from '../../shared/ui/icon/icon';
+import { PageHeader } from '../../shared/ui/page-header/page-header';
+import { PERIOD_FILTERS, PeriodFilter, toQuery } from '../tournaments/filters';
+import { SpinSessionPage, SpinSessionsApi } from './spin-sessions-api';
+
+const PAGE_SIZE = 25;
+
+type LoadState = 'loading' | 'ready' | 'error';
+
+@Component({
+  selector: 'app-spin-sessions-page',
+  imports: [TranslocoDirective, PageHeader, EmptyState, Button, Icon],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'page-enter' },
+  templateUrl: './spin-sessions-page.html',
+  styleUrl: './spin-sessions-page.scss',
+})
+export class SpinSessionsPage {
+  private readonly api = inject(SpinSessionsApi);
+  private readonly language = inject(LanguageService);
+
+  protected readonly periods = PERIOD_FILTERS;
+  protected readonly period = signal<PeriodFilter>('all');
+  protected readonly page = signal(1);
+  protected readonly state = signal<LoadState>('loading');
+  protected readonly data = signal<SpinSessionPage | null>(null);
+  protected readonly icons = { ChevronLeft, ChevronRight, CircleAlert, Upload };
+
+  protected readonly pageCount = computed(() => {
+    const data = this.data();
+    return data ? Math.max(1, Math.ceil(data.totalCount / data.pageSize)) : 1;
+  });
+
+  private readonly locale = computed(() => this.language.current());
+  private request = 0;
+
+  constructor() {
+    effect(() => {
+      const args = [this.period(), this.page()] as const;
+      untracked(() => void this.load(...args));
+    });
+    inject(DestroyRef).onDestroy(() => undefined);
+  }
+
+  protected setPeriod(value: string): void {
+    this.period.set(value as PeriodFilter);
+    this.page.set(1);
+  }
+
+  protected retry(): void {
+    void this.load(this.period(), this.page());
+  }
+
+  protected signedMoney(value: number | null): string {
+    return formatSignedMoney(value, 'EUR', this.locale());
+  }
+
+  protected formatMoney(value: number): string {
+    return new Intl.NumberFormat(this.locale(), {
+      style: 'currency',
+      currency: 'EUR',
+      maximumFractionDigits: 2,
+    }).format(value);
+  }
+
+  protected date(value: string | null): string {
+    return formatDateTime(value, this.locale());
+  }
+
+  protected sign(value: number | null): 'positive' | 'negative' | 'neutral' {
+    return value === null || value === 0 ? 'neutral' : value > 0 ? 'positive' : 'negative';
+  }
+
+  protected formatRoi(value: number): string {
+    return `${new Intl.NumberFormat(this.locale(), {
+      maximumFractionDigits: 1,
+      signDisplay: 'exceptZero',
+    }).format(value)} %`;
+  }
+
+  protected formatPercent(value: number): string {
+    return `${new Intl.NumberFormat(this.locale(), { maximumFractionDigits: 1 }).format(value)} %`;
+  }
+
+  protected duration(minutes: number): string {
+    if (minutes < 1) return '< 1 min';
+    const hours = Math.floor(minutes / 60);
+    const rest = String(minutes % 60).padStart(2, '0');
+    return hours > 0 ? `${hours} h ${rest}` : `${minutes} min`;
+  }
+
+  protected tableSizeLabel(size: number): string {
+    if (size === 2) return 'HU';
+    if (size === 3) return '3-max';
+    return `${size}-max`;
+  }
+
+  private async load(period: PeriodFilter, page: number): Promise<void> {
+    const request = ++this.request;
+    this.state.set('loading');
+    try {
+      const query = toQuery(period, 'all', 'all', page, PAGE_SIZE, new Date());
+      const data = await this.api.list(query.from, page, PAGE_SIZE);
+      if (request === this.request) {
+        this.data.set(data);
+        this.state.set('ready');
+      }
+    } catch {
+      if (request === this.request) {
+        this.state.set('error');
+      }
+    }
+  }
+}

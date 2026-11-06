@@ -27,6 +27,7 @@
       "improve": "Improve"
     },
     "cashSessions": "Cash Sessions",
+    "spinSessions": "Spin Sessions",
     "pushFold": "Push / Fold Nash",
     "bounty": "Bounty PKO",
     "variance": "Variance",
@@ -2755,6 +2756,44 @@
           "bigBlind": "Big blind",
           "unknown": "Unknown"
         }
+      }
+    },
+    "spinSessions": {
+      "title": "Spin Sessions",
+      "description": "Your Spin sessions, automatically grouped with ROI, ITM and profit.",
+      "loading": "Loading your sessions…",
+      "empty": {
+        "title": "No Spin sessions",
+        "description": "Your sessions will appear here once Spins are imported.",
+        "action": "Import files"
+      },
+      "noMatch": "No session matches these filters.",
+      "error": {
+        "title": "Unable to load your sessions",
+        "description": "NutsIQ could not respond. Your data is safe — please try again.",
+        "retry": "Retry"
+      },
+      "filters": {
+        "period": "Period",
+        "periods": {
+          "all": "All time",
+          "7d": "Last 7 days",
+          "30d": "Last 30 days",
+          "90d": "Last 90 days",
+          "year": "This year"
+        }
+      },
+      "list": {
+        "label": "Session list",
+        "count": "{{count}} session(s)",
+        "hands": "{{count}} hands",
+        "avgBuyIn": "Avg. {{value}}"
+      },
+      "pager": {
+        "label": "Pages",
+        "previous": "Previous page",
+        "next": "Next page",
+        "position": "Page {{page}} of {{count}}"
       }
     },
     "coach": {

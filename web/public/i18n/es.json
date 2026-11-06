@@ -27,6 +27,7 @@
       "improve": "Progresar"
     },
     "cashSessions": "Sesiones Cash",
+    "spinSessions": "Sesiones Spin",
     "pushFold": "Push / Fold Nash",
     "bounty": "Bounty PKO",
     "variance": "Varianza",
@@ -2755,6 +2756,44 @@
           "bigBlind": "Big blind",
           "unknown": "Desconocida"
         }
+      }
+    },
+    "spinSessions": {
+      "title": "Sesiones Spin",
+      "description": "Tus sesiones de Spin, agrupadas automáticamente con ROI, ITM y beneficio.",
+      "loading": "Cargando tus sesiones…",
+      "empty": {
+        "title": "Ninguna sesión Spin",
+        "description": "Tus sesiones aparecerán aquí cuando se importen Spins.",
+        "action": "Importar archivos"
+      },
+      "noMatch": "Ninguna sesión corresponde a estos filtros.",
+      "error": {
+        "title": "No se pudieron cargar tus sesiones",
+        "description": "NutsIQ no pudo responder. Tus datos están seguros, inténtalo de nuevo.",
+        "retry": "Reintentar"
+      },
+      "filters": {
+        "period": "Periodo",
+        "periods": {
+          "all": "Todo el periodo",
+          "7d": "Últimos 7 días",
+          "30d": "Últimos 30 días",
+          "90d": "Últimos 90 días",
+          "year": "Este año"
+        }
+      },
+      "list": {
+        "label": "Lista de sesiones",
+        "count": "{{count}} sesión(es)",
+        "hands": "{{count}} manos",
+        "avgBuyIn": "Media {{value}}"
+      },
+      "pager": {
+        "label": "Páginas",
+        "previous": "Página anterior",
+        "next": "Página siguiente",
+        "position": "Página {{page}} de {{count}}"
       }
     },
     "coach": {
