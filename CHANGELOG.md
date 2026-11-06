@@ -9,6 +9,7 @@
 ### Fonctionnalités
 
 - **domain,hud**: Format-aware player classification (Spin/3-max thresholds)
+- **domain,hud**: Add full ring classification thresholds
 
 ## [hud-v0.6.5] — 2026-11-06
 
