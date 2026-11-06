@@ -81,8 +81,8 @@ public sealed record OpponentStats(
         var pfrR = PfrRate;
         var af = AggressionFrequency;
 
-        if (vpip > 0.40m && pfrR > 0.30m) return PlayerType.Maniac;
-        if (vpip > 0.25m && gap > 0.12m) return PlayerType.CallingStation;
+        if (vpip > 0.40m && pfrR >= 0.25m) return PlayerType.Maniac;
+        if (vpip > 0.25m && gap > 0.12m && pfrR < 0.20m) return PlayerType.CallingStation;
         if (vpip > 0.25m && gap <= 0.10m) return PlayerType.Lag;
         if (vpip < 0.15m) return PlayerType.Nit;
         if (vpip is >= 0.18m and <= 0.28m && gap <= 0.06m && af > 0.40m) return PlayerType.Shark;

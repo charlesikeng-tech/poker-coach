@@ -1,12 +1,16 @@
 # Changelog
 
-## [Non publié]
+## [hud-v0.6.5] — 2026-11-06
 
 ### Correctifs
 
 - **hud**: Assign distinct table per overlay via tableIndex fallback
 - **hud**: Show explicit dialog for Accessibility permission with settings link
 - **hud**: Quit app after opening Accessibility settings
+
+### Maintenance
+
+- **hud**: Bump version to 0.6.5
 
 ## [hud-v0.6.4] — 2026-11-06
 
