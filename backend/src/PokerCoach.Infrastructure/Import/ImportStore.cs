@@ -774,14 +774,17 @@ internal sealed class ImportStore(PokerCoachDbContext db, TimeProvider time) : I
 
         var now = time.GetUtcNow();
 
+        // Sort by the conflict key so concurrent workers acquire row locks in the same order, preventing deadlocks.
+        var sorted = stats.OrderBy(s => s.PokerAccountId).ThenBy(s => s.OpponentName, StringComparer.Ordinal).ToList();
+
         const int ChunkSize = BatchChunkSize;
-        for (var offset = 0; offset < stats.Count; offset += ChunkSize)
+        for (var offset = 0; offset < sorted.Count; offset += ChunkSize)
         {
-            var end = Math.Min(offset + ChunkSize, stats.Count);
+            var end = Math.Min(offset + ChunkSize, sorted.Count);
             using var batch = new NpgsqlBatch(connection, transaction);
             for (var j = offset; j < end; j++)
             {
-                var s = stats[j];
+                var s = sorted[j];
                 var cmd = new NpgsqlBatchCommand(UpsertOpponentStatsSql);
                 cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = Guid.CreateVersion7(now) });
                 cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Uuid, Value = s.PokerAccountId });

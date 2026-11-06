@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.06-9ae08df] — 2026-11-06
+
+### Correctifs
+
+- **import**: Add missing 20th parameter (created_at) in batch tournament upsert
+
 ## [2026.11.06-d7158ce] — 2026-11-06
 
 ### Fonctionnalités
