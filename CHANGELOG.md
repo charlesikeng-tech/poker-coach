@@ -1,10 +1,14 @@
 # Changelog
 
-## [Non publié]
+## [hud-v0.6.2] — 2026-11-06
 
 ### Correctifs
 
 - **hud**: Exclude lobby window from overlay detection
+
+### Maintenance
+
+- **hud**: Bump version to 0.6.2
 
 ## [2026.11.06-c2584e5] — 2026-11-06
 

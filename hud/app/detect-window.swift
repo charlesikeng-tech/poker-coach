@@ -92,14 +92,18 @@ if axErr == .success, let axWindows = axWindowsRef as? [AXUIElement] {
 
 // ── Step 3: merge and filter — keep only table windows ──
 
+// If AX returned no titles (permission not granted to this app), skip lobby
+// filtering entirely so overlays still appear — the lobby may get one too,
+// but that's preferable to no overlay at all.
+let axAvailable = !titleByBounds.isEmpty
+
 var results: [[String: Any]] = []
 
 for cg in cgWins {
     let key = WinKey(x: cg.x, y: cg.y, w: cg.w, h: cg.h)
     let title = titleByBounds[key] ?? ""
 
-    // Exclude lobby: title is empty, or exactly "Winamax" (the main lobby window).
-    if title.isEmpty || title == "Winamax" {
+    if axAvailable && (title.isEmpty || title == "Winamax") {
         continue
     }
 
