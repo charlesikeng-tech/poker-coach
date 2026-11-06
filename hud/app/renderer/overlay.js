@@ -46,13 +46,22 @@ const windowTitle = urlParams.get("windowTitle") || "";
 
 /**
  * Check if a WebSocket table name matches this overlay's Winamax window.
+ * HH table names contain a tournament ID: "SUNRISE - SPACE KO(1234567890)#0031"
+ * Window titles don't (or may): "SUNRISE - SPACE KO #0031 - 5 € - No Limit Holdem"
+ * We strip the (id) and normalize spacing around # for reliable substring matching.
  * @param {string} tableName - Table name from the sidecar (e.g. "CASSIOPEIA(1161415333)#0000").
  * @returns {boolean}
  */
 function matchesThisOverlay(tableName) {
   if (!windowTitle) return true; // No filter — show all tables (single overlay fallback).
-  // The Winamax window title usually contains the table name from the HH file.
-  return windowTitle.includes(tableName) || tableName.includes(windowTitle);
+  const normalize = (/** @type {string} */ s) =>
+    s
+      .replace(/\(\d+\)/g, "")
+      .replace(/\s*#/g, " #")
+      .trim();
+  const a = normalize(tableName);
+  const b = normalize(windowTitle);
+  return b.includes(a) || a.includes(b);
 }
 
 // ────────────────────────────────────────────

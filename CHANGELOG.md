@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **i18n**: Add missing hudNote and hudExploitTips task labels (FR/EN/ES)
+
 ## [2026.11.06-ef2d373] — 2026-11-06
 
 ### Correctifs
