@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **hud**: Assign distinct table per overlay via tableIndex fallback
+
 ## [hud-v0.6.4] — 2026-11-06
 
 ### Correctifs

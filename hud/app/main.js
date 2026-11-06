@@ -146,9 +146,26 @@ app.whenReady().then(async () => {
     const trusted = systemPreferences.isTrustedAccessibilityClient(false);
     if (!trusted) {
       console.log(
-        "[a11y] Accessibility not granted — prompting. Overlays will share data until permission is granted.",
+        "[a11y] Accessibility not granted — prompting.",
       );
-      systemPreferences.isTrustedAccessibilityClient(true); // shows system prompt
+      const { response } = await dialog.showMessageBox({
+        type: "warning",
+        title: "Permission requise",
+        message: "NutsIQ HUD a besoin de la permission Accessibilité",
+        detail:
+          "Sans cette permission, les overlays ne peuvent pas distinguer vos tables et afficheront les mêmes données.\n\n" +
+          "Activez NutsIQ HUD dans :\nRéglages Système → Confidentialité → Accessibilité\n\n" +
+          "Puis relancez l'application.",
+        buttons: ["Ouvrir les réglages", "Plus tard"],
+        defaultId: 0,
+        cancelId: 1,
+      });
+      if (response === 0) {
+        const { shell } = require("electron");
+        shell.openExternal(
+          "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
+        );
+      }
     }
   }
 
