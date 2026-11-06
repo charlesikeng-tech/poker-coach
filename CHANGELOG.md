@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Correctifs
+
+- **parser**: Infer Betclic tournament summary from bounty-only elimination
+
 ### Fonctionnalités
 
 - **spin**: Add AI session debrief and subFormat filtering for stats/leaks
