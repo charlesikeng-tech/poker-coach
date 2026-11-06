@@ -164,7 +164,7 @@ public static class CoachAccessEndpoints
 
         if (!Statistics.TableFormatQuery.TryParse(format, out var tableFormat))
         {
-            return ApiProblems.Validation("format", "Must be sixMax or fullRing.");
+            return ApiProblems.Validation("format", TableFormatQuery.ValidationMessage);
         }
 
         if (!Statistics.GameTypeQuery.TryParse(gameType, out var parsedGameType))
@@ -191,7 +191,7 @@ public static class CoachAccessEndpoints
             analysis.PendingHands,
             analysis.ReferenceVersion,
             analysis.Format,
-            new FormatCountsResponse(analysis.HandsByFormat.SixMax, analysis.HandsByFormat.FullRing),
+            new FormatCountsResponse(analysis.HandsByFormat.HeadsUp, analysis.HandsByFormat.SuperShortHanded, analysis.HandsByFormat.SixMax, analysis.HandsByFormat.FullRing),
             analysis.Report.Leaks.Count - shown.Count));
     }
 
@@ -221,7 +221,7 @@ public static class CoachAccessEndpoints
 
         if (!Statistics.TableFormatQuery.TryParse(format, out var tableFormat))
         {
-            return ApiProblems.Validation("format", "Must be sixMax or fullRing.");
+            return ApiProblems.Validation("format", TableFormatQuery.ValidationMessage);
         }
 
         if (!Statistics.GameTypeQuery.TryParse(gameType, out var parsedGameType))

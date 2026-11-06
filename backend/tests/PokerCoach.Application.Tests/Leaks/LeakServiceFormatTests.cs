@@ -27,7 +27,7 @@ public sealed class LeakServiceFormatTests
     [Fact]
     public async Task Without_a_format_the_busiest_one_is_analysed()
     {
-        var analysis = await new LeakService(new Stub(new FormatCounts(100, 900)), DefaultReferences.Service()).GetAsync(Guid.NewGuid(), null, null, null, StakesLevel.Low, TestContext.Current.CancellationToken);
+        var analysis = await new LeakService(new Stub(new FormatCounts(0, 0, 100, 900)), DefaultReferences.Service()).GetAsync(Guid.NewGuid(), null, null, null, StakesLevel.Low, TestContext.Current.CancellationToken);
 
         Assert.Equal(TableFormat.FullRing, analysis.Format);
     }
@@ -41,7 +41,7 @@ public sealed class LeakServiceFormatTests
             Task.FromResult(new StatisticsSample(10, 5));
 
         public Task<FormatCounts> CountByFormatAsync(Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken) =>
-            Task.FromResult(formats ?? new FormatCounts(1000, 0));
+            Task.FromResult(formats ?? new FormatCounts(0, 0, 1000, 0));
 
         public Task<IReadOnlyList<(DateOnly Month, HeroStatCounts Counts)>> CountByMonthAsync(Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken) =>
 

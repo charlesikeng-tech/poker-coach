@@ -113,7 +113,7 @@ public static class LeakEndpoints
 
         if (!TableFormatQuery.TryParse(format, out var tableFormat))
         {
-            return ApiProblems.Validation("format", "Must be sixMax or fullRing.");
+            return ApiProblems.Validation("format", TableFormatQuery.ValidationMessage);
         }
 
         if (!GameTypeQuery.TryParse(gameType, out var parsedGameType))
@@ -153,7 +153,7 @@ public static class LeakEndpoints
             analysis.PendingHands,
             analysis.ReferenceVersion,
             analysis.Format,
-            new FormatCountsResponse(analysis.HandsByFormat.SixMax, analysis.HandsByFormat.FullRing),
+            new FormatCountsResponse(analysis.HandsByFormat.HeadsUp, analysis.HandsByFormat.SuperShortHanded, analysis.HandsByFormat.SixMax, analysis.HandsByFormat.FullRing),
             analysis.Report.Leaks.Count - shown.Count));
     }
 

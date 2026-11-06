@@ -3355,10 +3355,14 @@
   },
   "formats": {
     "label": "Format de table",
+    "headsUp": "Heads-up",
+    "superShortHanded": "3-max",
     "sixMax": "6-max",
     "fullRing": "Full ring",
-    "sixMaxHint": "Tables de 6 places au plus",
-    "fullRingHint": "Tables de 7 à 9 places"
+    "headsUpHint": "Tables à 2 joueurs",
+    "superShortHandedHint": "Tables de 3 à 4 joueurs",
+    "sixMaxHint": "Tables de 5 à 6 joueurs",
+    "fullRingHint": "Tables de 7 à 9 joueurs"
   },
   "gameTypes": {
     "label": "Type de jeu",

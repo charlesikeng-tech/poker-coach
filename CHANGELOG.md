@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **spin**: Add AI session debrief and subFormat filtering for stats/leaks
+
 ## [2026.11.06-0c6e0a9] — 2026-11-06
 
 ### Correctifs

@@ -43,9 +43,13 @@ public static class PushFoldNash
     private static readonly ConcurrentDictionary<(TableFormat, int, decimal), Lazy<PushFoldChart>> Cache = new();
 
     /// <summary>Seats in preflop action order for a format.</summary>
-    public static IReadOnlyList<PokerPosition> Seats(TableFormat format) => format == TableFormat.SixMax
-        ? [PokerPosition.Utg, PokerPosition.Hijack, PokerPosition.Cutoff, PokerPosition.Button, PokerPosition.SmallBlind, PokerPosition.BigBlind]
-        : [PokerPosition.Utg, PokerPosition.Utg1, PokerPosition.Utg2, PokerPosition.Lojack, PokerPosition.Hijack, PokerPosition.Cutoff, PokerPosition.Button, PokerPosition.SmallBlind, PokerPosition.BigBlind];
+    public static IReadOnlyList<PokerPosition> Seats(TableFormat format) => format switch
+    {
+        TableFormat.HeadsUp => [PokerPosition.SmallBlind, PokerPosition.BigBlind],
+        TableFormat.SuperShortHanded => [PokerPosition.Button, PokerPosition.SmallBlind, PokerPosition.BigBlind],
+        TableFormat.SixMax => [PokerPosition.Utg, PokerPosition.Hijack, PokerPosition.Cutoff, PokerPosition.Button, PokerPosition.SmallBlind, PokerPosition.BigBlind],
+        _ => [PokerPosition.Utg, PokerPosition.Utg1, PokerPosition.Utg2, PokerPosition.Lojack, PokerPosition.Hijack, PokerPosition.Cutoff, PokerPosition.Button, PokerPosition.SmallBlind, PokerPosition.BigBlind],
+    };
 
     /// <summary>The chart for a stack (in big blinds, clamped to 3–15), computed once then cached.</summary>
     public static PushFoldChart Solve(TableFormat format, int stackBigBlinds, decimal ante = Ante)

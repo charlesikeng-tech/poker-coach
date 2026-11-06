@@ -55,7 +55,7 @@ public static class CbetEndpoints
     {
         if (!TableFormatQuery.TryParse(format, out var tableFormat) || tableFormat is not { } parsedFormat)
         {
-            return ApiProblems.Validation("format", "Must be sixMax or fullRing.");
+            return ApiProblems.Validation("format", TableFormatQuery.ValidationMessage);
         }
 
         var spot = CbetDrill.Deal(Random.Shared, parsedFormat);

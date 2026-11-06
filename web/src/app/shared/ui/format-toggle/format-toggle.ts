@@ -1,12 +1,18 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { TranslocoDirective } from '@jsverse/transloco';
 
-export type TableFormat = 'sixMax' | 'fullRing';
-export const TABLE_FORMATS: readonly TableFormat[] = ['sixMax', 'fullRing'];
+export type TableFormat = 'headsUp' | 'superShortHanded' | 'sixMax' | 'fullRing';
+export const TABLE_FORMATS: readonly TableFormat[] = [
+  'headsUp',
+  'superShortHanded',
+  'sixMax',
+  'fullRing',
+];
 
 /**
- * 6-max / full-ring switch with how much data each holds. Positions and references differ between the
- * two (a 6-max UTG is a full-ring lojack), so pages never mix them.
+ * Table format switch (HU / 3-max / 6-max / full-ring) with how much data each holds. Positions and
+ * references differ between formats (a 6-max UTG is a full-ring lojack), so pages never mix them.
+ * Only formats with hands (plus the active selection) are shown.
  */
 @Component({
   selector: 'app-format-toggle',
@@ -15,7 +21,7 @@ export const TABLE_FORMATS: readonly TableFormat[] = ['sixMax', 'fullRing'];
   template: `
     <ng-container *transloco="let t; prefix: 'formats'">
       <div class="toggle" role="group" [attr.aria-label]="t('label')">
-        @for (f of formats; track f) {
+        @for (f of formats(); track f) {
           <button
             type="button"
             [class.active]="value() === f"
@@ -70,5 +76,11 @@ export class FormatToggle {
   readonly counts = input<Readonly<Record<TableFormat, number>> | null>(null);
   readonly changed = output<TableFormat>();
 
-  protected readonly formats = TABLE_FORMATS;
+  /** Only show formats that have hands or are the active selection. */
+  protected readonly formats = computed(() => {
+    const c = this.counts();
+    const v = this.value();
+    if (!c) return TABLE_FORMATS;
+    return TABLE_FORMATS.filter((f) => (c[f] ?? 0) > 0 || f === v);
+  });
 }

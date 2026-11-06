@@ -459,12 +459,14 @@ internal sealed class StatisticsReadStore(IDbContextFactory<PokerCoachDbContext>
         return Cached(nameof(CountByFormatAsync), userId, factsVersion, filter, async db =>
         {
             var counts = await Filtered(db, userId, filter with { Format = null }, factsVersion)
-                .GroupBy(x => x.MaxSeats <= 6)
-                .Select(g => new { SixMax = g.Key, Hands = g.Count() })
+                .GroupBy(x => x.MaxSeats <= 2 ? 0 : x.MaxSeats <= 4 ? 1 : x.MaxSeats <= 6 ? 2 : 3)
+                .Select(g => new { Bucket = g.Key, Hands = g.Count() })
                 .ToListAsync(cancellationToken);
             return new FormatCounts(
-                counts.Where(c => c.SixMax).Sum(c => c.Hands),
-                counts.Where(c => !c.SixMax).Sum(c => c.Hands));
+                counts.Where(c => c.Bucket == 0).Sum(c => c.Hands),
+                counts.Where(c => c.Bucket == 1).Sum(c => c.Hands),
+                counts.Where(c => c.Bucket == 2).Sum(c => c.Hands),
+                counts.Where(c => c.Bucket == 3).Sum(c => c.Hands));
         });
     }
 
@@ -787,15 +789,15 @@ internal sealed class StatisticsReadStore(IDbContextFactory<PokerCoachDbContext>
             query = query.Where(x => x.Complete);
         }
 
-        // Same threshold as TableFormats.Of, written out so it translates to SQL.
-        if (filter.Format == TableFormat.SixMax)
+        // Same thresholds as TableFormats.Of, written out so they translate to SQL.
+        query = filter.Format switch
         {
-            query = query.Where(x => x.MaxSeats <= 6);
-        }
-        else if (filter.Format == TableFormat.FullRing)
-        {
-            query = query.Where(x => x.MaxSeats > 6);
-        }
+            TableFormat.HeadsUp => query.Where(x => x.MaxSeats <= 2),
+            TableFormat.SuperShortHanded => query.Where(x => x.MaxSeats > 2 && x.MaxSeats <= 4),
+            TableFormat.SixMax => query.Where(x => x.MaxSeats > 4 && x.MaxSeats <= 6),
+            TableFormat.FullRing => query.Where(x => x.MaxSeats > 6),
+            _ => query,
+        };
 
         if (filter.SubFormat is { } subFormat)
         {

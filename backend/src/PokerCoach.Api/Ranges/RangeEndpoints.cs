@@ -181,7 +181,7 @@ public static class RangeEndpoints
 
         if (!TableFormatQuery.TryParse(format, out var tableFormat))
         {
-            return ApiProblems.Validation("format", "Must be sixMax or fullRing.");
+            return ApiProblems.Validation("format", TableFormatQuery.ValidationMessage);
         }
 
         if (from is not null && to is not null && from >= to)
@@ -213,7 +213,7 @@ public static class RangeEndpoints
             result.Format,
             result.Band,
             result.PushStack,
-            new FormatCountsResponse(result.SpotsByFormat[TableFormat.SixMax], result.SpotsByFormat[TableFormat.FullRing]),
+            new FormatCountsResponse(result.SpotsByFormat.GetValueOrDefault(TableFormat.HeadsUp), result.SpotsByFormat.GetValueOrDefault(TableFormat.SuperShortHanded), result.SpotsByFormat.GetValueOrDefault(TableFormat.SixMax), result.SpotsByFormat.GetValueOrDefault(TableFormat.FullRing)),
             result.Positions.Select(p => new PositionRangeResponse(
                 p.Position,
                 p.Dealt,
@@ -261,7 +261,7 @@ public static class RangeEndpoints
 
         if (!TableFormatQuery.TryParse(format, out var tableFormat))
         {
-            return ApiProblems.Validation("format", "Must be sixMax or fullRing.");
+            return ApiProblems.Validation("format", TableFormatQuery.ValidationMessage);
         }
 
         if (from is not null && to is not null && from >= to)
@@ -290,7 +290,7 @@ public static class RangeEndpoints
         return TypedResults.Ok(new DefenceRangesResponse(
             result.Format,
             result.Band,
-            new FormatCountsResponse(result.SpotsByFormat[TableFormat.SixMax], result.SpotsByFormat[TableFormat.FullRing]),
+            new FormatCountsResponse(result.SpotsByFormat.GetValueOrDefault(TableFormat.HeadsUp), result.SpotsByFormat.GetValueOrDefault(TableFormat.SuperShortHanded), result.SpotsByFormat.GetValueOrDefault(TableFormat.SixMax), result.SpotsByFormat.GetValueOrDefault(TableFormat.FullRing)),
             result.Pairs.Select(Pair).ToList(),
             new DefenceSpotResponse(
                 Pair(selected.Pair),
@@ -335,7 +335,7 @@ public static class RangeEndpoints
 
         if (!TableFormatQuery.TryParse(format, out var tableFormat))
         {
-            return ApiProblems.Validation("format", "Must be sixMax or fullRing.");
+            return ApiProblems.Validation("format", TableFormatQuery.ValidationMessage);
         }
 
         if (from is not null && to is not null && from >= to)
@@ -364,7 +364,7 @@ public static class RangeEndpoints
         return TypedResults.Ok(new VsThreeBetRangesResponse(
             result.Format,
             result.Band,
-            new FormatCountsResponse(result.SpotsByFormat[TableFormat.SixMax], result.SpotsByFormat[TableFormat.FullRing]),
+            new FormatCountsResponse(result.SpotsByFormat.GetValueOrDefault(TableFormat.HeadsUp), result.SpotsByFormat.GetValueOrDefault(TableFormat.SuperShortHanded), result.SpotsByFormat.GetValueOrDefault(TableFormat.SixMax), result.SpotsByFormat.GetValueOrDefault(TableFormat.FullRing)),
             result.Pairs.Select(VsThreeBetPairMap).ToList(),
             new VsThreeBetSpotResponse(
                 VsThreeBetPairMap(selected.Pair),

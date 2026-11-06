@@ -20,6 +20,8 @@ const SHORT: Record<PokerPosition, string> = {
 
 /** Seats before the button by distance (1 = cutoff), per format. */
 const BY_DISTANCE: Record<TableFormat, PokerPosition[]> = {
+  headsUp: ['button'],
+  superShortHanded: ['button', 'cutoff'],
   sixMax: ['button', 'cutoff', 'hijack', 'utg'],
   fullRing: ['button', 'cutoff', 'hijack', 'lojack', 'utg2', 'utg1', 'utg'],
 };
@@ -40,17 +42,30 @@ export interface TableLayout {
 }
 
 export function tableLayout(format: TableFormat, position: PokerPosition): TableLayout {
-  const seatsCount = format === 'sixMax' ? 6 : 9;
+  const seatsCount =
+    format === 'headsUp' ? 2 : format === 'superShortHanded' ? 3 : format === 'sixMax' ? 6 : 9;
   const order = BY_DISTANCE[format];
   const heroSeat = 1;
-  // Seats are numbered clockwise: the button is that many seats after the hero (blinds: before him).
+  // In HU, the button IS the SB — standard SB/BB offsets don't apply (−2 wraps to 0 with 2 seats).
   const buttonOffset =
-    position === 'smallBlind' ? -1 : position === 'bigBlind' ? -2 : order.indexOf(position);
+    format === 'headsUp'
+      ? position === 'bigBlind'
+        ? 1
+        : 0
+      : position === 'smallBlind'
+        ? -1
+        : position === 'bigBlind'
+          ? -2
+          : order.indexOf(position);
   const buttonSeat = wrap(heroSeat + buttonOffset, seatsCount);
 
   // Seats after the button are the blinds; the others are named by distance to the button.
   const positionOf = (seat: number): PokerPosition => {
     const fromButton = (seat - buttonSeat + seatsCount) % seatsCount;
+    // In HU, the button is the SB; the only other seat is the BB.
+    if (format === 'headsUp') {
+      return fromButton === 0 ? 'button' : 'bigBlind';
+    }
     if (fromButton === 1) {
       return 'smallBlind';
     }
@@ -63,6 +78,10 @@ export function tableLayout(format: TableFormat, position: PokerPosition): Table
   // Preflop action order: first seat after the big blind, …, button, small blind, big blind.
   const actsAt = (seat: number): number => {
     const fromButton = (seat - buttonSeat + seatsCount) % seatsCount;
+    // In HU, the button (SB) acts first preflop, then the BB.
+    if (format === 'headsUp') {
+      return fromButton === 0 ? 0 : 1;
+    }
     return fromButton >= 3 ? fromButton - 3 : seatsCount - 3 + fromButton;
   };
   return { seatsCount, heroSeat, buttonSeat, positionOf, actsAt };
@@ -87,9 +106,14 @@ export function spotTable(
     spot.position,
   );
   const heroTurn = actsAt(heroSeat);
-  const shoverSeat = spot.shover
+  // In HU, the backend names the SB as 'smallBlind' but positionOf returns 'button' for that seat.
+  const shoverNormalized =
+    spot.shover && spot.format === 'headsUp' && spot.shover === 'smallBlind'
+      ? ('button' as PokerPosition)
+      : spot.shover;
+  const shoverSeat = shoverNormalized
     ? Array.from({ length: seatsCount }, (_, i) => i + 1).find(
-        (seat) => positionOf(seat) === spot.shover,
+        (seat) => positionOf(seat) === shoverNormalized,
       )
     : undefined;
 
@@ -99,7 +123,13 @@ export function spotTable(
     const isHero = seatNumber === heroSeat;
     const isShover = seatNumber === shoverSeat;
     const folded = shoverSeat ? !isHero && !isShover : !isHero && actsAt(seatNumber) < heroTurn;
-    const blind = position === 'smallBlind' ? 0.5 : position === 'bigBlind' ? 1 : 0;
+    // In HU, the button IS the SB and posts the small blind.
+    const blind =
+      position === 'smallBlind' || (spot.format === 'headsUp' && position === 'button')
+        ? 0.5
+        : position === 'bigBlind'
+          ? 1
+          : 0;
     const shove = spot.band === 'push';
     const raised = isHero && answer === 'raise' ? (shove ? spot.stackInBigBlinds : 2.2) : 0;
     const called = isHero && answer === 'call' ? spot.stackInBigBlinds : 0;

@@ -149,7 +149,7 @@ public static class SizingEndpoints
 
         if (!TableFormatQuery.TryParse(format, out var tableFormat) || tableFormat is not { } parsedFormat)
         {
-            return ApiProblems.Validation("format", "Must be sixMax or fullRing.");
+            return ApiProblems.Validation("format", TableFormatQuery.ValidationMessage);
         }
 
         if (!TryParseEnum<StackBand>(band, out var stackBand) || stackBand == StackBand.Push)
@@ -201,7 +201,7 @@ public static class SizingEndpoints
 
         if (!TableFormatQuery.TryParse(format, out var tableFormat) || tableFormat is not { } parsedFormat)
         {
-            return ApiProblems.Validation("format", "Must be sixMax or fullRing.");
+            return ApiProblems.Validation("format", TableFormatQuery.ValidationMessage);
         }
 
         var real = await sizing.NextRealAsync(userId, parsedFormat, cancellationToken);
@@ -302,7 +302,7 @@ public static class SizingEndpoints
 
         if (!TableFormatQuery.TryParse(format, out var tableFormat) || tableFormat is not { } parsedFormat)
         {
-            return ApiProblems.Validation("format", "Must be sixMax or fullRing.");
+            return ApiProblems.Validation("format", TableFormatQuery.ValidationMessage);
         }
 
         var progress = await sizing.ProgressAsync(userId, parsedFormat, cancellationToken);
@@ -327,7 +327,7 @@ public static class SizingEndpoints
 
         if (!TableFormatQuery.TryParse(format, out var tableFormat) || tableFormat is not { } parsedFormat)
         {
-            return ApiProblems.Validation("format", "Must be sixMax or fullRing.");
+            return ApiProblems.Validation("format", TableFormatQuery.ValidationMessage);
         }
 
         from = await plans.ClampFromAsync(userId, from, cancellationToken);

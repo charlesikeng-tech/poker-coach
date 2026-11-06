@@ -31,10 +31,21 @@ public sealed record StatisticsFilter(
     TournamentSubFormat? SubFormat = null);
 
 /// <summary>Analysed hands per table format, within a filter (its own format ignored).</summary>
-public sealed record FormatCounts(int SixMax, int FullRing)
+public sealed record FormatCounts(int HeadsUp, int SuperShortHanded, int SixMax, int FullRing)
 {
     /// <summary>The format the player plays most; 6-max on a tie or without hands.</summary>
-    public TableFormat Busiest => FullRing > SixMax ? TableFormat.FullRing : TableFormat.SixMax;
+    public TableFormat Busiest
+    {
+        get
+        {
+            var max = Math.Max(Math.Max(HeadsUp, SuperShortHanded), Math.Max(SixMax, FullRing));
+            if (max == 0) return TableFormat.SixMax;
+            if (FullRing == max) return TableFormat.FullRing;
+            if (SixMax == max) return TableFormat.SixMax;
+            if (SuperShortHanded == max) return TableFormat.SuperShortHanded;
+            return TableFormat.HeadsUp;
+        }
+    }
 }
 
 /// <summary>What the figures rest on: tournaments behind the filtered hands, and how many have a complete history.</summary>

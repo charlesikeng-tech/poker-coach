@@ -55,7 +55,7 @@ export interface OpeningRanges {
   /** Push band: the stack (BB) the computed reference is for. */
   readonly pushStack: number | null;
   /** RFI spots per table format for the band and period. */
-  readonly spots: { readonly sixMax: number; readonly fullRing: number };
+  readonly spots: Readonly<Record<TableFormat, number>>;
   readonly positions: readonly PositionRange[];
   /** Push band only: equilibrium calling ranges for every (caller, shover) pair. */
   readonly callRanges: readonly PushCallRange[];
@@ -120,7 +120,7 @@ export interface DefenceSpot {
 export interface DefenceRanges {
   readonly format: TableFormat;
   readonly band: DefenceBand;
-  readonly spots: { readonly sixMax: number; readonly fullRing: number };
+  readonly spots: Readonly<Record<TableFormat, number>>;
   /** Every defender–opener pair of the format, openers first to act first. */
   readonly pairs: readonly DefencePair[];
   readonly selected: DefenceSpot;
@@ -173,7 +173,7 @@ export interface VsThreeBetSpot {
 export interface VsThreeBetRanges {
   readonly format: TableFormat;
   readonly band: DefenceBand;
-  readonly spots: { readonly sixMax: number; readonly fullRing: number };
+  readonly spots: Readonly<Record<TableFormat, number>>;
   readonly pairs: readonly VsThreeBetPair[];
   readonly selected: VsThreeBetSpot;
   readonly pendingHands: number;

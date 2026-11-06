@@ -1,5 +1,6 @@
 using PokerCoach.Domain.Identity;
 using PokerCoach.Domain.Poker.Analysis;
+using PokerCoach.Domain.Poker.Ranges;
 
 namespace PokerCoach.Domain.Poker.Leaks;
 
@@ -48,16 +49,21 @@ public static class ReferenceRanges
     /// <summary>Hands with fewer big blinds are push/fold poker: other references would apply.</summary>
     public const decimal MinStackBigBlinds = 15m;
 
-    /// <summary>Returns the reference ranges for the given stakes level and game type.</summary>
-    public static IReadOnlyList<ReferenceRange> For(StakesLevel stakes, GameType gameType) =>
-        (stakes, gameType) switch
+    /// <summary>Returns the reference ranges for the given stakes level, game type and table format.</summary>
+    public static IReadOnlyList<ReferenceRange> For(StakesLevel stakes, GameType gameType, TableFormat? format = null) =>
+        format switch
         {
-            (StakesLevel.Mid, GameType.CashGame) => MidStakesCash,
-            (StakesLevel.Mid, _) => MidStakesMtt,
-            (StakesLevel.High, GameType.CashGame) => HighStakesCash,
-            (StakesLevel.High, _) => HighStakesMtt,
-            (_, GameType.CashGame) => LowStakesCash,
-            _ => LowStakesMtt,
+            TableFormat.HeadsUp => HeadsUpMtt,
+            TableFormat.SuperShortHanded => SuperShortHandedMtt,
+            _ => (stakes, gameType) switch
+            {
+                (StakesLevel.Mid, GameType.CashGame) => MidStakesCash,
+                (StakesLevel.Mid, _) => MidStakesMtt,
+                (StakesLevel.High, GameType.CashGame) => HighStakesCash,
+                (StakesLevel.High, _) => HighStakesMtt,
+                (_, GameType.CashGame) => LowStakesCash,
+                _ => LowStakesMtt,
+            },
         };
 
     public static readonly IReadOnlyList<ReferenceRange> LowStakesMtt =
@@ -259,6 +265,76 @@ public static class ReferenceRanges
         new(LeakStat.Rfi, PokerPosition.Cutoff, 0.28m, 0.40m),
         new(LeakStat.Rfi, PokerPosition.Button, 0.40m, 0.56m),
         new(LeakStat.Rfi, PokerPosition.SmallBlind, 0.32m, 0.52m),
+    ];
+
+    /// <summary>
+    /// Heads-up spin/SNG: two players, SB = BTN. The dynamics are fundamentally different from multi-way
+    /// tables — VPIP and PFR are much higher, steal is meaningless, and donk-betting is a legitimate strategy.
+    /// Stakes-independent for v1: table geometry dominates.
+    /// </summary>
+    public static readonly IReadOnlyList<ReferenceRange> HeadsUpMtt =
+    [
+        new(LeakStat.Vpip, null, 0.65m, 0.82m),
+        new(LeakStat.Pfr, null, 0.55m, 0.72m),
+        new(LeakStat.VpipPfrGap, null, 0.00m, 0.12m),
+        new(LeakStat.Limp, null, 0.00m, 0.10m),
+        // Steal is not meaningful in HU (every open is a "steal").
+        new(LeakStat.ThreeBet, null, 0.12m, 0.20m),
+        new(LeakStat.FoldToThreeBet, null, 0.48m, 0.65m),
+        new(LeakStat.CbetFlop, null, 0.50m, 0.75m),
+        new(LeakStat.WentToShowdown, null, 0.28m, 0.42m),
+        new(LeakStat.WonAtShowdown, null, 0.46m, 0.58m),
+
+        new(LeakStat.FoldToCbetFlop, null, 0.32m, 0.50m),
+        new(LeakStat.CbetTurn, null, 0.38m, 0.62m),
+        new(LeakStat.CheckRaiseFlop, null, 0.08m, 0.20m),
+        new(LeakStat.WonWhenSawFlop, null, 0.42m, 0.56m),
+        new(LeakStat.PostflopAggression, null, 0.38m, 0.56m),
+        new(LeakStat.FoldToCbetTurn, null, 0.35m, 0.52m),
+        // Donk-betting is a viable strategy in HU (wider range than multi-way).
+        new(LeakStat.DonkBetFlop, null, 0.08m, 0.25m),
+        new(LeakStat.ProbeBetTurn, null, 0.30m, 0.48m),
+        // Squeeze does not exist in HU (only 2 players).
+        new(LeakStat.CbetRiver, null, 0.35m, 0.55m),
+        new(LeakStat.FoldToCbetRiver, null, 0.38m, 0.56m),
+
+        // Only one opening position: SB (= BTN).
+        new(LeakStat.Rfi, PokerPosition.SmallBlind, 0.65m, 0.85m),
+    ];
+
+    /// <summary>
+    /// Super short-handed (3-max) spin/SNG: BTN, SB, BB. Wider ranges than 6-max, tighter than HU.
+    /// ICM pressure is significant at 3-max because one elimination changes the payout structure.
+    /// Stakes-independent for v1: table geometry dominates.
+    /// </summary>
+    public static readonly IReadOnlyList<ReferenceRange> SuperShortHandedMtt =
+    [
+        new(LeakStat.Vpip, null, 0.38m, 0.54m),
+        new(LeakStat.Pfr, null, 0.30m, 0.46m),
+        new(LeakStat.VpipPfrGap, null, 0.00m, 0.10m),
+        new(LeakStat.Limp, null, 0.00m, 0.06m),
+        new(LeakStat.Steal, null, 0.45m, 0.68m),
+        new(LeakStat.ThreeBet, null, 0.08m, 0.15m),
+        new(LeakStat.FoldToThreeBet, null, 0.42m, 0.60m),
+        new(LeakStat.CbetFlop, null, 0.48m, 0.72m),
+        new(LeakStat.WentToShowdown, null, 0.26m, 0.38m),
+        new(LeakStat.WonAtShowdown, null, 0.46m, 0.58m),
+
+        new(LeakStat.FoldToCbetFlop, null, 0.34m, 0.52m),
+        new(LeakStat.CbetTurn, null, 0.40m, 0.60m),
+        new(LeakStat.CheckRaiseFlop, null, 0.06m, 0.16m),
+        new(LeakStat.WonWhenSawFlop, null, 0.42m, 0.55m),
+        new(LeakStat.PostflopAggression, null, 0.36m, 0.54m),
+        new(LeakStat.FoldToCbetTurn, null, 0.36m, 0.52m),
+        new(LeakStat.DonkBetFlop, null, 0.02m, 0.12m),
+        new(LeakStat.ProbeBetTurn, null, 0.28m, 0.44m),
+        new(LeakStat.Squeeze, null, 0.04m, 0.12m),
+        new(LeakStat.CbetRiver, null, 0.36m, 0.55m),
+        new(LeakStat.FoldToCbetRiver, null, 0.38m, 0.55m),
+
+        // BTN opens very wide; SB opens wide when BTN folds.
+        new(LeakStat.Rfi, PokerPosition.Button, 0.50m, 0.72m),
+        new(LeakStat.Rfi, PokerPosition.SmallBlind, 0.35m, 0.58m),
     ];
 
     /// <summary>High-stakes online 6-max cash games (NL200+).</summary>

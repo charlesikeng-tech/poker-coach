@@ -232,7 +232,7 @@ public static class StatisticsEndpoints
 
         if (!TableFormatQuery.TryParse(format, out var tableFormat))
         {
-            return ApiProblems.Validation("format", "Must be sixMax or fullRing.");
+            return ApiProblems.Validation("format", TableFormatQuery.ValidationMessage);
         }
 
         if (!TryParsePhase(phase, out var tournamentPhase))
@@ -268,7 +268,7 @@ public static class StatisticsEndpoints
         report.PendingHands,
         new StatisticsSampleResponse(report.Sample.Tournaments, report.Sample.CompleteTournaments),
         report.Format,
-        new FormatCountsResponse(report.HandsByFormat.SixMax, report.HandsByFormat.FullRing),
+        new FormatCountsResponse(report.HandsByFormat.HeadsUp, report.HandsByFormat.SuperShortHanded, report.HandsByFormat.SixMax, report.HandsByFormat.FullRing),
         report.Rooms,
         report.References.Select(r => new StatisticReferenceResponse(r.Stat, r.Position, r.Min, r.Max)).ToList());
 
@@ -309,7 +309,7 @@ public static class StatisticsEndpoints
 
         if (!TableFormatQuery.TryParse(format, out var tableFormat))
         {
-            return ApiProblems.Validation("format", "Must be sixMax or fullRing.");
+            return ApiProblems.Validation("format", TableFormatQuery.ValidationMessage);
         }
 
         if (!GameTypeQuery.TryParse(gameType, out var parsedGameType))

@@ -272,7 +272,7 @@ public sealed class CoachDashboardServiceTests
     private sealed class StubLeakService : ILeakService
     {
         public Task<LeakAnalysis> GetAsync(Guid userId, TableFormat? format, DateTimeOffset? from, DateTimeOffset? to, StakesLevel stakesLevel, CancellationToken cancellationToken, GameType? gameType = null, TournamentSubFormat? subFormat = null, TournamentPhase? phase = null) =>
-            Task.FromResult(new LeakAnalysis(new LeakReport([], []), 0, new StatisticsSample(0, 0), 0, 1, TableFormat.SixMax, new FormatCounts(0, 0)));
+            Task.FromResult(new LeakAnalysis(new LeakReport([], []), 0, new StatisticsSample(0, 0), 0, 1, TableFormat.SixMax, new FormatCounts(0, 0, 0, 0)));
 
         public Task<LeakCounts> CountAsync(Guid userId, TableFormat format, DateTimeOffset? from, DateTimeOffset? to, CancellationToken cancellationToken, GameType? gameType = null, TournamentSubFormat? subFormat = null, TournamentPhase? phase = null) =>
             Task.FromResult(new LeakCounts(format, HeroStatCounts.Zero, new Dictionary<PokerPosition, HeroStatCounts>()));
@@ -292,7 +292,7 @@ public sealed class CoachDashboardServiceTests
             Task.FromResult(new StatisticsSample(0, 0));
 
         public Task<FormatCounts> CountByFormatAsync(Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken) =>
-            Task.FromResult(new FormatCounts(0, 0));
+            Task.FromResult(new FormatCounts(0, 0, 0, 0));
 
         public Task<IReadOnlyList<(DateOnly Month, HeroStatCounts Counts)>> CountByMonthAsync(Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<(DateOnly, HeroStatCounts)>>(

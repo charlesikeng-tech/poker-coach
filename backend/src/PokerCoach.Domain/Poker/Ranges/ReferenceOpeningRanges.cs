@@ -128,6 +128,40 @@ public static class ReferenceOpeningRanges
     private static readonly Dictionary<(StakesLevel, StackBand, PokerPosition), IReadOnlySet<HandClass>> Parsed =
         Notation.ToDictionary(e => e.Key, e => RangeNotation.Parse(e.Value));
 
+    // ── Heads-up and super short-handed opening ranges ──────────────────────────
+    // Format-specific: the dynamics at 2-3 players differ too much from 6-max/FR for a positional mapping.
+    // Stakes-independent for v1: table size dominates the range decisions.
+
+    private static readonly Dictionary<(TableFormat Format, StackBand Band, PokerPosition Position), string> SmallTableNotation = new()
+    {
+        // ── Heads-Up · SB (= BTN, only opener) ─────────────────────────────────
+        [(TableFormat.HeadsUp, StackBand.Deep, PokerPosition.SmallBlind)] =
+            "22+, A2s+, K2s+, Q2s+, J2s+, T3s+, 95s+, 84s+, 74s+, 63s+, 53s+, 43s, A2o+, K2o+, Q4o+, J6o+, T7o+, 97o+, 86o+, 76o",
+        [(TableFormat.HeadsUp, StackBand.Mid, PokerPosition.SmallBlind)] =
+            "22+, A2s+, K2s+, Q2s+, J3s+, T5s+, 95s+, 85s+, 74s+, 64s+, 53s+, 43s, A2o+, K3o+, Q6o+, J7o+, T8o+, 97o+, 87o",
+        [(TableFormat.HeadsUp, StackBand.Short, PokerPosition.SmallBlind)] =
+            "22+, A2s+, K2s+, Q3s+, J5s+, T6s+, 96s+, 85s+, 75s+, 64s+, 54s, A2o+, K5o+, Q8o+, J8o+, T8o+, 98o",
+
+        // ── Super Short-Handed · BTN (opens first) ──────────────────────────────
+        [(TableFormat.SuperShortHanded, StackBand.Deep, PokerPosition.Button)] =
+            "22+, A2s+, K2s+, Q3s+, J5s+, T6s+, 96s+, 86s+, 75s+, 65s, 54s, A2o+, K5o+, Q8o+, J8o+, T8o+, 98o",
+        [(TableFormat.SuperShortHanded, StackBand.Mid, PokerPosition.Button)] =
+            "22+, A2s+, K2s+, Q4s+, J6s+, T7s+, 96s+, 86s+, 76s, 65s, A2o+, K7o+, Q9o+, J9o+, T9o",
+        [(TableFormat.SuperShortHanded, StackBand.Short, PokerPosition.Button)] =
+            "22+, A2s+, K3s+, Q6s+, J7s+, T7s+, 97s+, 86s+, 76s, A3o+, K8o+, Q9o+, J9o+, T9o",
+
+        // ── Super Short-Handed · SB (opens when BTN folds) ──────────────────────
+        [(TableFormat.SuperShortHanded, StackBand.Deep, PokerPosition.SmallBlind)] =
+            "22+, A2s+, K2s+, Q5s+, J7s+, T7s+, 97s+, 86s+, 76s, 65s, 54s, A3o+, K7o+, Q9o+, J9o+, T8o+, 98o",
+        [(TableFormat.SuperShortHanded, StackBand.Mid, PokerPosition.SmallBlind)] =
+            "22+, A2s+, K4s+, Q7s+, J8s+, T8s+, 97s+, 87s, 76s, A5o+, K8o+, QTo+, JTo",
+        [(TableFormat.SuperShortHanded, StackBand.Short, PokerPosition.SmallBlind)] =
+            "22+, A2s+, K6s+, Q8s+, J8s+, T8s+, 98s, 87s, A7o+, K9o+, QTo+, JTo",
+    };
+
+    private static readonly Dictionary<(TableFormat, StackBand, PokerPosition), IReadOnlySet<HandClass>> SmallTableParsed =
+        SmallTableNotation.ToDictionary(e => e.Key, e => RangeNotation.Parse(e.Value));
+
     private static readonly PokerPosition[] FullRingPositions =
     [
         PokerPosition.Utg,
@@ -149,9 +183,27 @@ public static class ReferenceOpeningRanges
         PokerPosition.SmallBlind,
     ];
 
+    /// <summary>Heads-up: the SB is the button (opens preflop, acts last postflop).</summary>
+    private static readonly PokerPosition[] HeadsUpPositions =
+    [
+        PokerPosition.SmallBlind,
+    ];
+
+    /// <summary>3-max: button opens first, SB can open if button folds.</summary>
+    private static readonly PokerPosition[] SuperShortHandedPositions =
+    [
+        PokerPosition.Button,
+        PokerPosition.SmallBlind,
+    ];
+
     /// <summary>Positions that open at this table format, first to act first (the big blind never opens).</summary>
-    public static IReadOnlyList<PokerPosition> Positions(TableFormat format) =>
-        format == TableFormat.SixMax ? SixMaxPositions : FullRingPositions;
+    public static IReadOnlyList<PokerPosition> Positions(TableFormat format) => format switch
+    {
+        TableFormat.HeadsUp => HeadsUpPositions,
+        TableFormat.SuperShortHanded => SuperShortHandedPositions,
+        TableFormat.SixMax => SixMaxPositions,
+        _ => FullRingPositions,
+    };
 
     /// <summary>Stack used for the push/fold reference when none is given.</summary>
     public const int DefaultPushStack = 10;
@@ -159,7 +211,7 @@ public static class ReferenceOpeningRanges
     /// <summary>
     /// The range, or null for a position that does not open. Written ranges go by distance to the button,
     /// so a 6-max UTG gets the full-ring lojack's; push/fold ranges are computed for the format itself, at
-    /// <paramref name="pushStack"/> big blinds.
+    /// <paramref name="pushStack"/> big blinds. Heads-up and super short-handed have their own ranges.
     /// </summary>
     public static IReadOnlySet<HandClass>? For(StackBand band, TableFormat format, PokerPosition position, int? pushStack = null, StakesLevel stakesLevel = default)
     {
@@ -170,12 +222,26 @@ public static class ReferenceOpeningRanges
                 : null;
         }
 
+        if (format is TableFormat.HeadsUp or TableFormat.SuperShortHanded)
+        {
+            return SmallTableParsed.GetValueOrDefault((format, band, position));
+        }
+
         return Parsed.GetValueOrDefault((stakesLevel, band, OpeningSeat.FullRingEquivalent(position, format)));
     }
 
     /// <summary>The range's notation, as written (shown to the player); null for computed push/fold ranges.</summary>
-    public static string? NotationFor(StackBand band, TableFormat format, PokerPosition position, StakesLevel stakesLevel = default) =>
-        band == StackBand.Push ? null : Notation.GetValueOrDefault((stakesLevel, band, OpeningSeat.FullRingEquivalent(position, format)));
+    public static string? NotationFor(StackBand band, TableFormat format, PokerPosition position, StakesLevel stakesLevel = default)
+    {
+        if (band == StackBand.Push) return null;
+
+        if (format is TableFormat.HeadsUp or TableFormat.SuperShortHanded)
+        {
+            return SmallTableNotation.GetValueOrDefault((format, band, position));
+        }
+
+        return Notation.GetValueOrDefault((stakesLevel, band, OpeningSeat.FullRingEquivalent(position, format)));
+    }
 
     /// <summary>Inclusive lower and exclusive upper bound in big blinds; no upper bound for deep.</summary>
     public static (decimal Min, decimal? Max) Bounds(StackBand band) => band switch

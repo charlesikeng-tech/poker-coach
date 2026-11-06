@@ -85,7 +85,7 @@ public sealed class LeakService(IStatisticsReadStore store, ReferenceService ref
         var groupsTask = store.CountByPositionAsync(userId, filter, HeroHandFacts.Version, cancellationToken);
         var sampleTask = store.CountTournamentsAsync(userId, filter, HeroHandFacts.Version, cancellationToken);
         var pendingTask = store.CountPendingAsync(userId, HeroHandFacts.Version, cancellationToken);
-        var refsTask = references.GetAsync(userId, stakesLevel, effectiveGameType, cancellationToken);
+        var refsTask = references.GetAsync(userId, stakesLevel, effectiveGameType, cancellationToken, shown);
 
         await Task.WhenAll(groupsTask, sampleTask, pendingTask, refsTask);
 

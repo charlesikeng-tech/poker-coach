@@ -3355,10 +3355,14 @@
   },
   "formats": {
     "label": "Formato de mesa",
+    "headsUp": "Heads-up",
+    "superShortHanded": "3-max",
     "sixMax": "6-max",
     "fullRing": "Mesa completa",
-    "sixMaxHint": "Mesas de 6 plazas o menos",
-    "fullRingHint": "Mesas de 7 a 9 plazas"
+    "headsUpHint": "Mesas de 2 jugadores",
+    "superShortHandedHint": "Mesas de 3 a 4 jugadores",
+    "sixMaxHint": "Mesas de 5 a 6 jugadores",
+    "fullRingHint": "Mesas de 7 a 9 jugadores"
   },
   "gameTypes": {
     "label": "Tipo de juego",

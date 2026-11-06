@@ -92,7 +92,7 @@ public sealed class ProgressServiceTests
             Task.FromResult(new StatisticsSample(10, 10));
 
         public Task<FormatCounts> CountByFormatAsync(Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken) =>
-            Task.FromResult(new FormatCounts(For(filter).Hands, 0));
+            Task.FromResult(new FormatCounts(0, 0, For(filter).Hands, 0));
 
         public Task<IReadOnlyList<(DateOnly Month, HeroStatCounts Counts)>> CountByMonthAsync(Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken) =>
 

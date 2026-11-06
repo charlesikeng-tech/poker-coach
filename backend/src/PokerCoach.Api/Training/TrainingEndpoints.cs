@@ -97,7 +97,7 @@ public static class TrainingEndpoints
 
         if (!TableFormatQuery.TryParse(format, out var tableFormat) || tableFormat is not { } parsedFormat)
         {
-            return ApiProblems.Validation("format", "Must be sixMax or fullRing.");
+            return ApiProblems.Validation("format", TableFormatQuery.ValidationMessage);
         }
 
         if (string.Equals(mode, "real", StringComparison.OrdinalIgnoreCase))
@@ -266,7 +266,7 @@ public static class TrainingEndpoints
 
         if (!TableFormatQuery.TryParse(format, out var tableFormat) || tableFormat is not { } parsedFormat)
         {
-            return ApiProblems.Validation("format", "Must be sixMax or fullRing.");
+            return ApiProblems.Validation("format", TableFormatQuery.ValidationMessage);
         }
 
         if (!TryParseMode(mode, out var drillMode))

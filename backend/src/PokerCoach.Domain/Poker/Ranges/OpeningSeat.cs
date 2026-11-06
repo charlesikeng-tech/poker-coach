@@ -30,6 +30,12 @@ public static class OpeningSeat
         PokerPosition.Utg,
     ];
 
+    /// <summary>Heads-up: only the button (= small blind) seat.</summary>
+    private static readonly PokerPosition[] HeadsUp = [PokerPosition.Button];
+
+    /// <summary>Super short-handed: button and, at 4-max, one seat before it (named cutoff).</summary>
+    private static readonly PokerPosition[] SuperShort = [PokerPosition.Button, PokerPosition.Cutoff];
+
     /// <param name="playersDealt">Players dealt in the hand, blinds included.</param>
     public static PokerPosition Canonical(PokerPosition position, int playersDealt, TableFormat format)
     {
@@ -50,14 +56,27 @@ public static class OpeningSeat
             return position;
         }
 
-        var seats = format == TableFormat.SixMax ? SixMax : FullRing;
+        var seats = SeatsFor(format);
         return seats[Math.Min(distance, seats.Length - 1)];
     }
 
     /// <summary>
-    /// The full-ring seat at the same distance from the button: what reference ranges are written for
-    /// (a 6-max UTG opens like a full-ring lojack).
+    /// The full-ring seat at the same distance from the button: what reference ranges are written for.
+    /// A 6-max UTG opens like a full-ring lojack; heads-up and super short-handed positions stay as-is
+    /// because their reference ranges are written for their own format.
     /// </summary>
-    public static PokerPosition FullRingEquivalent(PokerPosition position, TableFormat format) =>
-        format == TableFormat.SixMax && position == PokerPosition.Utg ? PokerPosition.Lojack : position;
+    public static PokerPosition FullRingEquivalent(PokerPosition position, TableFormat format) => format switch
+    {
+        TableFormat.SixMax when position == PokerPosition.Utg => PokerPosition.Lojack,
+        TableFormat.HeadsUp or TableFormat.SuperShortHanded => position,
+        _ => position,
+    };
+
+    private static PokerPosition[] SeatsFor(TableFormat format) => format switch
+    {
+        TableFormat.HeadsUp => HeadsUp,
+        TableFormat.SuperShortHanded => SuperShort,
+        TableFormat.SixMax => SixMax,
+        _ => FullRing,
+    };
 }

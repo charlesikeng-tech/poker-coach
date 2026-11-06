@@ -43,6 +43,8 @@ type RoomMode = DrillMode | 'sizing';
 type LoadState = 'loading' | 'ready' | 'error' | 'done';
 
 const SEATS: Record<TableFormat, readonly PokerPosition[]> = {
+  headsUp: ['button'],
+  superShortHanded: ['button', 'cutoff'],
   sixMax: ['utg', 'hijack', 'cutoff', 'button', 'smallBlind'],
   fullRing: ['utg', 'utg1', 'utg2', 'lojack', 'hijack', 'cutoff', 'button', 'smallBlind'],
 };
@@ -187,7 +189,12 @@ export class TrainingPage {
   /** Links from the weekly plan: ?mode=open&seats=button,cutoff&format=sixMax. Unknown values are ignored. */
   private applyLink(params: { get(name: string): string | null }): void {
     const format = params.get('format');
-    if (format === 'sixMax' || format === 'fullRing') {
+    if (
+      format === 'headsUp' ||
+      format === 'superShortHanded' ||
+      format === 'sixMax' ||
+      format === 'fullRing'
+    ) {
       this.format.set(format);
     }
     const mode = params.get('mode');

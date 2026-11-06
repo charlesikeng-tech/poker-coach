@@ -3,6 +3,7 @@ using System.Text;
 using PokerCoach.Domain.Identity;
 using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Leaks;
+using PokerCoach.Domain.Poker.Ranges;
 
 namespace PokerCoach.Application.Leaks;
 
@@ -17,9 +18,9 @@ public sealed class ReferenceService(IReferenceOverrideStore store)
     /// Returns the effective reference ranges: system defaults merged with the user's overrides.
     /// An override replaces the default for the same (Stat, Position) key.
     /// </summary>
-    public async Task<MergedReferences> GetAsync(Guid userId, StakesLevel stakesLevel, GameType gameType, CancellationToken cancellationToken)
+    public async Task<MergedReferences> GetAsync(Guid userId, StakesLevel stakesLevel, GameType gameType, CancellationToken cancellationToken, TableFormat? format = null)
     {
-        var defaults = ReferenceRanges.For(stakesLevel, gameType);
+        var defaults = ReferenceRanges.For(stakesLevel, gameType, format);
         var overrides = await store.ListAsync(userId, gameType, cancellationToken);
 
         if (overrides.Count == 0)
