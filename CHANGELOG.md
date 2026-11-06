@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **hud**: Fallback to unfiltered detection when Accessibility permission is missing
+
 ## [hud-v0.6.2] — 2026-11-06
 
 ### Correctifs
