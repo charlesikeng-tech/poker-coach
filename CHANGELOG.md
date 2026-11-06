@@ -5,6 +5,7 @@
 ### Performance
 
 - **import**: Batch tournament and summary DB operations
+- **import**: Increase batch chunk size from 500 to 2000
 
 ## [2026.11.05-7003d16] — 2026-11-05
 
