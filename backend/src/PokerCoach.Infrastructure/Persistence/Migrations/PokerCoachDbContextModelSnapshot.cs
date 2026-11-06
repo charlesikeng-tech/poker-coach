@@ -1038,6 +1038,10 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("postflop_decisions");
 
+                    b.Property<int?>("PredominantMaxSeats")
+                        .HasColumnType("integer")
+                        .HasColumnName("predominant_max_seats");
+
                     b.Property<int>("ProbeBetTurn")
                         .HasColumnType("integer")
                         .HasColumnName("probe_bet_turn");
@@ -2073,6 +2077,10 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                     b.Property<int>("PostflopDecisions")
                         .HasColumnType("integer")
                         .HasColumnName("postflop_decisions");
+
+                    b.Property<int?>("PredominantMaxSeats")
+                        .HasColumnType("integer")
+                        .HasColumnName("predominant_max_seats");
 
                     b.Property<int>("ProbeBetTurn")
                         .HasColumnType("integer")

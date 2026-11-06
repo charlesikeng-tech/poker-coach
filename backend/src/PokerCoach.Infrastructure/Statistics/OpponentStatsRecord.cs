@@ -91,6 +91,9 @@ internal sealed class OpponentStatsRecord
 
     public string? Tags { get; set; }
 
+    /// <summary>MaxSeats of the format where this opponent has been seen the most. Null for legacy rows.</summary>
+    public int? PredominantMaxSeats { get; set; }
+
     public DateTimeOffset UpdatedAt { get; set; }
 }
 

@@ -81,6 +81,9 @@ internal sealed class HudOpponentStatsRecord
 
     public int ProbeBetTurn { get; set; }
 
+    /// <summary>MaxSeats of the format where this opponent has been seen the most. Null for legacy rows.</summary>
+    public int? PredominantMaxSeats { get; set; }
+
     public DateTimeOffset SyncedAt { get; set; }
 }
 

@@ -96,6 +96,10 @@ public sealed class OpponentStatsBackfill(IOpponentStatsBackfillStore store, IIm
                     a.LastSeen = item.StartedAt;
                 if (item.TournamentExternalId is not null)
                     a.Tournaments.Add(item.TournamentExternalId);
+
+                var ms = item.MaxSeats;
+                a.HandsByMaxSeats.TryGetValue(ms, out var cnt);
+                a.HandsByMaxSeats[ms] = cnt + 1;
             }
         }
 
@@ -117,7 +121,8 @@ public sealed class OpponentStatsBackfill(IOpponentStatsBackfillStore store, IIm
             kv.Value.CheckRaiseFlopOpp, kv.Value.CheckRaiseFlop,
             kv.Value.DonkBetFlopOpp, kv.Value.DonkBetFlop,
             kv.Value.ProbeBetTurnOpp, kv.Value.ProbeBetTurn,
-            kv.Value.FirstSeen, null)).ToList();
+            kv.Value.FirstSeen, null,
+            kv.Value.HandsByMaxSeats.Count > 0 ? kv.Value.HandsByMaxSeats.MaxBy(x => x.Value).Key : 6)).ToList();
     }
 
     private sealed class Agg
@@ -132,10 +137,11 @@ public sealed class OpponentStatsBackfill(IOpponentStatsBackfillStore store, IIm
         public int ProbeBetTurnOpp, ProbeBetTurn;
         public DateTimeOffset FirstSeen, LastSeen;
         public HashSet<string> Tournaments = new(StringComparer.Ordinal);
+        public Dictionary<int, int> HandsByMaxSeats = new();
     }
 }
 
-public sealed record BackfillHand(Guid HandId, HandForAnalysis Hand, DateTimeOffset StartedAt, string? TournamentExternalId);
+public sealed record BackfillHand(Guid HandId, HandForAnalysis Hand, DateTimeOffset StartedAt, string? TournamentExternalId, int MaxSeats = 6);
 
 public interface IOpponentStatsBackfillStore
 {

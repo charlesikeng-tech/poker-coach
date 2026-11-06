@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using PokerCoach.Application.Opponents;
 using PokerCoach.Domain.Poker.Analysis;
+using PokerCoach.Domain.Poker.Ranges;
 using PokerCoach.Infrastructure.Persistence;
 using PokerCoach.Infrastructure.Poker;
 using PokerCoach.Infrastructure.Statistics;
@@ -61,6 +62,7 @@ internal sealed class OpponentStore(PokerCoachDbContext db) : IOpponentStore
         var items = rows.Select(r =>
         {
             var stats = ToStats(r);
+            var format = r.PredominantMaxSeats is { } ms ? TableFormats.Of(ms) : (TableFormat?)null;
             var account = accountMap[r.PokerAccountId];
             return new OpponentListItem(
                 r.Id,
@@ -68,7 +70,7 @@ internal sealed class OpponentStore(PokerCoachDbContext db) : IOpponentStore
                 account.Room,
                 account.ScreenName,
                 r.Hands,
-                stats.Classify(),
+                stats.Classify(format),
                 stats.VpipRate,
                 stats.PfrRate,
                 stats.ThreeBetRate,
@@ -94,13 +96,14 @@ internal sealed class OpponentStore(PokerCoachDbContext db) : IOpponentStore
         if (account is null) return null;
 
         var stats = ToStats(row);
+        var format = row.PredominantMaxSeats is { } ms ? TableFormats.Of(ms) : (TableFormat?)null;
         return new OpponentDetail(
             row.Id,
             row.OpponentName,
             account.Room,
             account.ScreenName,
             stats,
-            stats.Classify(),
+            stats.Classify(format),
             row.Note,
             ParseTags(row.Tags),
             row.FirstSeenAt,

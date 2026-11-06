@@ -1,5 +1,6 @@
 using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Analysis;
+using PokerCoach.Domain.Poker.Ranges;
 
 namespace PokerCoach.Application.Hands;
 
@@ -127,7 +128,7 @@ public sealed class HandReplayService(IHandReplayStore store, IOpponentStatsRead
                 if (!isHero && opponentProfiles is not null && opponentProfiles.TryGetValue(s.Player, out var profile))
                 {
                     opponentName = s.Player;
-                    opponentType = profile.Classify();
+                    opponentType = profile.Classify(TableFormats.Of(source.MaxSeats));
                     opponentHands = profile.Hands;
                 }
                 if (!isHero && opponentIds is not null && opponentIds.TryGetValue(s.Player, out var resolvedId))

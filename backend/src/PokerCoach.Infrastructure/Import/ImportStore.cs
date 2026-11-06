@@ -720,11 +720,13 @@ internal sealed class ImportStore(PokerCoachDbContext db, TimeProvider time) : I
              cbet_turn_opportunity, cbet_turn, fold_to_cbet_turn_opportunity, fold_to_cbet_turn,
              check_raise_flop_opportunity, check_raise_flop, donk_bet_flop_opportunity, donk_bet_flop,
              probe_bet_turn_opportunity, probe_bet_turn,
+             predominant_max_seats,
              first_seen_at, last_seen_at, distinct_tournaments, updated_at)
         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14,
                 $15, $16, $17, $18, $19, $20, $21, $22, $23, $24, $25,
                 $26, $27, $28, $29, $30, $31, $32, $33, $34, $35,
-                $36, $37, $38, $39)
+                $36,
+                $37, $38, $39, $40)
         ON CONFLICT (poker_account_id, opponent_name) DO UPDATE SET
             hands = poker.opponent_stats.hands + excluded.hands,
             vpip = poker.opponent_stats.vpip + excluded.vpip,
@@ -758,6 +760,10 @@ internal sealed class ImportStore(PokerCoachDbContext db, TimeProvider time) : I
             donk_bet_flop = poker.opponent_stats.donk_bet_flop + excluded.donk_bet_flop,
             probe_bet_turn_opportunity = poker.opponent_stats.probe_bet_turn_opportunity + excluded.probe_bet_turn_opportunity,
             probe_bet_turn = poker.opponent_stats.probe_bet_turn + excluded.probe_bet_turn,
+            predominant_max_seats = CASE
+                WHEN excluded.hands >= poker.opponent_stats.hands THEN excluded.predominant_max_seats
+                ELSE COALESCE(poker.opponent_stats.predominant_max_seats, excluded.predominant_max_seats)
+            END,
             first_seen_at = LEAST(poker.opponent_stats.first_seen_at, excluded.first_seen_at),
             last_seen_at = GREATEST(poker.opponent_stats.last_seen_at, excluded.last_seen_at),
             distinct_tournaments = poker.opponent_stats.distinct_tournaments + excluded.distinct_tournaments,
@@ -823,6 +829,7 @@ internal sealed class ImportStore(PokerCoachDbContext db, TimeProvider time) : I
                 cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Integer, Value = s.DonkBetFlop });
                 cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Integer, Value = s.ProbeBetTurnOpportunity });
                 cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Integer, Value = s.ProbeBetTurn });
+                cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Integer, Value = s.PredominantMaxSeats });
                 cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.TimestampTz, Value = s.HandStartedAt });
                 cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.TimestampTz, Value = s.HandStartedAt });
                 cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Integer, Value = s.TournamentExternalId is not null ? 1 : 0 });

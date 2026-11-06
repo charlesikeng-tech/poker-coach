@@ -35,7 +35,7 @@ internal sealed class OpponentStatsBackfillStore(PokerCoachDbContext db) : IOppo
 
         var rows = await query
             .OrderBy(h => h.Id)
-            .Select(h => new { h.Id, h.ButtonSeat, h.BigBlind, h.Details, h.HeroCards, h.StartedAt, h.TournamentId })
+            .Select(h => new { h.Id, h.ButtonSeat, h.BigBlind, h.MaxSeats, h.Details, h.HeroCards, h.StartedAt, h.TournamentId })
             .Take(batchSize)
             .ToListAsync(cancellationToken);
 
@@ -50,7 +50,8 @@ internal sealed class OpponentStatsBackfillStore(PokerCoachDbContext db) : IOppo
             r.Id,
             HandFactsStore.ToAnalysis(r.ButtonSeat, r.BigBlind, r.Details, r.HeroCards),
             r.StartedAt,
-            r.TournamentId is { } tid && tournaments.TryGetValue(tid, out var extId) ? extId : null
+            r.TournamentId is { } tid && tournaments.TryGetValue(tid, out var extId) ? extId : null,
+            r.MaxSeats
         )).ToList();
     }
 

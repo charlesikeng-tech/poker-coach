@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Analysis;
+using PokerCoach.Domain.Poker.Ranges;
 
 namespace PokerCoach.Application.Coaching;
 
@@ -33,9 +34,9 @@ public static class HandNarrator
             .ToHashSet(StringComparer.Ordinal);
 
     /// <summary>Builds the opponent-name → PlayerType map from stats, for use with <see cref="Tell"/>.</summary>
-    public static Dictionary<string, PlayerType> ClassifyOpponents(IReadOnlyDictionary<string, OpponentStats> stats) =>
+    public static Dictionary<string, PlayerType> ClassifyOpponents(IReadOnlyDictionary<string, OpponentStats> stats, TableFormat? format = null) =>
         stats
-            .Select(kvp => (kvp.Key, Type: kvp.Value.Classify()))
+            .Select(kvp => (kvp.Key, Type: kvp.Value.Classify(format)))
             .Where(x => x.Type != PlayerType.Unknown)
             .ToDictionary(x => x.Key, x => x.Type, StringComparer.Ordinal);
 

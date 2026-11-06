@@ -254,6 +254,10 @@ public sealed class ImportProcessor(IImportStore store, IEnumerable<IHandHistory
                     a.LastSeen = startedAt;
                 if (item.Hand.ExternalTournamentId is not null)
                     a.Tournaments.Add(item.Hand.ExternalTournamentId);
+
+                var ms = item.Hand.MaxSeats;
+                a.HandsByMaxSeats.TryGetValue(ms, out var cnt);
+                a.HandsByMaxSeats[ms] = cnt + 1;
             }
         }
 
@@ -275,7 +279,8 @@ public sealed class ImportProcessor(IImportStore store, IEnumerable<IHandHistory
             kv.Value.CheckRaiseFlopOpp, kv.Value.CheckRaiseFlop,
             kv.Value.DonkBetFlopOpp, kv.Value.DonkBetFlop,
             kv.Value.ProbeBetTurnOpp, kv.Value.ProbeBetTurn,
-            kv.Value.FirstSeen, null)).ToList();
+            kv.Value.FirstSeen, null,
+            kv.Value.HandsByMaxSeats.MaxBy(x => x.Value).Key)).ToList();
     }
 
     private sealed class OpponentAgg
@@ -290,6 +295,7 @@ public sealed class ImportProcessor(IImportStore store, IEnumerable<IHandHistory
         public int ProbeBetTurnOpp, ProbeBetTurn;
         public DateTimeOffset FirstSeen, LastSeen;
         public HashSet<string> Tournaments = new(StringComparer.Ordinal);
+        public Dictionary<int, int> HandsByMaxSeats = new();
     }
 
     private static FileOutcome Failed(string code, ImportFileKind? kind = null, IReadOnlyList<ParseError>? rejections = null) =>

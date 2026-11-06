@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using PokerCoach.Application.Hud;
 using PokerCoach.Domain.Poker.Analysis;
+using PokerCoach.Domain.Poker.Ranges;
 using PokerCoach.Infrastructure.Persistence;
 
 namespace PokerCoach.Infrastructure.Hud;
@@ -32,10 +33,11 @@ internal sealed class HudOpponentReader(PokerCoachDbContext db) : IHudOpponentRe
         var items = rows.Select(r =>
         {
             var stats = ToStats(r);
+            var format = r.PredominantMaxSeats is { } ms ? TableFormats.Of(ms) : (TableFormat?)null;
             return new HudOpponentListItem(
                 r.OpponentName,
                 r.Hands,
-                stats.Classify(),
+                stats.Classify(format),
                 stats.VpipRate,
                 stats.PfrRate,
                 stats.ThreeBetRate,
@@ -56,7 +58,8 @@ internal sealed class HudOpponentReader(PokerCoachDbContext db) : IHudOpponentRe
         if (row is null) return null;
 
         var stats = ToStats(row);
-        return new HudOpponentDetail(row.OpponentName, stats, stats.Classify(), row.SyncedAt);
+        var format = row.PredominantMaxSeats is { } ms ? TableFormats.Of(ms) : (TableFormat?)null;
+        return new HudOpponentDetail(row.OpponentName, stats, stats.Classify(format), row.SyncedAt);
     }
 
     private static OpponentStats ToStats(HudOpponentStatsRecord r) =>

@@ -1,10 +1,24 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.06-42e6748] — 2026-11-06
+
+### Maintenance
+
+- **web**: Update hud-latest.json to v0.6.2
+- **web**: Update hud-latest.json to v0.6.3
+- **web**: Update hud-latest.json to v0.6.4
+- **web**: Update hud-latest.json to v0.6.5
+- **web**: Update hud-latest.json to v0.7.0
+
+## [hud-v0.7.1] — 2026-11-06
 
 ### Fonctionnalités
 
 - **hud**: Format-aware player classification in companion app
+
+### Maintenance
+
+- **hud**: Bump version to 0.7.1
 
 ## [hud-v0.7.0] — 2026-11-06
 
