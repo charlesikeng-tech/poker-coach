@@ -165,6 +165,10 @@ app.whenReady().then(async () => {
         shell.openExternal(
           "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
         );
+        // Quit entirely (tray included) so the user can grant permission and relaunch.
+        isQuitting = true;
+        app.quit();
+        return;
       }
     }
   }

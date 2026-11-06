@@ -5,6 +5,7 @@
 ### Correctifs
 
 - **hud**: Assign distinct table per overlay via tableIndex fallback
+- **hud**: Show explicit dialog for Accessibility permission with settings link
 
 ## [hud-v0.6.4] — 2026-11-06
 
