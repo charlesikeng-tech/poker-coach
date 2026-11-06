@@ -305,7 +305,7 @@ internal sealed class HandHeroFactsConfiguration : IEntityTypeConfiguration<Hand
         builder.Property(f => f.CbetFlopPotFraction).HasPrecision(5, 4);
         builder.Property(f => f.CbetTurnPotFraction).HasPrecision(5, 4);
         builder.Property(f => f.CbetRiverPotFraction).HasPrecision(5, 4);
-        builder.Property(f => f.GameType).HasConversion<short>().HasDefaultValue(GameType.Tournament);
+        builder.Property(f => f.GameType).HasConversion<short>().HasDefaultValue(GameType.Tournament).HasSentinel((GameType)0);
         builder.HasIndex(f => new { f.PokerAccountId, f.FactsVersion, f.GameType }).HasDatabaseName("ix_hand_hero_facts_account_version_game_type");
         builder.HasIndex(f => new { f.PokerAccountId, f.FactsVersion }).HasDatabaseName("ix_hand_hero_facts_poker_account_id_facts_version");
         builder.HasIndex(f => f.FactsVersion);

@@ -232,7 +232,7 @@ internal sealed class HandConfiguration : IEntityTypeConfiguration<HandRecord>
         builder.ToTable("hands", PokerSchema.Name);
         builder.HasKey(h => h.Id);
         builder.Property(h => h.Id).ValueGeneratedNever();
-        builder.Property(h => h.GameType).HasConversion<short>().HasDefaultValue(GameType.Tournament);
+        builder.Property(h => h.GameType).HasConversion<short>().HasDefaultValue(GameType.Tournament).HasSentinel((GameType)0);
         builder.Property(h => h.ExternalHandId).HasMaxLength(64).IsRequired();
         builder.Property(h => h.TableName).HasMaxLength(100).IsRequired();
         builder.Property(h => h.HeroCards).HasMaxLength(8);

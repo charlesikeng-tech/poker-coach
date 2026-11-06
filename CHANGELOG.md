@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **backfill**: Add OrderBy before Take in entry attribution query
+
 ## [2026.11.06-871eb98] — 2026-11-06
 
 ### Fonctionnalités
