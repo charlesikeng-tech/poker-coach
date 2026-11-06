@@ -1,6 +1,6 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.06-4445271] — 2026-11-06
 
 ### Correctifs
 

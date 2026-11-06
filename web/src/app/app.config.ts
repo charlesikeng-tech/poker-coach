@@ -15,7 +15,6 @@ import {
   withPreloading,
 } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
-import * as Sentry from '@sentry/angular';
 import { provideTransloco } from '@jsverse/transloco';
 
 import { routes } from './app.routes';
@@ -24,6 +23,7 @@ import { LanguageService } from './core/i18n/language.service';
 import { FALLBACK_LANGUAGE, SUPPORTED_LANGUAGES } from './core/i18n/languages';
 import { TranslatedTitleStrategy } from './core/i18n/translated-title-strategy';
 import { TranslocoHttpLoader } from './core/i18n/transloco-http-loader';
+import { DeferredErrorHandler } from './core/error/deferred-error-handler';
 import { GhostModeService } from './core/ghost-mode/ghost-mode.service';
 import { ThemeService } from './core/theme/theme.service';
 import { GameTypeService } from './core/game-type/game-type.service';
@@ -31,7 +31,7 @@ import { GameTypeService } from './core/game-type/game-type.service';
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    { provide: ErrorHandler, useValue: Sentry.createErrorHandler() },
+    { provide: ErrorHandler, useClass: DeferredErrorHandler },
     provideRouter(routes, withComponentInputBinding(), withPreloading(PreloadAllModules)),
     provideHttpClient(withFetch()),
     provideTransloco({
@@ -50,15 +50,19 @@ export const appConfig: ApplicationConfig = {
       enabled: !isDevMode(),
       registrationStrategy: 'registerWhenStable:30000',
     }),
-    // Who is signed in decides the first screen and the language: both are known before the first render.
     provideAppInitializer(async () => {
       inject(ThemeService).initialize();
       inject(GhostModeService).initialize();
       inject(GameTypeService).initialize();
       const session = inject(SessionService);
       const language = inject(LanguageService);
-      await session.load();
-      await language.initialize(session.user()?.preferredLanguage);
+      // Load session and translations in parallel: language resolves from localStorage/browser
+      // (correct 99% of the time), then corrects if the server preference differs.
+      await Promise.all([session.load(), language.initialize()]);
+      const serverPref = session.user()?.preferredLanguage;
+      if (serverPref && language.current() !== serverPref) {
+        await language.initialize(serverPref);
+      }
     }),
   ],
 };
