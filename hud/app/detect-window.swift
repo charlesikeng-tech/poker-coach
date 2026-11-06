@@ -1,11 +1,17 @@
+import Cocoa
 import CoreGraphics
 import Foundation
 
-// Enumerate on-screen windows, find Winamax table windows (> 600×400),
-// output JSON sorted by area descending.
-// Uses CGWindowListCopyWindowInfo — no Accessibility permission required.
+// Detect Winamax TABLE windows (not the lobby) using:
+// 1. CGWindowListCopyWindowInfo to find Winamax windows and their PID/bounds.
+// 2. Accessibility API (AXUIElement) to read real window titles.
+// 3. Filter: exclude lobby (title == "Winamax" or empty) and small windows.
+// Output: JSON array sorted by area descending.
+// Requires: Accessibility permission (granted via System Settings).
 
-guard let windows = CGWindowListCopyWindowInfo(
+// ── Step 1: find Winamax PID and window bounds via CGWindowList ──
+
+guard let cgWindows = CGWindowListCopyWindowInfo(
     [.optionOnScreenOnly, .excludeDesktopElements],
     kCGNullWindowID
 ) as? [[String: Any]] else {
@@ -13,12 +19,25 @@ guard let windows = CGWindowListCopyWindowInfo(
     exit(0)
 }
 
-var results: [[String: Any]] = []
+// Collect Winamax windows with their CGWindowNumber and bounds.
+struct CGWin {
+    let windowNumber: Int
+    let pid: pid_t
+    let x: Int
+    let y: Int
+    let w: Int
+    let h: Int
+}
 
-for win in windows {
+var cgWins: [CGWin] = []
+var winamaxPid: pid_t? = nil
+
+for win in cgWindows {
     guard let owner = win[kCGWindowOwnerName as String] as? String,
           owner.contains("Winamax"),
-          let bounds = win[kCGWindowBounds as String] as? [String: Any] else { continue }
+          let bounds = win[kCGWindowBounds as String] as? [String: Any],
+          let pid = win[kCGWindowOwnerPID as String] as? pid_t,
+          let winNum = win[kCGWindowNumber as String] as? Int else { continue }
 
     let x = (bounds["X"] as? NSNumber)?.intValue ?? 0
     let y = (bounds["Y"] as? NSNumber)?.intValue ?? 0
@@ -27,8 +46,64 @@ for win in windows {
 
     guard w > 600 && h > 400 else { continue }
 
-    let title = (win[kCGWindowName as String] as? String) ?? ""
-    results.append(["x": x, "y": y, "w": w, "h": h, "title": title])
+    winamaxPid = pid
+    cgWins.append(CGWin(windowNumber: winNum, pid: pid, x: x, y: y, w: w, h: h))
+}
+
+guard let pid = winamaxPid, !cgWins.isEmpty else {
+    print("[]")
+    exit(0)
+}
+
+// ── Step 2: read window titles via Accessibility API ──
+
+let appRef = AXUIElementCreateApplication(pid)
+var axWindowsRef: CFTypeRef?
+let axErr = AXUIElementCopyAttributeValue(appRef, kAXWindowsAttribute as CFString, &axWindowsRef)
+
+// Build a map: (x, y, w, h) → title from AXUIElement.
+// We match by position+size since CGWindowNumber is not exposed via AX.
+struct WinKey: Hashable {
+    let x: Int; let y: Int; let w: Int; let h: Int
+}
+
+var titleByBounds: [WinKey: String] = [:]
+
+if axErr == .success, let axWindows = axWindowsRef as? [AXUIElement] {
+    for axWin in axWindows {
+        var titleRef: CFTypeRef?
+        AXUIElementCopyAttributeValue(axWin, kAXTitleAttribute as CFString, &titleRef)
+        let title = titleRef as? String ?? ""
+
+        var posRef: CFTypeRef?
+        AXUIElementCopyAttributeValue(axWin, kAXPositionAttribute as CFString, &posRef)
+        var pos = CGPoint.zero
+        if let posVal = posRef { AXValueGetValue(posVal as! AXValue, .cgPoint, &pos) }
+
+        var sizeRef: CFTypeRef?
+        AXUIElementCopyAttributeValue(axWin, kAXSizeAttribute as CFString, &sizeRef)
+        var size = CGSize.zero
+        if let sizeVal = sizeRef { AXValueGetValue(sizeVal as! AXValue, .cgSize, &size) }
+
+        let key = WinKey(x: Int(pos.x), y: Int(pos.y), w: Int(size.width), h: Int(size.height))
+        titleByBounds[key] = title
+    }
+}
+
+// ── Step 3: merge and filter — keep only table windows ──
+
+var results: [[String: Any]] = []
+
+for cg in cgWins {
+    let key = WinKey(x: cg.x, y: cg.y, w: cg.w, h: cg.h)
+    let title = titleByBounds[key] ?? ""
+
+    // Exclude lobby: title is empty, or exactly "Winamax" (the main lobby window).
+    if title.isEmpty || title == "Winamax" {
+        continue
+    }
+
+    results.append(["x": cg.x, "y": cg.y, "w": cg.w, "h": cg.h, "title": title])
 }
 
 // Largest first.

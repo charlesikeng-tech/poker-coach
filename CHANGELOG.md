@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.06-c2584e5] — 2026-11-06
+
+### Performance
+
+- **web**: Defer Sentry, parallelize app init, split SW prefetch
+
 ## [2026.11.06-4445271] — 2026-11-06
 
 ### Correctifs
