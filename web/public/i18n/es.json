@@ -2625,7 +2625,9 @@
           "playerProfile": "Perfil de jugador",
           "handCommentary": "Comentario de mano",
           "opponentCoaching": "Coaching de oponente",
-          "phaseStrategy": "Estrategia por fase"
+          "phaseStrategy": "Estrategia por fase",
+          "hudNote": "Nota HUD",
+          "hudExploitTips": "Exploit tips HUD"
         }
       },
       "invite": {

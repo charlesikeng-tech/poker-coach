@@ -1,11 +1,15 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.06-ef2d373] — 2026-11-06
 
 ### Correctifs
 
 - **backfill**: Add OrderBy before Take in entry attribution query
 - **ef**: Add explicit sentinel for GameType to silence EF Core warning
+
+### Documentation
+
+- **deploy**: Add OTEL env vars to app.env.example
 
 ### Fonctionnalités
 

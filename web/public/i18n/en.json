@@ -2625,7 +2625,9 @@
           "playerProfile": "Player profile",
           "handCommentary": "Hand commentary",
           "opponentCoaching": "Opponent coaching",
-          "phaseStrategy": "Phase Strategy"
+          "phaseStrategy": "Phase Strategy",
+          "hudNote": "HUD Note",
+          "hudExploitTips": "HUD Exploit Tips"
         }
       },
       "invite": {
