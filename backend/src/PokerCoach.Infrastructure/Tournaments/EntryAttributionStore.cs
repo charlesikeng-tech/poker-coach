@@ -26,6 +26,7 @@ internal sealed class EntryAttributionStore(PokerCoachDbContext db) : IEntryAttr
                     && !db.Set<HandHeroFactsRecord>().Any(f => f.HandId == h.Id && f.FactsVersion == factsVersion))
                 select t.Id)
             .Distinct()
+            .OrderBy(id => id)
             .Take(batchSize)
             .ToListAsync(cancellationToken);
 

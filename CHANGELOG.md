@@ -1,6 +1,10 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.06-871eb98] — 2026-11-06
+
+### Fonctionnalités
+
+- **site**: Add Unibet and Betclic Spin & Rush to landing pages (FR/EN/ES)
 
 ### Performance
 
