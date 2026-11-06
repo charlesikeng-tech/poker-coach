@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **hud**: Exclude lobby window from overlay detection
+
 ## [2026.11.06-c2584e5] — 2026-11-06
 
 ### Performance
