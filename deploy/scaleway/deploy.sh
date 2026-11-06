@@ -1,20 +1,38 @@
 #!/usr/bin/env bash
 # Deploys one release on the instance (ADR-0019): pull the images built by CI for that commit, apply the
-# migrations, then replace the containers. Usage: ./deploy.sh <git sha>   (or "main" for the latest build)
+# migrations, then replace the containers.
+#
+# Usage:
+#   ./deploy.sh <git sha | main>               Full deploy (app + edge + migrations)
+#   ./deploy.sh --edge-only <git sha | main>    Site-only deploy (edge container only, no migration)
 set -euo pipefail
 cd "$(dirname "$0")"
 
-release="${1:?usage: ./deploy.sh <git sha | main>}"
+edge_only=false
+if [[ "${1:-}" == "--edge-only" ]]; then
+  edge_only=true
+  shift
+fi
+
+release="${1:?usage: ./deploy.sh [--edge-only] <git sha | main>}"
 test -f .env && test -f app.env || { echo "Missing .env or app.env (see env.example, app.env.example)." >&2; exit 1; }
 previous="$(sed -n 's/^RELEASE=//p' .env)"
 
 sed -i "s/^RELEASE=.*/RELEASE=${release}/" .env
-echo "Deploying ${release} (was ${previous:-none})"
+label=""; $edge_only && label=" [edge-only]"
+echo "Deploying ${release} (was ${previous:-none})${label}"
 
-# Remove unused images older than 24 h to prevent disk exhaustion. Images of running containers
-# are always kept (Docker considers them "in use"). The filter avoids removing images pulled very
-# recently in case this deploy is a quick rollback.
+# Remove unused images older than 24 h to prevent disk exhaustion.
 docker image prune -a --filter "until=24h" -f >/dev/null 2>&1 || true
+
+if $edge_only; then
+  # Site-only: pull and restart the edge (Caddy + landing page) container only.
+  docker compose pull edge
+  docker compose up -d edge
+  echo "Edge deployed (${release}). Site updated without touching the app."
+  docker image prune -f >/dev/null
+  exit 0
+fi
 
 docker compose pull app edge
 # Migrations first, while the previous version still serves: they must stay backward compatible (ADR-0011).

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **site**: Add blog infrastructure with first article
+
 ## [2026.11.06-fe80070] — 2026-11-06
 
 ### Maintenance
