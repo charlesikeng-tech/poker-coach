@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **hud**: Format-aware player classification in companion app
+
 ## [hud-v0.7.0] — 2026-11-06
 
 ### Correctifs
