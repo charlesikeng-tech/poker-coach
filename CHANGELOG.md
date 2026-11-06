@@ -5,6 +5,7 @@
 ### Correctifs
 
 - **i18n**: Add missing hudNote and hudExploitTips task labels (FR/EN/ES)
+- **hud**: Normalize table name matching for multi-table overlay
 
 ## [2026.11.06-ef2d373] — 2026-11-06
 
