@@ -18,6 +18,9 @@ Thumbs.db
 # backend/tests/**/GoldenFiles and are added explicitly.
 hand-histories/
 
+# Site blog build
+site/node_modules/
+
 # Generated documentation screenshots
 docs/screenshots/
 

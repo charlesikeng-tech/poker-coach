@@ -1,11 +1,21 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.06-fe80070] — 2026-11-06
+
+### Maintenance
+
+- **web**: Update hud-latest.json to v0.6.1
+
+## [hud-v0.6.1] — 2026-11-06
 
 ### Correctifs
 
 - **i18n**: Add missing hudNote and hudExploitTips task labels (FR/EN/ES)
 - **hud**: Normalize table name matching for multi-table overlay
+
+### Maintenance
+
+- **hud**: Bump version to 0.6.1
 
 ## [2026.11.06-ef2d373] — 2026-11-06
 
