@@ -63,6 +63,9 @@ internal static class GoldenFiles
     /// <summary>5 hands: Spin &amp; Rush 10€, 3-max, side pot, eliminations with prize, fold preflop, limp-shove.</summary>
     public const string BetclicSpinRush = "spin_rush_10.txt";
 
+    /// <summary>2 hands: TRIAD SMASH KO 3-max MTT. One with "finished 295th" line, one bounty-only (no "finished" line).</summary>
+    public const string BetclicTriad3Max = "tournament_triad_3max.txt";
+
     /// <summary>7 hands: fold preflop, 3-bet + flop/turn, hero DEALER walk, hero wins + mucks, all-in showdown, raise + all-in turn, 4-bet all-in preflop.</summary>
     public const string PmuCash6Max = "cash_nlhe_025_050_6max.txt";
 

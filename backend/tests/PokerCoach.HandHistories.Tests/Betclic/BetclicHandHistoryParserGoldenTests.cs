@@ -578,6 +578,61 @@ public sealed class BetclicHandHistoryParserGoldenTests
     }
 
     [Fact]
+    public void Triad_3max_parses_without_errors()
+    {
+        var result = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicTriad3Max));
+
+        Assert.Empty(result.Errors);
+        Assert.Equal(2, result.Hands.Count);
+    }
+
+    [Fact]
+    public void Triad_3max_bounty_awards_are_parsed()
+    {
+        var result = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicTriad3Max));
+
+        // Both hands have a bounty line: one also has "finished", one does not.
+        Assert.All(result.Hands, h => Assert.NotEmpty(h.BountyAwards));
+        Assert.Contains(result.Hands, h => h.BountyAwards.Any(b => b.EliminatedPlayer == "Hero"));
+    }
+
+    [Fact]
+    public void Triad_3max_infers_both_summaries()
+    {
+        var result = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicTriad3Max));
+        var summaries = parser.InferTournamentSummaries(result.Hands);
+
+        // Two distinct tournaments: one with "finished 295th", one with bounty-only elimination.
+        Assert.Equal(2, summaries.Count);
+    }
+
+    [Fact]
+    public void Triad_3max_with_finished_line_uses_mtt_position_as_registered_players()
+    {
+        var result = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicTriad3Max));
+        var summaries = parser.InferTournamentSummaries(result.Hands);
+
+        // Tournament with "finished 295th": 3 players at the table, but 295 in the MTT field.
+        var summary = summaries.First(s => s.ExternalTournamentId == "TRIAD3EUR");
+        Assert.Equal(295, summary.RegisteredPlayers);
+        Assert.Equal(295, summary.Entries[0].FinishPosition);
+    }
+
+    [Fact]
+    public void Triad_3max_bounty_only_elimination_infers_summary()
+    {
+        var result = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicTriad3Max));
+        var summaries = parser.InferTournamentSummaries(result.Hands);
+
+        // Tournament without "finished" line: bounty line proves the hero was eliminated.
+        var summary = summaries.First(s => s.ExternalTournamentId == "TRIAD10EUR");
+        Assert.Equal("TRIAD - SMASH KO", summary.TournamentName);
+        Assert.Equal(3, summary.RegisteredPlayers); // Table-level count (MTT position unknown).
+        Assert.Equal(3, summary.Entries[0].FinishPosition);
+        Assert.Null(summary.Entries[0].PrizeWinnings);
+    }
+
+    [Fact]
     public void Cash_game_hands_produce_no_inferred_summaries()
     {
         var result = parser.Parse(GoldenFiles.ReadBetclic(GoldenFiles.BetclicCash6Max));

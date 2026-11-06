@@ -113,12 +113,28 @@ public sealed class BetclicHandHistoryParser : IHandHistoryParser
             allEliminations.AddRange(hand.Eliminations);
         }
 
+        var registeredPlayers = hands.SelectMany(h => h.Seats).Select(s => s.PlayerName).Distinct(StringComparer.Ordinal).Count();
+
         // The hero must have a finish position to infer a summary.
         var heroElimination = allEliminations.Find(e => e.PlayerName == heroName);
+
+        // Fallback: if no "finished" line but a bounty award shows the hero was eliminated
+        // (e.g. Betclic MTT 3-max where the "finished Nth" line is sometimes absent), infer
+        // the elimination with the table-level player count as position.
         if (heroElimination is null)
         {
-            return null;
+            var wasEliminated = hands.SelectMany(h => h.BountyAwards).Any(b => b.EliminatedPlayer == heroName);
+            if (!wasEliminated)
+            {
+                return null;
+            }
+
+            heroElimination = new ParsedElimination(heroName, registeredPlayers);
         }
+
+        // In multi-table tournaments the distinct players from our table undercount the total field.
+        // The finish position is a better lower bound when available (e.g. "finished 295th" with only 3 table players).
+        registeredPlayers = Math.Max(registeredPlayers, heroElimination.FinishPosition);
 
         // Prize pool: from the hand header (every hand of the tournament carries it).
         var prizePool = hands[0].TournamentPrizePool;
@@ -134,7 +150,6 @@ public sealed class BetclicHandHistoryParser : IHandHistoryParser
         }
 
         var buyIn = hands[0].BuyIn;
-        var registeredPlayers = hands.SelectMany(h => h.Seats).Select(s => s.PlayerName).Distinct(StringComparer.Ordinal).Count();
         var startedAt = hands.Min(h => h.StartedAt);
 
         // Determine mode/speed from tournament name heuristics.

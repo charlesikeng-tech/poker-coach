@@ -5,6 +5,7 @@
 ### Fonctionnalités
 
 - **spin**: Add AI session debrief and subFormat filtering for stats/leaks
+- Expand TableFormat to 4 values (HU, 3-max, 6-max, full-ring)
 
 ## [2026.11.06-0c6e0a9] — 2026-11-06
 
