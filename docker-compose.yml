@@ -46,6 +46,10 @@ services:
       Billing__Stripe__TopUpPacks__Series: ${STRIPE_PRICE_TOPUP_SERIES:-}
       Admin__Emails__0: ${ADMIN_EMAIL:-}
       App__PublicUrl: http://localhost:8080
+      OTEL_SERVICE_NAME: nutsiq-api
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+      OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
     depends_on:
       postgres:
         condition: service_healthy

@@ -5,6 +5,7 @@
 ### Correctifs
 
 - **backfill**: Add OrderBy before Take in entry attribution query
+- **ef**: Add explicit sentinel for GameType to silence EF Core warning
 
 ## [2026.11.06-871eb98] — 2026-11-06
 

@@ -39,6 +39,9 @@ using PokerCoach.Application.Statistics;
 using PokerCoach.Application.Subscriptions;
 using PokerCoach.Application.Tournaments;
 using PokerCoach.Application.Training;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
 using PokerCoach.HandHistories;
 using PokerCoach.HandHistories.Betclic;
 using PokerCoach.HandHistories.Pmu;
@@ -55,6 +58,28 @@ builder.WebHost.UseSentry(o =>
     o.TracesSampleRate = 0.1;
     o.SendDefaultPii = false;
 });
+
+// OpenTelemetry: traces + metrics exported to Grafana Cloud via OTLP.
+// Configured via standard OTEL_* environment variables (endpoint, headers, service name).
+var otelEndpoint = Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT");
+if (!string.IsNullOrEmpty(otelEndpoint))
+{
+    builder.Services.AddOpenTelemetry()
+        .ConfigureResource(r => r.AddService(
+            serviceName: Environment.GetEnvironmentVariable("OTEL_SERVICE_NAME") ?? "nutsiq-api",
+            serviceVersion: typeof(Program).Assembly.GetName().Version?.ToString()))
+        .WithTracing(t => t
+            .AddAspNetCoreInstrumentation()
+            .AddHttpClientInstrumentation()
+            .AddSource("Npgsql")
+            .AddOtlpExporter())
+        .WithMetrics(m => m
+            .AddAspNetCoreInstrumentation()
+            .AddHttpClientInstrumentation()
+            .AddRuntimeInstrumentation()
+            .AddMeter("Npgsql")
+            .AddOtlpExporter());
+}
 
 builder.Services.AddOpenApi();
 // Enums travel as camelCase strings ("pending", "winamax"): readable and stable when members are added.
