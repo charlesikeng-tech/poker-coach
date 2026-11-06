@@ -1,9 +1,13 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using PokerCoach.Api.Authentication;
+using PokerCoach.Api.Coaching;
 using PokerCoach.Api.Errors;
+using PokerCoach.Application.Coaching;
+using PokerCoach.Application.Identity;
 using PokerCoach.Application.Subscriptions;
 using PokerCoach.Application.Tournaments;
 using PokerCoach.Domain.Poker;
+using PokerCoach.Domain.Poker.Analysis;
 
 namespace PokerCoach.Api.Tournaments;
 
@@ -28,6 +32,31 @@ public sealed record SpinSessionPageResponse(
     int PageSize,
     int TotalCount);
 
+public sealed record GenerateSpinDebriefRequest(string? Language);
+
+/// <summary>A key moment in a Spin session debrief.</summary>
+public sealed record SpinDebriefMomentResponse(
+    string Ref,
+    Guid HandId,
+    Guid TournamentId,
+    PokerPosition? Position,
+    string? HeroCards,
+    decimal StackInBigBlinds,
+    decimal NetBigBlinds,
+    MomentVerdict? Verdict,
+    string? Note);
+
+/// <summary>AI-written Spin session debrief.</summary>
+public sealed record SpinDebriefResponse(
+    string Headline,
+    string Story,
+    IReadOnlyList<SpinDebriefMomentResponse> Moments,
+    IReadOnlyList<string> Strengths,
+    IReadOnlyList<string> WorkOn,
+    bool Stale,
+    string Model,
+    DateTimeOffset CreatedAt);
+
 public static class SpinSessionEndpoints
 {
     private const int MaxPageSize = 100;
@@ -36,6 +65,9 @@ public static class SpinSessionEndpoints
     {
         var sessions = endpoints.MapGroup("/api/spin-sessions").WithTags("SpinSessions");
         sessions.MapGet("/", ListAsync);
+        sessions.MapGet("/{id:guid}/debrief", GetDebriefAsync).WithTags("Coaching");
+        sessions.MapPost("/{id:guid}/debrief", GenerateDebriefAsync).WithTags("Coaching")
+            .AddEndpointFilter<AntiforgeryValidationFilter>();
         return endpoints;
     }
 
@@ -71,6 +103,63 @@ public static class SpinSessionEndpoints
             result.Page,
             result.PageSize,
             result.TotalCount));
+    }
+
+    private static async Task<Results<Ok<SpinDebriefResponse>, ProblemHttpResult, UnauthorizedHttpResult>> GetDebriefAsync(
+        Guid id,
+        string? language,
+        HttpContext context,
+        SpinSessionDebriefService debriefs,
+        UserProfileService profiles,
+        CancellationToken cancellationToken)
+    {
+        var (user, validationError) = await CoachingEndpoints.ResolveUserAsync(language, context, profiles, cancellationToken);
+        if (validationError is not null) return validationError;
+        if (user is not { } u) return TypedResults.Unauthorized();
+
+        var view = await debriefs.GetAsync(u.UserId, id, u.Language, cancellationToken);
+        return view is null
+            ? ApiProblems.WithCode(StatusCodes.Status404NotFound, "SPIN_DEBRIEF_NOT_FOUND", "No debrief written for this Spin session yet.")
+            : TypedResults.Ok(ToDebriefResponse(view));
+    }
+
+    private static async Task<Results<Ok<SpinDebriefResponse>, ProblemHttpResult, UnauthorizedHttpResult>> GenerateDebriefAsync(
+        Guid id,
+        GenerateSpinDebriefRequest? request,
+        HttpContext context,
+        SpinSessionDebriefService debriefs,
+        UserProfileService profiles,
+        CancellationToken cancellationToken)
+    {
+        var (user, validationError) = await CoachingEndpoints.ResolveUserAsync(request?.Language, context, profiles, cancellationToken);
+        if (validationError is not null) return validationError;
+        if (user is not { } u) return TypedResults.Unauthorized();
+
+        var outcome = await debriefs.GenerateAsync(u.UserId, id, u.Language, cancellationToken);
+        return outcome.View is { } view
+            ? TypedResults.Ok(ToDebriefResponse(view))
+            : CoachingEndpoints.Problem(outcome.Failure!.Value, "SPIN_SESSION_NOT_FOUND");
+    }
+
+    private static SpinDebriefResponse ToDebriefResponse(ReportView<SpinDebriefReport> view)
+    {
+        var notes = view.Report.Debrief.Moments.ToDictionary(n => n.Ref, StringComparer.Ordinal);
+        var debrief = view.Report.Debrief;
+        return new SpinDebriefResponse(
+            debrief.Headline,
+            debrief.Story,
+            view.Report.Moments
+                .Select(m =>
+                {
+                    var note = notes.GetValueOrDefault(m.Ref);
+                    return new SpinDebriefMomentResponse(m.Ref, m.HandId, m.TournamentId, m.Position, m.HeroCards, m.StackInBigBlinds, m.NetBigBlinds, note?.Verdict, note?.Note);
+                })
+                .ToList(),
+            debrief.Strengths,
+            debrief.WorkOn,
+            view.Stale,
+            view.Model,
+            view.CreatedAt);
     }
 
     private static SpinSessionSummaryResponse ToResponse(SpinSessionSummary s) =>

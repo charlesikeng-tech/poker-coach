@@ -328,7 +328,7 @@ public static class CoachingEndpoints
 
         if (!TournamentSubFormatQuery.TryParse(subFormat, out var parsedSubFormat))
         {
-            return ApiProblems.Validation("subFormat", "Must be mtt, rebuyMtt or sng.");
+            return ApiProblems.Validation("subFormat", TournamentSubFormatQuery.ValidationMessage);
         }
 
         var (user, validationError) = await ResolveUserAsync(language, context, profiles, cancellationToken);
@@ -355,7 +355,7 @@ public static class CoachingEndpoints
 
         if (!TournamentSubFormatQuery.TryParse(request?.SubFormat, out var parsedSubFormat))
         {
-            return ApiProblems.Validation("subFormat", "Must be mtt, rebuyMtt or sng.");
+            return ApiProblems.Validation("subFormat", TournamentSubFormatQuery.ValidationMessage);
         }
 
         var (user, validationError) = await ResolveUserAsync(request?.Language, context, profiles, cancellationToken);

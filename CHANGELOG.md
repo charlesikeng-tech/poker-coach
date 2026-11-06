@@ -1,6 +1,6 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.06-0c6e0a9] — 2026-11-06
 
 ### Correctifs
 
@@ -9,6 +9,7 @@
 ### Fonctionnalités
 
 - **spin**: Add TournamentSubFormat.Spin classification and filtering
+- **spin**: Add Spin sessions page with grouping, ROI, ITM and profit
 
 ## [2026.11.06-9ae08df] — 2026-11-06
 

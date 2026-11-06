@@ -43,6 +43,7 @@ import {
   StatisticsReport,
   TOURNAMENT_PHASES,
   TournamentPhase,
+  TournamentSubFormat,
   stackBounds,
 } from './statistics-api';
 
@@ -132,6 +133,7 @@ export class StatisticsPage {
   protected readonly report = signal<StatisticsReport | null>(null);
   protected readonly icons = { CircleAlert, LoaderCircle, Upload };
   protected readonly accounts = signal<readonly PokerAccount[]>([]);
+  protected readonly subFormat = signal<TournamentSubFormat | null>(null);
   protected readonly room = signal<string | null>(null);
   protected readonly rooms = computed(() => [...(this.report()?.rooms ?? [])].sort());
   protected readonly roomName = roomName;
@@ -151,6 +153,7 @@ export class StatisticsPage {
   protected readonly breakdownQuery = computed<StatisticsQuery>(() => {
     const gt = this.gameTypeService.current();
     const room = this.room();
+    const sf = gt !== 'cashGame' ? this.subFormat() : null;
     return {
       format: this.report()?.format,
       from: this.fromQuery(),
@@ -158,6 +161,7 @@ export class StatisticsPage {
       completeOnly: gt !== 'cashGame' && this.completeOnly(),
       gameType: gt,
       room: room ?? undefined,
+      subFormat: sf ?? undefined,
     };
   });
 
@@ -207,6 +211,7 @@ export class StatisticsPage {
         this.phase(),
         this.gameTypeService.current(),
         this.room(),
+        this.subFormat(),
       ] as const;
       untracked(() => void this.load(...args));
     });
@@ -233,6 +238,10 @@ export class StatisticsPage {
     this.room.set(value || null);
   }
 
+  protected setSubFormat(value: string): void {
+    this.subFormat.set((value || null) as TournamentSubFormat | null);
+  }
+
   protected retry(): void {
     void this.load(
       this.formatChoice(),
@@ -242,6 +251,7 @@ export class StatisticsPage {
       this.phase(),
       this.gameTypeService.current(),
       this.room(),
+      this.subFormat(),
     );
   }
 
@@ -292,6 +302,7 @@ export class StatisticsPage {
     phase: TournamentPhase | 'all',
     gameType: GameType = 'tournament',
     room: string | null = null,
+    subFormat: TournamentSubFormat | null = null,
   ): Promise<void> {
     clearTimeout(this.refreshTimer);
     const request = ++this.request;
@@ -308,6 +319,7 @@ export class StatisticsPage {
         phase: !isCash && phase !== 'all' ? phase : undefined,
         gameType,
         room: room ?? undefined,
+        subFormat: !isCash && subFormat ? subFormat : undefined,
       });
       if (request !== this.request) {
         return;
@@ -316,7 +328,17 @@ export class StatisticsPage {
       this.state.set('ready');
       if (report.pendingHands > 0) {
         this.refreshTimer = setTimeout(
-          () => void this.load(report.format, period, stack, completeOnly, phase, gameType, room),
+          () =>
+            void this.load(
+              report.format,
+              period,
+              stack,
+              completeOnly,
+              phase,
+              gameType,
+              room,
+              subFormat,
+            ),
           PENDING_REFRESH_MS,
         );
       }

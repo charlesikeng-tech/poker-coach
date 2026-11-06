@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using PokerCoach.Application.Coaching;
 using PokerCoach.Application.Ranges;
 using PokerCoach.Application.Statistics;
 using PokerCoach.Application.Training;
@@ -21,7 +22,7 @@ namespace PokerCoach.Infrastructure.Statistics;
 /// queries can run in parallel from the service layer (<c>Task.WhenAll</c>) without violating EF Core's
 /// single-thread-per-context rule.
 /// </remarks>
-internal sealed class StatisticsReadStore(IDbContextFactory<PokerCoachDbContext> dbFactory, IMemoryCache cache) : IStatisticsReadStore, ICashPerformanceReadStore, ICashSessionReadStore, IRangeReadStore, IAllInReadStore, IRealSpotStore, IPlayedSizingStore
+internal sealed class StatisticsReadStore(IDbContextFactory<PokerCoachDbContext> dbFactory, IMemoryCache cache) : IStatisticsReadStore, ICashPerformanceReadStore, ICashSessionReadStore, IRangeReadStore, IAllInReadStore, IRealSpotStore, IPlayedSizingStore, ISpinSessionHandStore
 {
     private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(30);
     private static readonly ConcurrentDictionary<Guid, long> Generations = new();
@@ -959,6 +960,30 @@ internal sealed class StatisticsReadStore(IDbContextFactory<PokerCoachDbContext>
                 .ToListAsync(cancellationToken);
             return result;
         });
+
+    public async Task<IReadOnlyList<SpinHandSummary>> ListSpinHandSummariesAsync(
+        Guid userId, IReadOnlyList<Guid> tournamentIds, int factsVersion, CancellationToken cancellationToken)
+    {
+        if (tournamentIds.Count == 0)
+        {
+            return [];
+        }
+
+        await using var db = dbFactory.CreateDbContext();
+        var accountIds = db.Set<PokerAccountRecord>()
+            .Where(a => a.UserId == userId && a.ConfirmedAt != null)
+            .Select(a => a.Id);
+
+        return await (
+            from f in db.Set<HandHeroFactsRecord>().AsNoTracking()
+            where accountIds.Contains(f.PokerAccountId)
+                  && f.FactsVersion == factsVersion
+                  && f.GameType == GameType.Tournament
+                  && f.TournamentId != null
+                  && tournamentIds.Contains(f.TournamentId!.Value)
+            select new SpinHandSummary(f.HandId, f.TournamentId!.Value, f.StartedAt, f.Position, f.HeroCards, f.StackInBigBlinds, f.NetBigBlinds)
+        ).ToListAsync(cancellationToken);
+    }
 
     private sealed class FilteredHand
     {

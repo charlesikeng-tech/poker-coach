@@ -4,6 +4,8 @@ namespace PokerCoach.Api.Statistics;
 
 internal static class TournamentSubFormatQuery
 {
+    public const string ValidationMessage = "Must be mtt, rebuyMtt, sng or spin.";
+
     /// <returns>False when a value is given but is not a valid TournamentSubFormat.</returns>
     public static bool TryParse(string? value, out TournamentSubFormat? subFormat)
     {

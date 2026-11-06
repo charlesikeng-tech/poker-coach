@@ -22,7 +22,7 @@ import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { PERIOD_FILTERS, PeriodFilter, toQuery } from '../tournaments/filters';
-import { GameType } from '../statistics/statistics-api';
+import { GameType, TournamentSubFormat } from '../statistics/statistics-api';
 import { GameTypeService } from '../../core/game-type/game-type.service';
 import { ExampleHand, Leak, LeakAnalysis, LeakExplanation, LeaksApi } from './leaks-api';
 import { LeakTrend } from './leak-trend';
@@ -63,6 +63,7 @@ export class LeaksPage {
   protected readonly periods = PERIOD_FILTERS;
   protected readonly period = signal<PeriodFilter>('all');
   protected readonly gameTypeService = inject(GameTypeService);
+  protected readonly subFormat = signal<TournamentSubFormat | null>(null);
   /** The player's choice; null lets the server pick the format he plays most. */
   private readonly formatChoice = signal<TableFormat | null>(null);
   protected readonly state = signal<LoadState>('loading');
@@ -95,7 +96,12 @@ export class LeaksPage {
   constructor() {
     effect(() => {
       // Only the signals read here trigger a reload: load() reads state it also writes, untracked.
-      const args = [this.period(), this.formatChoice(), this.gameTypeService.current()] as const;
+      const args = [
+        this.period(),
+        this.formatChoice(),
+        this.gameTypeService.current(),
+        this.subFormat(),
+      ] as const;
       untracked(() => {
         this.coach.set({});
         void this.load(...args);
@@ -162,8 +168,17 @@ export class LeaksPage {
     this.coach.update((current) => ({ ...current, [key]: state }));
   }
 
+  protected setSubFormat(value: string): void {
+    this.subFormat.set((value || null) as TournamentSubFormat | null);
+  }
+
   protected retry(): void {
-    void this.load(this.period(), this.formatChoice(), this.gameTypeService.current());
+    void this.load(
+      this.period(),
+      this.formatChoice(),
+      this.gameTypeService.current(),
+      this.subFormat(),
+    );
   }
 
   /** Translation params shared by a leak's title and texts. */
@@ -183,6 +198,7 @@ export class LeaksPage {
     period: PeriodFilter,
     format: TableFormat | null,
     gameType: GameType = 'tournament',
+    subFormat: TournamentSubFormat | null = null,
   ): Promise<void> {
     clearTimeout(this.refreshTimer);
     const request = ++this.request;
@@ -190,9 +206,15 @@ export class LeaksPage {
       this.state.set('loading');
     }
     try {
+      const isCash = gameType === 'cashGame';
       const from = toQuery(period, 'all', 'all', 1, 1, new Date()).from;
       this.from.set(from);
-      const analysis = await this.api.get(from, format, gameType);
+      const analysis = await this.api.get(
+        from,
+        format,
+        gameType,
+        !isCash && subFormat ? subFormat : undefined,
+      );
       if (request !== this.request) {
         return;
       }
@@ -200,7 +222,7 @@ export class LeaksPage {
       this.state.set('ready');
       if (analysis.pendingHands > 0) {
         this.refreshTimer = setTimeout(
-          () => void this.load(period, analysis.format, gameType),
+          () => void this.load(period, analysis.format, gameType, subFormat),
           PENDING_REFRESH_MS,
         );
       }

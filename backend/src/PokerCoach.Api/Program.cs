@@ -187,6 +187,7 @@ builder.Services.AddScoped<AiUsageGuard>();
 builder.Services.AddScoped<LeakCoachService>();
 builder.Services.AddScoped<TournamentDebriefService>();
 builder.Services.AddScoped<CashSessionDebriefService>();
+builder.Services.AddScoped<SpinSessionDebriefService>();
 builder.Services.AddScoped<WeekReviewService>();
 builder.Services.AddScoped<BankrollCoachService>();
 builder.Services.AddScoped<MonthlyReportService>();

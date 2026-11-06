@@ -43,7 +43,14 @@
           <ul class="list__items" [class.stale]="state() === 'loading'">
             @for (session of data.items; track session.id) {
               <li>
-                <div class="item">
+                <div
+                  class="item"
+                  [class.selected]="selectedSession()?.id === session.id"
+                  role="button"
+                  tabindex="0"
+                  (click)="selectSession(session)"
+                  (keydown.enter)="selectSession(session)"
+                >
                   <span class="item__top">
                     <span class="item__label">
                       <span>{{ session.spinCount }} spins</span>
@@ -76,6 +83,12 @@
                     }
                   </span>
                 </div>
+                @if (selectedSession()?.id === session.id) {
+                  <app-spin-debrief-panel
+                    [sessionId]="session.id"
+                    [spinCount]="session.spinCount"
+                  />
+                }
               </li>
             }
           </ul>

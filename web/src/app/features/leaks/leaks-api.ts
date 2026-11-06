@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
 import { TableFormat } from '../../shared/ui/format-toggle/format-toggle';
-import { GameType, PokerPosition } from '../statistics/statistics-api';
+import { GameType, PokerPosition, TournamentSubFormat } from '../statistics/statistics-api';
 
 // Mirrors backend/src/PokerCoach.Api/Leaks. Rates and ranges are ratios (0.22 = 22 %).
 
@@ -100,6 +100,7 @@ export class LeaksApi {
     from: string | undefined,
     format: TableFormat | null,
     gameType?: GameType,
+    subFormat?: TournamentSubFormat,
   ): Promise<LeakAnalysis> {
     let params = from ? new HttpParams().set('from', from) : new HttpParams();
     if (format) {
@@ -107,6 +108,9 @@ export class LeaksApi {
     }
     if (gameType && gameType !== 'tournament') {
       params = params.set('gameType', gameType);
+    }
+    if (subFormat) {
+      params = params.set('subFormat', subFormat);
     }
     return firstValueFrom(this.http.get<LeakAnalysis>('/api/leaks', { params }));
   }

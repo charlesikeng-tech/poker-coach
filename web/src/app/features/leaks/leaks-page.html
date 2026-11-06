@@ -41,6 +41,18 @@
             }
           </select>
         </label>
+        @if (gameTypeService.current() !== 'cashGame') {
+          <label>
+            <span>{{ t('subFormat') }}</span>
+            <select [value]="subFormat() ?? ''" (change)="setSubFormat($any($event.target).value)">
+              <option value="">{{ t('subFormats.all') }}</option>
+              <option value="mtt">{{ t('subFormats.mtt') }}</option>
+              <option value="rebuyMtt">{{ t('subFormats.rebuyMtt') }}</option>
+              <option value="sng">{{ t('subFormats.sng') }}</option>
+              <option value="spin">{{ t('subFormats.spin') }}</option>
+            </select>
+          </label>
+        }
         <p class="basis">
           @if (gameTypeService.current() === 'cashGame') {
             {{ t('basisCash', { hands: formats().integer(analysis.hands) }) }}

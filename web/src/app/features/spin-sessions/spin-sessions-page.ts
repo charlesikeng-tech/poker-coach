@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ViewChild,
   computed,
   effect,
   inject,
@@ -17,8 +18,9 @@ import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
+import { SpinDebriefPanel } from '../coaching/spin-debrief-panel';
 import { PERIOD_FILTERS, PeriodFilter, toQuery } from '../tournaments/filters';
-import { SpinSessionPage, SpinSessionsApi } from './spin-sessions-api';
+import { SpinSessionPage, SpinSessionSummary, SpinSessionsApi } from './spin-sessions-api';
 
 const PAGE_SIZE = 25;
 
@@ -26,7 +28,7 @@ type LoadState = 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'app-spin-sessions-page',
-  imports: [TranslocoDirective, PageHeader, EmptyState, Button, Icon],
+  imports: [TranslocoDirective, PageHeader, EmptyState, Button, Icon, SpinDebriefPanel],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-enter' },
   templateUrl: './spin-sessions-page.html',
@@ -42,6 +44,9 @@ export class SpinSessionsPage {
   protected readonly state = signal<LoadState>('loading');
   protected readonly data = signal<SpinSessionPage | null>(null);
   protected readonly icons = { ChevronLeft, ChevronRight, CircleAlert, Upload };
+  protected readonly selectedSession = signal<SpinSessionSummary | null>(null);
+
+  @ViewChild(SpinDebriefPanel) private debriefPanel?: SpinDebriefPanel;
 
   protected readonly pageCount = computed(() => {
     const data = this.data();
@@ -104,6 +109,16 @@ export class SpinSessionsPage {
     const hours = Math.floor(minutes / 60);
     const rest = String(minutes % 60).padStart(2, '0');
     return hours > 0 ? `${hours} h ${rest}` : `${minutes} min`;
+  }
+
+  protected selectSession(session: SpinSessionSummary): void {
+    if (this.selectedSession()?.id === session.id) {
+      this.selectedSession.set(null);
+    } else {
+      this.selectedSession.set(session);
+      // Wait for the panel to render, then load.
+      queueMicrotask(() => void this.debriefPanel?.load());
+    }
   }
 
   protected tableSizeLabel(size: number): string {

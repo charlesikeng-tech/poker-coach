@@ -64,6 +64,16 @@
               }
             </select>
           </label>
+          <label>
+            <span>{{ t('filters.subFormat') }}</span>
+            <select [value]="subFormat() ?? ''" (change)="setSubFormat($any($event.target).value)">
+              <option value="">{{ t('filters.subFormats.all') }}</option>
+              <option value="mtt">{{ t('filters.subFormats.mtt') }}</option>
+              <option value="rebuyMtt">{{ t('filters.subFormats.rebuyMtt') }}</option>
+              <option value="sng">{{ t('filters.subFormats.sng') }}</option>
+              <option value="spin">{{ t('filters.subFormats.spin') }}</option>
+            </select>
+          </label>
           <label class="toggle">
             <input
               type="checkbox"

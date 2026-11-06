@@ -263,7 +263,7 @@ public static class CoachAccessEndpoints
 
         if (!Statistics.TournamentSubFormatQuery.TryParse(subFormat, out var parsedSubFormat))
         {
-            return ApiProblems.Validation("subFormat", "Must be mtt, rebuyMtt or sng.");
+            return ApiProblems.Validation("subFormat", Statistics.TournamentSubFormatQuery.ValidationMessage);
         }
 
         var studentStakesLevel = (await users.FindByIdAsync(studentId.Value, cancellationToken))?.StakesLevel ?? StakesLevel.Low;

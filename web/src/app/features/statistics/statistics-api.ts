@@ -97,6 +97,8 @@ export interface StatisticsBreakdowns {
   }[];
 }
 
+export type TournamentSubFormat = 'mtt' | 'rebuyMtt' | 'sng' | 'spin';
+
 export interface StatisticsQuery {
   /** Omitted: the format with the most hands. */
   readonly format?: TableFormat;
@@ -110,6 +112,8 @@ export interface StatisticsQuery {
   readonly gameType?: GameType;
   /** Only hands from accounts of this room; omitted: all rooms. */
   readonly room?: string;
+  /** Only hands from tournaments of this sub-format; omitted: all. */
+  readonly subFormat?: TournamentSubFormat;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -142,6 +146,9 @@ export class StatisticsApi {
     if (query.room) {
       params = params.set('room', query.room);
     }
+    if (query.subFormat) {
+      params = params.set('subFormat', query.subFormat);
+    }
     return firstValueFrom(this.http.get<StatisticsReport>('/api/statistics', { params }));
   }
 
@@ -168,6 +175,9 @@ export class StatisticsApi {
     }
     if (query.room) {
       params = params.set('room', query.room);
+    }
+    if (query.subFormat) {
+      params = params.set('subFormat', query.subFormat);
     }
     return firstValueFrom(
       this.http.get<StatisticsBreakdowns>('/api/statistics/breakdowns', { params }),

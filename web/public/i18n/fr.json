@@ -867,7 +867,15 @@
         "completeOnly": "Historiques complets uniquement",
         "phase": "Phase",
         "room": "Salle",
-        "allRooms": "Toutes les salles"
+        "allRooms": "Toutes les salles",
+        "subFormat": "Type",
+        "subFormats": {
+          "all": "Tous les types",
+          "mtt": "MTT",
+          "rebuyMtt": "MTT Rebuy",
+          "sng": "Sit & Go",
+          "spin": "Spin"
+        }
       },
       "hands": "Mains",
       "bb100": "BB gagnées / 100 mains",
@@ -1654,7 +1662,15 @@
       },
       "locked": "{{count}} leak(s) postflop repéré(s) dans tes mains : ils font partie d'Elite.",
       "lockedAction": "Voir Elite",
-      "customizeRef": "Personnaliser les repères →"
+      "customizeRef": "Personnaliser les repères →",
+      "subFormat": "Type",
+      "subFormats": {
+        "all": "Tous les types",
+        "mtt": "MTT",
+        "rebuyMtt": "MTT Rebuy",
+        "sng": "Sit & Go",
+        "spin": "Spin"
+      }
     },
     "hand": {
       "pageTitle": "Main",
@@ -2630,7 +2646,8 @@
           "opponentCoaching": "Coaching adversaire",
           "phaseStrategy": "Stratégie par phase",
           "hudNote": "Note HUD",
-          "hudExploitTips": "Exploit tips HUD"
+          "hudExploitTips": "Exploit tips HUD",
+          "spinSessionDebrief": "Débrief session Spin"
         }
       },
       "invite": {
@@ -3382,6 +3399,16 @@
       "stale": "De nouvelles mains ont été importées depuis ce débrief.",
       "blocked": {
         "tooFew": "Il faut au moins {{count}} mains dans cette session."
+      }
+    },
+    "spinDebrief": {
+      "title": "Débrief session Spin",
+      "intro": "Le coach analyse ta session de Spin : les spots clés, ce qui a fonctionné et les axes d'amélioration.",
+      "action": "Écrire le débrief",
+      "writing": "Le coach analyse ta session…",
+      "stale": "De nouveaux spins ont été importés depuis ce débrief.",
+      "blocked": {
+        "tooFew": "Il faut au moins {{count}} spins dans cette session."
       }
     },
     "review": {

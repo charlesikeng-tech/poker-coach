@@ -86,7 +86,7 @@ public static class ProgressEndpoints
 
         if (!TournamentSubFormatQuery.TryParse(subFormat, out var parsedSubFormat))
         {
-            return ApiProblems.Validation("subFormat", "Must be mtt, rebuyMtt or sng.");
+            return ApiProblems.Validation("subFormat", TournamentSubFormatQuery.ValidationMessage);
         }
 
         var stakesLevel = (await users.FindByIdAsync(userId, cancellationToken))?.StakesLevel ?? StakesLevel.Low;
@@ -113,7 +113,7 @@ public static class ProgressEndpoints
 
         if (!TournamentSubFormatQuery.TryParse(subFormat, out var parsedSubFormat))
         {
-            return ApiProblems.Validation("subFormat", "Must be mtt, rebuyMtt or sng.");
+            return ApiProblems.Validation("subFormat", TournamentSubFormatQuery.ValidationMessage);
         }
 
         var stakesLevel = (await users.FindByIdAsync(userId, cancellationToken))?.StakesLevel ?? StakesLevel.Low;

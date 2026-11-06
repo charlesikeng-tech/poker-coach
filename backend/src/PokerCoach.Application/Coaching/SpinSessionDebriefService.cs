@@ -1,0 +1,223 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
+using PokerCoach.Application.Hands;
+using PokerCoach.Application.Tournaments;
+using PokerCoach.Domain.Poker.Analysis;
+using PokerCoach.Domain.Tournaments;
+
+namespace PokerCoach.Application.Coaching;
+
+/// <summary>A key moment in a Spin session: a hand with a large stack impact.</summary>
+public sealed record SpinDebriefMoment(
+    string Ref,
+    Guid HandId,
+    Guid TournamentId,
+    PokerPosition? Position,
+    string? HeroCards,
+    decimal StackInBigBlinds,
+    decimal NetBigBlinds);
+
+public sealed record SpinDebriefReport(TournamentDebrief Debrief, IReadOnlyList<SpinDebriefMoment> Moments);
+
+/// <summary>
+/// Debriefs a Spin session: aggregates multiple Spin tournaments played in one sitting, extracts
+/// the costliest spots across all spins, and asks the AI for a session-level analysis.
+/// </summary>
+public sealed class SpinSessionDebriefService(
+    ITournamentReadStore tournamentStore,
+    ISpinSessionHandStore handStore,
+    ICoachingReportStore reports,
+    AiUsageGuard guard,
+    IOpponentStatsReader opponentStatsReader,
+    TimeProvider time)
+{
+    internal const string Kind = "spin-session-debrief";
+
+    internal const int Version = 1;
+
+    private const int MaxKeyMoments = 8;
+
+    /// <summary>Minimum number of spins in a session to request a debrief.</summary>
+    public const int MinSpins = 5;
+
+    /// <summary>The stored debrief, if any, and whether the session's facts changed since. Free.</summary>
+    public async Task<ReportView<SpinDebriefReport>?> GetAsync(Guid userId, Guid sessionId, string language, CancellationToken cancellationToken)
+    {
+        var stored = await reports.FindAsync<SpinDebriefReport>(userId, Kind, sessionId.ToString(), language, cancellationToken);
+        if (stored is null) return null;
+
+        var session = await LoadSession(userId, sessionId, cancellationToken);
+        if (session is null) return null;
+
+        return View(stored, Fingerprint(session, language));
+    }
+
+    /// <summary>Generates or returns the cached debrief for a Spin session.</summary>
+    public async Task<ReportOutcome<SpinDebriefReport>> GenerateAsync(Guid userId, Guid sessionId, string language, CancellationToken cancellationToken)
+    {
+        var session = await LoadSession(userId, sessionId, cancellationToken);
+        if (session is null) return ReportOutcome<SpinDebriefReport>.Fail(CoachingFailure.NotFound);
+        if (session.Spins.Count < MinSpins) return ReportOutcome<SpinDebriefReport>.Fail(CoachingFailure.NotEnoughData);
+
+        var fingerprint = Fingerprint(session, language);
+        var stored = await reports.FindAsync<SpinDebriefReport>(userId, Kind, sessionId.ToString(), language, cancellationToken);
+        if (stored is not null && stored.Fingerprint == fingerprint)
+            return ReportOutcome<SpinDebriefReport>.Of(View(stored, fingerprint));
+
+        // Load key hands across all spins in the session.
+        var hands = await handStore.ListSpinHandSummariesAsync(
+            userId,
+            session.Spins.Select(s => s.Id).ToList(),
+            HeroHandFacts.Version,
+            cancellationToken);
+
+        var moments = hands
+            .OrderByDescending(h => Math.Abs(h.NetBigBlinds))
+            .Take(MaxKeyMoments)
+            .Select((h, i) => new SpinDebriefMoment(
+                $"M{i + 1}",
+                h.HandId,
+                h.TournamentId,
+                h.Position,
+                h.HeroCards,
+                h.StackInBigBlinds,
+                h.NetBigBlinds))
+            .ToList();
+
+        var outcome = await guard.RunAsync(
+            userId,
+            AiTask.SpinSessionDebrief,
+            async (model, ct) =>
+            {
+                var narratedHandsList = await reports.LoadHandsAsync(userId, moments.Select(m => m.HandId).ToList(), ct);
+                var narratedHands = narratedHandsList.ToDictionary(h => h.HandId);
+                var opponentNames = HandNarrator.OpponentNames(narratedHandsList);
+                var opponentTypes = opponentNames.Count > 0
+                    ? HandNarrator.ClassifyOpponents(await opponentStatsReader.GetByUserAsync(userId, opponentNames, ct))
+                    : new Dictionary<string, PlayerType>();
+                var prompt = new DebriefPrompt(
+                    language,
+                    Facts(session, moments),
+                    moments.Where(m => narratedHands.ContainsKey(m.HandId)).Select(m => (m.Ref, HandNarrator.Tell(narratedHands[m.HandId], opponentTypes))).ToList(),
+                    TournamentSubFormat.Spin);
+                return await model.DebriefSpinSessionAsync(prompt, ct);
+            },
+            cancellationToken);
+
+        if (outcome.Answer is not { } answer)
+            return ReportOutcome<SpinDebriefReport>.Fail(outcome.Failure!.Value);
+
+        var report = new StoredReport<SpinDebriefReport>(
+            new SpinDebriefReport(Checked(answer.Value, moments), moments),
+            fingerprint,
+            answer.Usage.Model,
+            time.GetUtcNow());
+        await reports.SaveAsync(userId, Kind, sessionId.ToString(), language, report, cancellationToken);
+        return ReportOutcome<SpinDebriefReport>.Of(View(report, fingerprint));
+    }
+
+    internal static TournamentDebrief Checked(TournamentDebrief debrief, IReadOnlyList<SpinDebriefMoment> moments)
+    {
+        var known = moments.Select(m => m.Ref).ToHashSet(StringComparer.Ordinal);
+        var order = moments.Select((m, i) => (m.Ref, i)).ToDictionary(x => x.Ref, x => x.i, StringComparer.Ordinal);
+        var notes = debrief.Moments
+            .Where(n => known.Contains(n.Ref))
+            .DistinctBy(n => n.Ref)
+            .OrderBy(n => order[n.Ref])
+            .ToList();
+        return debrief with { Moments = notes };
+    }
+
+    internal static string Facts(SpinSessionData session, IReadOnlyList<SpinDebriefMoment> moments)
+    {
+        var text = new StringBuilder();
+        string Bb(decimal value) => value.ToString("0.#", CultureInfo.InvariantCulture) + " BB";
+
+        var summary = session.Summary;
+        text.AppendLine("Spin session:");
+        text.AppendLine(CultureInfo.InvariantCulture, $"- Date: {summary.StartedAt:yyyy-MM-dd HH:mm}.");
+        text.AppendLine(CultureInfo.InvariantCulture, $"- Spins played: {summary.SpinCount}.");
+        text.AppendLine(CultureInfo.InvariantCulture, $"- Total hands: {summary.TotalHands}.");
+        if (summary.TableSize is { } tableSize)
+            text.AppendLine(CultureInfo.InvariantCulture, $"- Table size: {(tableSize == 2 ? "Heads-Up" : $"{tableSize}-max")}.");
+        if (summary.AvgBuyIn is { } avgBuyIn)
+            text.AppendLine(CultureInfo.InvariantCulture, $"- Average buy-in: {avgBuyIn:0.00} {summary.Currency ?? "EUR"}.");
+        text.AppendLine(CultureInfo.InvariantCulture, $"- Net result: {(summary.NetMoney >= 0 ? "+" : string.Empty)}{summary.NetMoney:0.00} {summary.Currency ?? "EUR"}.");
+        if (summary.Roi is { } roi)
+            text.AppendLine(CultureInfo.InvariantCulture, $"- ROI: {(roi >= 0 ? "+" : string.Empty)}{roi:0.0} %.");
+        if (summary.Itm is { } itm)
+            text.AppendLine(CultureInfo.InvariantCulture, $"- ITM: {itm:0.0} %.");
+        text.AppendLine(CultureInfo.InvariantCulture, $"- Duration: {summary.DurationMinutes} minutes.");
+
+        text.AppendLine();
+        text.AppendLine(moments.Count == 0
+            ? "Key moments: no hand stood out."
+            : "Key moments (costliest spots across all spins), sorted by impact:");
+        foreach (var m in moments)
+        {
+            text.AppendLine(CultureInfo.InvariantCulture,
+                $"- {m.Ref}: stack {Bb(m.StackInBigBlinds)}, result {(m.NetBigBlinds >= 0 ? "+" : string.Empty)}{Bb(m.NetBigBlinds)}" +
+                $"{(m.Position is { } pos ? $", position {HandNarrator.Label(pos)}" : string.Empty)}" +
+                $"{(m.HeroCards is { } cards ? $", holding {cards}" : string.Empty)}.");
+        }
+
+        return text.ToString();
+    }
+
+    internal static string Fingerprint(SpinSessionData session, string language)
+    {
+        var key = string.Join('|',
+            Version.ToString(CultureInfo.InvariantCulture),
+            session.Summary.Id.ToString(),
+            session.Summary.SpinCount.ToString(CultureInfo.InvariantCulture),
+            session.Summary.TotalHands.ToString(CultureInfo.InvariantCulture),
+            session.Summary.NetMoney.ToString(CultureInfo.InvariantCulture),
+            HeroHandFacts.Version.ToString(CultureInfo.InvariantCulture),
+            language);
+        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
+    }
+
+    private async Task<SpinSessionData?> LoadSession(Guid userId, Guid sessionId, CancellationToken cancellationToken)
+    {
+        var facts = await tournamentStore.ListAsync(userId, null, null, cancellationToken);
+        var spins = facts
+            .Where(f => f.SubFormat == TournamentSubFormat.Spin)
+            .OrderBy(f => f.StartedAt ?? DateTimeOffset.MaxValue)
+            .ToList();
+
+        var sessions = SpinSessionService.GroupSessions(spins);
+        var session = sessions.FirstOrDefault(s => s.Id == sessionId);
+        if (session is null) return null;
+
+        // Rebuild the tournament list for this session to get full facts.
+        var sessionSpins = spins
+            .Where(f => f.StartedAt >= session.StartedAt && f.StartedAt <= session.EndedAt.AddMinutes(1))
+            .ToList();
+
+        return new SpinSessionData(session, sessionSpins);
+    }
+
+    private static ReportView<SpinDebriefReport> View(StoredReport<SpinDebriefReport> stored, string fingerprint) =>
+        new(stored.Report, stored.Fingerprint != fingerprint, stored.Model, stored.CreatedAt);
+}
+
+/// <summary>Loaded session data: summary + individual spin facts.</summary>
+internal sealed record SpinSessionData(SpinSessionSummary Summary, IReadOnlyList<TournamentFacts> Spins);
+
+/// <summary>A hand summary from a Spin tournament, for selecting key moments.</summary>
+public sealed record SpinHandSummary(
+    Guid HandId,
+    Guid TournamentId,
+    DateTimeOffset StartedAt,
+    PokerPosition? Position,
+    string? HeroCards,
+    decimal StackInBigBlinds,
+    decimal NetBigBlinds);
+
+/// <summary>Reads hands from Spin tournaments for the debrief.</summary>
+public interface ISpinSessionHandStore
+{
+    Task<IReadOnlyList<SpinHandSummary>> ListSpinHandSummariesAsync(
+        Guid userId, IReadOnlyList<Guid> tournamentIds, int factsVersion, CancellationToken cancellationToken);
+}

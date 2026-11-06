@@ -867,7 +867,15 @@
         "completeOnly": "Complete histories only",
         "phase": "Phase",
         "room": "Room",
-        "allRooms": "All rooms"
+        "allRooms": "All rooms",
+        "subFormat": "Type",
+        "subFormats": {
+          "all": "All types",
+          "mtt": "MTT",
+          "rebuyMtt": "Rebuy MTT",
+          "sng": "Sit & Go",
+          "spin": "Spin"
+        }
       },
       "hands": "Hands",
       "bb100": "BB won / 100 hands",
@@ -1654,7 +1662,15 @@
       },
       "locked": "{{count}} postflop leak(s) found in your hands: they are part of Elite.",
       "lockedAction": "See Elite",
-      "customizeRef": "Customize references →"
+      "customizeRef": "Customize references →",
+      "subFormat": "Type",
+      "subFormats": {
+        "all": "All types",
+        "mtt": "MTT",
+        "rebuyMtt": "Rebuy MTT",
+        "sng": "Sit & Go",
+        "spin": "Spin"
+      }
     },
     "hand": {
       "pageTitle": "Hand",
@@ -2630,7 +2646,8 @@
           "opponentCoaching": "Opponent coaching",
           "phaseStrategy": "Phase Strategy",
           "hudNote": "HUD Note",
-          "hudExploitTips": "HUD Exploit Tips"
+          "hudExploitTips": "HUD Exploit Tips",
+          "spinSessionDebrief": "Spin Session Debrief"
         }
       },
       "invite": {
@@ -3382,6 +3399,16 @@
       "stale": "New hands have been imported since this debrief.",
       "blocked": {
         "tooFew": "At least {{count}} hands in this session are needed."
+      }
+    },
+    "spinDebrief": {
+      "title": "Spin session debrief",
+      "intro": "The coach analyses your Spin session: key spots, what went well and areas for improvement.",
+      "action": "Write debrief",
+      "writing": "The coach is analysing your session…",
+      "stale": "New spins have been imported since this debrief.",
+      "blocked": {
+        "tooFew": "At least {{count}} spins in this session are needed."
       }
     },
     "review": {

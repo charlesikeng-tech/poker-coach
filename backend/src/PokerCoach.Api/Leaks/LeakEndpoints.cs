@@ -98,7 +98,8 @@ public static class LeakEndpoints
         DateTimeOffset? from = null,
         DateTimeOffset? to = null,
         string? format = null,
-        string? gameType = null)
+        string? gameType = null,
+        string? subFormat = null)
     {
         if (!context.User.TryGetUserId(out var userId))
         {
@@ -120,10 +121,15 @@ public static class LeakEndpoints
             return ApiProblems.Validation("gameType", "Must be tournament or cashGame.");
         }
 
+        if (!TournamentSubFormatQuery.TryParse(subFormat, out var parsedSubFormat))
+        {
+            return ApiProblems.Validation("subFormat", TournamentSubFormatQuery.ValidationMessage);
+        }
+
         // Free plan: history window (ADR-0014). Data is kept, only not shown.
         from = await plans.ClampFromAsync(userId, from, cancellationToken);
         var stakesLevel = (await users.FindByIdAsync(userId, cancellationToken))?.StakesLevel ?? StakesLevel.Low;
-        var analysis = await leaks.GetAsync(userId, tableFormat, from, to, stakesLevel, cancellationToken, parsedGameType);
+        var analysis = await leaks.GetAsync(userId, tableFormat, from, to, stakesLevel, cancellationToken, parsedGameType, parsedSubFormat);
 
         // Postflop leaks are Elite (ADR-0016): counted, not shown, so the page can say what Elite would add.
         var advanced = (await plans.GetPlanAsync(userId, cancellationToken)).Allows(Feature.AdvancedLeaks);

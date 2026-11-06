@@ -867,7 +867,15 @@
         "completeOnly": "Solo historiales completos",
         "phase": "Fase",
         "room": "Sala",
-        "allRooms": "Todas las salas"
+        "allRooms": "Todas las salas",
+        "subFormat": "Tipo",
+        "subFormats": {
+          "all": "Todos los tipos",
+          "mtt": "MTT",
+          "rebuyMtt": "MTT Rebuy",
+          "sng": "Sit & Go",
+          "spin": "Spin"
+        }
       },
       "hands": "Manos",
       "bb100": "BB ganadas / 100 manos",
@@ -1654,7 +1662,15 @@
       },
       "locked": "{{count}} leak(s) postflop detectado(s) en tus manos: forman parte de Elite.",
       "lockedAction": "Ver Elite",
-      "customizeRef": "Personalizar referencias →"
+      "customizeRef": "Personalizar referencias →",
+      "subFormat": "Tipo",
+      "subFormats": {
+        "all": "Todos los tipos",
+        "mtt": "MTT",
+        "rebuyMtt": "MTT Rebuy",
+        "sng": "Sit & Go",
+        "spin": "Spin"
+      }
     },
     "hand": {
       "pageTitle": "Mano",
@@ -2630,7 +2646,8 @@
           "opponentCoaching": "Coaching de oponente",
           "phaseStrategy": "Estrategia por fase",
           "hudNote": "Nota HUD",
-          "hudExploitTips": "Exploit tips HUD"
+          "hudExploitTips": "Exploit tips HUD",
+          "spinSessionDebrief": "Debrief sesión Spin"
         }
       },
       "invite": {
@@ -3382,6 +3399,16 @@
       "stale": "Se han importado nuevas manos desde este resumen.",
       "blocked": {
         "tooFew": "Hacen falta al menos {{count}} manos en esta sesión."
+      }
+    },
+    "spinDebrief": {
+      "title": "Resumen sesión Spin",
+      "intro": "El coach analiza tu sesión de Spin: los spots clave, lo que funcionó y las áreas de mejora.",
+      "action": "Escribir el resumen",
+      "writing": "El coach analiza tu sesión…",
+      "stale": "Se han importado nuevos spins desde este resumen.",
+      "blocked": {
+        "tooFew": "Hacen falta al menos {{count}} spins en esta sesión."
       }
     },
     "review": {

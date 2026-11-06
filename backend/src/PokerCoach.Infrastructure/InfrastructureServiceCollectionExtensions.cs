@@ -103,6 +103,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IPlayedSizingStore>(sp => sp.GetRequiredService<StatisticsReadStore>());
         services.AddScoped<ICashPerformanceReadStore>(sp => sp.GetRequiredService<StatisticsReadStore>());
         services.AddScoped<ICashSessionReadStore>(sp => sp.GetRequiredService<StatisticsReadStore>());
+        services.AddScoped<ISpinSessionHandStore>(sp => sp.GetRequiredService<StatisticsReadStore>());
         services.AddScoped<ICoachingStore, CoachingStore>();
         services.AddScoped<IAiUsageLedger, AiUsageLedger>();
         services.AddScoped<ICoachingReportStore, CoachingReportStore>();

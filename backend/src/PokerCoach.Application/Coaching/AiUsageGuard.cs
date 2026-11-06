@@ -20,6 +20,7 @@ public enum AiTask
     PhaseStrategy,
     HudNote,
     HudExploitTips,
+    SpinSessionDebrief,
 }
 
 public static class AiTasks
@@ -40,6 +41,7 @@ public static class AiTasks
         AiTask.PhaseStrategy => "phase-strategy",
         AiTask.HudNote => "hud-note",
         AiTask.HudExploitTips => "hud-exploit-tips",
+        AiTask.SpinSessionDebrief => "spin-session-debrief",
         _ => "leak-explanation",
     };
 
@@ -59,6 +61,7 @@ public static class AiTasks
         AiTask.PhaseStrategy => 3,
         AiTask.HudNote => 1,
         AiTask.HudExploitTips => 1,
+        AiTask.SpinSessionDebrief => 5,
         _ => 1,
     };
 
@@ -67,6 +70,7 @@ public static class AiTasks
     {
         AiTask.TournamentDebrief => Domain.Subscriptions.Feature.TournamentDebrief,
         AiTask.CashDebrief => Domain.Subscriptions.Feature.TournamentDebrief,
+        AiTask.SpinSessionDebrief => Domain.Subscriptions.Feature.TournamentDebrief,
         AiTask.WeekReview => Domain.Subscriptions.Feature.WeekReview,
         AiTask.MonthlyReport => Domain.Subscriptions.Feature.MonthlyReport,
         AiTask.StrategyPlan => Domain.Subscriptions.Feature.StrategyPlan,
@@ -273,7 +277,7 @@ public sealed class AiUsageGuard(IAiUsageLedger ledger, ICoachingModel model, Co
 
     private int DailyLimit(AiTask task) => task switch
     {
-        AiTask.HandCommentary or AiTask.TournamentDebrief or AiTask.CashDebrief => options.DailyDebriefsPerUser,
+        AiTask.HandCommentary or AiTask.TournamentDebrief or AiTask.CashDebrief or AiTask.SpinSessionDebrief => options.DailyDebriefsPerUser,
         AiTask.WeekReview or AiTask.MonthlyReport => options.DailyWeekReviewsPerUser,
         _ => options.DailyExplanationsPerUser,
     };

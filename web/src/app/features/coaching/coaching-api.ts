@@ -89,6 +89,29 @@ export interface CashDebrief {
   readonly createdAt: string;
 }
 
+export interface SpinDebriefMoment {
+  readonly ref: string;
+  readonly handId: string;
+  readonly tournamentId: string;
+  readonly position: PokerPosition | null;
+  readonly heroCards: string | null;
+  readonly stackInBigBlinds: number;
+  readonly netBigBlinds: number;
+  readonly verdict: MomentVerdict | null;
+  readonly note: string | null;
+}
+
+export interface SpinDebrief {
+  readonly headline: string;
+  readonly story: string;
+  readonly moments: readonly SpinDebriefMoment[];
+  readonly strengths: readonly string[];
+  readonly workOn: readonly string[];
+  readonly stale: boolean;
+  readonly model: string;
+  readonly createdAt: string;
+}
+
 export interface MonthlyReport {
   readonly month: string;
   readonly headline: string;
@@ -215,7 +238,8 @@ export function notWrittenYet(error: unknown): boolean {
     code === 'TOURNAMENT_SELECTION_NOT_FOUND' ||
     code === 'STRATEGY_PLAN_NOT_FOUND' ||
     code === 'PHASE_STRATEGY_NOT_FOUND' ||
-    code === 'PLAYER_PROFILE_NOT_FOUND'
+    code === 'PLAYER_PROFILE_NOT_FOUND' ||
+    code === 'SPIN_DEBRIEF_NOT_FOUND'
   );
 }
 
@@ -249,6 +273,20 @@ export class CoachingApi {
 
   writeCashDebrief(day: string, language: string): Promise<CashDebrief> {
     return firstValueFrom(this.http.post<CashDebrief>('/api/cash/debrief', { day, language }));
+  }
+
+  spinDebrief(sessionId: string, language: string): Promise<SpinDebrief> {
+    return firstValueFrom(
+      this.http.get<SpinDebrief>(`/api/spin-sessions/${sessionId}/debrief`, {
+        params: new HttpParams().set('language', language),
+      }),
+    );
+  }
+
+  writeSpinDebrief(sessionId: string, language: string): Promise<SpinDebrief> {
+    return firstValueFrom(
+      this.http.post<SpinDebrief>(`/api/spin-sessions/${sessionId}/debrief`, { language }),
+    );
   }
 
   review(week: string, language: string, gameType: GameType = 'tournament'): Promise<WeekReview> {

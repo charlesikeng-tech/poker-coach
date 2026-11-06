@@ -118,6 +118,14 @@ internal sealed partial class AnthropicCoachingModel(
 
         """;
 
+    private static string SpinContext(StakesLevel stakes) => $"""
+        You are the coach inside NutsIQ, an analysis tool for online Spin & Go / Expresso players
+        {SngStakes(stakes)}. Spins are lottery sit-and-go tournaments: 2 to 10 players, hyper-turbo
+        blinds, random prize pool multiplier (x2 to x1000+). The game is dominated by push/fold and
+        short-stack play. Players grind sessions of 30 to 80+ spins.
+
+        """;
+
     private static string CashContext(StakesLevel stakes) => $"""
         You are the coach inside NutsIQ, an analysis tool for online cash game players
         {CashStakes(stakes)}, mostly 6-max, no antes.
@@ -417,6 +425,23 @@ internal sealed partial class AnthropicCoachingModel(
           There is no buy-in, no prize pool, no finish position. BB/100 is the performance metric.
         """ + DebriefTone + Voice + DebriefFields;
 
+    private static string SpinSessionDebriefInstructions(StakesLevel stakes) => SpinContext(stakes) + """
+        You receive the facts of one Spin session: multiple Spins played in a sitting, with aggregate
+        metrics (ROI, ITM, profit) and the stories of the costliest spots across the session.
+
+        """ + DebriefRules + """
+        - A Spin session is a meaningful sample but not definitive: 30-80 spins reveal tendencies,
+          not certainties. Focus on patterns, not isolated results.
+        - Spin context matters: hyper-turbo blinds mean short stacks fast, push/fold dominates from
+          level 3-4 onwards. ICM is brutal in 3-max, less so in 6-max. Table size affects everything:
+          heads-up is pure aggression, 3-max is tight-aggressive, 6-max requires positional awareness.
+        - Adjust advice to the table size reported in the facts. Don't assume 3-max if the session
+          includes 6-max or heads-up spins.
+        - The prize pool multiplier is random (lottery). Never judge a session by its multiplier luck.
+          Focus on the decisions, not the results.
+        - Key metrics to comment: push/fold accuracy, open-raise sizing, steal frequency, ICM awareness.
+        """ + DebriefTone + Voice + DebriefFields;
+
     private const string ReviewRules = """
         Rules:
         - Use only the figures given. Never compute, estimate or invent a statistic or a percentage.
@@ -442,6 +467,7 @@ internal sealed partial class AnthropicCoachingModel(
             ? CashContext(stakes)
             : subFormat switch
             {
+                TournamentSubFormat.Spin => SpinContext(stakes),
                 TournamentSubFormat.Sng => SngContext(stakes),
                 TournamentSubFormat.RebuyMtt => RebuyMttContext(stakes),
                 _ => MttContext(stakes),
@@ -1007,7 +1033,7 @@ internal sealed partial class AnthropicCoachingModel(
             return o;
         return task switch
         {
-            AiTask.TournamentDebrief or AiTask.CashDebrief => DebriefMaxOutputTokens,
+            AiTask.TournamentDebrief or AiTask.CashDebrief or AiTask.SpinSessionDebrief => DebriefMaxOutputTokens,
             AiTask.WeekReview => ReviewMaxOutputTokens,
             AiTask.MonthlyReport => MonthlyReportMaxOutputTokens,
             AiTask.BankrollCoach => BankrollCoachMaxOutputTokens,
@@ -1050,6 +1076,9 @@ internal sealed partial class AnthropicCoachingModel(
 
     public Task<ModelAnswer<TournamentDebrief>> DebriefCashSessionAsync(DebriefPrompt prompt, CancellationToken cancellationToken) =>
         LoggedAsync("cash-debrief", () => DebriefCoreAsync(CashDebriefInstructions(prompt.StakesLevel), prompt, AiTask.CashDebrief, cancellationToken));
+
+    public Task<ModelAnswer<TournamentDebrief>> DebriefSpinSessionAsync(DebriefPrompt prompt, CancellationToken cancellationToken) =>
+        LoggedAsync("spin-session-debrief", () => DebriefCoreAsync(SpinSessionDebriefInstructions(prompt.StakesLevel), prompt, AiTask.SpinSessionDebrief, cancellationToken));
 
     public Task<ModelAnswer<WeekReview>> ReviewWeekAsync(WeekReviewPrompt prompt, CancellationToken cancellationToken) =>
         LoggedAsync("week-review", () => ReviewCoreAsync(prompt, ModelFor(AiTask.WeekReview), cancellationToken));
