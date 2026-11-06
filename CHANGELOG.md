@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **domain**: Fix player classification thresholds for Maniac and CallingStation
+
 ## [hud-v0.6.5] — 2026-11-06
 
 ### Correctifs

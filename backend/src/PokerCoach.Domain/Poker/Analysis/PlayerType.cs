@@ -72,22 +72,64 @@ public sealed record OpponentStats(
     /// Deterministic classification by thresholds. Order matters: maniac before LAG (superset),
     /// calling station before nit (VPIP overlap ruled out by gap), shark last (tightest criteria).
     /// </summary>
-    public PlayerType Classify()
+    public PlayerType Classify() => Classify(format: null);
+
+    /// <summary>
+    /// Classify with format-specific thresholds. Spin/3-max and HU use wider ranges
+    /// because 3-handed play produces naturally higher VPIP/PFR.
+    /// </summary>
+    public PlayerType Classify(Ranges.TableFormat? format)
     {
         if (Hands < MinHandsForClassification) return PlayerType.Unknown;
 
+        var t = Thresholds.For(format);
         var vpip = VpipRate;
         var gap = VpipPfrGap;
         var pfrR = PfrRate;
         var af = AggressionFrequency;
 
-        if (vpip > 0.40m && pfrR >= 0.25m) return PlayerType.Maniac;
-        if (vpip > 0.25m && gap > 0.12m && pfrR < 0.20m) return PlayerType.CallingStation;
-        if (vpip > 0.25m && gap <= 0.10m) return PlayerType.Lag;
-        if (vpip < 0.15m) return PlayerType.Nit;
-        if (vpip is >= 0.18m and <= 0.28m && gap <= 0.06m && af > 0.40m) return PlayerType.Shark;
-        if (vpip is >= 0.15m and <= 0.25m && gap <= 0.08m) return PlayerType.Tag;
+        if (vpip > t.ManiacVpip && pfrR >= t.ManiacPfr) return PlayerType.Maniac;
+        if (vpip > t.CallingStationVpip && gap > t.CallingStationGap && pfrR < t.CallingStationPfrMax) return PlayerType.CallingStation;
+        if (vpip < t.NitVpip) return PlayerType.Nit;
+        // Shark before LAG: shark is a balanced LAG subset with high aggression.
+        if (vpip >= t.SharkVpipMin && vpip <= t.SharkVpipMax && gap <= t.SharkGap && af > t.SharkAf) return PlayerType.Shark;
+        if (vpip > t.LagVpip && gap <= t.LagGap) return PlayerType.Lag;
+        if (vpip >= t.TagVpipMin && vpip <= t.TagVpipMax && gap <= t.TagGap) return PlayerType.Tag;
 
         return PlayerType.Unknown;
+    }
+
+    /// <summary>Classification threshold sets per table format family.</summary>
+    private sealed record Thresholds(
+        decimal ManiacVpip, decimal ManiacPfr,
+        decimal CallingStationVpip, decimal CallingStationGap, decimal CallingStationPfrMax,
+        decimal LagVpip, decimal LagGap,
+        decimal NitVpip,
+        decimal SharkVpipMin, decimal SharkVpipMax, decimal SharkGap, decimal SharkAf,
+        decimal TagVpipMin, decimal TagVpipMax, decimal TagGap)
+    {
+        /// <summary>Standard thresholds for 6-max, full ring, and unknown format.</summary>
+        public static readonly Thresholds Standard = new(
+            ManiacVpip: 0.40m, ManiacPfr: 0.25m,
+            CallingStationVpip: 0.25m, CallingStationGap: 0.12m, CallingStationPfrMax: 0.20m,
+            LagVpip: 0.25m, LagGap: 0.10m,
+            NitVpip: 0.15m,
+            SharkVpipMin: 0.18m, SharkVpipMax: 0.28m, SharkGap: 0.06m, SharkAf: 0.40m,
+            TagVpipMin: 0.15m, TagVpipMax: 0.25m, TagGap: 0.08m);
+
+        /// <summary>Short-handed thresholds for Spin/3-max and heads-up — wider ranges.</summary>
+        public static readonly Thresholds ShortHanded = new(
+            ManiacVpip: 0.55m, ManiacPfr: 0.40m,
+            CallingStationVpip: 0.40m, CallingStationGap: 0.20m, CallingStationPfrMax: 0.20m,
+            LagVpip: 0.35m, LagGap: 0.18m,
+            NitVpip: 0.25m,
+            SharkVpipMin: 0.30m, SharkVpipMax: 0.45m, SharkGap: 0.08m, SharkAf: 0.40m,
+            TagVpipMin: 0.25m, TagVpipMax: 0.38m, TagGap: 0.08m);
+
+        public static Thresholds For(Ranges.TableFormat? format) => format switch
+        {
+            Ranges.TableFormat.SuperShortHanded or Ranges.TableFormat.HeadsUp => ShortHanded,
+            _ => Standard,
+        };
     }
 }

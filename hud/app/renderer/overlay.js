@@ -339,8 +339,10 @@ function render(isUpdate) {
   // Clear and rebuild.
   overlayEl.innerHTML = "";
 
+  const maxPlayers = players.length;
+
   for (const { offset, player, isHero } of seats) {
-    const box = createStatBox(player, isHero, offset);
+    const box = createStatBox(player, isHero, offset, maxPlayers);
     if (isUpdate) {
       box.classList.add("pulse");
       box.addEventListener(
@@ -357,10 +359,11 @@ function render(isUpdate) {
  * @param {PlayerStats} p
  * @param {boolean} isHero
  * @param {number} offset — relative offset from hero (0 = hero)
+ * @param {number} [maxPlayers] — number of players at the table (for format-aware classification)
  */
-function createStatBox(p, isHero, offset) {
+function createStatBox(p, isHero, offset, maxPlayers) {
   const box = document.createElement("div");
-  const type = classifyPlayer(p);
+  const type = classifyPlayer(p, maxPlayers);
   box.className = `stat-box${isHero ? " hero" : ""}${isLocked ? " locked" : ""}`;
   box.dataset.type = type;
   box.dataset.player = p.playerName;
@@ -440,7 +443,7 @@ function createStatBox(p, isHero, offset) {
   });
   box.addEventListener("mouseup", (e) => {
     const dist = Math.abs(e.clientX - downX) + Math.abs(e.clientY - downY);
-    if (dist < 5) openPopup(p, box);
+    if (dist < 5) openPopup(p, box, maxPlayers);
   });
 
   // Dragging (when not locked).
@@ -547,15 +550,15 @@ function closePopup() {
   openPopupPlayer = null;
 }
 
-/** @param {PlayerStats} p @param {HTMLElement} anchor */
-function openPopup(p, anchor) {
+/** @param {PlayerStats} p @param {HTMLElement} anchor @param {number} [maxPlayers] */
+function openPopup(p, anchor, maxPlayers) {
   if (openPopupPlayer === p.playerName) {
     closePopup();
     return;
   }
   openPopupPlayer = p.playerName;
 
-  const type = classifyPlayer(p);
+  const type = classifyPlayer(p, maxPlayers);
   const typeText = typeFullLabel(type);
 
   // ── Header ──
@@ -1065,21 +1068,50 @@ function typeFullLabel(type) {
 }
 
 // ────────────────────────────────────────────
-// Classification & colors (same as companion)
+// Classification & colors
+// Format-aware: Spin/3-max (≤ 4 players) uses wider thresholds.
 // ────────────────────────────────────────────
-/** @param {PlayerStats} p @returns {string} */
-function classifyPlayer(p) {
+
+/**
+ * Thresholds per format family.
+ * @typedef {{ whale: [number, number], fish: [number, number], nit: [number, number], rock: [number, number], tag: [number, number, number], lag: [number, number, number], maniac: [number, number] }} ClassifyThresholds
+ */
+/** @type {ClassifyThresholds} — [vpip>, pfr<] or [vpipMin, vpipMax, gapMax] */
+const THRESHOLDS_STANDARD = {
+  whale:  [50, 15],       // vpip > 50, pfr < 15
+  fish:   [40, 12],       // vpip > 40, pfr < 12
+  nit:    [15, 12],       // vpip < 15, pfr < 12
+  rock:   [22, 18],       // vpip < 22, pfr < 18
+  tag:    [15, 25, 8],    // vpip 15-25, gap < 8
+  lag:    [25, 50, 10],   // vpip 25-50, gap < 10
+  maniac: [40, 25],       // vpip > 40, pfr > 25
+};
+/** @type {ClassifyThresholds} */
+const THRESHOLDS_SPIN = {
+  whale:  [65, 20],       // vpip > 65, pfr < 20
+  fish:   [55, 18],       // vpip > 55, pfr < 18
+  nit:    [25, 20],       // vpip < 25, pfr < 20
+  rock:   [30, 25],       // vpip < 30, pfr < 25
+  tag:    [25, 38, 8],    // vpip 25-38, gap < 8
+  lag:    [35, 60, 18],   // vpip 35-60, gap < 18
+  maniac: [55, 40],       // vpip > 55, pfr > 40
+};
+
+/** @param {PlayerStats} p @param {number} [maxPlayers] @returns {string} */
+function classifyPlayer(p, maxPlayers) {
   if (p.hands < MIN_HANDS_FOR_TYPE) return "unknown";
   const vpip = p.vpip != null ? p.vpip : 0;
   const pfr = p.pfr != null ? p.pfr : 0;
   const gap = vpip - pfr;
-  if (vpip > 50 && pfr < 15) return "whale";
-  if (vpip > 40 && pfr < 12) return "fish";
-  if (vpip < 15 && pfr < 12) return "nit";
-  if (vpip < 22 && pfr < 18) return "rock";
-  if (vpip >= 22 && vpip <= 32 && pfr >= 18 && gap < 8) return "tag";
-  if (vpip > 30 && pfr > 22 && gap < 10) return "lag";
-  if (vpip > 40 && pfr > 25) return "maniac";
+  const t = maxPlayers != null && maxPlayers <= 4 ? THRESHOLDS_SPIN : THRESHOLDS_STANDARD;
+
+  if (vpip > t.whale[0] && pfr < t.whale[1]) return "whale";
+  if (vpip > t.fish[0] && pfr < t.fish[1]) return "fish";
+  if (vpip < t.nit[0] && pfr < t.nit[1]) return "nit";
+  if (vpip < t.rock[0] && pfr < t.rock[1]) return "rock";
+  if (vpip >= t.tag[0] && vpip <= t.tag[1] && gap < t.tag[2]) return "tag";
+  if (vpip > t.lag[0] && vpip <= t.lag[1] && gap < t.lag[2]) return "lag";
+  if (vpip > t.maniac[0] && pfr > t.maniac[1]) return "maniac";
   return "unknown";
 }
 
