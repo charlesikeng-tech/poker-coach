@@ -19,7 +19,7 @@ guard let cgWindows = CGWindowListCopyWindowInfo(
     exit(0)
 }
 
-// Collect Winamax windows with their CGWindowNumber and bounds.
+// Collect Winamax windows with their CGWindowNumber, bounds, and CG title.
 struct CGWin {
     let windowNumber: Int
     let pid: pid_t
@@ -27,6 +27,7 @@ struct CGWin {
     let y: Int
     let w: Int
     let h: Int
+    let cgTitle: String  // kCGWindowName — non-empty only with Screen Recording permission
 }
 
 var cgWins: [CGWin] = []
@@ -46,8 +47,9 @@ for win in cgWindows {
 
     guard w > 600 && h > 400 else { continue }
 
+    let cgTitle = (win[kCGWindowName as String] as? String) ?? ""
     winamaxPid = pid
-    cgWins.append(CGWin(windowNumber: winNum, pid: pid, x: x, y: y, w: w, h: h))
+    cgWins.append(CGWin(windowNumber: winNum, pid: pid, x: x, y: y, w: w, h: h, cgTitle: cgTitle))
 }
 
 guard let pid = winamaxPid, !cgWins.isEmpty else {
@@ -91,19 +93,21 @@ if axErr == .success, let axWindows = axWindowsRef as? [AXUIElement] {
 }
 
 // ── Step 3: merge and filter — keep only table windows ──
+// Title priority: AX title > CGWindowList title > empty.
+// Lobby filtering only when we have a reliable title source.
 
-// If AX returned no titles (permission not granted to this app), skip lobby
-// filtering entirely so overlays still appear — the lobby may get one too,
-// but that's preferable to no overlay at all.
 let axAvailable = !titleByBounds.isEmpty
 
 var results: [[String: Any]] = []
 
 for cg in cgWins {
     let key = WinKey(x: cg.x, y: cg.y, w: cg.w, h: cg.h)
-    let title = titleByBounds[key] ?? ""
+    let axTitle = titleByBounds[key] ?? ""
+    let title = !axTitle.isEmpty ? axTitle : cg.cgTitle
 
-    if axAvailable && (title.isEmpty || title == "Winamax") {
+    // Filter lobby only when we have titles to distinguish it.
+    let hasTitle = !title.isEmpty
+    if hasTitle && (title == "Winamax") {
         continue
     }
 

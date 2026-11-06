@@ -7,6 +7,7 @@ const {
   nativeImage,
   ipcMain,
   dialog,
+  systemPreferences,
 } = require("electron");
 const path = require("path");
 const fs = require("fs");
@@ -139,6 +140,18 @@ app.on("open-url", (event, url) => {
 });
 
 app.whenReady().then(async () => {
+  // Prompt for Accessibility permission (needed to read Winamax window titles
+  // via AXUIElement — without it, overlays cannot differentiate tables).
+  if (process.platform === "darwin") {
+    const trusted = systemPreferences.isTrustedAccessibilityClient(false);
+    if (!trusted) {
+      console.log(
+        "[a11y] Accessibility not granted — prompting. Overlays will share data until permission is granted.",
+      );
+      systemPreferences.isTrustedAccessibilityClient(true); // shows system prompt
+    }
+  }
+
   registerAuthIpc(app, () => mainWindow);
   await startSidecar();
   createTray();
