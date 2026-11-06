@@ -1,6 +1,6 @@
 # Changelog
 
-## [Non publié]
+## [hud-v0.7.0] — 2026-11-06
 
 ### Correctifs
 
@@ -10,6 +10,10 @@
 
 - **domain,hud**: Format-aware player classification (Spin/3-max thresholds)
 - **domain,hud**: Add full ring classification thresholds
+
+### Maintenance
+
+- **hud**: Bump version to 0.7.0
 
 ## [hud-v0.6.5] — 2026-11-06
 

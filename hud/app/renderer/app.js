@@ -205,6 +205,12 @@ let activeTable = /** @type {string|null} */ (null);
 /** true when the user manually clicked a tab — disables auto-switch on tableUpdate. */
 let userPinnedTable = false;
 let heroName = /** @type {string|null} */ (null);
+/** Number of players at the active table — drives format-aware classification. */
+let currentMaxPlayers = 6;
+function syncMaxPlayers() {
+  const players = activeTable ? tables.get(activeTable) : null;
+  currentMaxPlayers = players ? players.length : 6;
+}
 /** @type {WebSocket|null} */
 let ws = null;
 let reconnectTimer = /** @type {number|null} */ (null);
@@ -497,6 +503,7 @@ function handleMessage(msg) {
         tableLastSeen.set(t.table, Date.now());
       }
       activeTable = tables.size > 0 ? tables.keys().next().value : null;
+      syncMaxPlayers();
       userPinnedTable = false;
       currentSession = msg.session || null;
       updateInfo();
@@ -510,7 +517,7 @@ function handleMessage(msg) {
         const m = new Map();
         for (const p of t.players) {
           if (p.playerName !== heroName)
-            m.set(p.playerName, { type: classifyPlayer(p), vpip: p.vpip });
+            m.set(p.playerName, { type: classifyPlayer(p, currentMaxPlayers), vpip: p.vpip });
         }
         prevPlayerState.set(t.table, m);
       }
@@ -539,6 +546,7 @@ function handleMessage(msg) {
       // Auto-switch only if: no table selected, or user hasn't pinned, or it's a brand-new table.
       if (!activeTable || !userPinnedTable || isNewTable) {
         activeTable = msg.table;
+        syncMaxPlayers();
         userPinnedTable = false;
       }
 
@@ -610,6 +618,7 @@ function renderTabs() {
   if (userPinnedTable && activeTable && !active.includes(activeTable)) {
     userPinnedTable = false;
     activeTable = active.length > 0 ? active[0] : null;
+    syncMaxPlayers();
   }
 
   if (active.length <= 1) {
@@ -617,6 +626,7 @@ function renderTabs() {
     // Single table: unpin so it auto-follows.
     if (active.length === 1 && !activeTable) {
       activeTable = active[0];
+      syncMaxPlayers();
       userPinnedTable = false;
     }
     return;
@@ -630,6 +640,7 @@ function renderTabs() {
     btn.textContent = shortenTableName(name);
     btn.onclick = () => {
       activeTable = name;
+      syncMaxPlayers();
       userPinnedTable = true;
       renderTabs();
       renderPlayers();
@@ -749,7 +760,7 @@ function updatePlayerCard(card, p) {
   }
 
   // Update player type.
-  const type = classifyPlayer(p);
+  const type = classifyPlayer(p, currentMaxPlayers);
   const typeEl = card.querySelector(".player-type");
   if (type !== "unknown") {
     const newLabel = typeLabel(type);
@@ -921,7 +932,7 @@ function createPlayerCard(p) {
     delete card.dataset.init;
   }, 600);
 
-  const type = classifyPlayer(p);
+  const type = classifyPlayer(p, currentMaxPlayers);
   const activeStats = getActiveStats();
   const cols = getGridColumns();
 
@@ -1073,22 +1084,59 @@ function statCell(label, value, color, isRatio, trend) {
 }
 
 // ────────────────────────────────────────────
-// Player classification
+// Player classification (format-aware)
 // ────────────────────────────────────────────
-/** @param {PlayerStats} p @returns {string} */
-function classifyPlayer(p) {
+/** @typedef {{ whale: number[], fish: number[], nit: number[], rock: number[], tag: number[], lag: number[], maniac: number[] }} ClassifyThresholds */
+/** @type {ClassifyThresholds} — [vpip>, pfr<] or [vpipMin, vpipMax, gapMax] */
+const THRESHOLDS_6MAX = {
+  whale:  [50, 15],       // vpip > 50, pfr < 15
+  fish:   [40, 12],       // vpip > 40, pfr < 12
+  nit:    [15, 12],       // vpip < 15, pfr < 12
+  rock:   [22, 18],       // vpip < 22, pfr < 18
+  tag:    [15, 25, 8],    // vpip 15-25, gap < 8
+  lag:    [25, 50, 10],   // vpip 25-50, gap < 10
+  maniac: [40, 25],       // vpip > 40, pfr > 25
+};
+/** @type {ClassifyThresholds} */
+const THRESHOLDS_FR = {
+  whale:  [40, 12],       // vpip > 40, pfr < 12
+  fish:   [30, 10],       // vpip > 30, pfr < 10
+  nit:    [10, 8],        // vpip < 10, pfr < 8
+  rock:   [16, 13],       // vpip < 16, pfr < 13
+  tag:    [10, 20, 6],    // vpip 10-20, gap < 6
+  lag:    [20, 40, 8],    // vpip 20-40, gap < 8
+  maniac: [35, 20],       // vpip > 35, pfr > 20
+};
+/** @type {ClassifyThresholds} */
+const THRESHOLDS_SPIN = {
+  whale:  [65, 20],       // vpip > 65, pfr < 20
+  fish:   [55, 18],       // vpip > 55, pfr < 18
+  nit:    [25, 20],       // vpip < 25, pfr < 20
+  rock:   [30, 25],       // vpip < 30, pfr < 25
+  tag:    [25, 38, 8],    // vpip 25-38, gap < 8
+  lag:    [35, 60, 18],   // vpip 35-60, gap < 18
+  maniac: [55, 40],       // vpip > 55, pfr > 40
+};
+
+/** @param {PlayerStats} p @param {number} [maxPlayers] @returns {string} */
+function classifyPlayer(p, maxPlayers) {
   if (p.hands < MIN_HANDS_FOR_TYPE) return "unknown";
   const vpip = p.vpip != null ? p.vpip : 0;
   const pfr = p.pfr != null ? p.pfr : 0;
   const gap = vpip - pfr;
+  const t = maxPlayers != null && maxPlayers <= 4
+    ? THRESHOLDS_SPIN
+    : maxPlayers != null && maxPlayers >= 7
+      ? THRESHOLDS_FR
+      : THRESHOLDS_6MAX;
 
-  if (vpip > 50 && pfr < 15) return "whale";
-  if (vpip > 40 && pfr < 12) return "fish";
-  if (vpip < 15 && pfr < 12) return "nit";
-  if (vpip < 22 && pfr < 18) return "rock";
-  if (vpip >= 22 && vpip <= 32 && pfr >= 18 && gap < 8) return "tag";
-  if (vpip > 30 && pfr > 22 && gap < 10) return "lag";
-  if (vpip > 40 && pfr > 25) return "maniac";
+  if (vpip > t.whale[0] && pfr < t.whale[1]) return "whale";
+  if (vpip > t.fish[0] && pfr < t.fish[1]) return "fish";
+  if (vpip < t.nit[0] && pfr < t.nit[1]) return "nit";
+  if (vpip < t.rock[0] && pfr < t.rock[1]) return "rock";
+  if (vpip >= t.tag[0] && vpip <= t.tag[1] && gap < t.tag[2]) return "tag";
+  if (vpip > t.lag[0] && vpip <= t.lag[1] && gap < t.lag[2]) return "lag";
+  if (vpip > t.maniac[0] && pfr > t.maniac[1]) return "maniac";
   return "unknown";
 }
 
@@ -1180,7 +1228,7 @@ function statsForPrompt(p) {
   if (p.wtsd != null) parts.push(`WTSD: ${Math.round(p.wtsd)}%`);
   if (p.wsd != null) parts.push(`W$SD: ${Math.round(p.wsd)}%`);
   if (p.af != null) parts.push(`AF: ${p.af.toFixed(1)}`);
-  const type = classifyPlayer(p);
+  const type = classifyPlayer(p, currentMaxPlayers);
   if (type !== "unknown") parts.push(`Archetype: ${type}`);
   return parts.join(", ");
 }
@@ -1779,7 +1827,7 @@ function openNoteEditor(playerName, card) {
 // ────────────────────────────────────────────
 /** @param {PlayerStats} p */
 function openCoachingModal(p) {
-  const type = classifyPlayer(p);
+  const type = classifyPlayer(p, currentMaxPlayers);
   const vpip = p.vpip ?? 0;
   const pfr = p.pfr ?? 0;
   const gap = vpip - pfr;
@@ -2121,7 +2169,7 @@ function computeTableScore(players) {
 
   // Fish/Whale proportion → 0-30 pts
   const fishCount = opponents.filter((p) => {
-    const t = classifyPlayer(p);
+    const t = classifyPlayer(p, currentMaxPlayers);
     return t === "fish" || t === "whale";
   }).length;
   const fishScore = Math.min(30, (fishCount / opponents.length) * 60);
@@ -2203,7 +2251,7 @@ function checkAlerts(tableName, players) {
 
   for (const p of players) {
     if (p.playerName === heroName) continue;
-    const type = classifyPlayer(p);
+    const type = classifyPlayer(p, currentMaxPlayers);
     now.set(p.playerName, { type, vpip: p.vpip });
 
     const prevP = prev.get(p.playerName);
@@ -2272,7 +2320,7 @@ function checkAlerts(tableName, players) {
   // Steal opportunity — 3+ tight opponents
   const tightCount = players.filter((p) => {
     if (p.playerName === heroName) return false;
-    const t = classifyPlayer(p);
+    const t = classifyPlayer(p, currentMaxPlayers);
     return t === "nit" || t === "rock";
   }).length;
   if (tightCount >= 3) {
