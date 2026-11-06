@@ -1,10 +1,11 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.06-d7158ce] — 2026-11-06
 
 ### Fonctionnalités
 
 - **site**: Add blog infrastructure with first article
+- **deploy**: Add independent site deployment workflow
 
 ## [2026.11.06-fe80070] — 2026-11-06
 
