@@ -133,7 +133,7 @@ public sealed class UnibetHandHistoryParser : IHandHistoryParser
             Fee = buyIn?.Fee ?? 0m,
             Currency = buyIn?.Currency ?? UnibetValues.Currency,
             RegisteredPlayers = registeredPlayers,
-            Mode = "sng",
+            Mode = "spin",
             Type = null,
             Speed = "hyper",
             FlightId = null,

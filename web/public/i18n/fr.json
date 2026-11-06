@@ -329,7 +329,8 @@
         "formats": {
           "all": "Tous les formats",
           "sng": "SNG",
-          "mtt": "MTT"
+          "mtt": "MTT",
+          "spin": "Spin"
         },
         "status": "Résultat",
         "statuses": {
@@ -2129,7 +2130,8 @@
         "all": "Tous les tournois",
         "mtt": "MTT",
         "rebuyMtt": "MTT rebuy",
-        "sng": "SNG"
+        "sng": "SNG",
+        "spin": "Spin"
       },
       "notYet": {
         "title": "Pas encore assez de mains récentes",

@@ -197,11 +197,11 @@ public sealed class UnibetTournamentSummaryParser : ITournamentSummaryParser
         // Find hero's prize from their entry.
         decimal? heroPrize = entries.Find(e => e.Name == heroName).Prize;
 
-        // Determine mode from player count and buy-in.
-        var isSng = registeredPlayers <= 10;
-        var mode = isSng ? "sng" : "mtt";
-        var speed = isSng ? "hyper" : null;
-        var tournamentName = isSng
+        // Determine mode from player count: Unibet Spins are ≤ 10 players with a lottery prize pool.
+        var isSpin = registeredPlayers <= 10;
+        var mode = isSpin ? "spin" : "mtt";
+        var speed = isSpin ? "hyper" : null;
+        var tournamentName = isSpin
             ? $"Spin €{prizePoolBuyIn + fee:0.##}"
             : $"Tournament €{prizePoolBuyIn + fee:0.##}";
 

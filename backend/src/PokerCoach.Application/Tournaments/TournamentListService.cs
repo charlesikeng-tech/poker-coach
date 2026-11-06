@@ -65,7 +65,7 @@ public interface ITournamentDeleteStore
 
 /// <param name="To">Exclusive upper bound.</param>
 /// <param name="Search">Part of the tournament name, case-insensitive; totals follow the search.</param>
-/// <param name="Mode">"sng" or "mtt" to restrict to one format family; null means all.</param>
+/// <param name="Mode">"sng", "mtt" or "spin" to restrict to one format family; null means all.</param>
 /// <param name="Status">"known" for results only, "missing" for tournaments without a result; null means all.</param>
 public sealed record TournamentFilter(DateTimeOffset? From, DateTimeOffset? To, decimal? MinBuyIn, decimal? MaxBuyIn, int Page, int PageSize, string? Search = null, string? Mode = null, string? Status = null);
 
@@ -102,7 +102,8 @@ public sealed class TournamentListService(ITournamentReadStore store)
         var rows = facts
             .Where(f => filter.Mode is null
                 || (filter.Mode == "sng" && f.Mode == "sng")
-                || (filter.Mode == "mtt" && (f.Mode == "tt" || f.Mode == "mtt")))
+                || (filter.Mode == "mtt" && (f.Mode == "tt" || f.Mode == "mtt"))
+                || (filter.Mode == "spin" && f.Mode == "spin"))
             .Select(f => (Facts: f, Item: ToItem(f)))
             .Where(r => filter.MinBuyIn is null || (r.Item.BuyIn is { } b && b >= filter.MinBuyIn))
             .Where(r => filter.MaxBuyIn is null || (r.Item.BuyIn is { } b && b <= filter.MaxBuyIn))

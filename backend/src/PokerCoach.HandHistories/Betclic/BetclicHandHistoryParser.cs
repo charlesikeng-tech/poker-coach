@@ -140,7 +140,7 @@ public sealed class BetclicHandHistoryParser : IHandHistoryParser
         // Determine mode/speed from tournament name heuristics.
         var tournamentName = hands[0].TournamentName ?? string.Empty;
         var isSpin = tournamentName.Contains("Spin", StringComparison.OrdinalIgnoreCase);
-        var mode = isSpin ? "sng" : null;
+        var mode = isSpin ? "spin" : null;
         var speed = isSpin ? "hyper" : null;
 
         return new ParsedTournamentSummary

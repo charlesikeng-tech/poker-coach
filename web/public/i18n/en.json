@@ -329,7 +329,8 @@
         "formats": {
           "all": "All formats",
           "sng": "SNG",
-          "mtt": "MTT"
+          "mtt": "MTT",
+          "spin": "Spin"
         },
         "status": "Result",
         "statuses": {
@@ -2129,7 +2130,8 @@
         "all": "All tournaments",
         "mtt": "MTT",
         "rebuyMtt": "Rebuy MTT",
-        "sng": "SNG"
+        "sng": "SNG",
+        "spin": "Spin"
       },
       "notYet": {
         "title": "Not enough recent hands yet",

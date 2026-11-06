@@ -514,7 +514,7 @@ public sealed class BetclicHandHistoryParserGoldenTests
         Assert.Equal(0m, summary.Fee);
         Assert.Equal("EUR", summary.Currency);
         Assert.Equal(30.00m, summary.PrizePool);
-        Assert.Equal("sng", summary.Mode);
+        Assert.Equal("spin", summary.Mode);
         Assert.Equal("hyper", summary.Speed);
         Assert.Equal(2, summary.RegisteredPlayers); // Only 2 players seen in the hands (HU file excerpt).
     }

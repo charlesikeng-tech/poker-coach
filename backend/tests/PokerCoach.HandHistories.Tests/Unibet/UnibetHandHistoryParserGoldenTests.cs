@@ -264,7 +264,7 @@ public sealed class UnibetHandHistoryParserGoldenTests
         Assert.Equal(0.70m, s.Fee);
         Assert.Equal("EUR", s.Currency);
         Assert.Equal(30m, s.PrizePool);
-        Assert.Equal("sng", s.Mode);
+        Assert.Equal("spin", s.Mode);
         Assert.Equal("hyper", s.Speed);
         Assert.Single(s.Entries);
         Assert.Equal(1, s.Entries[0].FinishPosition);

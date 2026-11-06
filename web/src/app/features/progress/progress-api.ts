@@ -31,7 +31,7 @@ export interface Priority {
   } | null;
 }
 
-export type TournamentSubFormat = 'mtt' | 'rebuyMtt' | 'sng';
+export type TournamentSubFormat = 'mtt' | 'rebuyMtt' | 'sng' | 'spin';
 
 export interface Week {
   /** Monday (UTC), "2026-10-05". */

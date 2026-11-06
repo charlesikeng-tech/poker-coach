@@ -2,7 +2,7 @@ import { TournamentQuery } from './tournaments-api';
 
 export type PeriodFilter = 'all' | '7d' | '30d' | '90d' | 'year';
 export type BuyInFilter = 'all' | 'upTo5' | 'upTo10' | 'upTo20' | 'upTo50' | 'over50';
-export type FormatFilter = 'all' | 'sng' | 'mtt';
+export type FormatFilter = 'all' | 'sng' | 'mtt' | 'spin';
 export type StatusFilter = 'all' | 'known' | 'missing';
 
 export const PERIOD_FILTERS: readonly PeriodFilter[] = ['all', '7d', '30d', '90d', 'year'];
@@ -14,7 +14,7 @@ export const BUY_IN_FILTERS: readonly BuyInFilter[] = [
   'upTo50',
   'over50',
 ];
-export const FORMAT_FILTERS: readonly FormatFilter[] = ['all', 'sng', 'mtt'];
+export const FORMAT_FILTERS: readonly FormatFilter[] = ['all', 'sng', 'mtt', 'spin'];
 export const STATUS_FILTERS: readonly StatusFilter[] = ['all', 'known', 'missing'];
 
 const DAY_MS = 24 * 60 * 60 * 1000;

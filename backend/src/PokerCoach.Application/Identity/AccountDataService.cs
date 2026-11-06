@@ -95,7 +95,8 @@ public sealed class AccountDataService(
         var mttPlans = await plans.ListBeforeAsync(userId, DateOnly.MaxValue, GameType.Tournament, TournamentSubFormat.Mtt, int.MaxValue, cancellationToken);
         var rebuyMttPlans = await plans.ListBeforeAsync(userId, DateOnly.MaxValue, GameType.Tournament, TournamentSubFormat.RebuyMtt, int.MaxValue, cancellationToken);
         var sngPlans = await plans.ListBeforeAsync(userId, DateOnly.MaxValue, GameType.Tournament, TournamentSubFormat.Sng, int.MaxValue, cancellationToken);
-        var weeklyPlans = tournamentPlans.Concat(cashPlans).Concat(mttPlans).Concat(rebuyMttPlans).Concat(sngPlans).OrderByDescending(p => p.WeekStart).ToList();
+        var spinPlans = await plans.ListBeforeAsync(userId, DateOnly.MaxValue, GameType.Tournament, TournamentSubFormat.Spin, int.MaxValue, cancellationToken);
+        var weeklyPlans = tournamentPlans.Concat(cashPlans).Concat(mttPlans).Concat(rebuyMttPlans).Concat(sngPlans).Concat(spinPlans).OrderByDescending(p => p.WeekStart).ToList();
         var page = await tournaments.ListAsync(userId, new TournamentFilter(null, null, null, null, 1, int.MaxValue), cancellationToken);
 
         using var zip = new ZipArchive(destination, ZipArchiveMode.Create, leaveOpen: true);

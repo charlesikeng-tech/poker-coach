@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **import**: Sort opponent stats by conflict key before batch upsert to prevent deadlocks
+
 ## [2026.11.06-9ae08df] — 2026-11-06
 
 ### Correctifs

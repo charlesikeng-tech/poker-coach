@@ -462,6 +462,7 @@ internal sealed class ImportStore(PokerCoachDbContext db, TimeProvider time) : I
             Add(command, "mode", NpgsqlDbType.Text, summary.Mode);
             var subFormatValue = summary.Mode switch
             {
+                "spin" => (int?)TournamentSubFormat.Spin,
                 "sng" => (int?)TournamentSubFormat.Sng,
                 "mtt" => (int?)TournamentSubFormat.RebuyMtt,
                 not null => (int?)TournamentSubFormat.Mtt,
@@ -565,6 +566,7 @@ internal sealed class ImportStore(PokerCoachDbContext db, TimeProvider time) : I
                 cmd.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Text, Value = (object?)summary.Mode ?? DBNull.Value });
                 var subFormatValue = summary.Mode switch
                 {
+                    "spin" => (object)(int)TournamentSubFormat.Spin,
                     "sng" => (object)(int)TournamentSubFormat.Sng,
                     "mtt" => (object)(int)TournamentSubFormat.RebuyMtt,
                     not null => (object)(int)TournamentSubFormat.Mtt,

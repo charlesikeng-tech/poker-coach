@@ -11,4 +11,7 @@ public enum TournamentSubFormat
 
     /// <summary>Sit-and-go: fixed small field (6–9 players), fast ICM from the first level.</summary>
     Sng = 3,
+
+    /// <summary>Spin &amp; Go / Expresso / Spin &amp; Rush: lottery prize pool, hyper-turbo, 2–10 players.</summary>
+    Spin = 4,
 }
