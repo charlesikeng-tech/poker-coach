@@ -108,14 +108,23 @@ public sealed record OpponentStats(
         decimal SharkVpipMin, decimal SharkVpipMax, decimal SharkGap, decimal SharkAf,
         decimal TagVpipMin, decimal TagVpipMax, decimal TagGap)
     {
-        /// <summary>Standard thresholds for 6-max, full ring, and unknown format.</summary>
-        public static readonly Thresholds Standard = new(
+        /// <summary>6-max thresholds (also used for unknown format).</summary>
+        public static readonly Thresholds SixMax = new(
             ManiacVpip: 0.40m, ManiacPfr: 0.25m,
             CallingStationVpip: 0.25m, CallingStationGap: 0.12m, CallingStationPfrMax: 0.20m,
             LagVpip: 0.25m, LagGap: 0.10m,
             NitVpip: 0.15m,
             SharkVpipMin: 0.18m, SharkVpipMax: 0.28m, SharkGap: 0.06m, SharkAf: 0.40m,
             TagVpipMin: 0.15m, TagVpipMax: 0.25m, TagGap: 0.08m);
+
+        /// <summary>Full ring (9-max) — tighter ranges, more players at the table.</summary>
+        public static readonly Thresholds FullRing = new(
+            ManiacVpip: 0.35m, ManiacPfr: 0.20m,
+            CallingStationVpip: 0.20m, CallingStationGap: 0.10m, CallingStationPfrMax: 0.15m,
+            LagVpip: 0.20m, LagGap: 0.08m,
+            NitVpip: 0.10m,
+            SharkVpipMin: 0.14m, SharkVpipMax: 0.22m, SharkGap: 0.05m, SharkAf: 0.40m,
+            TagVpipMin: 0.10m, TagVpipMax: 0.20m, TagGap: 0.06m);
 
         /// <summary>Short-handed thresholds for Spin/3-max and heads-up — wider ranges.</summary>
         public static readonly Thresholds ShortHanded = new(
@@ -129,7 +138,8 @@ public sealed record OpponentStats(
         public static Thresholds For(Ranges.TableFormat? format) => format switch
         {
             Ranges.TableFormat.SuperShortHanded or Ranges.TableFormat.HeadsUp => ShortHanded,
-            _ => Standard,
+            Ranges.TableFormat.FullRing => FullRing,
+            _ => SixMax,
         };
     }
 }

@@ -126,8 +126,51 @@ public sealed class PlayerTypeTests
         Assert.Equal(PlayerType.CallingStation, stats.Classify(TableFormat.SuperShortHanded));
     }
 
+    // ── Full Ring (9-max) ──
+
     [Fact]
-    public void Parameterless_classify_uses_standard_thresholds()
+    public void FullRing_nit_has_very_low_vpip()
+    {
+        // VPIP 8% — nitty even for full ring.
+        var stats = Stats(100, 8, 7, 30, 3, 10, 5, 4, 10);
+        Assert.Equal(PlayerType.Nit, stats.Classify(TableFormat.FullRing));
+    }
+
+    [Fact]
+    public void FullRing_tag_has_tight_range()
+    {
+        // VPIP 16% / PFR 13% / gap 3% — solid TAG for full ring.
+        var stats = Stats(100, 16, 13, 30, 5, 15, 8, 5, 15);
+        Assert.Equal(PlayerType.Tag, stats.Classify(TableFormat.FullRing));
+    }
+
+    [Fact]
+    public void FullRing_lag_has_moderate_vpip()
+    {
+        // VPIP 24% / PFR 19% / gap 5% — LAG for full ring (would be TAG in 6-max).
+        var stats = Stats(100, 24, 19, 30, 8, 20, 10, 8, 20);
+        Assert.Equal(PlayerType.Lag, stats.Classify(TableFormat.FullRing));
+        Assert.Equal(PlayerType.Tag, stats.Classify()); // TAG with 6-max thresholds.
+    }
+
+    [Fact]
+    public void FullRing_calling_station_has_lower_threshold()
+    {
+        // VPIP 25% / PFR 10% / gap 15% — calling station in full ring.
+        var stats = Stats(100, 25, 10, 30, 3, 20, 12, 3, 20);
+        Assert.Equal(PlayerType.CallingStation, stats.Classify(TableFormat.FullRing));
+    }
+
+    [Fact]
+    public void FullRing_maniac_has_lower_threshold()
+    {
+        // VPIP 38% / PFR 25% — maniac for full ring (LAG in 6-max).
+        var stats = Stats(100, 38, 25, 30, 12, 25, 12, 15, 25);
+        Assert.Equal(PlayerType.Maniac, stats.Classify(TableFormat.FullRing));
+    }
+
+    [Fact]
+    public void Parameterless_classify_uses_sixmax_thresholds()
     {
         // Ensure the no-arg overload keeps backward-compatible behavior.
         var stats = Stats(100, 50, 35, 30, 15, 30, 15, 20, 30);

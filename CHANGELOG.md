@@ -6,6 +6,10 @@
 
 - **domain**: Fix player classification thresholds for Maniac and CallingStation
 
+### Fonctionnalités
+
+- **domain,hud**: Format-aware player classification (Spin/3-max thresholds)
+
 ## [hud-v0.6.5] — 2026-11-06
 
 ### Correctifs

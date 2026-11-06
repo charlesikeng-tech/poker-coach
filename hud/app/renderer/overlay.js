@@ -1077,7 +1077,7 @@ function typeFullLabel(type) {
  * @typedef {{ whale: [number, number], fish: [number, number], nit: [number, number], rock: [number, number], tag: [number, number, number], lag: [number, number, number], maniac: [number, number] }} ClassifyThresholds
  */
 /** @type {ClassifyThresholds} — [vpip>, pfr<] or [vpipMin, vpipMax, gapMax] */
-const THRESHOLDS_STANDARD = {
+const THRESHOLDS_6MAX = {
   whale:  [50, 15],       // vpip > 50, pfr < 15
   fish:   [40, 12],       // vpip > 40, pfr < 12
   nit:    [15, 12],       // vpip < 15, pfr < 12
@@ -1085,6 +1085,16 @@ const THRESHOLDS_STANDARD = {
   tag:    [15, 25, 8],    // vpip 15-25, gap < 8
   lag:    [25, 50, 10],   // vpip 25-50, gap < 10
   maniac: [40, 25],       // vpip > 40, pfr > 25
+};
+/** @type {ClassifyThresholds} */
+const THRESHOLDS_FR = {
+  whale:  [40, 12],       // vpip > 40, pfr < 12
+  fish:   [30, 10],       // vpip > 30, pfr < 10
+  nit:    [10, 8],        // vpip < 10, pfr < 8
+  rock:   [16, 13],       // vpip < 16, pfr < 13
+  tag:    [10, 20, 6],    // vpip 10-20, gap < 6
+  lag:    [20, 40, 8],    // vpip 20-40, gap < 8
+  maniac: [35, 20],       // vpip > 35, pfr > 20
 };
 /** @type {ClassifyThresholds} */
 const THRESHOLDS_SPIN = {
@@ -1103,7 +1113,11 @@ function classifyPlayer(p, maxPlayers) {
   const vpip = p.vpip != null ? p.vpip : 0;
   const pfr = p.pfr != null ? p.pfr : 0;
   const gap = vpip - pfr;
-  const t = maxPlayers != null && maxPlayers <= 4 ? THRESHOLDS_SPIN : THRESHOLDS_STANDARD;
+  const t = maxPlayers != null && maxPlayers <= 4
+    ? THRESHOLDS_SPIN
+    : maxPlayers != null && maxPlayers >= 7
+      ? THRESHOLDS_FR
+      : THRESHOLDS_6MAX;
 
   if (vpip > t.whale[0] && pfr < t.whale[1]) return "whale";
   if (vpip > t.fish[0] && pfr < t.fish[1]) return "fish";
