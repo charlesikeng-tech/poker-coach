@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.07-b0a8323] — 2026-11-07
+
+### Performance
+
+- **infra**: Replace LEFT JOIN anti-pattern in GetPendingAsync
+
 ## [2026.11.07-c7edaa8] — 2026-11-07
 
 ### Correctifs

@@ -12,30 +12,50 @@ internal sealed class HandFactsStore(PokerCoachDbContext db) : IHandFactsStore
 {
     public async Task<IReadOnlyList<PendingHand>> GetPendingAsync(int version, int batchSize, CancellationToken cancellationToken)
     {
-        // Two separate queries combined with UNION ALL are much faster than a LEFT JOIN anti-pattern:
-        // 1) hands with no facts row at all — NOT EXISTS uses an index anti-join
-        // 2) hands whose facts are outdated — hits the (facts_version) index directly
-        var hands = db.Set<HandRecord>().AsNoTracking();
-        var facts = db.Set<HandHeroFactsRecord>();
+        // Fast path: compare counts with index-only scans (instant).
+        // When all hands have up-to-date facts the counts match and we skip the expensive anti-join entirely.
+        var handsCount = await db.Set<HandRecord>().CountAsync(cancellationToken);
+        var upToDateCount = await db.Set<HandHeroFactsRecord>().CountAsync(f => f.FactsVersion >= version, cancellationToken);
+        if (handsCount <= upToDateCount)
+        {
+            return [];
+        }
 
-        var missing = hands
-            .Where(h => !facts.Any(f => f.HandId == h.Id))
-            .OrderBy(h => h.Id)
-            .Take(batchSize)
-            .Select(h => new { h.Id, h.ButtonSeat, h.BigBlind, h.Details, h.HeroCards });
+        // There is work: outdated facts (version bump) or newly imported hands without facts.
+        // Run with a longer timeout — this is a background worker, not a user-facing request.
+        var connection = db.Database.GetDbConnection();
+        await db.Database.OpenConnectionAsync(cancellationToken);
+        await using var command = connection.CreateCommand();
+        command.CommandTimeout = 120;
+        command.CommandText = """
+            SELECT h.id, h.button_seat, h.big_blind, h.details, h.hero_cards
+            FROM poker.hands h
+            LEFT JOIN poker.hand_hero_facts f ON f.hand_id = h.id
+            WHERE f.hand_id IS NULL OR f.facts_version < @version
+            ORDER BY h.id
+            LIMIT @batch
+            """;
 
-        var outdated = hands
-            .Where(h => facts.Any(f => f.HandId == h.Id && f.FactsVersion < version))
-            .OrderBy(h => h.Id)
-            .Take(batchSize)
-            .Select(h => new { h.Id, h.ButtonSeat, h.BigBlind, h.Details, h.HeroCards });
+        var versionParam = command.CreateParameter();
+        versionParam.ParameterName = "version";
+        versionParam.Value = version;
+        command.Parameters.Add(versionParam);
 
-        var rows = await missing.Union(outdated)
-            .OrderBy(h => h.Id)
-            .Take(batchSize)
-            .ToListAsync(cancellationToken);
+        var batchParam = command.CreateParameter();
+        batchParam.ParameterName = "batch";
+        batchParam.Value = batchSize;
+        command.Parameters.Add(batchParam);
 
-        return rows.Select(r => new PendingHand(r.Id, ToAnalysis(r.ButtonSeat, r.BigBlind, r.Details, r.HeroCards))).ToList();
+        var rows = new List<PendingHand>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            rows.Add(new PendingHand(
+                reader.GetGuid(0),
+                ToAnalysis(reader.GetInt32(1), reader.GetInt64(2), reader.GetString(3), reader.IsDBNull(4) ? null : reader.GetString(4))));
+        }
+
+        return rows;
     }
 
     public async Task<IReadOnlyList<Guid>> SaveAsync(IReadOnlyList<(Guid HandId, HeroHandFacts Facts)> facts, int version, CancellationToken cancellationToken)
