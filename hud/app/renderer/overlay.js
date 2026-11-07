@@ -49,6 +49,7 @@ const tableIndex = parseInt(urlParams.get("tableIndex") || "0", 10);
 /** @type {string|null} Table name assigned by index when no title is available. */
 let assignedTable = null;
 
+
 /**
  * Check if a WebSocket table name matches this overlay's Winamax window.
  * HH table names contain a tournament ID: "SUNRISE - SPACE KO(1234567890)#0031"

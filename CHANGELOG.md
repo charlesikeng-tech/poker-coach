@@ -1,6 +1,10 @@
 # Changelog
 
-## [Non publié]
+## [hud-v0.7.5] — 2026-11-07
+
+### Maintenance
+
+- **hud**: Bump version to 0.7.5
 
 ### Tests
 

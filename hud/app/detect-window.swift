@@ -101,31 +101,33 @@ if axErr == .success, let axElements = axWindowsRef as? [AXUIElement] {
     }
 }
 
-// ── Step 3: filter to on-screen windows and build output ──
-// AX may return windows from other Spaces/desktops.  CGWindowList with
-// .optionOnScreenOnly only returns the current Space, so we keep an AX
-// window only if a CG window exists nearby (generous tolerance — we are
-// confirming on-screen presence, not assigning titles).
-
-func isOnScreen(_ tw: TableWindow) -> Bool {
-    for cg in cgWins {
-        let d = abs(cg.x - tw.x) + abs(cg.y - tw.y) + abs(cg.w - tw.w) + abs(cg.h - tw.h)
-        if d <= 40 { return true }
-    }
-    return false
-}
+// ── Step 3: build output ──
+// AX windows carry correct titles natively.  We only need to guard against
+// phantom windows from other Spaces (AX returns all, CGWindowList only
+// the current Space).  When AX count ≤ CG count there can be no phantoms.
 
 var results: [[String: Any]] = []
 
-let onScreenAx = axResults.filter { isOnScreen($0) }
+if !axResults.isEmpty {
+    var accepted = axResults
 
-if !onScreenAx.isEmpty {
-    // Primary path: AX windows — title is guaranteed correct per window.
-    for tw in onScreenAx {
+    // If AX returned MORE windows than CG, some may be from other Spaces.
+    // Keep only those with a nearby CG counterpart.
+    if axResults.count > cgWins.count {
+        let filtered = axResults.filter { tw in
+            cgWins.contains { cg in
+                abs(cg.x - tw.x) + abs(cg.y - tw.y) + abs(cg.w - tw.w) + abs(cg.h - tw.h) <= 200
+            }
+        }
+        if !filtered.isEmpty { accepted = filtered }
+        // If filter empties the list, keep all — better extra than none.
+    }
+
+    for tw in accepted {
         results.append(["x": tw.x, "y": tw.y, "w": tw.w, "h": tw.h, "title": tw.title])
     }
-} else {
-    // Fallback: CG windows with cgTitle (Screen Recording permission required).
+} else if !cgWins.isEmpty {
+    // AX unavailable — fall back to CG titles (Screen Recording permission required).
     for cg in cgWins {
         if !cg.cgTitle.isEmpty && cg.cgTitle == "Winamax" { continue }
         results.append(["x": cg.x, "y": cg.y, "w": cg.w, "h": cg.h, "title": cg.cgTitle])
