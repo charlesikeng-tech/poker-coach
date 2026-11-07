@@ -1,10 +1,14 @@
 # Changelog
 
-## [Non publié]
+## [hud-v0.7.4] — 2026-11-07
 
 ### Correctifs
 
 - **hud**: AX-first window detection + remove companion tabs
+
+### Maintenance
+
+- **hud**: Bump version to 0.7.4
 
 ## [2026.11.07-f01c310] — 2026-11-07
 
