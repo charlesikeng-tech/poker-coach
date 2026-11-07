@@ -170,7 +170,7 @@
                           <li>
                             <a
                               class="numeric"
-                              [routerLink]="['/hands', hand.handId]"
+                              [attr.href]="'/hands/' + hand.handId"
                               (click)="openHand(hand.handId, $event)"
                               >{{ handLabel(hand, t) }}</a
                             >

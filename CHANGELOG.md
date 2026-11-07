@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Correctifs
+
+- **leaks**: Replace <dialog> with div overlay for reliable drawer animation
+
 ### Performance
 
 - **coverage**: Replace LINQ with CTE for stale tournament detection
