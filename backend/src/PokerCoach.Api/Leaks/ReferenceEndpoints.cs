@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using PokerCoach.Api.Authentication;
 using PokerCoach.Api.Billing;
+using PokerCoach.Api.Errors;
 using PokerCoach.Api.Statistics;
 using PokerCoach.Application.Leaks;
 using PokerCoach.Domain.Identity;
@@ -24,8 +25,6 @@ public sealed record ReferenceRangeDetail(
 
 public sealed record SaveReferenceRequest(LeakStat Stat, PokerPosition? Position, GameType GameType, decimal Min, decimal Max, TableFormat? Format = null);
 
-public sealed record DeleteReferenceRequest(LeakStat Stat, PokerPosition? Position, GameType GameType, TableFormat? Format = null);
-
 public static class ReferenceEndpoints
 {
     public static void MapReferenceEndpoints(this IEndpointRouteBuilder endpoints)
@@ -45,19 +44,25 @@ public static class ReferenceEndpoints
         HttpContext http,
         ReferenceService references,
         IReferenceOverrideStore store,
-        GameType? gameType,
-        StakesLevel? stakesLevel,
+        string? gameType,
+        string? stakesLevel,
         string? format,
         CancellationToken cancellationToken)
     {
         if (!http.User.TryGetUserId(out var userId))
             return TypedResults.Unauthorized();
 
-        if (!TableFormatQuery.TryParse(format, out var tableFormat))
-            return TypedResults.Problem(detail: TableFormatQuery.ValidationMessage, statusCode: 400);
+        if (!GameTypeQuery.TryParse(gameType, out var parsedGameType))
+            return ApiProblems.Validation("gameType", "Must be tournament or cashGame.");
 
-        var gt = gameType ?? GameType.Tournament;
-        var sl = stakesLevel ?? StakesLevel.Low;
+        if (!TryParseStakesLevel(stakesLevel, out var parsedStakesLevel))
+            return ApiProblems.Validation("stakesLevel", "Must be low, mid or high.");
+
+        if (!TableFormatQuery.TryParse(format, out var tableFormat))
+            return ApiProblems.Validation("format", TableFormatQuery.ValidationMessage);
+
+        var gt = parsedGameType ?? GameType.Tournament;
+        var sl = parsedStakesLevel ?? StakesLevel.Low;
 
         var defaults = ReferenceRanges.For(sl, gt, tableFormat);
         var overrides = await store.ListAsync(userId, gt, cancellationToken);
@@ -115,30 +120,75 @@ public static class ReferenceEndpoints
     }
 
     /// <summary>Delete one reference override (revert to default). Elite plan required.</summary>
-    private static async Task<Results<Ok, NotFound, UnauthorizedHttpResult>> DeleteAsync(
+    private static async Task<Results<Ok, NotFound, ProblemHttpResult, UnauthorizedHttpResult>> DeleteAsync(
         HttpContext http,
-        [AsParameters] DeleteReferenceRequest request,
         IReferenceOverrideStore store,
+        string? stat,
+        string? gameType,
+        string? position,
+        string? format,
         CancellationToken cancellationToken)
     {
         if (!http.User.TryGetUserId(out var userId))
             return TypedResults.Unauthorized();
-        return await store.DeleteAsync(userId, request.Stat, request.Position, request.GameType, request.Format, cancellationToken)
+
+        if (string.IsNullOrEmpty(stat) || !TryParseEnum<LeakStat>(stat, out var parsedStat))
+            return ApiProblems.Validation("stat", "Required.");
+
+        if (!GameTypeQuery.TryParse(gameType, out var parsedGameType) || parsedGameType is null)
+            return ApiProblems.Validation("gameType", "Must be tournament or cashGame.");
+
+        PokerPosition? parsedPosition = null;
+        if (!string.IsNullOrEmpty(position))
+        {
+            if (!TryParseEnum<PokerPosition>(position, out var pos))
+                return ApiProblems.Validation("position", "Invalid position.");
+            parsedPosition = pos;
+        }
+
+        if (!TableFormatQuery.TryParse(format, out var tableFormat))
+            return ApiProblems.Validation("format", TableFormatQuery.ValidationMessage);
+
+        return await store.DeleteAsync(userId, parsedStat, parsedPosition, parsedGameType.Value, tableFormat, cancellationToken)
             ? TypedResults.Ok()
             : TypedResults.NotFound();
     }
 
     /// <summary>Reset all overrides for a game type. Elite plan required.</summary>
-    private static async Task<Results<Ok<int>, UnauthorizedHttpResult>> ResetAsync(
+    private static async Task<Results<Ok<int>, ProblemHttpResult, UnauthorizedHttpResult>> ResetAsync(
         HttpContext http,
-        GameType? gameType,
+        string? gameType,
         IReferenceOverrideStore store,
         CancellationToken cancellationToken)
     {
         if (!http.User.TryGetUserId(out var userId))
             return TypedResults.Unauthorized();
-        var gt = gameType ?? GameType.Tournament;
+
+        if (!GameTypeQuery.TryParse(gameType, out var parsedGameType))
+            return ApiProblems.Validation("gameType", "Must be tournament or cashGame.");
+
+        var gt = parsedGameType ?? GameType.Tournament;
         var count = await store.DeleteAllAsync(userId, gt, cancellationToken);
         return TypedResults.Ok(count);
+    }
+
+    private static bool TryParseStakesLevel(string? value, out StakesLevel? level)
+    {
+        level = null;
+        if (value is null) return true;
+        if (Enum.TryParse<StakesLevel>(value, ignoreCase: true, out var parsed) && Enum.IsDefined(parsed) && !int.TryParse(value, out _))
+        {
+            level = parsed;
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool TryParseEnum<T>(string? value, out T result) where T : struct, Enum
+    {
+        result = default;
+        if (value is null || int.TryParse(value, out _)) return false;
+        return Enum.TryParse(value, ignoreCase: true, out result) && Enum.IsDefined(result);
     }
 }

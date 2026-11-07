@@ -1,10 +1,11 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.07-1f92531] — 2026-11-07
 
 ### Fonctionnalités
 
 - **leaks,api**: Format-aware reference overrides, expose missing stats
+- **web**: Format-aware references page with toggle
 
 ### Maintenance
 
