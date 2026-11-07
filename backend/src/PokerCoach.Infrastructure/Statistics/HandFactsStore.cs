@@ -12,13 +12,26 @@ internal sealed class HandFactsStore(PokerCoachDbContext db) : IHandFactsStore
 {
     public async Task<IReadOnlyList<PendingHand>> GetPendingAsync(int version, int batchSize, CancellationToken cancellationToken)
     {
-        var rows = await (
-                from h in db.Set<HandRecord>().AsNoTracking()
-                join f in db.Set<HandHeroFactsRecord>() on h.Id equals f.HandId into facts
-                from f in facts.DefaultIfEmpty()
-                where f == null || f.FactsVersion < version
-                orderby h.Id
-                select new { h.Id, h.ButtonSeat, h.BigBlind, h.Details, h.HeroCards })
+        // Two separate queries combined with UNION ALL are much faster than a LEFT JOIN anti-pattern:
+        // 1) hands with no facts row at all — NOT EXISTS uses an index anti-join
+        // 2) hands whose facts are outdated — hits the (facts_version) index directly
+        var hands = db.Set<HandRecord>().AsNoTracking();
+        var facts = db.Set<HandHeroFactsRecord>();
+
+        var missing = hands
+            .Where(h => !facts.Any(f => f.HandId == h.Id))
+            .OrderBy(h => h.Id)
+            .Take(batchSize)
+            .Select(h => new { h.Id, h.ButtonSeat, h.BigBlind, h.Details, h.HeroCards });
+
+        var outdated = hands
+            .Where(h => facts.Any(f => f.HandId == h.Id && f.FactsVersion < version))
+            .OrderBy(h => h.Id)
+            .Take(batchSize)
+            .Select(h => new { h.Id, h.ButtonSeat, h.BigBlind, h.Details, h.HeroCards });
+
+        var rows = await missing.Union(outdated)
+            .OrderBy(h => h.Id)
             .Take(batchSize)
             .ToListAsync(cancellationToken);
 

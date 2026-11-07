@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.07-c7edaa8] — 2026-11-07
+
+### Correctifs
+
+- **web**: Add missing RouterLink import to Spin sessions page
+
 ## [2026.11.07-01568a0] — 2026-11-07
 
 ### Correctifs
