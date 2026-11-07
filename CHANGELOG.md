@@ -1,10 +1,11 @@
 # Changelog
 
-## [hud-v0.7.6] — 2026-11-07
+## [Non publié]
 
 ### Correctifs
 
 - **hud**: Remove tight isOnScreen filter that rejected valid AX windows
+- **hud**: Normalize AX titles + add 9-max seat positions
 
 ### Maintenance
 
