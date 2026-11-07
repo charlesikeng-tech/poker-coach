@@ -454,38 +454,45 @@
 }
 
 // Hand replay drawer ---------------------------------------------------------------------------------
+// Plain div overlay — <dialog> top layer makes CSS transitions unreliable.
 
-// The <dialog> is a full-screen transparent overlay; the *content* div slides in from the right.
-// This avoids fighting the browser's top-layer/dialog UA styles for transform/position.
-.hand-drawer {
+.hand-drawer-backdrop {
   position: fixed;
   inset: 0;
-  width: 100vw;
-  max-width: 100vw;
-  height: 100dvh;
-  margin: 0;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: var(--text-primary);
-  overflow: hidden;
+  z-index: 1000;
+  background: rgb(0 0 0 / 50%);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
 
-  &::backdrop {
-    background: rgb(0 0 0 / 50%);
-    backdrop-filter: blur(4px);
+  &--visible {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 
-.hand-drawer__content {
-  position: absolute;
-  inset: 0 0 0 auto;
+.hand-drawer-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1001;
   width: min(78vw, 1040px);
   max-width: 100vw;
-  height: 100%;
   padding: var(--space-5);
   border-left: 1px solid var(--border-default);
   background: var(--surface-base);
+  color: var(--text-primary);
   overflow-y: auto;
+  transform: translateX(100%);
+  transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+
+  &--open {
+    transform: translateX(0);
+    pointer-events: auto;
+  }
 
   app-hand-replay-page {
     display: flex;
@@ -532,7 +539,7 @@
 }
 
 @media (max-width: 767px) {
-  .hand-drawer__content {
+  .hand-drawer-panel {
     width: 100vw;
     border-left: none;
   }

@@ -2,13 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
   computed,
   effect,
   inject,
   signal,
   untracked,
-  viewChild,
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
@@ -57,7 +55,7 @@ const PENDING_REFRESH_MS = 5000;
     HandReplayPage,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'page-enter' },
+  host: { class: 'page-enter', '(document:keydown)': 'onEscape($event)' },
   templateUrl: './leaks-page.html',
   styleUrl: './leaks-page.scss',
 })
@@ -85,10 +83,9 @@ export class LeaksPage {
     X,
   };
 
-  // Hand replay drawer
+  // Hand replay drawer — plain div overlay instead of <dialog> (top layer breaks CSS transitions).
   protected readonly drawerHandId = signal<string | null>(null);
-  private readonly drawerEl = viewChild<ElementRef<HTMLDialogElement>>('drawer');
-  private readonly drawerContentEl = viewChild<ElementRef<HTMLElement>>('drawerContent');
+  protected readonly drawerOpen = signal(false);
   /** Coach panels by leak key; cleared when the period changes because the leaks may differ. */
   protected readonly coach = signal<Readonly<Record<string, CoachState>>>({});
   protected readonly from = signal<string | undefined>(undefined);
@@ -141,45 +138,35 @@ export class LeaksPage {
     this.formatChoice.set(value);
   }
 
-  private static readonly DRAWER_TIMING: KeyframeAnimationOptions = {
-    duration: 300,
-    easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-    fill: 'forwards',
-  };
-
   /** Opens the hand replayer in the side drawer. Ctrl/Cmd+click falls through to a new tab. */
   protected openHand(handId: string, event: MouseEvent): void {
     if (event.ctrlKey || event.metaKey || event.shiftKey) {
       return; // Let the browser open in a new tab
     }
     event.preventDefault();
-    const dialog = this.drawerEl()?.nativeElement;
-    if (!dialog) return;
     this.drawerHandId.set(handId);
-    dialog.showModal();
-    this.drawerContentEl()?.nativeElement.animate(
-      [{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }],
-      LeaksPage.DRAWER_TIMING,
-    );
+    document.documentElement.style.overflow = 'hidden';
+    // One frame delay so the browser paints the panel at translateX(100%) before transitioning.
+    requestAnimationFrame(() => this.drawerOpen.set(true));
   }
 
   protected closeDrawer(): void {
-    const dialog = this.drawerEl()?.nativeElement;
-    const content = this.drawerContentEl()?.nativeElement;
-    if (!dialog || !dialog.open) return;
-    if (!content) {
-      dialog.close();
-      return;
-    }
-    const anim = content.animate(
-      [{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }],
-      LeaksPage.DRAWER_TIMING,
-    );
-    anim.onfinish = () => dialog.close();
+    if (!this.drawerOpen()) return;
+    this.drawerOpen.set(false);
   }
 
-  protected onDrawerClose(): void {
-    this.drawerHandId.set(null);
+  protected onDrawerTransitionEnd(event: TransitionEvent): void {
+    if (event.propertyName !== 'transform') return;
+    if (!this.drawerOpen()) {
+      this.drawerHandId.set(null);
+      document.documentElement.style.overflow = '';
+    }
+  }
+
+  protected onEscape(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.drawerOpen()) {
+      this.closeDrawer();
+    }
   }
 
   protected key(leak: Leak): string {

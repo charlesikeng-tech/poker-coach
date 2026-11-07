@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Performance
+
+- **coverage**: Replace LINQ with CTE for stale tournament detection
+
 ## [2026.11.07-f2b7f6b] — 2026-11-07
 
 ### Correctifs
