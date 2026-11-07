@@ -55,22 +55,20 @@ public sealed class CoachingVocabularyTests
     }
 
     [Fact]
-    public async Task Correction_prompt_identifies_the_translated_term_to_replace()
+    public async Task Replaces_translated_poker_terms_without_a_correction_call()
     {
+        // The answer contains translated terms ("fuite" → leak, "jetons" → chips).
+        // They are replaced programmatically — no second API call needed.
         var handler = new SequenceHandler(
-            """{"summary":"Cette fuite coûte des jetons.","why_it_costs":"Cela coûte des jetons.","actions":[],"hands":[]}""",
-            """{"summary":"Ce leak coûte des jetons.","why_it_costs":"Cela coûte des jetons.","actions":[],"hands":[]}""");
+            """{"summary":"Cette fuite coûte des jetons.","why_it_costs":"Cela coûte des jetons.","actions":[],"hands":[]}""");
         using var http = new HttpClient(handler);
-        var model = new AnthropicCoachingModel(
-            http,
-            Options.Create(new AnthropicOptions { ApiKey = "test", BaseUrl = new Uri("https://example.test/") }),
-            NullLogger<AnthropicCoachingModel>.Instance);
+        var model = Model(http);
 
         var result = await model.ExplainAsync(new ExplanationPrompt("fr", "facts", []), CancellationToken.None);
 
-        Assert.Contains("fuite", handler.RequestBodies[1], StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("Do not repeat any detected translated term", handler.RequestBodies[1], StringComparison.Ordinal);
-        Assert.Equal("Ce leak coûte des jetons.", result.Value.Summary);
+        Assert.Single(handler.RequestBodies);
+        Assert.Equal("Cette leak coûte des chips.", result.Value.Summary);
+        Assert.Equal("Cela coûte des chips.", result.Value.WhyItCosts);
     }
 
     [Fact]

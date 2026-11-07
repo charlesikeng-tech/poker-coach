@@ -141,30 +141,15 @@ internal sealed partial class AnthropicCoachingModel(
 
         Write in the language requested in the message, with its accents written as plain characters
         (é, è, ê, à, ç, ô, û, ñ, á), never as escape sequences or mis-encoded characters. Address the
-        player informally ("tu" in French,
-        "tú" in Spanish).
+        player informally ("tu" in French, "tú" in Spanish).
 
         Poker terminology rule: use standard English poker terms in every answer, whatever the requested
-        natural language. Translate the explanations, not the poker vocabulary. Keep the standard term
-        exactly in English; do not replace it with a translation, a literal equivalent, or a generic
-        description. This applies to all poker terms, including terms not listed below.
-
-        Core actions and lines: bet, check, call, raise, fold, limp, open, open-raise, iso-raise, squeeze,
-        cold-call, flat, limp-call, limp-reraise, 3-bet, 4-bet, shove, all-in, check-raise,
-        continuation bet, c-bet, delayed c-bet, probe bet, donk bet, float, double barrel, triple barrel,
-        overbet, value bet, thin value, bluff, semi-bluff, bluff-catcher, hero call, slowplay, trap.
-        Strategy and hand terms: range, combo, blocker, equity, fold equity, pot odds, implied odds, outs,
-        SPR, nuts, top pair, overpair, underpair, two pair, set, trips, straight, flush, full house,
-        flush draw, straight draw, backdoor draw, gutshot, open-ended straight draw, kicker, showdown,
-        board texture, dry board, wet board, rainbow, paired board, range advantage, nut advantage,
-        capped range, polarized range, merged range, value range, bluff range.
-        Streets, positions, and tournament terms: preflop, flop, turn, river, button, cutoff, hijack,
-        under the gun, small blind, big blind, MTT, tournament, bubble, ITM, bounty, re-entry, late reg,
-        add-on, pay jump, stack, big blind (BB), ante, level, chip EV, ICM, cash game, sit-and-go,
-        heads-up, 6-max, full ring, knockout, progressive knockout, mystery bounty, final table.
-        Keep abbreviations and established forms exactly as written when they appear in the facts
-        (for example VPIP, PFR, RFI, WTSD, W$SD, 3-bet, c-bet, BB). Use the precise poker term that fits
-        the spot; do not invent terminology or substitute an inaccurate term.
+        natural language. Translate the explanations, not the poker vocabulary. Never replace a poker term
+        with a translation or a literal equivalent (e.g. write "c-bet", not "mise de continuation";
+        write "range", not "éventail de mains"; write "all-in", not "tapis"; write "value bet", not
+        "mise de valeur"). Keep abbreviations exactly as they appear in the facts (VPIP, PFR, RFI,
+        WTSD, W$SD, 3-bet, c-bet, BB). Use the precise poker term that fits the spot; do not invent
+        terminology or substitute an inaccurate term.
         """;
 
     // ── Tone overlays: one per task family, appended after the rules and before Voice. ──
@@ -270,6 +255,7 @@ internal sealed partial class AnthropicCoachingModel(
         """
             : """
         - Tournament context matters: stack depth in big blinds, antes, bounties, pay jumps.
+        - When ICM context is present in the facts (bubble factor, chip EV multiplier), factor it into the advice: ranges should tighten under high ICM pressure, and the cost of the leak may differ from a pure chip EV perspective.
         """)
         + LeakTone + Voice + LeakFields;
 
@@ -333,103 +319,82 @@ internal sealed partial class AnthropicCoachingModel(
     private const string DebriefFields = """
         Fill the fields:
         - headline: one sentence that sums up the session.
-        - story: three to five sentences on how the session went, from the stack and the key moments.
+        - story: three to five sentences telling the arc of the session — how the stack evolved, what the turning point was, and how it ended. Do not list the moments; weave them into a narrative the player recognises.
         - moments: the key moments worth a comment (at most six), each with its ref (M1, M2...), a verdict
           and a note of one or two sentences: what happened and what to do next time.
         - strengths: one to three things the player did well, tied to the facts given.
         - work_on: one to three concrete things to work on, tied to the facts given.
         """;
 
-    private static string MttDebriefInstructions(StakesLevel stakes) => MttContext(stakes) + """
-        You receive the facts of one tournament the player played, computed by the software, and the stories
-        of its key moments: the hands that won or lost at least a quarter of the stack.
+    /// <summary>Assembles a debrief prompt from its variable parts. Every debrief shares the same rules, tone, voice and fields.</summary>
+    private static string BuildDebriefInstructions(string context, string intro, string contextRules) =>
+        context + intro + DebriefRules + contextRules + DebriefTone + Voice + DebriefFields;
 
-        """ + DebriefRules + """
-        - One tournament is a small sample: its statistics describe this tournament, they never prove a leak.
-          Link a moment to one of the player's long-term leaks only when the hand clearly shows it.
-        - Tournament context matters: stack depth in big blinds, antes, pay jumps.
-        """ + DebriefTone + Voice + DebriefFields;
+    private static string TournamentDebriefInstructions(TournamentSubFormat subFormat, bool isBounty, StakesLevel stakes)
+    {
+        var context = subFormat switch
+        {
+            TournamentSubFormat.Sng => SngContext(stakes),
+            TournamentSubFormat.RebuyMtt => RebuyMttContext(stakes),
+            _ => MttContext(stakes),
+        } + (isBounty ? BountySnippet : "");
 
-    private static string MttBountyDebriefInstructions(StakesLevel stakes) => MttContext(stakes) + BountySnippet + """
-        You receive the facts of one tournament the player played, computed by the software, and the stories
-        of its key moments: the hands that won or lost at least a quarter of the stack.
-
-        """ + DebriefRules + """
-        - One tournament is a small sample: its statistics describe this tournament, they never prove a leak.
-          Link a moment to one of the player's long-term leaks only when the hand clearly shows it.
-        - Tournament context matters: stack depth in big blinds, antes, bounties, pay jumps.
-        """ + DebriefTone + Voice + DebriefFields;
-
-    private static string RebuyMttDebriefInstructions(StakesLevel stakes) => RebuyMttContext(stakes) + """
-        You receive the facts of one tournament the player played, computed by the software, and the stories
-        of its key moments: the hands that won or lost at least a quarter of the stack.
-
-        """ + DebriefRules + """
-        - One tournament is a small sample: its statistics describe this tournament, they never prove a leak.
-          Link a moment to one of the player's long-term leaks only when the hand clearly shows it.
-        - Tournament context matters: stack depth in big blinds, antes, rebuy period vs. post-add-on, pay jumps.
-        """ + DebriefTone + Voice + DebriefFields;
-
-    private static string RebuyMttBountyDebriefInstructions(StakesLevel stakes) => RebuyMttContext(stakes) + BountySnippet + """
-        You receive the facts of one tournament the player played, computed by the software, and the stories
-        of its key moments: the hands that won or lost at least a quarter of the stack.
-
-        """ + DebriefRules + """
-        - One tournament is a small sample: its statistics describe this tournament, they never prove a leak.
-          Link a moment to one of the player's long-term leaks only when the hand clearly shows it.
-        - Tournament context matters: stack depth in big blinds, antes, bounties, rebuy period vs. post-add-on, pay jumps.
-        """ + DebriefTone + Voice + DebriefFields;
-
-    private static string SngDebriefInstructions(StakesLevel stakes) => SngContext(stakes) + """
-        You receive the facts of one sit-and-go the player played, computed by the software, and the stories
-        of its key moments: the hands that won or lost at least a quarter of the stack.
-
-        """ + DebriefRules + """
-        - One SNG is a small sample: its statistics describe this SNG, they never prove a leak.
-          Link a moment to one of the player's long-term leaks only when the hand clearly shows it.
-        - SNG context matters: short field means ICM pressure from the start, no antes, fast blinds,
-          short-stack shove/fold decisions dominate the middle and late game.
-        """ + DebriefTone + Voice + DebriefFields;
-
-    private static string SngBountyDebriefInstructions(StakesLevel stakes) => SngContext(stakes) + BountySnippet + """
-        You receive the facts of one sit-and-go the player played, computed by the software, and the stories
-        of its key moments: the hands that won or lost at least a quarter of the stack.
-
-        """ + DebriefRules + """
+        if (subFormat == TournamentSubFormat.Sng)
+        {
+            var sngRules = isBounty
+                ? """
         - One SNG is a small sample: its statistics describe this SNG, they never prove a leak.
           Link a moment to one of the player's long-term leaks only when the hand clearly shows it.
         - SNG context matters: short field means ICM pressure from the start, no antes, fast blinds,
           short-stack shove/fold decisions dominate the middle and late game. Bounty equity amplifies
           the value of eliminations.
-        """ + DebriefTone + Voice + DebriefFields;
+        """
+                : """
+        - One SNG is a small sample: its statistics describe this SNG, they never prove a leak.
+          Link a moment to one of the player's long-term leaks only when the hand clearly shows it.
+        - SNG context matters: short field means ICM pressure from the start, no antes, fast blinds,
+          short-stack shove/fold decisions dominate the middle and late game.
+        """;
+            return BuildDebriefInstructions(context, """
+        You receive the facts of one sit-and-go the player played, computed by the software, and the stories
+        of its key moments: the hands that won or lost at least a quarter of the stack.
 
-    private static string TournamentDebriefInstructions(TournamentSubFormat subFormat, bool isBounty, StakesLevel stakes) =>
-        (subFormat, isBounty) switch
-        {
-            (TournamentSubFormat.Sng, false) => SngDebriefInstructions(stakes),
-            (TournamentSubFormat.Sng, true) => SngBountyDebriefInstructions(stakes),
-            (TournamentSubFormat.RebuyMtt, false) => RebuyMttDebriefInstructions(stakes),
-            (TournamentSubFormat.RebuyMtt, true) => RebuyMttBountyDebriefInstructions(stakes),
-            (_, true) => MttBountyDebriefInstructions(stakes),
-            _ => MttDebriefInstructions(stakes),
-        };
+        """, sngRules);
+        }
 
-    private static string CashDebriefInstructions(StakesLevel stakes) => CashContext(stakes) + """
+        // MTT and Rebuy MTT share the same intro and sample note; only the context factors differ.
+        var factors = "stack depth in big blinds, antes, "
+            + (isBounty ? "bounties, " : "")
+            + (subFormat == TournamentSubFormat.RebuyMtt ? "rebuy period vs. post-add-on, " : "")
+            + "pay jumps.";
+
+        return BuildDebriefInstructions(context, """
+        You receive the facts of one tournament the player played, computed by the software, and the stories
+        of its key moments: the hands that won or lost at least a quarter of the stack.
+
+        """, $"""
+        - One tournament is a small sample: its statistics describe this tournament, they never prove a leak.
+          Link a moment to one of the player's long-term leaks only when the hand clearly shows it.
+        - Tournament context matters: {factors}
+        """);
+    }
+
+    private static string CashDebriefInstructions(StakesLevel stakes) => BuildDebriefInstructions(CashContext(stakes), """
         You receive the facts of one cash game session the player played, computed by the software, and the
         stories of its key moments: the hands with the largest absolute result in big blinds.
 
-        """ + DebriefRules + """
+        """, """
         - One session is a small sample: its statistics describe this session, they never prove a leak.
           Link a moment to one of the player's long-term leaks only when the hand clearly shows it.
         - Cash game context: effective stacks in big blinds, rake, no antes, no bounties, no pay jumps.
           There is no buy-in, no prize pool, no finish position. BB/100 is the performance metric.
-        """ + DebriefTone + Voice + DebriefFields;
+        """);
 
-    private static string SpinSessionDebriefInstructions(StakesLevel stakes) => SpinContext(stakes) + """
+    private static string SpinSessionDebriefInstructions(StakesLevel stakes) => BuildDebriefInstructions(SpinContext(stakes), """
         You receive the facts of one Spin session: multiple Spins played in a sitting, with aggregate
         metrics (ROI, ITM, profit) and the stories of the costliest spots across the session.
 
-        """ + DebriefRules + """
+        """, """
         - A Spin session is a meaningful sample but not definitive: 30-80 spins reveal tendencies,
           not certainties. Focus on patterns, not isolated results.
         - Spin context matters: hyper-turbo blinds mean short stacks fast, push/fold dominates from
@@ -440,7 +405,7 @@ internal sealed partial class AnthropicCoachingModel(
         - The prize pool multiplier is random (lottery). Never judge a session by its multiplier luck.
           Focus on the decisions, not the results.
         - Key metrics to comment: push/fold accuracy, open-raise sizing, steal frequency, ICM awareness.
-        """ + DebriefTone + Voice + DebriefFields;
+        """);
 
     private const string ReviewRules = """
         Rules:
@@ -545,20 +510,36 @@ internal sealed partial class AnthropicCoachingModel(
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
     };
 
-    /// <summary>Translated poker terms that must not appear in answers, mapped to their correct English equivalent.</summary>
-    private static readonly (string Translated, string English)[] TranslatedPokerTerms =
+    /// <summary>
+    /// Translated poker terms that must not appear in answers, mapped to their correct English equivalent.
+    /// Ordered longest-first so multi-word terms are matched before their substrings (e.g. "mise de continuation" before "mise de valeur").
+    /// Each entry is a pre-compiled regex with word boundaries and its English replacement.
+    /// </summary>
+    private static readonly (Regex Pattern, string English)[] TranslatedPokerTerms = BuildTermPatterns(
     [
-        ("fuite", "leak"), ("fuga", "leak"),
-        ("mise de continuation", "c-bet"), ("mise de continuación", "c-bet"), ("apuesta de continuación", "c-bet"), ("apuesta continuada", "c-bet"),
-        ("sur-relance", "3-bet"), ("surrelance", "3-bet"), ("re-relance", "3-bet"), ("resubida", "3-bet"),
+        // Multi-word terms first (alphabetical within length tier).
+        ("apuesta de continuación", "c-bet"), ("mise de continuación", "c-bet"), ("mise de continuation", "c-bet"), ("apuesta continuada", "c-bet"),
+        ("fuera de posición", "out of position"), ("hors position", "out of position"),
         ("éventail de mains", "range"), ("rango de manos", "range"),
-        ("tapis", "all-in"), ("farol", "bluff"), ("semi-farol", "semi-bluff"),
-        ("mise de valeur", "value bet"), ("apuesta de valor", "value bet"),
+        ("apuesta de valor", "value bet"), ("mise de valeur", "value bet"),
         ("carte gratuite", "free card"), ("carta gratis", "free card"),
-        ("grosse blinde", "big blind"), ("gran ciega", "big blind"), ("petite blinde", "small blind"), ("ciega pequeña", "small blind"),
-        ("hors position", "out of position"), ("fuera de posición", "out of position"),
+        ("grosse blinde", "big blind"), ("gran ciega", "big blind"),
+        ("petite blinde", "small blind"), ("ciega pequeña", "small blind"),
+        ("sur-relance", "3-bet"), ("surrelance", "3-bet"), ("re-relance", "3-bet"), ("resubida", "3-bet"),
+        ("semi-farol", "semi-bluff"),
+        // Single-word terms.
+        ("relance", "raise"), ("suivre", "call"),
+        ("fuite", "leak"), ("fuga", "leak"),
+        ("tapis", "all-in"), ("farol", "bluff"),
         ("limper", "limp"), ("limpear", "limp"),
-    ];
+        ("jeton", "chip"), ("jetons", "chips"),
+    ]);
+
+    private static (Regex Pattern, string English)[] BuildTermPatterns((string Translated, string English)[] terms) =>
+        terms.Select(t => (
+            new Regex($@"(?<![\p{{L}}\p{{N}}]){Regex.Escape(t.Translated)}(?![\p{{L}}\p{{N}}])", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled),
+            t.English))
+        .ToArray();
 
     private static string BankrollCoachInstructions(StakesLevel stakes) => $"""
         You are the bankroll management coach inside NutsIQ, an analysis tool for online tournament
@@ -1496,8 +1477,7 @@ internal sealed partial class AnthropicCoachingModel(
             LogCorrectionAttempt(logger, exception.Message);
             var correction = user
                 + "\n\nYour previous answer was rejected. " + exception.Message
-                + "\nReplace every detected translated poker term with the correct standard English poker term. "
-                + "Do not repeat any detected translated term. Rewrite the complete answer in valid UTF-8. "
+                + "\nRewrite the complete answer in valid UTF-8 with correct accents. "
                 + "Preserve the meaning and facts; do not introduce new facts. Return only the corrected JSON."
                 + "\nPrevious answer to correct:\n" + text;
             try
@@ -1564,30 +1544,26 @@ internal sealed partial class AnthropicCoachingModel(
                     throw new AnswerRejectedException("The model answer has garbled characters (mojibake).");
                 }
 
-                var translatedTerms = FindTranslatedPokerTerms(repaired);
-                if (translatedTerms.Count > 0)
-                {
-                    var termList = translatedTerms.Select(t => $"'{t.Translated}' (use '{t.English}' instead)");
-                    throw new AnswerRejectedException(
-                        $"Translated poker term(s) detected: {string.Join(", ", termList)}. "
-                        + "Use the standard English poker term(s) instead.");
-                }
-
+                repaired = ReplaceTranslatedPokerTerms(repaired);
                 return JsonValue.Create(repaired);
             default:
                 return node;
         }
     }
 
-    internal static bool ContainsTranslatedPokerTerm(string text) => FindTranslatedPokerTerms(text).Count > 0;
+    internal static bool ContainsTranslatedPokerTerm(string text) =>
+        TranslatedPokerTerms.Any(t => t.Pattern.IsMatch(text));
 
-    private static List<(string Translated, string English)> FindTranslatedPokerTerms(string text) =>
-        TranslatedPokerTerms
-            .Where(t => Regex.IsMatch(
-                text,
-                $@"(?<![\p{{L}}\p{{N}}]){Regex.Escape(t.Translated)}(?![\p{{L}}\p{{N}}])",
-                RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
-            .ToList();
+    /// <summary>Replaces all known translated poker terms with their standard English equivalent in-place.</summary>
+    private static string ReplaceTranslatedPokerTerms(string text)
+    {
+        foreach (var (pattern, english) in TranslatedPokerTerms)
+        {
+            text = pattern.Replace(text, english);
+        }
+
+        return text;
+    }
 
     private static ModelUsage CombineUsage(ModelUsage first, ModelUsage second) =>
         new(

@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.07-1ab6e45] — 2026-11-07
+
+### Performance
+
+- **infra**: Fast-path count check in GetPendingAsync to avoid full scan
+
 ## [2026.11.07-b0a8323] — 2026-11-07
 
 ### Performance
