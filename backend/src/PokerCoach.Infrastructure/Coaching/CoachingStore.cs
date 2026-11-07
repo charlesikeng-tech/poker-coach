@@ -61,13 +61,16 @@ internal sealed class CoachingStore(PokerCoachDbContext db, TimeProvider time) :
         var facts = db.Set<HandHeroFactsRecord>().AsNoTracking()
             .Where(f => f.FactsVersion == factsVersion && f.StackInBigBlinds >= situation.MinStackBigBlinds)
             .Where(Spot(situation.Stat, situation.Direction));
+        // FormatMatches can't be translated by EF Core — use captured locals instead.
+        var (seatMin, seatMax) = FormatSeatRange(situation.Format);
         // Positions are named within the format (OpeningSeat), which SQL does not know: recent candidates
         // are read with what the renaming needs, then filtered here. Recent spots are plentiful.
         var candidates = await (
                 from f in facts
                 join h in db.Set<HandRecord>() on f.HandId equals h.Id
                 join a in db.Set<PokerAccountRecord>() on h.PokerAccountId equals a.Id
-                where a.UserId == userId && a.ConfirmedAt != null && FormatMatches(h.MaxSeats, situation.Format)
+                where a.UserId == userId && a.ConfirmedAt != null
+                    && h.MaxSeats > seatMin && h.MaxSeats <= seatMax
                 orderby h.StartedAt descending
                 select new { f.Position, f.PlayersDealt, h.Id })
             .Take(situation.Position is null ? count : count * 40)
@@ -128,12 +131,16 @@ internal sealed class CoachingStore(PokerCoachDbContext db, TimeProvider time) :
         };
     }
 
-    /// <summary>Same thresholds as <see cref="TableFormats.Of"/>, translatable to SQL.</summary>
-    private static bool FormatMatches(int maxSeats, TableFormat format) => format switch
+    /// <summary>
+    /// Seat-count range for a <see cref="TableFormat"/>, expressed as (exclusive min, inclusive max)
+    /// so that EF Core can translate <c>h.MaxSeats > min &amp;&amp; h.MaxSeats &lt;= max</c> to SQL.
+    /// Thresholds match <see cref="TableFormats.Of"/>.
+    /// </summary>
+    private static (int Min, int Max) FormatSeatRange(TableFormat format) => format switch
     {
-        TableFormat.HeadsUp => maxSeats <= 2,
-        TableFormat.SuperShortHanded => maxSeats > 2 && maxSeats <= 4,
-        TableFormat.SixMax => maxSeats > 4 && maxSeats <= 6,
-        _ => maxSeats > 6,
+        TableFormat.HeadsUp => (0, 2),
+        TableFormat.SuperShortHanded => (2, 4),
+        TableFormat.SixMax => (4, 6),
+        _ => (6, int.MaxValue),
     };
 }

@@ -5,6 +5,7 @@
 ### Correctifs
 
 - **web**: Move customize references link into leaks toolbar
+- **infra**: Recompute per-opponent predominant_max_seats for mixed-format accounts
 
 ### Fonctionnalités
 
