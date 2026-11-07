@@ -1,12 +1,13 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.07-01568a0] — 2026-11-07
 
 ### Correctifs
 
 - **web**: Move customize references link into leaks toolbar
 - **infra**: Recompute per-opponent predominant_max_seats for mixed-format accounts
 - **api**: Replace untranslatable FormatMatches with SQL-safe seat range
+- **web**: Remove unused AnimatedNumber and Spotlight imports
 
 ### Fonctionnalités
 

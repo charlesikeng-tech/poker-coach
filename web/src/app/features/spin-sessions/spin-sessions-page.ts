@@ -9,6 +9,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { ChevronLeft, ChevronRight, CircleAlert, Upload } from 'lucide';
 
@@ -34,7 +35,16 @@ type LoadState = 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'app-spin-sessions-page',
-  imports: [TranslocoDirective, PageHeader, EmptyState, Button, Icon, SpinDebriefPanel, StatTile],
+  imports: [
+    TranslocoDirective,
+    RouterLink,
+    PageHeader,
+    EmptyState,
+    Button,
+    Icon,
+    SpinDebriefPanel,
+    StatTile,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-enter' },
   templateUrl: './spin-sessions-page.html',
