@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Tests
+
+- **hud**: Add Playwright overlay matching tests for multi-table
+
 ## [hud-v0.7.4] — 2026-11-07
 
 ### Correctifs
