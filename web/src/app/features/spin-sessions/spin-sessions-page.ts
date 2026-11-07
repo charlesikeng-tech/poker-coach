@@ -14,8 +14,6 @@ import { ChevronLeft, ChevronRight, CircleAlert, Upload } from 'lucide';
 
 import { LanguageService } from '../../core/i18n/language.service';
 import { formatDateTime, formatInteger, formatSignedMoney } from '../../shared/format/format';
-import { AnimatedNumber } from '../../shared/ui/effects/animated-number';
-import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { StatTile } from '../../shared/ui/effects/stat-tile';
 import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';

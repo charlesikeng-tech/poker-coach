@@ -6,6 +6,7 @@
 
 - **web**: Move customize references link into leaks toolbar
 - **infra**: Recompute per-opponent predominant_max_seats for mixed-format accounts
+- **api**: Replace untranslatable FormatMatches with SQL-safe seat range
 
 ### Fonctionnalités
 
