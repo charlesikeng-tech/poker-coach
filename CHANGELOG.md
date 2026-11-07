@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.07-1ee3143] — 2026-11-07
+
+### Correctifs
+
+- **api**: Case-insensitive enum binding for reference endpoints
+
 ## [2026.11.07-1f92531] — 2026-11-07
 
 ### Fonctionnalités
