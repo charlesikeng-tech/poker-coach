@@ -160,6 +160,7 @@ builder.Services.AddScoped<AllInLuckService>();
 builder.Services.AddScoped<CashPerformanceService>();
 builder.Services.AddScoped<CashSessionService>();
 builder.Services.AddScoped<SpinSessionService>();
+builder.Services.AddScoped<SpinPerformanceService>();
 builder.Services.AddScoped<ILeakService, LeakService>();
 builder.Services.AddOptions<CoachingOptions>()
     .BindConfiguration(CoachingOptions.SectionName)

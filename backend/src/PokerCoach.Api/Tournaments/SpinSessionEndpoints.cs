@@ -32,6 +32,25 @@ public sealed record SpinSessionPageResponse(
     int PageSize,
     int TotalCount);
 
+/// <summary>Aggregate Spin performance KPIs.</summary>
+public sealed record SpinPerformanceResponse(
+    int TotalSpins,
+    int TotalSessions,
+    int TotalHands,
+    decimal TotalBuyIns,
+    decimal TotalWinnings,
+    decimal Profit,
+    decimal? Roi,
+    decimal? RoiLow,
+    decimal? RoiHigh,
+    decimal? Itm,
+    decimal? AvgBuyIn,
+    string? Currency,
+    IReadOnlyList<MultiplierTierResponse> MultiplierTiers);
+
+/// <summary>ROI and volume for one multiplier tier.</summary>
+public sealed record MultiplierTierResponse(int Multiplier, int Count, decimal TotalCost, decimal TotalWinnings, decimal Profit, decimal? Roi);
+
 public sealed record GenerateSpinDebriefRequest(string? Language);
 
 /// <summary>A key moment in a Spin session debrief.</summary>
@@ -65,6 +84,7 @@ public static class SpinSessionEndpoints
     {
         var sessions = endpoints.MapGroup("/api/spin-sessions").WithTags("SpinSessions");
         sessions.MapGet("/", ListAsync);
+        sessions.MapGet("/stats", GetStatsAsync);
         sessions.MapGet("/{id:guid}/debrief", GetDebriefAsync).WithTags("Coaching");
         sessions.MapPost("/{id:guid}/debrief", GenerateDebriefAsync).WithTags("Coaching")
             .AddEndpointFilter<AntiforgeryValidationFilter>();
@@ -103,6 +123,39 @@ public static class SpinSessionEndpoints
             result.Page,
             result.PageSize,
             result.TotalCount));
+    }
+
+    private static async Task<Results<Ok<SpinPerformanceResponse>, UnauthorizedHttpResult>> GetStatsAsync(
+        HttpContext context,
+        PlanAccess plans,
+        SpinPerformanceService performance,
+        CancellationToken cancellationToken,
+        DateTimeOffset? from = null,
+        DateTimeOffset? to = null)
+    {
+        if (!context.User.TryGetUserId(out var userId))
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        from = await plans.ClampFromAsync(userId, from, cancellationToken);
+        var stats = await performance.GetAsync(userId, from, to, cancellationToken);
+
+        return TypedResults.Ok(new SpinPerformanceResponse(
+            stats.TotalSpins,
+            stats.TotalSessions,
+            stats.TotalHands,
+            stats.TotalBuyIns,
+            stats.TotalWinnings,
+            stats.Profit,
+            stats.Roi,
+            stats.RoiLow,
+            stats.RoiHigh,
+            stats.Itm,
+            stats.AvgBuyIn,
+            stats.Currency,
+            stats.MultiplierTiers.Select(t =>
+                new MultiplierTierResponse(t.Multiplier, t.Count, t.TotalCost, t.TotalWinnings, t.Profit, t.Roi)).ToList()));
     }
 
     private static async Task<Results<Ok<SpinDebriefResponse>, ProblemHttpResult, UnauthorizedHttpResult>> GetDebriefAsync(

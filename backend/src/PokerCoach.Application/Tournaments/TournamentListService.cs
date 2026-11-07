@@ -26,7 +26,9 @@ public sealed record TournamentFacts(
     /// <summary>Raw provider format: "sng", "tt" (MTT), "mtt" (rebuy MTT). Null when no summary imported.</summary>
     string? Mode = null,
     /// <summary>Normalized sub-format, derived from Mode at import time. Null when no summary imported.</summary>
-    TournamentSubFormat? SubFormat = null);
+    TournamentSubFormat? SubFormat = null,
+    /// <summary>Total prize pool of the tournament (set by the room, often a multiplier × buy-in × players in Spins).</summary>
+    decimal? PrizePool = null);
 
 public interface ITournamentReadStore
 {

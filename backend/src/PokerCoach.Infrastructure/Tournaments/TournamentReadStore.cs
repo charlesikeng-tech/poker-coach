@@ -83,6 +83,7 @@ internal sealed class TournamentReadStore(PokerCoachDbContext db) : ITournamentR
                 t.Speed,
                 t.Mode,
                 t.SubFormat,
+                t.PrizePool,
                 a.Room,
                 HasSummary = t.SummaryImportedAt != null,
             };
@@ -145,7 +146,8 @@ internal sealed class TournamentReadStore(PokerCoachDbContext db) : ITournamentR
                 t.RebuyCost,
                 t.AddonCost,
                 t.Mode,
-                SubFormat: t.SubFormat))
+                SubFormat: t.SubFormat,
+                PrizePool: t.PrizePool))
             .ToList();
     }
 }
