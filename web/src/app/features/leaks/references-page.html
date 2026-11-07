@@ -8,6 +8,10 @@
     }
   </app-page-header>
 
+  <div class="toolbar">
+    <app-format-toggle [value]="format()" (changed)="setFormat($event)" />
+  </div>
+
   @if (state() === 'error') {
     <app-empty-state
       [icon]="icons.CircleAlert"

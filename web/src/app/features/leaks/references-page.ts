@@ -18,6 +18,7 @@ import { BillingService, Feature } from '../../core/billing/billing.service';
 import { GameTypeService } from '../../core/game-type/game-type.service';
 import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { FormatToggle, TableFormat } from '../../shared/ui/format-toggle/format-toggle';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { PlanLock } from '../../shared/ui/plan-lock/plan-lock';
@@ -49,6 +50,7 @@ const FEATURE: Feature = 'customReferences';
     RouterLink,
     PageHeader,
     EmptyState,
+    FormatToggle,
     Button,
     Icon,
     PlanLock,
@@ -69,6 +71,7 @@ export class ReferencesPage {
   protected readonly state = signal<LoadState>('loading');
   protected readonly rows = signal<EditableRow[]>([]);
   protected readonly resetting = signal(false);
+  protected readonly format = signal<TableFormat>('sixMax');
   protected readonly icons = { CircleAlert, LoaderCircle, RotateCcw, Save, Undo2, Lock, Sliders };
 
   protected readonly canEdit = computed(() => this.billing.allows(FEATURE));
@@ -92,8 +95,13 @@ export class ReferencesPage {
   constructor() {
     effect(() => {
       const gameType = this.gameTypeService.current();
-      untracked(() => void this.load(gameType));
+      const format = this.format();
+      untracked(() => void this.load(gameType, format));
     });
+  }
+
+  protected setFormat(value: TableFormat): void {
+    this.format.set(value);
   }
 
   protected formatPercent(value: number): string {
@@ -105,7 +113,7 @@ export class ReferencesPage {
   }
 
   protected retry(): void {
-    void this.load(this.gameTypeService.current());
+    void this.load(this.gameTypeService.current(), this.format());
   }
 
   protected onMinChange(row: EditableRow, value: string): void {
@@ -133,11 +141,12 @@ export class ReferencesPage {
         stat: row.stat,
         position: row.position,
         gameType: this.gameTypeService.current(),
+        format: this.format(),
         min,
         max,
       });
       // Reload to get fresh state from server.
-      await this.load(this.gameTypeService.current());
+      await this.load(this.gameTypeService.current(), this.format());
     } catch {
       row.saving = false;
       this.rows.update((r) => [...r]);
@@ -157,8 +166,8 @@ export class ReferencesPage {
     this.rows.update((r) => [...r]);
 
     try {
-      await this.api.delete(row.stat, row.position, this.gameTypeService.current());
-      await this.load(this.gameTypeService.current());
+      await this.api.delete(row.stat, row.position, this.gameTypeService.current(), this.format());
+      await this.load(this.gameTypeService.current(), this.format());
     } catch {
       row.saving = false;
       this.rows.update((r) => [...r]);
@@ -169,7 +178,7 @@ export class ReferencesPage {
     this.resetting.set(true);
     try {
       await this.api.resetAll(this.gameTypeService.current());
-      await this.load(this.gameTypeService.current());
+      await this.load(this.gameTypeService.current(), this.format());
     } finally {
       this.resetting.set(false);
     }
@@ -191,11 +200,11 @@ export class ReferencesPage {
     return (rate * 100).toFixed(1);
   }
 
-  private async load(gameType: GameType): Promise<void> {
+  private async load(gameType: GameType, format: TableFormat): Promise<void> {
     const stakesLevel: StakesLevel = this.session.user()?.stakesLevel ?? 'low';
     this.state.set('loading');
     try {
-      const data = await this.api.get(gameType, stakesLevel);
+      const data = await this.api.get(gameType, stakesLevel, format);
       const rows: EditableRow[] = data.map((d) => ({
         ...d,
         editMin: this.toPercent(d.min),

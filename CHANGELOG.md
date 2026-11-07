@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Fonctionnalités
+
+- **leaks,api**: Format-aware reference overrides, expose missing stats
+
 ### Maintenance
 
 - **web**: Update hud-latest.json to v0.7.1

@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { TableFormat } from '../../shared/ui/format-toggle/format-toggle';
 import { GameType, PokerPosition } from '../statistics/statistics-api';
 import { LeakStat } from './leaks-api';
 
@@ -25,14 +26,23 @@ export interface SaveReferenceRequest {
   readonly gameType: GameType;
   readonly min: number;
   readonly max: number;
+  /** Null targets all formats; a specific value creates a format-specific override. */
+  readonly format?: TableFormat | null;
 }
 
 @Injectable({ providedIn: 'root' })
 export class ReferencesApi {
   private readonly http = inject(HttpClient);
 
-  get(gameType: GameType, stakesLevel: StakesLevel): Promise<ReferenceRangeDetail[]> {
-    const params = new HttpParams().set('gameType', gameType).set('stakesLevel', stakesLevel);
+  get(
+    gameType: GameType,
+    stakesLevel: StakesLevel,
+    format?: TableFormat | null,
+  ): Promise<ReferenceRangeDetail[]> {
+    let params = new HttpParams().set('gameType', gameType).set('stakesLevel', stakesLevel);
+    if (format) {
+      params = params.set('format', format);
+    }
     return firstValueFrom(this.http.get<ReferenceRangeDetail[]>('/api/references', { params }));
   }
 
@@ -40,11 +50,19 @@ export class ReferencesApi {
     return firstValueFrom(this.http.put('/api/references', request)).then(() => undefined);
   }
 
-  delete(stat: LeakStat, position: PokerPosition | null, gameType: GameType): Promise<void> {
-    const params = new HttpParams()
+  delete(
+    stat: LeakStat,
+    position: PokerPosition | null,
+    gameType: GameType,
+    format?: TableFormat | null,
+  ): Promise<void> {
+    let params = new HttpParams()
       .set('stat', stat)
       .set('gameType', gameType)
       .set('position', position ?? '');
+    if (format) {
+      params = params.set('format', format);
+    }
     return firstValueFrom(this.http.delete('/api/references', { params })).then(() => undefined);
   }
 
