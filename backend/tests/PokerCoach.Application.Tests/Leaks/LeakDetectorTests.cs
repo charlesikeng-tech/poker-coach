@@ -1,5 +1,8 @@
+using PokerCoach.Domain.Identity;
+using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Analysis;
 using PokerCoach.Domain.Poker.Leaks;
+using PokerCoach.Domain.Poker.Ranges;
 
 namespace PokerCoach.Application.Tests.Leaks;
 
@@ -80,6 +83,51 @@ public sealed class LeakDetectorTests
 
         Assert.Equal((decimal)low, l, 3);
         Assert.Equal((decimal)high, h, 3);
+    }
+
+    [Fact]
+    public void Six_max_and_full_ring_ranges_have_different_vpip_bounds()
+    {
+        var sixMax = ReferenceRanges.For(StakesLevel.Low, GameType.Tournament, TableFormat.SixMax);
+        var fullRing = ReferenceRanges.For(StakesLevel.Low, GameType.Tournament, TableFormat.FullRing);
+
+        var sixMaxVpip = sixMax.Single(r => r.Stat == LeakStat.Vpip && r.Position is null);
+        var fullRingVpip = fullRing.Single(r => r.Stat == LeakStat.Vpip && r.Position is null);
+
+        // Full-ring VPIP range is tighter (lower bounds) than 6-max.
+        Assert.True(fullRingVpip.Max < sixMaxVpip.Max, $"FR max {fullRingVpip.Max} should be < 6-max max {sixMaxVpip.Max}");
+        Assert.True(fullRingVpip.Min < sixMaxVpip.Min, $"FR min {fullRingVpip.Min} should be < 6-max min {sixMaxVpip.Min}");
+    }
+
+    [Theory]
+    [InlineData(TableFormat.HeadsUp)]
+    [InlineData(TableFormat.SuperShortHanded)]
+    [InlineData(TableFormat.SixMax)]
+    [InlineData(TableFormat.FullRing)]
+    public void For_returns_ranges_for_every_format(TableFormat format)
+    {
+        var ranges = ReferenceRanges.For(StakesLevel.Low, GameType.Tournament, format);
+
+        Assert.NotEmpty(ranges);
+        Assert.Contains(ranges, r => r.Stat == LeakStat.Vpip);
+    }
+
+    [Theory]
+    [InlineData(StakesLevel.Low, GameType.Tournament)]
+    [InlineData(StakesLevel.Low, GameType.CashGame)]
+    [InlineData(StakesLevel.Mid, GameType.Tournament)]
+    [InlineData(StakesLevel.Mid, GameType.CashGame)]
+    [InlineData(StakesLevel.High, GameType.Tournament)]
+    [InlineData(StakesLevel.High, GameType.CashGame)]
+    public void Full_ring_ranges_exist_for_every_stakes_and_game_type(StakesLevel stakes, GameType gameType)
+    {
+        var ranges = ReferenceRanges.For(stakes, gameType, TableFormat.FullRing);
+
+        Assert.NotEmpty(ranges);
+        // Must include the 3 early-position RFI seats that only exist in full ring.
+        Assert.Contains(ranges, r => r.Stat == LeakStat.Rfi && r.Position == PokerPosition.Utg);
+        Assert.Contains(ranges, r => r.Stat == LeakStat.Rfi && r.Position == PokerPosition.Utg1);
+        Assert.Contains(ranges, r => r.Stat == LeakStat.Rfi && r.Position == PokerPosition.Utg2);
     }
 
     private static HeroStatCounts Counts(int decisions, int vpip, int pfr) =>

@@ -2,9 +2,20 @@
 
 ## [Non publié]
 
+### Maintenance
+
+- **web**: Update hud-latest.json to v0.7.1
+
+## [2026.11.06-8c5e9a9] — 2026-11-06
+
 ### Fonctionnalités
 
 - **domain,infra**: Format-aware classification in backend via predominant_max_seats
+- **hud,api**: Propagate predominantMaxSeats through HUD sync pipeline
+
+### Maintenance
+
+- **web**: Update hud-latest.json to v0.5.0
 
 ## [2026.11.06-42e6748] — 2026-11-06
 

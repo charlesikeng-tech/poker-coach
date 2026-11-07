@@ -211,7 +211,7 @@ public sealed class StatisticsService(IStatisticsReadStore store, ReferenceServi
         var pendingTask = store.CountPendingAsync(userId, HeroHandFacts.Version, cancellationToken);
         var sampleTask = store.CountTournamentsAsync(userId, filter, HeroHandFacts.Version, cancellationToken);
         var roomsTask = store.ListRoomsAsync(userId, filter with { Room = null }, HeroHandFacts.Version, cancellationToken);
-        var refsTask = references.GetAsync(userId, stakesLevel, isCash ? GameType.CashGame : GameType.Tournament, cancellationToken);
+        var refsTask = references.GetAsync(userId, stakesLevel, isCash ? GameType.CashGame : GameType.Tournament, cancellationToken, format);
 
         await Task.WhenAll(groupsTask, pendingTask, sampleTask, roomsTask, refsTask);
 
@@ -245,7 +245,7 @@ public sealed class StatisticsService(IStatisticsReadStore store, ReferenceServi
             : store.CountByPhaseAsync(userId, filter, HeroHandFacts.Version, cancellationToken);
         var refsTask = isCash
             ? Task.FromResult<IReadOnlyList<ReferenceRange>>([])
-            : references.GetAsync(userId, stakesLevel, GameType.Tournament, cancellationToken)
+            : references.GetAsync(userId, stakesLevel, GameType.Tournament, cancellationToken, format)
                 .ContinueWith(t => (IReadOnlyList<ReferenceRange>)t.Result.Ranges.Where(r => r.Position is null).ToList(), cancellationToken, TaskContinuationOptions.ExecuteSynchronously, TaskScheduler.Default);
 
         await Task.WhenAll(monthsTask, phasesTask, refsTask);

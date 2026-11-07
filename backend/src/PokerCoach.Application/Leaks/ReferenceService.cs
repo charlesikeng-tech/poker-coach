@@ -26,11 +26,16 @@ public sealed class ReferenceService(IReferenceOverrideStore store)
         if (overrides.Count == 0)
             return new MergedReferences(defaults, ReferenceRanges.Version, HasOverrides: false);
 
-        var lookup = overrides.ToDictionary(o => (o.Stat, o.Position));
+        // Format-specific override takes precedence over a null-format (all-formats) override.
+        var byKey = overrides.ToLookup(o => (o.Stat, o.Position));
         var merged = defaults
-            .Select(d => lookup.TryGetValue((d.Stat, d.Position), out var o)
-                ? d with { Min = o.MinRate, Max = o.MaxRate }
-                : d)
+            .Select(d =>
+            {
+                var candidates = byKey[(d.Stat, d.Position)];
+                var best = candidates.FirstOrDefault(o => o.Format == format)
+                           ?? candidates.FirstOrDefault(o => o.Format is null);
+                return best is not null ? d with { Min = best.MinRate, Max = best.MaxRate } : d;
+            })
             .ToList();
 
         var version = EffectiveVersion(overrides);
@@ -48,12 +53,14 @@ public sealed class ReferenceService(IReferenceOverrideStore store)
         // Hash the overrides into a stable int that changes with any override edit.
         var sb = new StringBuilder();
         sb.Append(ReferenceRanges.Version);
-        foreach (var o in overrides.OrderBy(o => o.Stat).ThenBy(o => o.Position?.ToString() ?? ""))
+        foreach (var o in overrides.OrderBy(o => o.Stat).ThenBy(o => o.Position?.ToString() ?? "").ThenBy(o => o.Format?.ToString() ?? ""))
         {
             sb.Append('|');
             sb.Append(o.Stat);
             sb.Append(':');
             sb.Append(o.Position?.ToString() ?? "-");
+            sb.Append(':');
+            sb.Append(o.Format?.ToString() ?? "-");
             sb.Append(':');
             sb.Append(o.MinRate);
             sb.Append(':');

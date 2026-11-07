@@ -25,6 +25,19 @@ public sealed class LeakServiceFormatTests
     }
 
     [Fact]
+    public async Task Full_ring_uses_tighter_global_stats_than_six_max()
+    {
+        // VPIP 23 %: inside the 6-max range (18–28 %), but above the full-ring range (13–22 %).
+        var sixMax = await new LeakService(new Stub(), DefaultReferences.Service())
+            .GetAsync(Guid.NewGuid(), TableFormat.SixMax, null, null, StakesLevel.Low, TestContext.Current.CancellationToken);
+        var fullRing = await new LeakService(new Stub(), DefaultReferences.Service())
+            .GetAsync(Guid.NewGuid(), TableFormat.FullRing, null, null, StakesLevel.Low, TestContext.Current.CancellationToken);
+
+        Assert.DoesNotContain(sixMax.Report.Leaks, l => l.Stat == LeakStat.Vpip);
+        Assert.Contains(fullRing.Report.Leaks, l => l.Stat == LeakStat.Vpip && l.Direction == LeakDirection.TooHigh);
+    }
+
+    [Fact]
     public async Task Without_a_format_the_busiest_one_is_analysed()
     {
         var analysis = await new LeakService(new Stub(new FormatCounts(0, 0, 100, 900)), DefaultReferences.Service()).GetAsync(Guid.NewGuid(), null, null, null, StakesLevel.Low, TestContext.Current.CancellationToken);

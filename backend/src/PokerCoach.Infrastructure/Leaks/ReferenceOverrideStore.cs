@@ -5,6 +5,7 @@ using PokerCoach.Domain.Identity;
 using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Analysis;
 using PokerCoach.Domain.Poker.Leaks;
+using PokerCoach.Domain.Poker.Ranges;
 using PokerCoach.Infrastructure.Persistence;
 
 namespace PokerCoach.Infrastructure.Leaks;
@@ -19,10 +20,11 @@ internal sealed class ReferenceOverrideConfiguration : IEntityTypeConfiguration<
     public void Configure(EntityTypeBuilder<ReferenceOverride> builder)
     {
         builder.ToTable("reference_overrides", LeaksSchema.Name);
-        builder.HasKey(o => new { o.UserId, o.Stat, o.Position, o.GameType });
+        builder.HasKey(o => new { o.UserId, o.Stat, o.Position, o.GameType, o.Format });
         builder.Property(o => o.Stat).HasConversion<string>().HasMaxLength(30);
         builder.Property(o => o.Position).HasConversion<string?>().HasMaxLength(20);
         builder.Property(o => o.GameType).HasConversion<string>().HasMaxLength(20);
+        builder.Property(o => o.Format).HasConversion<string?>().HasMaxLength(20);
         builder.Property(o => o.MinRate).HasPrecision(5, 4);
         builder.Property(o => o.MaxRate).HasPrecision(5, 4);
         builder.HasOne<User>().WithMany().HasForeignKey(o => o.UserId).OnDelete(DeleteBehavior.Cascade);
@@ -46,7 +48,7 @@ internal sealed class ReferenceOverrideStore(PokerCoachDbContext db) : IReferenc
     public async Task SaveAsync(ReferenceOverride entry, CancellationToken cancellationToken)
     {
         var existing = await db.Set<ReferenceOverride>()
-            .FirstOrDefaultAsync(o => o.UserId == entry.UserId && o.Stat == entry.Stat && o.Position == entry.Position && o.GameType == entry.GameType, cancellationToken);
+            .FirstOrDefaultAsync(o => o.UserId == entry.UserId && o.Stat == entry.Stat && o.Position == entry.Position && o.GameType == entry.GameType && o.Format == entry.Format, cancellationToken);
 
         if (existing is not null)
         {
@@ -62,9 +64,9 @@ internal sealed class ReferenceOverrideStore(PokerCoachDbContext db) : IReferenc
         db.ChangeTracker.Clear();
     }
 
-    public async Task<bool> DeleteAsync(Guid userId, LeakStat stat, PokerPosition? position, GameType gameType, CancellationToken cancellationToken) =>
+    public async Task<bool> DeleteAsync(Guid userId, LeakStat stat, PokerPosition? position, GameType gameType, TableFormat? format, CancellationToken cancellationToken) =>
         await db.Set<ReferenceOverride>()
-            .Where(o => o.UserId == userId && o.Stat == stat && o.Position == position && o.GameType == gameType)
+            .Where(o => o.UserId == userId && o.Stat == stat && o.Position == position && o.GameType == gameType && o.Format == format)
             .ExecuteDeleteAsync(cancellationToken) > 0;
 
     public async Task<int> DeleteAllAsync(Guid userId, GameType gameType, CancellationToken cancellationToken) =>

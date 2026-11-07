@@ -1,6 +1,7 @@
 using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Analysis;
 using PokerCoach.Domain.Poker.Leaks;
+using PokerCoach.Domain.Poker.Ranges;
 
 namespace PokerCoach.Application.Leaks;
 
@@ -19,6 +20,10 @@ public sealed class ReferenceOverride
 
     public GameType GameType { get; init; }
 
+    /// <summary>Null means the override applies to every table format (backward-compatible default).
+    /// A specific value targets only that format and takes precedence over a null-format override.</summary>
+    public TableFormat? Format { get; init; }
+
     public decimal MinRate { get; set; }
 
     public decimal MaxRate { get; set; }
@@ -36,7 +41,7 @@ public interface IReferenceOverrideStore
     Task SaveAsync(ReferenceOverride entry, CancellationToken cancellationToken);
 
     /// <summary>Delete one override. Returns true if it existed.</summary>
-    Task<bool> DeleteAsync(Guid userId, LeakStat stat, PokerPosition? position, GameType gameType, CancellationToken cancellationToken);
+    Task<bool> DeleteAsync(Guid userId, LeakStat stat, PokerPosition? position, GameType gameType, TableFormat? format, CancellationToken cancellationToken);
 
     /// <summary>Delete all overrides for the user and game type.</summary>
     Task<int> DeleteAllAsync(Guid userId, GameType gameType, CancellationToken cancellationToken);

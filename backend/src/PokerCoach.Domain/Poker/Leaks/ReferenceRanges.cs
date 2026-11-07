@@ -38,13 +38,16 @@ public enum LeakStat
 public sealed record ReferenceRange(LeakStat Stat, PokerPosition? Position, decimal Min, decimal Max);
 
 /// <summary>
-/// Reference ranges, version 5 (ADR-0007; 2 adds the postflop statistics; 3 adds fold to turn c-bet, donk bet, probe bet; 4 adds squeeze; 5 adds river c-bet and fold to river c-bet): usual figures for solid regulars in low-stakes online MTTs
-/// (€5–20, mostly 6-max), with 15+ big blinds. They are conventions to compare against, not truths;
-/// they will become adjustable, then derived from the platform's players.
+/// Reference ranges, version 6 (ADR-0007; 2 adds the postflop statistics; 3 adds fold to turn c-bet,
+/// donk bet, probe bet; 4 adds squeeze; 5 adds river c-bet and fold to river c-bet; 6 adds dedicated
+/// full-ring sets — prior versions applied 6-max ranges to full-ring, under-reporting preflop leaks):
+/// usual figures for solid regulars in online MTTs and cash games, with 15+ big blinds. They are
+/// conventions to compare against, not truths; they will become adjustable, then derived from the
+/// platform's players.
 /// </summary>
 public static class ReferenceRanges
 {
-    public const int Version = 5;
+    public const int Version = 6;
 
     /// <summary>Hands with fewer big blinds are push/fold poker: other references would apply.</summary>
     public const decimal MinStackBigBlinds = 15m;
@@ -55,6 +58,16 @@ public static class ReferenceRanges
         {
             TableFormat.HeadsUp => HeadsUpMtt,
             TableFormat.SuperShortHanded => SuperShortHandedMtt,
+            TableFormat.FullRing => (stakes, gameType) switch
+            {
+                (StakesLevel.Mid, GameType.CashGame) => MidStakesCashFullRing,
+                (StakesLevel.Mid, _) => MidStakesMttFullRing,
+                (StakesLevel.High, GameType.CashGame) => HighStakesCashFullRing,
+                (StakesLevel.High, _) => HighStakesMttFullRing,
+                (_, GameType.CashGame) => LowStakesCashFullRing,
+                _ => LowStakesMttFullRing,
+            },
+            // SixMax (explicit) and null (auto-detected or unspecified): the 6-max-calibrated defaults.
             _ => (stakes, gameType) switch
             {
                 (StakesLevel.Mid, GameType.CashGame) => MidStakesCash,
@@ -360,6 +373,233 @@ public static class ReferenceRanges
         new(LeakStat.DonkBetFlop, null, 0.00m, 0.03m),
         new(LeakStat.ProbeBetTurn, null, 0.32m, 0.46m),
         new(LeakStat.Squeeze, null, 0.06m, 0.11m),
+        new(LeakStat.CbetRiver, null, 0.42m, 0.58m),
+        new(LeakStat.FoldToCbetRiver, null, 0.34m, 0.50m),
+
+        new(LeakStat.Rfi, PokerPosition.Utg, 0.17m, 0.23m),
+        new(LeakStat.Rfi, PokerPosition.Utg1, 0.18m, 0.24m),
+        new(LeakStat.Rfi, PokerPosition.Utg2, 0.19m, 0.25m),
+        new(LeakStat.Rfi, PokerPosition.Lojack, 0.22m, 0.29m),
+        new(LeakStat.Rfi, PokerPosition.Hijack, 0.26m, 0.34m),
+        new(LeakStat.Rfi, PokerPosition.Cutoff, 0.32m, 0.42m),
+        new(LeakStat.Rfi, PokerPosition.Button, 0.46m, 0.60m),
+        new(LeakStat.Rfi, PokerPosition.SmallBlind, 0.36m, 0.54m),
+    ];
+
+    // ──────────────────────────────────────────────────────────────────────────
+    // Full-ring sets (version 6). Global stats are tighter than 6-max because 3 extra early-position
+    // seats shift the average: a full-ring player folds more from EP, producing lower overall VPIP, PFR,
+    // 3-bet and steal rates. Postflop stats change little once players are in a pot. RFI per-position
+    // ranges are shared with the 6-max sets: they are already written for full-ring seat names and the
+    // 6-max mapping (FullRingEquivalent) only picks the relevant subset.
+    // ──────────────────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Full-ring low-stakes online MTTs (€5–20, 7–10 seats). Three extra early-position seats (UTG,
+    /// UTG+1, UTG+2) make overall stats tighter than 6-max.
+    /// </summary>
+    public static readonly IReadOnlyList<ReferenceRange> LowStakesMttFullRing =
+    [
+        new(LeakStat.Vpip, null, 0.13m, 0.22m),
+        new(LeakStat.Pfr, null, 0.10m, 0.18m),
+        new(LeakStat.VpipPfrGap, null, 0.00m, 0.07m),
+        new(LeakStat.Limp, null, 0.00m, 0.04m),
+        new(LeakStat.Steal, null, 0.28m, 0.45m),
+        new(LeakStat.ThreeBet, null, 0.04m, 0.09m),
+        new(LeakStat.FoldToThreeBet, null, 0.42m, 0.63m),
+        new(LeakStat.CbetFlop, null, 0.50m, 0.75m),
+        new(LeakStat.WentToShowdown, null, 0.24m, 0.33m),
+        new(LeakStat.WonAtShowdown, null, 0.48m, 0.60m),
+
+        new(LeakStat.FoldToCbetFlop, null, 0.35m, 0.55m),
+        new(LeakStat.CbetTurn, null, 0.40m, 0.62m),
+        new(LeakStat.CheckRaiseFlop, null, 0.05m, 0.14m),
+        new(LeakStat.WonWhenSawFlop, null, 0.42m, 0.54m),
+        new(LeakStat.PostflopAggression, null, 0.35m, 0.52m),
+        new(LeakStat.FoldToCbetTurn, null, 0.38m, 0.55m),
+        new(LeakStat.DonkBetFlop, null, 0.00m, 0.06m),
+        new(LeakStat.ProbeBetTurn, null, 0.25m, 0.40m),
+        new(LeakStat.Squeeze, null, 0.02m, 0.07m),
+        new(LeakStat.CbetRiver, null, 0.35m, 0.55m),
+        new(LeakStat.FoldToCbetRiver, null, 0.40m, 0.58m),
+
+        new(LeakStat.Rfi, PokerPosition.Utg, 0.11m, 0.20m),
+        new(LeakStat.Rfi, PokerPosition.Utg1, 0.12m, 0.21m),
+        new(LeakStat.Rfi, PokerPosition.Utg2, 0.13m, 0.22m),
+        new(LeakStat.Rfi, PokerPosition.Lojack, 0.15m, 0.24m),
+        new(LeakStat.Rfi, PokerPosition.Hijack, 0.18m, 0.28m),
+        new(LeakStat.Rfi, PokerPosition.Cutoff, 0.24m, 0.36m),
+        new(LeakStat.Rfi, PokerPosition.Button, 0.35m, 0.52m),
+        new(LeakStat.Rfi, PokerPosition.SmallBlind, 0.28m, 0.50m),
+    ];
+
+    /// <summary>Full-ring low-stakes online cash games (NL10–NL25, 100 BB deep, 7–10 seats).</summary>
+    public static readonly IReadOnlyList<ReferenceRange> LowStakesCashFullRing =
+    [
+        new(LeakStat.Vpip, null, 0.16m, 0.23m),
+        new(LeakStat.Pfr, null, 0.13m, 0.19m),
+        new(LeakStat.VpipPfrGap, null, 0.00m, 0.05m),
+        new(LeakStat.Limp, null, 0.00m, 0.02m),
+        new(LeakStat.Steal, null, 0.32m, 0.48m),
+        new(LeakStat.ThreeBet, null, 0.05m, 0.10m),
+        new(LeakStat.FoldToThreeBet, null, 0.45m, 0.60m),
+        new(LeakStat.CbetFlop, null, 0.45m, 0.68m),
+        new(LeakStat.WentToShowdown, null, 0.24m, 0.31m),
+        new(LeakStat.WonAtShowdown, null, 0.50m, 0.58m),
+
+        new(LeakStat.FoldToCbetFlop, null, 0.35m, 0.50m),
+        new(LeakStat.CbetTurn, null, 0.40m, 0.58m),
+        new(LeakStat.CheckRaiseFlop, null, 0.06m, 0.14m),
+        new(LeakStat.WonWhenSawFlop, null, 0.44m, 0.54m),
+        new(LeakStat.PostflopAggression, null, 0.38m, 0.52m),
+        new(LeakStat.FoldToCbetTurn, null, 0.35m, 0.50m),
+        new(LeakStat.DonkBetFlop, null, 0.00m, 0.04m),
+        new(LeakStat.ProbeBetTurn, null, 0.28m, 0.42m),
+        new(LeakStat.Squeeze, null, 0.03m, 0.08m),
+        new(LeakStat.CbetRiver, null, 0.38m, 0.55m),
+        new(LeakStat.FoldToCbetRiver, null, 0.38m, 0.55m),
+
+        new(LeakStat.Rfi, PokerPosition.Utg, 0.15m, 0.22m),
+        new(LeakStat.Rfi, PokerPosition.Utg1, 0.16m, 0.23m),
+        new(LeakStat.Rfi, PokerPosition.Utg2, 0.17m, 0.24m),
+        new(LeakStat.Rfi, PokerPosition.Lojack, 0.19m, 0.27m),
+        new(LeakStat.Rfi, PokerPosition.Hijack, 0.22m, 0.30m),
+        new(LeakStat.Rfi, PokerPosition.Cutoff, 0.27m, 0.38m),
+        new(LeakStat.Rfi, PokerPosition.Button, 0.42m, 0.56m),
+        new(LeakStat.Rfi, PokerPosition.SmallBlind, 0.32m, 0.52m),
+    ];
+
+    /// <summary>Full-ring mid-stakes online MTTs (€50–100, 7–10 seats).</summary>
+    public static readonly IReadOnlyList<ReferenceRange> MidStakesMttFullRing =
+    [
+        new(LeakStat.Vpip, null, 0.15m, 0.22m),
+        new(LeakStat.Pfr, null, 0.12m, 0.18m),
+        new(LeakStat.VpipPfrGap, null, 0.00m, 0.05m),
+        new(LeakStat.Limp, null, 0.00m, 0.02m),
+        new(LeakStat.Steal, null, 0.30m, 0.46m),
+        new(LeakStat.ThreeBet, null, 0.05m, 0.10m),
+        new(LeakStat.FoldToThreeBet, null, 0.44m, 0.60m),
+        new(LeakStat.CbetFlop, null, 0.48m, 0.70m),
+        new(LeakStat.WentToShowdown, null, 0.23m, 0.31m),
+        new(LeakStat.WonAtShowdown, null, 0.50m, 0.60m),
+
+        new(LeakStat.FoldToCbetFlop, null, 0.38m, 0.52m),
+        new(LeakStat.CbetTurn, null, 0.42m, 0.60m),
+        new(LeakStat.CheckRaiseFlop, null, 0.06m, 0.14m),
+        new(LeakStat.WonWhenSawFlop, null, 0.43m, 0.54m),
+        new(LeakStat.PostflopAggression, null, 0.38m, 0.52m),
+        new(LeakStat.FoldToCbetTurn, null, 0.36m, 0.52m),
+        new(LeakStat.DonkBetFlop, null, 0.00m, 0.04m),
+        new(LeakStat.ProbeBetTurn, null, 0.28m, 0.42m),
+        new(LeakStat.Squeeze, null, 0.03m, 0.08m),
+        new(LeakStat.CbetRiver, null, 0.38m, 0.55m),
+        new(LeakStat.FoldToCbetRiver, null, 0.38m, 0.55m),
+
+        new(LeakStat.Rfi, PokerPosition.Utg, 0.12m, 0.19m),
+        new(LeakStat.Rfi, PokerPosition.Utg1, 0.13m, 0.20m),
+        new(LeakStat.Rfi, PokerPosition.Utg2, 0.14m, 0.21m),
+        new(LeakStat.Rfi, PokerPosition.Lojack, 0.17m, 0.25m),
+        new(LeakStat.Rfi, PokerPosition.Hijack, 0.20m, 0.30m),
+        new(LeakStat.Rfi, PokerPosition.Cutoff, 0.27m, 0.38m),
+        new(LeakStat.Rfi, PokerPosition.Button, 0.38m, 0.54m),
+        new(LeakStat.Rfi, PokerPosition.SmallBlind, 0.30m, 0.50m),
+    ];
+
+    /// <summary>Full-ring mid-stakes online cash games (NL50–NL100, 7–10 seats).</summary>
+    public static readonly IReadOnlyList<ReferenceRange> MidStakesCashFullRing =
+    [
+        new(LeakStat.Vpip, null, 0.17m, 0.23m),
+        new(LeakStat.Pfr, null, 0.14m, 0.19m),
+        new(LeakStat.VpipPfrGap, null, 0.00m, 0.04m),
+        new(LeakStat.Limp, null, 0.00m, 0.01m),
+        new(LeakStat.Steal, null, 0.34m, 0.50m),
+        new(LeakStat.ThreeBet, null, 0.06m, 0.11m),
+        new(LeakStat.FoldToThreeBet, null, 0.43m, 0.58m),
+        new(LeakStat.CbetFlop, null, 0.42m, 0.65m),
+        new(LeakStat.WentToShowdown, null, 0.23m, 0.30m),
+        new(LeakStat.WonAtShowdown, null, 0.51m, 0.59m),
+
+        new(LeakStat.FoldToCbetFlop, null, 0.36m, 0.48m),
+        new(LeakStat.CbetTurn, null, 0.42m, 0.58m),
+        new(LeakStat.CheckRaiseFlop, null, 0.07m, 0.15m),
+        new(LeakStat.WonWhenSawFlop, null, 0.44m, 0.54m),
+        new(LeakStat.PostflopAggression, null, 0.40m, 0.53m),
+        new(LeakStat.FoldToCbetTurn, null, 0.34m, 0.48m),
+        new(LeakStat.DonkBetFlop, null, 0.00m, 0.03m),
+        new(LeakStat.ProbeBetTurn, null, 0.30m, 0.44m),
+        new(LeakStat.Squeeze, null, 0.04m, 0.09m),
+        new(LeakStat.CbetRiver, null, 0.40m, 0.56m),
+        new(LeakStat.FoldToCbetRiver, null, 0.36m, 0.52m),
+
+        new(LeakStat.Rfi, PokerPosition.Utg, 0.16m, 0.22m),
+        new(LeakStat.Rfi, PokerPosition.Utg1, 0.17m, 0.23m),
+        new(LeakStat.Rfi, PokerPosition.Utg2, 0.18m, 0.24m),
+        new(LeakStat.Rfi, PokerPosition.Lojack, 0.20m, 0.28m),
+        new(LeakStat.Rfi, PokerPosition.Hijack, 0.24m, 0.32m),
+        new(LeakStat.Rfi, PokerPosition.Cutoff, 0.30m, 0.40m),
+        new(LeakStat.Rfi, PokerPosition.Button, 0.44m, 0.58m),
+        new(LeakStat.Rfi, PokerPosition.SmallBlind, 0.34m, 0.52m),
+    ];
+
+    /// <summary>Full-ring high-stakes online MTTs (€200+, 7–10 seats).</summary>
+    public static readonly IReadOnlyList<ReferenceRange> HighStakesMttFullRing =
+    [
+        new(LeakStat.Vpip, null, 0.16m, 0.22m),
+        new(LeakStat.Pfr, null, 0.14m, 0.19m),
+        new(LeakStat.VpipPfrGap, null, 0.00m, 0.04m),
+        new(LeakStat.Limp, null, 0.00m, 0.01m),
+        new(LeakStat.Steal, null, 0.33m, 0.48m),
+        new(LeakStat.ThreeBet, null, 0.06m, 0.11m),
+        new(LeakStat.FoldToThreeBet, null, 0.42m, 0.57m),
+        new(LeakStat.CbetFlop, null, 0.45m, 0.65m),
+        new(LeakStat.WentToShowdown, null, 0.22m, 0.30m),
+        new(LeakStat.WonAtShowdown, null, 0.51m, 0.61m),
+
+        new(LeakStat.FoldToCbetFlop, null, 0.38m, 0.50m),
+        new(LeakStat.CbetTurn, null, 0.44m, 0.62m),
+        new(LeakStat.CheckRaiseFlop, null, 0.07m, 0.15m),
+        new(LeakStat.WonWhenSawFlop, null, 0.44m, 0.55m),
+        new(LeakStat.PostflopAggression, null, 0.40m, 0.54m),
+        new(LeakStat.FoldToCbetTurn, null, 0.35m, 0.50m),
+        new(LeakStat.DonkBetFlop, null, 0.00m, 0.03m),
+        new(LeakStat.ProbeBetTurn, null, 0.30m, 0.44m),
+        new(LeakStat.Squeeze, null, 0.04m, 0.09m),
+        new(LeakStat.CbetRiver, null, 0.40m, 0.58m),
+        new(LeakStat.FoldToCbetRiver, null, 0.36m, 0.52m),
+
+        new(LeakStat.Rfi, PokerPosition.Utg, 0.12m, 0.18m),
+        new(LeakStat.Rfi, PokerPosition.Utg1, 0.13m, 0.19m),
+        new(LeakStat.Rfi, PokerPosition.Utg2, 0.14m, 0.20m),
+        new(LeakStat.Rfi, PokerPosition.Lojack, 0.18m, 0.26m),
+        new(LeakStat.Rfi, PokerPosition.Hijack, 0.22m, 0.32m),
+        new(LeakStat.Rfi, PokerPosition.Cutoff, 0.28m, 0.40m),
+        new(LeakStat.Rfi, PokerPosition.Button, 0.40m, 0.56m),
+        new(LeakStat.Rfi, PokerPosition.SmallBlind, 0.32m, 0.52m),
+    ];
+
+    /// <summary>Full-ring high-stakes online cash games (NL200+, 7–10 seats).</summary>
+    public static readonly IReadOnlyList<ReferenceRange> HighStakesCashFullRing =
+    [
+        new(LeakStat.Vpip, null, 0.18m, 0.23m),
+        new(LeakStat.Pfr, null, 0.16m, 0.21m),
+        new(LeakStat.VpipPfrGap, null, 0.00m, 0.03m),
+        new(LeakStat.Limp, null, 0.00m, 0.01m),
+        new(LeakStat.Steal, null, 0.36m, 0.51m),
+        new(LeakStat.ThreeBet, null, 0.07m, 0.12m),
+        new(LeakStat.FoldToThreeBet, null, 0.41m, 0.55m),
+        new(LeakStat.CbetFlop, null, 0.40m, 0.60m),
+        new(LeakStat.WentToShowdown, null, 0.22m, 0.29m),
+        new(LeakStat.WonAtShowdown, null, 0.52m, 0.60m),
+
+        new(LeakStat.FoldToCbetFlop, null, 0.36m, 0.47m),
+        new(LeakStat.CbetTurn, null, 0.44m, 0.60m),
+        new(LeakStat.CheckRaiseFlop, null, 0.08m, 0.16m),
+        new(LeakStat.WonWhenSawFlop, null, 0.45m, 0.55m),
+        new(LeakStat.PostflopAggression, null, 0.42m, 0.55m),
+        new(LeakStat.FoldToCbetTurn, null, 0.33m, 0.47m),
+        new(LeakStat.DonkBetFlop, null, 0.00m, 0.02m),
+        new(LeakStat.ProbeBetTurn, null, 0.32m, 0.46m),
+        new(LeakStat.Squeeze, null, 0.05m, 0.10m),
         new(LeakStat.CbetRiver, null, 0.42m, 0.58m),
         new(LeakStat.FoldToCbetRiver, null, 0.34m, 0.50m),
 

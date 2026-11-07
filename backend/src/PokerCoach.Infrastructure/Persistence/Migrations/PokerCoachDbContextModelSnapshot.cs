@@ -43,6 +43,11 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(20)")
                         .HasColumnName("game_type");
 
+                    b.Property<string>("Format")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("format");
+
                     b.Property<decimal>("MaxRate")
                         .HasPrecision(5, 4)
                         .HasColumnType("numeric(5,4)")
@@ -53,7 +58,7 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(5,4)")
                         .HasColumnName("min_rate");
 
-                    b.HasKey("UserId", "Stat", "Position", "GameType")
+                    b.HasKey("UserId", "Stat", "Position", "GameType", "Format")
                         .HasName("pk_reference_overrides");
 
                     b.ToTable("reference_overrides", "leaks");
