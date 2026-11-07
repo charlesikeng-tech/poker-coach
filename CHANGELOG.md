@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **leaks**: Use @starting-style for drawer slide-in animation
+
 ## [2026.11.07-e59a3b6] — 2026-11-07
 
 ### Fonctionnalités

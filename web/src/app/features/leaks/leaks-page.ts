@@ -146,15 +146,24 @@ export class LeaksPage {
       return; // Let the browser open in a new tab
     }
     event.preventDefault();
+    const dialog = this.drawerEl()?.nativeElement;
+    if (!dialog) return;
     this.drawerHandId.set(handId);
-    this.drawerEl()?.nativeElement.showModal();
+    dialog.showModal();
+    // Trigger slide-in: the dialog must be in the DOM (display:block) before the class applies.
+    requestAnimationFrame(() => dialog.classList.add('open'));
   }
 
   protected closeDrawer(): void {
-    this.drawerEl()?.nativeElement.close();
+    const dialog = this.drawerEl()?.nativeElement;
+    if (!dialog) return;
+    dialog.classList.remove('open');
+    // Wait for the slide-out transition before actually closing.
+    dialog.addEventListener('transitionend', () => dialog.close(), { once: true });
   }
 
   protected onDrawerClose(): void {
+    this.drawerEl()?.nativeElement.classList.remove('open');
     this.drawerHandId.set(null);
   }
 
