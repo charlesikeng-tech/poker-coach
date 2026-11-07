@@ -171,7 +171,7 @@
                             <a
                               class="numeric"
                               [routerLink]="['/hands', hand.handId]"
-                              target="_blank"
+                              (click)="openHand(hand.handId, $event)"
                               >{{ handLabel(hand, t) }}</a
                             >
                             <span>{{ hand.note }}</span>
@@ -252,4 +252,23 @@
       }
     </div>
   }
+
+  <!-- Hand replay drawer -->
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+  <dialog #drawer class="hand-drawer" (close)="onDrawerClose()" (click)="closeDrawer()">
+    <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+    <div class="hand-drawer__content" (click)="$event.stopPropagation()">
+      <button
+        type="button"
+        class="hand-drawer__close"
+        [attr.aria-label]="t('close')"
+        (click)="closeDrawer()"
+      >
+        <app-icon [icon]="icons.X" />
+      </button>
+      @if (drawerHandId(); as hid) {
+        <app-hand-replay-page [id]="hid" mode="drawer" />
+      }
+    </div>
+  </dialog>
 </ng-container>

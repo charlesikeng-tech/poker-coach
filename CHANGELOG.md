@@ -1,10 +1,14 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.07-e4caecd] — 2026-11-07
 
 ### Correctifs
 
 - **web**: Add missing cbetRiver and foldToCbetRiver to LeakStat type
+
+### Fonctionnalités
+
+- **leaks**: Open example hands in new tab and cache coach panels across navigation
 
 ## [2026.11.07-ef88633] — 2026-11-07
 

@@ -1681,7 +1681,8 @@
           "medium": "Presión moderada",
           "high": "Presión alta"
         }
-      }
+      },
+      "close": "Cerrar"
     },
     "hand": {
       "pageTitle": "Mano",

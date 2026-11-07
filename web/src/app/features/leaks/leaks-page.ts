@@ -2,16 +2,18 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   effect,
   inject,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { CircleAlert, CircleCheck, LoaderCircle, Shield, Sparkles, Upload, Lock } from 'lucide';
+import { CircleAlert, CircleCheck, LoaderCircle, Lock, Shield, Sparkles, Upload, X } from 'lucide';
 
 import { LanguageService } from '../../core/i18n/language.service';
 import { formatInteger } from '../../shared/format/format';
@@ -24,6 +26,7 @@ import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { PERIOD_FILTERS, PeriodFilter, toQuery } from '../tournaments/filters';
 import { GameType, TournamentSubFormat } from '../statistics/statistics-api';
 import { GameTypeService } from '../../core/game-type/game-type.service';
+import { HandReplayPage } from '../hands/hand-replay-page';
 import { LeakCoachCache } from './leak-coach-cache';
 import { ExampleHand, Leak, LeakAnalysis, LeakExplanation, LeaksApi } from './leaks-api';
 import { LeakTrend } from './leak-trend';
@@ -51,6 +54,7 @@ const PENDING_REFRESH_MS = 5000;
     Spotlight,
     RangeGauge,
     LeakTrend,
+    HandReplayPage,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-enter' },
@@ -74,11 +78,16 @@ export class LeaksPage {
     CircleAlert,
     CircleCheck,
     LoaderCircle,
+    Lock,
     Shield,
     Sparkles,
     Upload,
-    Lock,
+    X,
   };
+
+  // Hand replay drawer
+  protected readonly drawerHandId = signal<string | null>(null);
+  private readonly drawerEl = viewChild<ElementRef<HTMLDialogElement>>('drawer');
   /** Coach panels by leak key; cleared when the period changes because the leaks may differ. */
   protected readonly coach = signal<Readonly<Record<string, CoachState>>>({});
   protected readonly from = signal<string | undefined>(undefined);
@@ -129,6 +138,24 @@ export class LeaksPage {
   protected setFormat(value: TableFormat): void {
     this.coach.set({});
     this.formatChoice.set(value);
+  }
+
+  /** Opens the hand replayer in the side drawer. Ctrl/Cmd+click falls through to a new tab. */
+  protected openHand(handId: string, event: MouseEvent): void {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) {
+      return; // Let the browser open in a new tab
+    }
+    event.preventDefault();
+    this.drawerHandId.set(handId);
+    this.drawerEl()?.nativeElement.showModal();
+  }
+
+  protected closeDrawer(): void {
+    this.drawerEl()?.nativeElement.close();
+  }
+
+  protected onDrawerClose(): void {
+    this.drawerHandId.set(null);
   }
 
   protected key(leak: Leak): string {

@@ -70,7 +70,7 @@ const STREET_BUTTONS: readonly (Street | 'showdown')[] = [
   selector: 'app-hand-replay-page',
   imports: [TranslocoDirective, RouterLink, Button, EmptyState, Icon, PokerTable],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'page-enter', '(window:keydown)': 'onKey($event)' },
+  host: { '[class.page-enter]': "mode() === 'page'", '(window:keydown)': 'onKey($event)' },
   templateUrl: './hand-replay-page.html',
   styleUrl: './hand-replay-page.scss',
 })
@@ -80,8 +80,10 @@ export class HandReplayPage {
   private readonly language = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
 
-  /** Route parameter (component input binding). */
+  /** Route parameter (component input binding), or set by a parent (drawer mode). */
   readonly id = input.required<string>();
+  /** 'page' (default): full page with back link and hand navigation. 'drawer': embedded in a panel. */
+  readonly mode = input<'page' | 'drawer'>('page');
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly hand = signal<HandReplay | null>(null);

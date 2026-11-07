@@ -6,7 +6,11 @@
         [heading]="t('notFound.title')"
         [description]="t('notFound.description')"
       >
-        <a appButton variant="secondary" routerLink="/tournaments">{{ t('backToTournaments') }}</a>
+        @if (mode() === 'page') {
+          <a appButton variant="secondary" routerLink="/tournaments">{{
+            t('backToTournaments')
+          }}</a>
+        }
       </app-empty-state>
     }
     @case ('error') {
@@ -22,16 +26,18 @@
       @if (hand(); as h) {
         @let f = frame();
         <header class="head">
-          @if (h.tournamentId) {
-            <a class="back" [routerLink]="['/tournaments', h.tournamentId]">
-              <app-icon [icon]="icons.ArrowLeft" />
-              {{ h.tournamentName }}
-            </a>
-          } @else {
-            <a class="back" routerLink="/performance">
-              <app-icon [icon]="icons.ArrowLeft" />
-              {{ t('backToCash') }}
-            </a>
+          @if (mode() === 'page') {
+            @if (h.tournamentId) {
+              <a class="back" [routerLink]="['/tournaments', h.tournamentId]">
+                <app-icon [icon]="icons.ArrowLeft" />
+                {{ h.tournamentName }}
+              </a>
+            } @else {
+              <a class="back" routerLink="/performance">
+                <app-icon [icon]="icons.ArrowLeft" />
+                {{ t('backToCash') }}
+              </a>
+            }
           }
           <div class="head__row">
             <div>
@@ -53,57 +59,59 @@
                 · {{ date(h.startedAt) }}
               </p>
             </div>
-            <nav class="hand-nav" [attr.aria-label]="t('navigation')">
-              @if (keyMoment(); as k) {
-                @if (k.number) {
-                  <span class="key-badge">{{ t('keyMoment', { number: k.number }) }}</span>
+            @if (mode() === 'page') {
+              <nav class="hand-nav" [attr.aria-label]="t('navigation')">
+                @if (keyMoment(); as k) {
+                  @if (k.number) {
+                    <span class="key-badge">{{ t('keyMoment', { number: k.number }) }}</span>
+                  }
+                  <a
+                    appButton
+                    variant="ghost"
+                    [class.disabled]="!k.previous"
+                    [attr.aria-disabled]="!k.previous"
+                    [routerLink]="k.previous ? ['/hands', k.previous] : null"
+                    [attr.title]="t('previousKey')"
+                  >
+                    <app-icon [icon]="icons.ChevronFirst" />
+                    <span class="sr-only">{{ t('previousKey') }}</span>
+                  </a>
                 }
                 <a
                   appButton
-                  variant="ghost"
-                  [class.disabled]="!k.previous"
-                  [attr.aria-disabled]="!k.previous"
-                  [routerLink]="k.previous ? ['/hands', k.previous] : null"
-                  [attr.title]="t('previousKey')"
+                  variant="secondary"
+                  [class.disabled]="!h.previousHandId"
+                  [attr.aria-disabled]="!h.previousHandId"
+                  [routerLink]="h.previousHandId ? ['/hands', h.previousHandId] : null"
                 >
-                  <app-icon [icon]="icons.ChevronFirst" />
-                  <span class="sr-only">{{ t('previousKey') }}</span>
+                  <app-icon [icon]="icons.ChevronLeft" />
+                  {{ t('previousHand') }}
                 </a>
-              }
-              <a
-                appButton
-                variant="secondary"
-                [class.disabled]="!h.previousHandId"
-                [attr.aria-disabled]="!h.previousHandId"
-                [routerLink]="h.previousHandId ? ['/hands', h.previousHandId] : null"
-              >
-                <app-icon [icon]="icons.ChevronLeft" />
-                {{ t('previousHand') }}
-              </a>
-              <a
-                appButton
-                variant="secondary"
-                [class.disabled]="!h.nextHandId"
-                [attr.aria-disabled]="!h.nextHandId"
-                [routerLink]="h.nextHandId ? ['/hands', h.nextHandId] : null"
-              >
-                {{ t('nextHand') }}
-                <app-icon [icon]="icons.ChevronRight" />
-              </a>
-              @if (keyMoment(); as k) {
                 <a
                   appButton
-                  variant="ghost"
-                  [class.disabled]="!k.next"
-                  [attr.aria-disabled]="!k.next"
-                  [routerLink]="k.next ? ['/hands', k.next] : null"
-                  [attr.title]="t('nextKey')"
+                  variant="secondary"
+                  [class.disabled]="!h.nextHandId"
+                  [attr.aria-disabled]="!h.nextHandId"
+                  [routerLink]="h.nextHandId ? ['/hands', h.nextHandId] : null"
                 >
-                  <app-icon [icon]="icons.ChevronLast" />
-                  <span class="sr-only">{{ t('nextKey') }}</span>
+                  {{ t('nextHand') }}
+                  <app-icon [icon]="icons.ChevronRight" />
                 </a>
-              }
-            </nav>
+                @if (keyMoment(); as k) {
+                  <a
+                    appButton
+                    variant="ghost"
+                    [class.disabled]="!k.next"
+                    [attr.aria-disabled]="!k.next"
+                    [routerLink]="k.next ? ['/hands', k.next] : null"
+                    [attr.title]="t('nextKey')"
+                  >
+                    <app-icon [icon]="icons.ChevronLast" />
+                    <span class="sr-only">{{ t('nextKey') }}</span>
+                  </a>
+                }
+              </nav>
+            }
           </div>
         </header>
 
