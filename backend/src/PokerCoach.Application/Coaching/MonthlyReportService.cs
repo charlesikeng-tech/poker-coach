@@ -71,7 +71,7 @@ public sealed class MonthlyReportService(
         var outcome = await guard.RunAsync(
             userId,
             AiTask.MonthlyReport,
-            (model, ct) => model.ReviewMonthAsync(new MonthlyReportPrompt(language, BuildFacts(facts), stakesLevel), ct),
+            (model, ct) => model.ReviewMonthAsync(new MonthlyReportPrompt(language, BuildFacts(facts), stakesLevel, DominantGameType(facts)), ct),
             cancellationToken);
         if (outcome.Answer is not { } answer)
             return ReportOutcome<MonthlyReportData>.Fail(outcome.Failure!.Value);
@@ -189,6 +189,10 @@ public sealed class MonthlyReportService(
 
     internal static DateOnly PreviousMonth(DateTimeOffset now) =>
         new DateOnly(now.Year, now.Month, 1).AddMonths(-1);
+
+    /// <summary>Cash context when the month has only cash hands; tournament context otherwise (covers mixed months).</summary>
+    private static GameType DominantGameType(MonthFacts facts) =>
+        facts.Performance.Tournaments == 0 && facts.CashResults is not null ? GameType.CashGame : GameType.Tournament;
 
     private static string Subject(DateOnly month) =>
         month.ToString("yyyy-MM", CultureInfo.InvariantCulture);

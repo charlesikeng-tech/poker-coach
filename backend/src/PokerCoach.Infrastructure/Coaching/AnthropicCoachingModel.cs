@@ -541,10 +541,8 @@ internal sealed partial class AnthropicCoachingModel(
             t.English))
         .ToArray();
 
-    private static string BankrollCoachInstructions(StakesLevel stakes) => $"""
-        You are the bankroll management coach inside NutsIQ, an analysis tool for online tournament
-        poker players {MttStakes(stakes)}.
-
+    private static string BankrollCoachInstructions(StakesLevel stakes, GameType gameType) =>
+        (gameType == GameType.CashGame ? CashContext(stakes) : MttContext(stakes)) + """
         You receive the player's bankroll figures, computed by the software.
 
         Rules:
@@ -590,7 +588,8 @@ internal sealed partial class AnthropicCoachingModel(
         - next_month: two or three concrete recommendations for the next month.
         """;
 
-    private static string MonthlyReportInstructions(StakesLevel stakes) => MttContext(stakes) + """
+    private static string MonthlyReportInstructions(StakesLevel stakes, GameType gameType) =>
+        (gameType == GameType.CashGame ? CashContext(stakes) : MttContext(stakes)) + """
         You receive the player's monthly summary: tournament and cash results, leaks compared to the
         previous month, and training activity, all computed by the software.
 
@@ -1098,12 +1097,12 @@ internal sealed partial class AnthropicCoachingModel(
     public Task<ModelAnswer<HudExploitTips>> GenerateHudExploitTipsAsync(HudExploitTipsPrompt prompt, CancellationToken cancellationToken) =>
         LoggedAsync("hud-exploit-tips", () => HudExploitTipsCoreAsync(prompt, ModelFor(AiTask.HudExploitTips), cancellationToken));
 
-    private const string HudNoteInstructions = """
+    private static string HudNoteInstructions(string language) => $"""
         You are NutsIQ, a poker HUD assistant. You generate concise player notes from HUD statistics.
 
         Rules:
         - Use only the stats provided. Never invent data.
-        - Write in French, informal ("tu" tone), 2-3 short lines max.
+        - Write in {language}, informal ("tu"/"tú" tone), 2-3 short lines max.
         - Line 1: archetype + key tendency (e.g. "🐟 Fish passif — limp/call trop large")
         - Line 2: main exploit (e.g. "Value bet large, ne bluff pas")
         - Line 3 (optional): secondary read (e.g. "Fold to 3-bet 72% → 3-bet light rentable")
@@ -1126,7 +1125,7 @@ internal sealed partial class AnthropicCoachingModel(
             ["system"] = new JsonArray(new JsonObject
             {
                 ["type"] = "text",
-                ["text"] = HudNoteInstructions,
+                ["text"] = HudNoteInstructions(prompt.Language),
                 ["cache_control"] = new JsonObject { ["type"] = "ephemeral" },
             }),
             ["messages"] = new JsonArray(new JsonObject { ["role"] = "user", ["content"] = prompt.StatsText }),
@@ -1180,12 +1179,12 @@ internal sealed partial class AnthropicCoachingModel(
         return new ModelAnswer<HudNote>(new HudNote(text), usage);
     }
 
-    private const string HudExploitTipsInstructions = """
+    private static string HudExploitTipsInstructions(string language) => $"""
         You are NutsIQ, a poker HUD exploit advisor. From HUD statistics, you generate actionable adjustments to exploit an opponent's leaks during live play.
 
         Rules:
         - Use only the stats provided. Never invent data.
-        - Write in French, informal ("tu" tone).
+        - Write in {language}, informal ("tu"/"tú" tone).
         - Return exactly 3-4 lines, one per exploit tip.
         - Each line: one emoji icon + the exploit adjustment (e.g. "🎯 3-bet light profitable — fold to 3-bet 72%")
         - Focus on the MOST exploitable leaks: fold frequencies, bet sizing tells, passivity, aggression imbalances.
@@ -1210,7 +1209,7 @@ internal sealed partial class AnthropicCoachingModel(
             ["system"] = new JsonArray(new JsonObject
             {
                 ["type"] = "text",
-                ["text"] = HudExploitTipsInstructions,
+                ["text"] = HudExploitTipsInstructions(prompt.Language),
                 ["cache_control"] = new JsonObject { ["type"] = "ephemeral" },
             }),
             ["messages"] = new JsonArray(new JsonObject { ["role"] = "user", ["content"] = prompt.StatsText }),
@@ -1350,7 +1349,7 @@ internal sealed partial class AnthropicCoachingModel(
     {
         ArgumentNullException.ThrowIfNull(prompt);
         var user = $"Answer language: {prompt.Language}.\n\n{prompt.Facts}";
-        var (answer, usage) = await CallAsync<BankrollAdviceAnswer>(BankrollCoachInstructions(prompt.StakesLevel), BankrollSchema, user, MaxOutputTokensFor(AiTask.BankrollCoach), Reasoning.Writing, cancellationToken, model: model);
+        var (answer, usage) = await CallAsync<BankrollAdviceAnswer>(BankrollCoachInstructions(prompt.StakesLevel, prompt.GameType), BankrollSchema, user, MaxOutputTokensFor(AiTask.BankrollCoach), Reasoning.Writing, cancellationToken, model: model);
         if (string.IsNullOrWhiteSpace(answer.Headline) || string.IsNullOrWhiteSpace(answer.Reasoning))
         {
             throw new CoachingModelException("The model answer misses required fields.", usage);
@@ -1643,7 +1642,7 @@ internal sealed partial class AnthropicCoachingModel(
     {
         ArgumentNullException.ThrowIfNull(prompt);
         var user = $"Answer language: {prompt.Language}.\n\n{prompt.Facts}";
-        var (answer, usage) = await CallAsync<MonthlyReportAnswer>(MonthlyReportInstructions(prompt.StakesLevel), MonthlyReportSchema, user, MaxOutputTokensFor(AiTask.MonthlyReport), Reasoning.Writing, cancellationToken, model: model);
+        var (answer, usage) = await CallAsync<MonthlyReportAnswer>(MonthlyReportInstructions(prompt.StakesLevel, prompt.GameType), MonthlyReportSchema, user, MaxOutputTokensFor(AiTask.MonthlyReport), Reasoning.Writing, cancellationToken, model: model);
         if (string.IsNullOrWhiteSpace(answer.Headline) || string.IsNullOrWhiteSpace(answer.Summary))
         {
             throw new CoachingModelException("The model answer misses required fields.", usage);

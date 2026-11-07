@@ -11,11 +11,13 @@ using PokerCoach.Domain.Subscriptions;
 
 namespace PokerCoach.Api.Hud;
 
-public sealed record HudNoteRequest(string StatsText);
+/// <param name="Language">BCP-47 code (fr, en, es). Optional: defaults to "fr" for backward compatibility.</param>
+public sealed record HudNoteRequest(string StatsText, string? Language = null);
 
 public sealed record HudNoteResponse(string Note);
 
-public sealed record HudExploitTipsRequest(string StatsText);
+/// <param name="Language">BCP-47 code (fr, en, es). Optional: defaults to "fr" for backward compatibility.</param>
+public sealed record HudExploitTipsRequest(string StatsText, string? Language = null);
 
 public sealed record HudExploitTipsResponse(string Tips);
 
@@ -152,7 +154,7 @@ public static class HudEndpoints
         var outcome = await guard.RunAsync<HudNote>(
             userId,
             AiTask.HudNote,
-            async (model, ct) => await model.GenerateHudNoteAsync(new HudNotePrompt(request.StatsText), ct),
+            async (model, ct) => await model.GenerateHudNoteAsync(new HudNotePrompt(request.StatsText, request.Language ?? "fr"), ct),
             cancellationToken);
 
         if (outcome.Answer is { } answer)
@@ -182,7 +184,7 @@ public static class HudEndpoints
         var outcome = await guard.RunAsync<HudExploitTips>(
             userId,
             AiTask.HudExploitTips,
-            async (model, ct) => await model.GenerateHudExploitTipsAsync(new HudExploitTipsPrompt(request.StatsText), ct),
+            async (model, ct) => await model.GenerateHudExploitTipsAsync(new HudExploitTipsPrompt(request.StatsText, request.Language ?? "fr"), ct),
             cancellationToken);
 
         if (outcome.Answer is { } answer)

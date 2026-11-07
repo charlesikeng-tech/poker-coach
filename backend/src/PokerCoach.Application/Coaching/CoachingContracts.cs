@@ -69,12 +69,14 @@ public sealed record ModelAnswer<T>(T Value, ModelUsage Usage);
 public sealed record MonthlyReport(string Headline, string Summary, IReadOnlyList<string> Progress, IReadOnlyList<string> WeakPoints, IReadOnlyList<string> NextMonth);
 
 /// <summary>What the model is asked for the monthly report. No player name or id.</summary>
-public sealed record MonthlyReportPrompt(string Language, string Facts, StakesLevel StakesLevel = StakesLevel.Low);
+/// <param name="GameType">Selects the coaching context (MTT or cash game instructions).</param>
+public sealed record MonthlyReportPrompt(string Language, string Facts, StakesLevel StakesLevel = StakesLevel.Low, GameType GameType = GameType.Tournament);
 
 /// <summary>What the model is asked for bankroll coaching. No player name or id.</summary>
 /// <param name="Language">BCP-47 code of the answer language (fr, en, es).</param>
 /// <param name="Facts">Bankroll figures assembled by <c>BankrollCoachService</c>.</param>
-public sealed record BankrollCoachPrompt(string Language, string Facts, StakesLevel StakesLevel = StakesLevel.Low);
+/// <param name="GameType">Selects the coaching context (MTT or cash game instructions).</param>
+public sealed record BankrollCoachPrompt(string Language, string Facts, StakesLevel StakesLevel = StakesLevel.Low, GameType GameType = GameType.Tournament);
 
 /// <summary>What the model is asked for tournament selection. No player name or id.</summary>
 public sealed record TournamentSelectionPrompt(string Language, string Facts, StakesLevel StakesLevel = StakesLevel.Low);
@@ -133,13 +135,15 @@ public sealed record OpponentCoachingAdvice(string Summary, IReadOnlyList<Oppone
 public sealed record PhaseStrategyPrompt(string Language, string Facts, StakesLevel StakesLevel = StakesLevel.Low);
 
 /// <summary>HUD player-note generation from stats text. Lightweight (Haiku).</summary>
-public sealed record HudNotePrompt(string StatsText);
+/// <param name="Language">BCP-47 code (fr, en, es). Defaults to "fr" when omitted by the HUD client.</param>
+public sealed record HudNotePrompt(string StatsText, string Language = "fr");
 
 /// <summary>A short (2-3 lines) opponent note for the HUD overlay.</summary>
 public sealed record HudNote(string Note);
 
 /// <summary>HUD exploit tips generation from stats text. Lightweight (Haiku).</summary>
-public sealed record HudExploitTipsPrompt(string StatsText);
+/// <param name="Language">BCP-47 code (fr, en, es). Defaults to "fr" when omitted by the HUD client.</param>
+public sealed record HudExploitTipsPrompt(string StatsText, string Language = "fr");
 
 /// <summary>3-4 actionable exploit tips for the HUD overlay popup.</summary>
 public sealed record HudExploitTips(string Tips);

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Refactoring
+
+- **coaching**: Optimize AI prompts — programmatic term replacement, compiled regex, debrief consolidation
+
 ## [2026.11.07-1ab6e45] — 2026-11-07
 
 ### Performance
