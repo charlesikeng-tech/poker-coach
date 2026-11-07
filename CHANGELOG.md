@@ -1,11 +1,12 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.07-cb796dc] — 2026-11-07
 
 ### Correctifs
 
 - **leaks**: Use @starting-style for drawer slide-in animation
 - **leaks**: JS-driven drawer slide animation for cross-browser support
+- **leaks**: Force reflow before drawer slide-in for reliable animation
 
 ## [2026.11.07-e59a3b6] — 2026-11-07
 

@@ -257,7 +257,7 @@
   <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
   <dialog #drawer class="hand-drawer" (close)="onDrawerClose()" (click)="closeDrawer()">
     <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
-    <div class="hand-drawer__content" (click)="$event.stopPropagation()">
+    <div #drawerContent class="hand-drawer__content" (click)="$event.stopPropagation()">
       <button
         type="button"
         class="hand-drawer__close"

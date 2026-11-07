@@ -88,6 +88,7 @@ export class LeaksPage {
   // Hand replay drawer
   protected readonly drawerHandId = signal<string | null>(null);
   private readonly drawerEl = viewChild<ElementRef<HTMLDialogElement>>('drawer');
+  private readonly drawerContentEl = viewChild<ElementRef<HTMLElement>>('drawerContent');
   /** Coach panels by leak key; cleared when the period changes because the leaks may differ. */
   protected readonly coach = signal<Readonly<Record<string, CoachState>>>({});
   protected readonly from = signal<string | undefined>(undefined);
@@ -140,6 +141,12 @@ export class LeaksPage {
     this.formatChoice.set(value);
   }
 
+  private static readonly DRAWER_TIMING: KeyframeAnimationOptions = {
+    duration: 300,
+    easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+    fill: 'forwards',
+  };
+
   /** Opens the hand replayer in the side drawer. Ctrl/Cmd+click falls through to a new tab. */
   protected openHand(handId: string, event: MouseEvent): void {
     if (event.ctrlKey || event.metaKey || event.shiftKey) {
@@ -150,28 +157,28 @@ export class LeaksPage {
     if (!dialog) return;
     this.drawerHandId.set(handId);
     dialog.showModal();
-    // Force the browser to paint the off-screen state before animating in.
-    void dialog.offsetWidth;
-    dialog.classList.add('open');
+    this.drawerContentEl()?.nativeElement.animate(
+      [{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }],
+      LeaksPage.DRAWER_TIMING,
+    );
   }
 
   protected closeDrawer(): void {
     const dialog = this.drawerEl()?.nativeElement;
+    const content = this.drawerContentEl()?.nativeElement;
     if (!dialog || !dialog.open) return;
-    dialog.classList.remove('open');
-    const fallback = setTimeout(() => dialog.close(), 350);
-    dialog.addEventListener(
-      'transitionend',
-      () => {
-        clearTimeout(fallback);
-        dialog.close();
-      },
-      { once: true },
+    if (!content) {
+      dialog.close();
+      return;
+    }
+    const anim = content.animate(
+      [{ transform: 'translateX(0)' }, { transform: 'translateX(100%)' }],
+      LeaksPage.DRAWER_TIMING,
     );
+    anim.onfinish = () => dialog.close();
   }
 
   protected onDrawerClose(): void {
-    this.drawerEl()?.nativeElement.classList.remove('open');
     this.drawerHandId.set(null);
   }
 
