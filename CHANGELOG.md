@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.07-f2b7f6b] — 2026-11-07
+
+### Correctifs
+
+- **leaks**: Use Web Animations API for drawer slide-in/out
+
 ## [2026.11.07-cb796dc] — 2026-11-07
 
 ### Correctifs

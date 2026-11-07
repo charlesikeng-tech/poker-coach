@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Npgsql;
 using PokerCoach.Application.Tournaments;
+using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Tournaments;
 using PokerCoach.Infrastructure.Persistence;
 using PokerCoach.Infrastructure.Poker;
@@ -56,31 +57,54 @@ internal sealed class CoverageStore(PokerCoachDbContext db, TimeProvider time) :
 {
     public async Task<IReadOnlyList<StaleTournament>> GetStaleAsync(int coverageVersion, int factsVersion, int batchSize, CancellationToken cancellationToken)
     {
-        var hands = db.Set<HandRecord>();
-        var facts = db.Set<HandHeroFactsRecord>();
-        var stale = await (
-                from t in db.Set<TournamentRecord>().AsNoTracking()
-                join a in db.Set<PokerAccountRecord>() on t.PokerAccountId equals a.Id
-                join c in db.Set<TournamentCoverageRecord>() on t.Id equals c.TournamentId into coverage
-                from c in coverage.DefaultIfEmpty()
-                let handCount = hands.Count(h => h.TournamentId == t.Id)
-                let factsPending = hands.Any(h => h.TournamentId == t.Id
-                    && !facts.Any(f => f.HandId == h.Id && f.FactsVersion == factsVersion))
-                where !factsPending
-                    && (c == null
-                        || c.CoverageVersion < coverageVersion
-                        || c.HandCount != handCount
-                        || (t.SummaryImportedAt != null && c.ComputedAt < t.SummaryImportedAt))
-                orderby t.Id
-                select new { t.Id, a.Room })
-            .Take(batchSize)
-            .ToListAsync(cancellationToken);
+        // Raw SQL: the LINQ version produced 3 identical correlated COUNT subqueries (EF null-safe comparison)
+        // plus a double NOT EXISTS for the facts-readiness check, causing 30s+ execution times.
+        // A single CTE computes hand count and facts readiness in one pass.
+        var connection = (NpgsqlConnection)db.Database.GetDbConnection();
+        await db.Database.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            WITH tournament_readiness AS (
+                SELECT h.tournament_id,
+                       count(*)         AS hand_count,
+                       count(f.hand_id) AS facts_count
+                FROM poker.hands h
+                LEFT JOIN poker.hand_hero_facts f
+                       ON f.hand_id = h.id AND f.facts_version = @factsVersion
+                WHERE h.tournament_id IS NOT NULL
+                GROUP BY h.tournament_id
+            )
+            SELECT t.id, p.room
+            FROM poker.tournaments t
+            JOIN poker.poker_accounts p ON t.poker_account_id = p.id
+            LEFT JOIN poker.tournament_coverage c ON t.id = c.tournament_id
+            JOIN tournament_readiness r ON r.tournament_id = t.id
+            WHERE r.hand_count = r.facts_count
+              AND (c.tournament_id IS NULL
+                   OR c.coverage_version < @coverageVersion
+                   OR c.hand_count IS DISTINCT FROM r.hand_count
+                   OR (t.summary_imported_at IS NOT NULL AND c.computed_at < t.summary_imported_at))
+            ORDER BY t.id
+            LIMIT @batchSize
+            """, connection);
+
+        command.Parameters.AddWithValue("factsVersion", factsVersion);
+        command.Parameters.AddWithValue("coverageVersion", coverageVersion);
+        command.Parameters.AddWithValue("batchSize", batchSize);
+
+        var stale = new List<(Guid Id, PokerRoom Room)>();
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            stale.Add((reader.GetGuid(0), (PokerRoom)reader.GetInt32(1)));
+        }
 
         if (stale.Count == 0)
         {
             return [];
         }
 
+        var hands = db.Set<HandRecord>();
+        var facts = db.Set<HandHeroFactsRecord>();
         var ids = stale.Select(t => t.Id).ToList();
         var points = (await (
                 from h in hands.AsNoTracking()
