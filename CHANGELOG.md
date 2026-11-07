@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.07-e59a3b6] — 2026-11-07
+
+### Fonctionnalités
+
+- **leaks**: Hand replay drawer for fluid navigation from coach examples
+
 ## [2026.11.07-e4caecd] — 2026-11-07
 
 ### Correctifs
