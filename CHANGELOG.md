@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **hud**: AX-first window detection + remove companion tabs
+
 ## [2026.11.07-f01c310] — 2026-11-07
 
 ### Maintenance
