@@ -6,6 +6,7 @@
 
 - **leaks**: Replace <dialog> with div overlay for reliable drawer animation
 - **leaks**: Replace routerLink with href to prevent navigation on drawer open
+- **leaks**: Use @keyframes for drawer slide-in to guarantee animation
 
 ### Performance
 

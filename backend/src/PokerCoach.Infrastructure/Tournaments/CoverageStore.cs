@@ -60,9 +60,12 @@ internal sealed class CoverageStore(PokerCoachDbContext db, TimeProvider time) :
         // Raw SQL: the LINQ version produced 3 identical correlated COUNT subqueries (EF null-safe comparison)
         // plus a double NOT EXISTS for the facts-readiness check, causing 30s+ execution times.
         // A single CTE computes hand count and facts readiness in one pass.
+        // Scoped: the command and reader must be fully disposed before the EF queries below,
+        // otherwise Npgsql raises "A command is already in progress" on the shared connection.
+        var stale = new List<(Guid Id, PokerRoom Room)>();
         var connection = (NpgsqlConnection)db.Database.GetDbConnection();
         await db.Database.OpenConnectionAsync(cancellationToken);
-        await using var command = new NpgsqlCommand("""
+        await using (var command = new NpgsqlCommand("""
             WITH tournament_readiness AS (
                 SELECT h.tournament_id,
                        count(*)         AS hand_count,
@@ -85,17 +88,17 @@ internal sealed class CoverageStore(PokerCoachDbContext db, TimeProvider time) :
                    OR (t.summary_imported_at IS NOT NULL AND c.computed_at < t.summary_imported_at))
             ORDER BY t.id
             LIMIT @batchSize
-            """, connection);
-
-        command.Parameters.AddWithValue("factsVersion", factsVersion);
-        command.Parameters.AddWithValue("coverageVersion", coverageVersion);
-        command.Parameters.AddWithValue("batchSize", batchSize);
-
-        var stale = new List<(Guid Id, PokerRoom Room)>();
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        while (await reader.ReadAsync(cancellationToken))
+            """, connection))
         {
-            stale.Add((reader.GetGuid(0), (PokerRoom)reader.GetInt32(1)));
+            command.Parameters.AddWithValue("factsVersion", factsVersion);
+            command.Parameters.AddWithValue("coverageVersion", coverageVersion);
+            command.Parameters.AddWithValue("batchSize", batchSize);
+
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                stale.Add((reader.GetGuid(0), (PokerRoom)reader.GetInt32(1)));
+            }
         }
 
         if (stale.Count == 0)
