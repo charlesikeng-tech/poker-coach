@@ -24,6 +24,7 @@ import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { PERIOD_FILTERS, PeriodFilter, toQuery } from '../tournaments/filters';
 import { GameType, TournamentSubFormat } from '../statistics/statistics-api';
 import { GameTypeService } from '../../core/game-type/game-type.service';
+import { LeakCoachCache } from './leak-coach-cache';
 import { ExampleHand, Leak, LeakAnalysis, LeakExplanation, LeaksApi } from './leaks-api';
 import { LeakTrend } from './leak-trend';
 import { RangeGauge } from './range-gauge';
@@ -59,6 +60,7 @@ const PENDING_REFRESH_MS = 5000;
 export class LeaksPage {
   private readonly api = inject(LeaksApi);
   private readonly language = inject(LanguageService);
+  private readonly coachCache = inject(LeakCoachCache);
 
   protected readonly periods = PERIOD_FILTERS;
   protected readonly period = signal<PeriodFilter>('all');
@@ -84,6 +86,7 @@ export class LeaksPage {
   private readonly locale = computed(() => this.language.current());
   private request = 0;
   private refreshTimer: ReturnType<typeof setTimeout> | undefined;
+  private currentFp = '';
 
   protected readonly confirmed = computed(
     () => this.analysis()?.leaks.filter((l) => l.confidence === 'confirmed') ?? [],
@@ -174,6 +177,9 @@ export class LeaksPage {
 
   private setCoach(key: string, state: CoachState): void {
     this.coach.update((current) => ({ ...current, [key]: state }));
+    if (state.status === 'ready') {
+      this.coachCache.save(this.currentFp, key, state.explanation);
+    }
   }
 
   protected setSubFormat(value: string): void {
@@ -228,6 +234,18 @@ export class LeaksPage {
       }
       this.analysis.set(analysis);
       this.state.set('ready');
+
+      // Restore coach panels that survived navigation (e.g. back from hand replay).
+      this.currentFp = `${period}|${format ?? ''}|${gameType}|${subFormat ?? ''}`;
+      const cached = this.coachCache.restore(this.currentFp);
+      if (cached) {
+        const restored: Record<string, CoachState> = {};
+        for (const [k, explanation] of cached) {
+          restored[k] = { status: 'ready', explanation };
+        }
+        this.coach.set(restored);
+      }
+
       if (analysis.pendingHands > 0) {
         this.refreshTimer = setTimeout(
           () => void this.load(period, analysis.format, gameType, subFormat),

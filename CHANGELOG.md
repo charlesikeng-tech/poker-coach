@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **web**: Add missing cbetRiver and foldToCbetRiver to LeakStat type
+
 ## [2026.11.07-ef88633] — 2026-11-07
 
 ### Fonctionnalités

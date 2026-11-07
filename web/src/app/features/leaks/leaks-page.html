@@ -168,9 +168,12 @@
                       <ul class="coach-hands">
                         @for (hand of e.hands; track hand.ref) {
                           <li>
-                            <a class="numeric" [routerLink]="['/hands', hand.handId]">{{
-                              handLabel(hand, t)
-                            }}</a>
+                            <a
+                              class="numeric"
+                              [routerLink]="['/hands', hand.handId]"
+                              target="_blank"
+                              >{{ handLabel(hand, t) }}</a
+                            >
                             <span>{{ hand.note }}</span>
                           </li>
                         }
