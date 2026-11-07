@@ -12,6 +12,7 @@ namespace PokerCoach.Application.Leaks;
 /// <param name="HandsByFormat">Hands per format (15+ BB): lets the page offer the other one.</param>
 /// <param name="Hands">Hands the detection looked at (15+ big blinds, that format).</param>
 /// <param name="PendingHands">Hands still being analyzed: the result may change once they are.</param>
+/// <param name="IcmContext">ICM pressure context for the analysed format; null when ICM is not applicable.</param>
 public sealed record LeakAnalysis(
     LeakReport Report,
     int Hands,
@@ -19,7 +20,8 @@ public sealed record LeakAnalysis(
     int PendingHands,
     int ReferenceVersion,
     TableFormat Format,
-    FormatCounts HandsByFormat);
+    FormatCounts HandsByFormat,
+    IcmContext? IcmContext = null);
 
 /// <summary>
 /// Leak detection (ADR-0007): the hero's statistics against reference ranges, with a sample guard, one
@@ -97,6 +99,11 @@ public sealed class LeakService(IStatisticsReadStore store, ReferenceService ref
             .Where(r => r.Position is null || byPosition.ContainsKey(r.Position.Value))
             .ToList();
         var report = LeakDetector.Detect(overall, byPosition, relevantRanges);
+
+        // ICM context for short-handed tournament formats.
+        var icm = IcmContext.Resolve(shown, effectiveGameType, subFormat);
+        var icmContext = icm.Pressure != IcmPressure.None ? icm : null;
+
         return new LeakAnalysis(
             new LeakReport(
                 report.Leaks.Select(l => l with { Position = Named(l.Position, shown) }).ToList(),
@@ -106,7 +113,8 @@ public sealed class LeakService(IStatisticsReadStore store, ReferenceService ref
             await pendingTask,
             merged.Version,
             shown,
-            formats);
+            formats,
+            icmContext);
     }
 
     public async Task<IReadOnlyDictionary<DateOnly, LeakCounts>> CountByWeekAsync(

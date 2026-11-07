@@ -3,7 +3,9 @@ using System.Security.Cryptography;
 using System.Text;
 using PokerCoach.Application.Hands;
 using PokerCoach.Application.Tournaments;
+using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Analysis;
+using PokerCoach.Domain.Poker.Ranges;
 using PokerCoach.Domain.Tournaments;
 
 namespace PokerCoach.Application.Coaching;
@@ -149,6 +151,23 @@ public sealed class SpinSessionDebriefService(
         if (summary.Itm is { } itm)
             text.AppendLine(CultureInfo.InvariantCulture, $"- ITM: {itm:0.0} %.");
         text.AppendLine(CultureInfo.InvariantCulture, $"- Duration: {summary.DurationMinutes} minutes.");
+
+        // ICM context: Spins are typically 3-max (SuperShortHanded) with Spin sub-format.
+        var tableFormat = summary.TableSize switch
+        {
+            2 => TableFormat.HeadsUp,
+            3 => TableFormat.SuperShortHanded,
+            _ => TableFormat.SixMax,
+        };
+        var icm = IcmContext.Resolve(tableFormat, GameType.Tournament, TournamentSubFormat.Spin);
+        if (icm.Pressure != IcmPressure.None)
+        {
+            text.AppendLine();
+            text.AppendLine("ICM context:");
+            text.AppendLine(CultureInfo.InvariantCulture, $"- Pressure: {icm.Pressure}.");
+            text.AppendLine(CultureInfo.InvariantCulture, $"- Typical bubble factor: {icm.TypicalBubbleFactor:0.00}.");
+            text.AppendLine(CultureInfo.InvariantCulture, $"- {icm.Description}");
+        }
 
         text.AppendLine();
         text.AppendLine(moments.Count == 0

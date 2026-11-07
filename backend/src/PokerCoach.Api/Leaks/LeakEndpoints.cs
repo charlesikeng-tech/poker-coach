@@ -40,6 +40,7 @@ public sealed record UnderSampledResponse(LeakStat Stat, PokerPosition? Position
 /// <param name="Format">Table format analysed; positions are named within it.</param>
 /// <param name="HandsByFormat">Hands (15+ BB) per format.</param>
 /// <param name="LockedLeaks">Postflop leaks found but not shown: the plan does not include them (ADR-0016).</param>
+/// <param name="IcmContext">ICM pressure context for the analysed format; null when not applicable.</param>
 public sealed record LeakAnalysisResponse(
     IReadOnlyList<LeakResponse> Leaks,
     IReadOnlyList<UnderSampledResponse> UnderSampled,
@@ -50,7 +51,15 @@ public sealed record LeakAnalysisResponse(
     int ReferenceVersion,
     TableFormat Format,
     FormatCountsResponse HandsByFormat,
-    int LockedLeaks);
+    int LockedLeaks,
+    IcmContextResponse? IcmContext = null);
+
+/// <summary>ICM pressure context for short-handed tournament formats.</summary>
+public sealed record IcmContextResponse(
+    IcmPressure Pressure,
+    decimal TypicalBubbleFactor,
+    decimal ChipEvMultiplier,
+    string Description);
 
 /// <param name="Format">The table format the leak was shown for, as returned by GET /api/leaks.</param>
 /// <param name="From">The period the leak was shown for, as in GET /api/leaks.</param>
@@ -154,7 +163,8 @@ public static class LeakEndpoints
             analysis.ReferenceVersion,
             analysis.Format,
             new FormatCountsResponse(analysis.HandsByFormat.HeadsUp, analysis.HandsByFormat.SuperShortHanded, analysis.HandsByFormat.SixMax, analysis.HandsByFormat.FullRing),
-            analysis.Report.Leaks.Count - shown.Count));
+            analysis.Report.Leaks.Count - shown.Count,
+            analysis.IcmContext is { } icm ? new IcmContextResponse(icm.Pressure, icm.TypicalBubbleFactor, icm.ChipEvMultiplier, icm.Description) : null));
     }
 
     /// <summary>
