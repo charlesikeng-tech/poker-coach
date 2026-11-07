@@ -96,13 +96,30 @@ if axErr == .success, let axWindows = axWindowsRef as? [AXUIElement] {
 // Title priority: AX title > CGWindowList title > empty.
 // Lobby filtering only when we have a reliable title source.
 
+// Proximity-based AX→CG matching: CGWindowList and Accessibility API may
+// report slightly different bounds due to float→int rounding, so exact
+// WinKey lookup can fail.  Search with a small tolerance instead.
+let kBoundsTolerance = 5
+
+func findClosestAxTitle(x: Int, y: Int, w: Int, h: Int) -> String {
+    var bestTitle = ""
+    var bestDist = Int.max
+    for (key, title) in titleByBounds {
+        let dist = abs(key.x - x) + abs(key.y - y) + abs(key.w - w) + abs(key.h - h)
+        if dist < bestDist && dist <= kBoundsTolerance * 4 {
+            bestDist = dist
+            bestTitle = title
+        }
+    }
+    return bestTitle
+}
+
 let axAvailable = !titleByBounds.isEmpty
 
 var results: [[String: Any]] = []
 
 for cg in cgWins {
-    let key = WinKey(x: cg.x, y: cg.y, w: cg.w, h: cg.h)
-    let axTitle = titleByBounds[key] ?? ""
+    let axTitle = findClosestAxTitle(x: cg.x, y: cg.y, w: cg.w, h: cg.h)
     let title = !axTitle.isEmpty ? axTitle : cg.cgTitle
 
     // Filter lobby only when we have titles to distinguish it.

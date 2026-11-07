@@ -54,6 +54,10 @@ let assignedTable = null;
  * HH table names contain a tournament ID: "SUNRISE - SPACE KO(1234567890)#0031"
  * Window titles don't (or may): "SUNRISE - SPACE KO #0031 - 5 € - No Limit Holdem"
  * We strip the (id) and normalize spacing around # for reliable substring matching.
+ *
+ * To avoid false positives like "MYSTERY #0015" matching inside
+ * "CRYSTAL MYSTERY #0015", we require the substring to appear at a segment
+ * boundary: start of string or preceded by " - " (Winamax title separator).
  * @param {string} tableName - Table name from the sidecar (e.g. "CASSIOPEIA(1161415333)#0000").
  * @returns {boolean}
  */
@@ -66,7 +70,21 @@ function matchesThisOverlay(tableName) {
       .trim();
   const a = normalize(tableName);
   const b = normalize(windowTitle);
-  return b.includes(a) || a.includes(b);
+  if (a === b) return true;
+  return includesAtBoundary(b, a) || includesAtBoundary(a, b);
+}
+
+/**
+ * Check if `haystack` contains `needle` at a segment boundary:
+ * the match must start at position 0 or be preceded by " - ".
+ * @param {string} haystack
+ * @param {string} needle
+ * @returns {boolean}
+ */
+function includesAtBoundary(haystack, needle) {
+  const idx = haystack.indexOf(needle);
+  if (idx < 0) return false;
+  return idx === 0 || haystack.substring(idx - 3, idx) === " - ";
 }
 
 // ────────────────────────────────────────────

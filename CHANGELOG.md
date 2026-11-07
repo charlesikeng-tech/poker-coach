@@ -1,10 +1,14 @@
 # Changelog
 
-## [Non publié]
+## [hud-v0.7.2] — 2026-11-07
 
 ### Correctifs
 
 - **hud**: Prevent click-saves-position bug and make overlay responsive
+
+### Maintenance
+
+- **hud**: Bump version to 0.7.2
 
 ## [2026.11.07-99b1322] — 2026-11-07
 
