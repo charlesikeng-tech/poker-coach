@@ -128,7 +128,17 @@ async function loadConfig() {
   try {
     // @ts-ignore
     const cfg = await window.nutsiq.loadConfig();
-    if (cfg?.overlayPositions) customPositions = cfg.overlayPositions;
+    // Migration: clear stale overlay positions saved by the click-saves-position bug.
+    // Only load positions that were explicitly saved after the fix (flagged with _v2).
+    if (cfg?.overlayPositions && cfg._overlayPosVersion >= 2) {
+      customPositions = cfg.overlayPositions;
+    } else if (cfg?.overlayPositions) {
+      // Wipe stale positions from the buggy era and persist the cleanup.
+      delete cfg.overlayPositions;
+      cfg._overlayPosVersion = 2;
+      // @ts-ignore
+      window.nutsiq.saveConfig(cfg).catch(() => {});
+    }
     if (cfg?.overlayLocked) isLocked = cfg.overlayLocked;
     if (cfg?.notes && typeof cfg.notes === "object") playerNotes = cfg.notes;
     if (Array.isArray(cfg?.overlayStats) && cfg.overlayStats.length > 0) {
@@ -174,6 +184,7 @@ async function savePositions() {
     // @ts-ignore
     const cfg = (await window.nutsiq.loadConfig()) || {};
     cfg.overlayPositions = customPositions;
+    cfg._overlayPosVersion = 2;
     cfg.overlayLocked = isLocked;
     // @ts-ignore
     await window.nutsiq.saveConfig(cfg);
@@ -484,18 +495,20 @@ function setupDrag(box, playerName) {
       box.style.top = `${(newY / rect.height) * 100}%`;
     };
 
-    const onUp = () => {
+    const onUp = (/** @type {MouseEvent} */ ev) => {
       box.classList.remove("dragging");
       document.removeEventListener("mousemove", onMove);
       document.removeEventListener("mouseup", onUp);
 
-      // Save position.
-      const rect2 = overlayEl.getBoundingClientRect();
-      customPositions[playerName] = {
-        x: Math.round(parseFloat(box.style.left) * 10) / 10,
-        y: Math.round(parseFloat(box.style.top) * 10) / 10,
-      };
-      savePositions();
+      // Save position only if the user actually dragged (not just clicked).
+      const dragDist = Math.abs(ev.clientX - startX) + Math.abs(ev.clientY - startY);
+      if (dragDist >= 5) {
+        customPositions[playerName] = {
+          x: Math.round(parseFloat(box.style.left) * 10) / 10,
+          y: Math.round(parseFloat(box.style.top) * 10) / 10,
+        };
+        savePositions();
+      }
     };
 
     document.addEventListener("mousemove", onMove);
@@ -1208,6 +1221,19 @@ if (window.nutsiq.onConfigChanged) {
     render(); // Re-render to apply visual changes.
   });
 }
+
+// ────────────────────────────────────────────
+// Responsive scaling — stat boxes adapt to window size
+// ────────────────────────────────────────────
+const REFERENCE_WIDTH = 1000;
+
+function updateOverlayScale() {
+  const scale = Math.max(0.55, Math.min(1.5, window.innerWidth / REFERENCE_WIDTH));
+  document.documentElement.style.setProperty("--overlay-scale", String(scale));
+}
+
+window.addEventListener("resize", updateOverlayScale);
+updateOverlayScale();
 
 // ────────────────────────────────────────────
 // Init

@@ -1,12 +1,13 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.07-99b1322] — 2026-11-07
 
 ### Correctifs
 
 - **leaks**: Replace <dialog> with div overlay for reliable drawer animation
 - **leaks**: Replace routerLink with href to prevent navigation on drawer open
 - **leaks**: Use @keyframes for drawer slide-in to guarantee animation
+- **coverage**: Scope raw SQL command to prevent NpgsqlOperationInProgressException
 
 ### Performance
 
