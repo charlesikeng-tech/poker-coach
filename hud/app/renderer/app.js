@@ -10,7 +10,7 @@
 const WS_URL = "ws://localhost:9876/";
 const RECONNECT_DELAY = 2000;
 const MIN_HANDS_FOR_TYPE = 15;
-/** Tables active in the last N ms are shown in tabs. */
+/** Tables active in the last N ms are considered live. */
 const ACTIVE_TABLE_TTL = 10 * 60 * 1000; // 10 minutes
 
 // ────────────────────────────────────────────
@@ -202,14 +202,38 @@ const tables = new Map();
 /** @type {Map<string, number>} table name → last update timestamp */
 const tableLastSeen = new Map();
 let activeTable = /** @type {string|null} */ (null);
-/** true when the user manually clicked a tab — disables auto-switch on tableUpdate. */
-let userPinnedTable = false;
 let heroName = /** @type {string|null} */ (null);
 /** Number of players at the active table — drives format-aware classification. */
 let currentMaxPlayers = 6;
 function syncMaxPlayers() {
-  const players = activeTable ? tables.get(activeTable) : null;
-  currentMaxPlayers = players ? players.length : 6;
+  // Max players across all active tables (drives format-aware classification).
+  let max = 0;
+  for (const name of getActiveTables()) {
+    const p = tables.get(name);
+    if (p && p.length > max) max = p.length;
+  }
+  currentMaxPlayers = max || 6;
+}
+
+/**
+ * Merge all players from all active tables, deduplicated by name.
+ * When a player appears on multiple tables, keep the entry with the most hands.
+ * @returns {PlayerStats[]}
+ */
+function getAllPlayers() {
+  /** @type {Map<string, PlayerStats>} */
+  const merged = new Map();
+  for (const name of getActiveTables()) {
+    const players = tables.get(name);
+    if (!players) continue;
+    for (const p of players) {
+      const existing = merged.get(p.playerName);
+      if (!existing || p.hands > existing.hands) {
+        merged.set(p.playerName, p);
+      }
+    }
+  }
+  return [...merged.values()];
 }
 /** @type {WebSocket|null} */
 let ws = null;
@@ -259,9 +283,6 @@ const statusText = /** @type {HTMLElement} */ (
 );
 const statusInfo = /** @type {HTMLElement} */ (
   document.getElementById("statusInfo")
-);
-const tableTabsEl = /** @type {HTMLElement} */ (
-  document.getElementById("tableTabs")
 );
 const playersContainer = /** @type {HTMLElement} */ (
   document.getElementById("playersContainer")
@@ -504,10 +525,8 @@ function handleMessage(msg) {
       }
       activeTable = tables.size > 0 ? tables.keys().next().value : null;
       syncMaxPlayers();
-      userPinnedTable = false;
       currentSession = msg.session || null;
       updateInfo();
-      renderTabs();
       renderPlayers();
       renderTableScore();
       renderSession();
@@ -521,14 +540,13 @@ function handleMessage(msg) {
         }
         prevPlayerState.set(t.table, m);
       }
-      if (activeTable) {
-        const ap = tables.get(activeTable);
-        if (ap) prevTableScoreValue = computeTableScore(ap);
+      {
+        const allP = getAllPlayers();
+        if (allP.length > 0) prevTableScoreValue = computeTableScore(allP);
       }
       break;
 
     case "tableUpdate": {
-      const isNewTable = !tableLastSeen.has(msg.table);
       // Save previous stats for trend indicators.
       const prevPlayers = tables.get(msg.table);
       if (prevPlayers) {
@@ -542,20 +560,12 @@ function handleMessage(msg) {
       }
       tables.set(msg.table, msg.players);
       tableLastSeen.set(msg.table, Date.now());
-
-      // Auto-switch only if: no table selected, or user hasn't pinned, or it's a brand-new table.
-      if (!activeTable || !userPinnedTable || isNewTable) {
-        activeTable = msg.table;
-        syncMaxPlayers();
-        userPinnedTable = false;
-      }
+      activeTable = msg.table;
+      syncMaxPlayers();
 
       updateInfo();
-      renderTabs();
-      if (msg.table === activeTable) {
-        renderPlayers(true);
-        renderTableScore();
-      }
+      renderPlayers(true);
+      renderTableScore();
       checkAlerts(msg.table, msg.players);
       break;
     }
@@ -611,47 +621,8 @@ function updateInfo() {
 // ────────────────────────────────────────────
 // Render — tabs
 // ────────────────────────────────────────────
-function renderTabs() {
-  const active = getActiveTables();
-
-  // If the pinned table is no longer active, unpin and auto-select.
-  if (userPinnedTable && activeTable && !active.includes(activeTable)) {
-    userPinnedTable = false;
-    activeTable = active.length > 0 ? active[0] : null;
-    syncMaxPlayers();
-  }
-
-  if (active.length <= 1) {
-    tableTabsEl.style.display = "none";
-    // Single table: unpin so it auto-follows.
-    if (active.length === 1 && !activeTable) {
-      activeTable = active[0];
-      syncMaxPlayers();
-      userPinnedTable = false;
-    }
-    return;
-  }
-
-  tableTabsEl.style.display = "flex";
-  tableTabsEl.innerHTML = "";
-  for (const name of active) {
-    const btn = document.createElement("button");
-    btn.className = `table-tab${name === activeTable ? " active" : ""}`;
-    btn.textContent = shortenTableName(name);
-    btn.onclick = () => {
-      activeTable = name;
-      syncMaxPlayers();
-      userPinnedTable = true;
-      renderTabs();
-      renderPlayers();
-      renderTableScore();
-    };
-    tableTabsEl.appendChild(btn);
-  }
-}
-
-// ────────────────────────────────────────────
 // Render — player cards (in-place update)
+// All active tables merged into a single list.
 // ────────────────────────────────────────────
 /** @type {Map<string, HTMLElement>} playerName → existing card element */
 const cardElements = new Map();
@@ -660,9 +631,9 @@ let currentGrid = null;
 
 /** @param {boolean} [isUpdate] true when triggered by a live tableUpdate (not init). */
 function renderPlayers(isUpdate) {
-  const players = activeTable ? tables.get(activeTable) : null;
+  const players = getAllPlayers();
 
-  if (!players || players.length === 0) {
+  if (players.length === 0) {
     emptyState.style.display = "flex";
     for (const el of [...playersContainer.children]) {
       if (el !== emptyState) el.remove();
@@ -2211,8 +2182,8 @@ function getScoreInfo(score) {
 }
 
 function renderTableScore() {
-  const players = activeTable ? tables.get(activeTable) : null;
-  if (!players) {
+  const players = getAllPlayers();
+  if (players.length === 0) {
     tableScoreEl.classList.add("hidden");
     return;
   }
@@ -2243,8 +2214,6 @@ function renderTableScore() {
  * @param {PlayerStats[]} players
  */
 function checkAlerts(tableName, players) {
-  if (tableName !== activeTable) return;
-
   const shortTable = shortenTableName(tableName);
   const prev = prevPlayerState.get(tableName) || new Map();
   const now = new Map();

@@ -1,10 +1,21 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.07-f01c310] — 2026-11-07
+
+### Maintenance
+
+- **web**: Update hud-latest.json to v0.7.2
+- **web**: Update hud-latest.json to v0.7.3
+
+## [hud-v0.7.3] — 2026-11-07
 
 ### Correctifs
 
 - **hud**: Prevent overlay swap between tables with similar names
+
+### Maintenance
+
+- **hud**: Bump version to 0.7.3
 
 ## [hud-v0.7.2] — 2026-11-07
 

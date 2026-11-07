@@ -2,14 +2,20 @@ import Cocoa
 import CoreGraphics
 import Foundation
 
-// Detect Winamax TABLE windows (not the lobby) using:
-// 1. CGWindowListCopyWindowInfo to find Winamax windows and their PID/bounds.
-// 2. Accessibility API (AXUIElement) to read real window titles.
-// 3. Filter: exclude lobby (title == "Winamax" or empty) and small windows.
-// Output: JSON array sorted by area descending.
-// Requires: Accessibility permission (granted via System Settings).
+// Detect Winamax TABLE windows (not the lobby).
+//
+// Strategy — AX-first:
+// 1. CGWindowListCopyWindowInfo → find Winamax PID + on-screen window bounds.
+// 2. Accessibility API → read each window's title directly from its AXUIElement.
+//    No cross-matching by position needed: each AX window carries its own title.
+// 3. Filter: exclude lobby (title == "Winamax"), small/minimized windows,
+//    windows not on the current Space (verified against CGWindowList).
+// 4. Fallback: if AX unavailable, use CG titles (requires Screen Recording permission).
+//
+// Output: JSON array of {x, y, w, h, title} sorted by area descending.
+// Requires: Accessibility permission (System Settings → Privacy & Security).
 
-// ── Step 1: find Winamax PID and window bounds via CGWindowList ──
+// ── Step 1: find Winamax PID and on-screen windows via CGWindowList ──
 
 guard let cgWindows = CGWindowListCopyWindowInfo(
     [.optionOnScreenOnly, .excludeDesktopElements],
@@ -19,26 +25,19 @@ guard let cgWindows = CGWindowListCopyWindowInfo(
     exit(0)
 }
 
-// Collect Winamax windows with their CGWindowNumber, bounds, and CG title.
 struct CGWin {
-    let windowNumber: Int
-    let pid: pid_t
-    let x: Int
-    let y: Int
-    let w: Int
-    let h: Int
-    let cgTitle: String  // kCGWindowName — non-empty only with Screen Recording permission
+    let x: Int; let y: Int; let w: Int; let h: Int
+    let cgTitle: String  // non-empty only with Screen Recording permission
 }
 
-var cgWins: [CGWin] = []
 var winamaxPid: pid_t? = nil
+var cgWins: [CGWin] = []
 
 for win in cgWindows {
     guard let owner = win[kCGWindowOwnerName as String] as? String,
           owner.contains("Winamax"),
           let bounds = win[kCGWindowBounds as String] as? [String: Any],
-          let pid = win[kCGWindowOwnerPID as String] as? pid_t,
-          let winNum = win[kCGWindowNumber as String] as? Int else { continue }
+          let pid = win[kCGWindowOwnerPID as String] as? pid_t else { continue }
 
     let x = (bounds["X"] as? NSNumber)?.intValue ?? 0
     let y = (bounds["Y"] as? NSNumber)?.intValue ?? 0
@@ -47,35 +46,42 @@ for win in cgWindows {
 
     guard w > 600 && h > 400 else { continue }
 
-    let cgTitle = (win[kCGWindowName as String] as? String) ?? ""
     winamaxPid = pid
-    cgWins.append(CGWin(windowNumber: winNum, pid: pid, x: x, y: y, w: w, h: h, cgTitle: cgTitle))
+    let cgTitle = (win[kCGWindowName as String] as? String) ?? ""
+    cgWins.append(CGWin(x: x, y: y, w: w, h: h, cgTitle: cgTitle))
 }
 
-guard let pid = winamaxPid, !cgWins.isEmpty else {
+guard let pid = winamaxPid else {
     print("[]")
     exit(0)
 }
 
-// ── Step 2: read window titles via Accessibility API ──
+// ── Step 2: read windows from Accessibility API (title is native per window) ──
+
+struct TableWindow {
+    let x: Int; let y: Int; let w: Int; let h: Int
+    let title: String
+}
+
+var axResults: [TableWindow] = []
 
 let appRef = AXUIElementCreateApplication(pid)
 var axWindowsRef: CFTypeRef?
 let axErr = AXUIElementCopyAttributeValue(appRef, kAXWindowsAttribute as CFString, &axWindowsRef)
 
-// Build a map: (x, y, w, h) → title from AXUIElement.
-// We match by position+size since CGWindowNumber is not exposed via AX.
-struct WinKey: Hashable {
-    let x: Int; let y: Int; let w: Int; let h: Int
-}
-
-var titleByBounds: [WinKey: String] = [:]
-
-if axErr == .success, let axWindows = axWindowsRef as? [AXUIElement] {
-    for axWin in axWindows {
+if axErr == .success, let axElements = axWindowsRef as? [AXUIElement] {
+    for axWin in axElements {
         var titleRef: CFTypeRef?
         AXUIElementCopyAttributeValue(axWin, kAXTitleAttribute as CFString, &titleRef)
         let title = titleRef as? String ?? ""
+
+        // Skip untitled or lobby windows.
+        if title.isEmpty || title == "Winamax" { continue }
+
+        // Skip minimized windows.
+        var minimizedRef: CFTypeRef?
+        AXUIElementCopyAttributeValue(axWin, kAXMinimizedAttribute as CFString, &minimizedRef)
+        if let minimized = minimizedRef as? Bool, minimized { continue }
 
         var posRef: CFTypeRef?
         AXUIElementCopyAttributeValue(axWin, kAXPositionAttribute as CFString, &posRef)
@@ -87,48 +93,43 @@ if axErr == .success, let axWindows = axWindowsRef as? [AXUIElement] {
         var size = CGSize.zero
         if let sizeVal = sizeRef { AXValueGetValue(sizeVal as! AXValue, .cgSize, &size) }
 
-        let key = WinKey(x: Int(pos.x), y: Int(pos.y), w: Int(size.width), h: Int(size.height))
-        titleByBounds[key] = title
+        let w = Int(size.width)
+        let h = Int(size.height)
+        guard w > 600 && h > 400 else { continue }
+
+        axResults.append(TableWindow(x: Int(pos.x), y: Int(pos.y), w: w, h: h, title: title))
     }
 }
 
-// ── Step 3: merge and filter — keep only table windows ──
-// Title priority: AX title > CGWindowList title > empty.
-// Lobby filtering only when we have a reliable title source.
+// ── Step 3: filter to on-screen windows and build output ──
+// AX may return windows from other Spaces/desktops.  CGWindowList with
+// .optionOnScreenOnly only returns the current Space, so we keep an AX
+// window only if a CG window exists nearby (generous tolerance — we are
+// confirming on-screen presence, not assigning titles).
 
-// Proximity-based AX→CG matching: CGWindowList and Accessibility API may
-// report slightly different bounds due to float→int rounding, so exact
-// WinKey lookup can fail.  Search with a small tolerance instead.
-let kBoundsTolerance = 5
-
-func findClosestAxTitle(x: Int, y: Int, w: Int, h: Int) -> String {
-    var bestTitle = ""
-    var bestDist = Int.max
-    for (key, title) in titleByBounds {
-        let dist = abs(key.x - x) + abs(key.y - y) + abs(key.w - w) + abs(key.h - h)
-        if dist < bestDist && dist <= kBoundsTolerance * 4 {
-            bestDist = dist
-            bestTitle = title
-        }
+func isOnScreen(_ tw: TableWindow) -> Bool {
+    for cg in cgWins {
+        let d = abs(cg.x - tw.x) + abs(cg.y - tw.y) + abs(cg.w - tw.w) + abs(cg.h - tw.h)
+        if d <= 40 { return true }
     }
-    return bestTitle
+    return false
 }
-
-let axAvailable = !titleByBounds.isEmpty
 
 var results: [[String: Any]] = []
 
-for cg in cgWins {
-    let axTitle = findClosestAxTitle(x: cg.x, y: cg.y, w: cg.w, h: cg.h)
-    let title = !axTitle.isEmpty ? axTitle : cg.cgTitle
+let onScreenAx = axResults.filter { isOnScreen($0) }
 
-    // Filter lobby only when we have titles to distinguish it.
-    let hasTitle = !title.isEmpty
-    if hasTitle && (title == "Winamax") {
-        continue
+if !onScreenAx.isEmpty {
+    // Primary path: AX windows — title is guaranteed correct per window.
+    for tw in onScreenAx {
+        results.append(["x": tw.x, "y": tw.y, "w": tw.w, "h": tw.h, "title": tw.title])
     }
-
-    results.append(["x": cg.x, "y": cg.y, "w": cg.w, "h": cg.h, "title": title])
+} else {
+    // Fallback: CG windows with cgTitle (Screen Recording permission required).
+    for cg in cgWins {
+        if !cg.cgTitle.isEmpty && cg.cgTitle == "Winamax" { continue }
+        results.append(["x": cg.x, "y": cg.y, "w": cg.w, "h": cg.h, "title": cg.cgTitle])
+    }
 }
 
 // Largest first.
