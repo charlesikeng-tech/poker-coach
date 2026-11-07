@@ -19,6 +19,82 @@
         <a appButton variant="primary" routerLink="/import">{{ t('empty.action') }}</a>
       </app-empty-state>
     } @else {
+      @if (stats(); as stats) {
+        @if (stats.totalSpins > 0) {
+          <div class="totals">
+            <app-stat-tile
+              class="stat-tile--hero"
+              [label]="t('stats.profit')"
+              [value]="stats.profit"
+              [format]="formats().signedMoney"
+              [signed]="true"
+            />
+            <app-stat-tile
+              [label]="t('stats.roi')"
+              [value]="stats.roi"
+              [format]="formats().percent"
+              [signed]="true"
+            >
+              @if (stats.roiLow !== null && stats.roiHigh !== null) {
+                <span class="roi-ci">
+                  {{ formatRoi(stats.roiLow) }} / {{ formatRoi(stats.roiHigh) }}
+                </span>
+              }
+            </app-stat-tile>
+            <app-stat-tile
+              [label]="t('stats.itm')"
+              [value]="stats.itm"
+              [format]="formats().share"
+            />
+            <app-stat-tile
+              [label]="t('stats.spins')"
+              [value]="stats.totalSpins"
+              [format]="formats().integer"
+            >
+              <small class="tile-note">{{
+                t('stats.sessions', { count: stats.totalSessions })
+              }}</small>
+            </app-stat-tile>
+          </div>
+
+          @if (stats.multiplierTiers.length > 0) {
+            <section class="panel glass">
+              <h2>{{ t('stats.multipliers') }}</h2>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">{{ t('stats.cols.tier') }}</th>
+                      <th scope="col" class="num">{{ t('stats.cols.count') }}</th>
+                      <th scope="col" class="num">{{ t('stats.cols.cost') }}</th>
+                      <th scope="col" class="num">{{ t('stats.cols.winnings') }}</th>
+                      <th scope="col" class="num">{{ t('stats.cols.profit') }}</th>
+                      <th scope="col" class="num">{{ t('stats.cols.roi') }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (tier of stats.multiplierTiers; track tier.multiplier) {
+                      <tr>
+                        <th scope="row" class="numeric">{{ tier.multiplier }}×</th>
+                        <td class="num numeric">{{ integer(tier.count) }}</td>
+                        <td class="num numeric">{{ money(tier.totalCost) }}</td>
+                        <td class="num numeric">{{ money(tier.totalWinnings) }}</td>
+                        <td class="num numeric" [attr.data-sign]="sign(tier.profit)">
+                          {{ signedMoney(tier.profit) }}
+                        </td>
+                        <td class="num numeric" [attr.data-sign]="sign(tier.roi)">
+                          {{ tier.roi !== null ? formatRoi(tier.roi) : '—' }}
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          }
+        }
+      }
+
       <section class="list glass" [attr.aria-label]="t('list.label')">
         <div class="list__tools">
           <div class="list__filters">

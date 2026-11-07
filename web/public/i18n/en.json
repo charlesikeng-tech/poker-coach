@@ -1670,6 +1670,17 @@
         "rebuyMtt": "Rebuy MTT",
         "sng": "Sit & Go",
         "spin": "Spin"
+      },
+      "icm": {
+        "title": "ICM context",
+        "bubbleFactor": "BF ≈ {{value}}",
+        "adjustment": "Ranges ≈ −{{value}}% vs chip EV",
+        "description": "How payouts affect optimal play in this format.",
+        "levels": {
+          "low": "Low pressure",
+          "medium": "Moderate pressure",
+          "high": "High pressure"
+        }
       }
     },
     "hand": {
@@ -2811,6 +2822,22 @@
         "previous": "Previous page",
         "next": "Next page",
         "position": "Page {{page}} of {{count}}"
+      },
+      "stats": {
+        "profit": "Profit",
+        "roi": "ROI",
+        "itm": "ITM",
+        "spins": "Spins played",
+        "sessions": "{{count}} session(s)",
+        "multipliers": "Breakdown by multiplier",
+        "cols": {
+          "tier": "Multi.",
+          "count": "Spins",
+          "cost": "Buy-ins",
+          "winnings": "Winnings",
+          "profit": "Profit",
+          "roi": "ROI"
+        }
       }
     },
     "coach": {

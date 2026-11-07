@@ -43,6 +43,15 @@ export interface Leak {
   readonly range: { readonly min: number; readonly max: number };
 }
 
+export type IcmPressure = 'none' | 'low' | 'medium' | 'high';
+
+export interface IcmContext {
+  readonly pressure: IcmPressure;
+  readonly typicalBubbleFactor: number;
+  readonly chipEvMultiplier: number;
+  readonly description: string;
+}
+
 export interface LeakAnalysis {
   readonly leaks: readonly Leak[];
   readonly underSampled: readonly {
@@ -61,6 +70,8 @@ export interface LeakAnalysis {
   readonly handsByFormat: Readonly<Record<TableFormat, number>>;
   /** Postflop leaks found but not in the account's offer (ADR-0016). */
   readonly lockedLeaks: number;
+  /** ICM pressure context; null when not applicable (cash games, 6-max/FR MTTs). */
+  readonly icmContext: IcmContext | null;
 }
 
 /** A hand the coach used as an example, labelled with our own data (ADR-0008). */

@@ -68,6 +68,20 @@
         </p>
       </div>
 
+      @if (analysis.icmContext; as icm) {
+        <aside class="icm-banner glass" [attr.data-pressure]="icm.pressure">
+          <app-icon [icon]="icons.Shield" />
+          <div class="icm-body">
+            <strong>{{ t('icm.title') }} · {{ t('icm.levels.' + icm.pressure) }}</strong>
+            <span class="icm-meta numeric">
+              {{ t('icm.bubbleFactor', { value: icm.typicalBubbleFactor.toFixed(2) }) }}
+              · {{ t('icm.adjustment', { value: ((1 - icm.chipEvMultiplier) * 100).toFixed(0) }) }}
+            </span>
+            <p class="icm-description">{{ icm.description }}</p>
+          </div>
+        </aside>
+      }
+
       @if (analysis.leaks.length === 0) {
         <section class="all-clear glass">
           <app-icon [icon]="icons.CircleCheck" />

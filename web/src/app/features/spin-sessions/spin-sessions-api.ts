@@ -25,6 +25,31 @@ export interface SpinSessionPage {
   readonly totalCount: number;
 }
 
+export interface MultiplierTier {
+  readonly multiplier: number;
+  readonly count: number;
+  readonly totalCost: number;
+  readonly totalWinnings: number;
+  readonly profit: number;
+  readonly roi: number | null;
+}
+
+export interface SpinPerformanceStats {
+  readonly totalSpins: number;
+  readonly totalSessions: number;
+  readonly totalHands: number;
+  readonly totalBuyIns: number;
+  readonly totalWinnings: number;
+  readonly profit: number;
+  readonly roi: number | null;
+  readonly roiLow: number | null;
+  readonly roiHigh: number | null;
+  readonly itm: number | null;
+  readonly avgBuyIn: number | null;
+  readonly currency: string | null;
+  readonly multiplierTiers: readonly MultiplierTier[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class SpinSessionsApi {
   private readonly http = inject(HttpClient);
@@ -35,5 +60,15 @@ export class SpinSessionsApi {
       params = params.set('from', from);
     }
     return firstValueFrom(this.http.get<SpinSessionPage>('/api/spin-sessions', { params }));
+  }
+
+  getStats(from?: string): Promise<SpinPerformanceStats> {
+    let params = new HttpParams();
+    if (from) {
+      params = params.set('from', from);
+    }
+    return firstValueFrom(
+      this.http.get<SpinPerformanceStats>('/api/spin-sessions/stats', { params }),
+    );
   }
 }

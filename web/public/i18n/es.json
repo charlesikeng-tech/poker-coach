@@ -1670,6 +1670,17 @@
         "rebuyMtt": "MTT Rebuy",
         "sng": "Sit & Go",
         "spin": "Spin"
+      },
+      "icm": {
+        "title": "Contexto ICM",
+        "bubbleFactor": "BF ≈ {{value}}",
+        "adjustment": "Rangos ≈ −{{value}} % vs chip EV",
+        "description": "Impacto de los pagos en el juego óptimo de este formato.",
+        "levels": {
+          "low": "Presión baja",
+          "medium": "Presión moderada",
+          "high": "Presión alta"
+        }
       }
     },
     "hand": {
@@ -2811,6 +2822,22 @@
         "previous": "Página anterior",
         "next": "Página siguiente",
         "position": "Página {{page}} de {{count}}"
+      },
+      "stats": {
+        "profit": "Beneficio",
+        "roi": "ROI",
+        "itm": "ITM",
+        "spins": "Spins jugados",
+        "sessions": "{{count}} sesión(es)",
+        "multipliers": "Desglose por multiplicador",
+        "cols": {
+          "tier": "Multi.",
+          "count": "Spins",
+          "cost": "Buy-ins",
+          "winnings": "Ganancias",
+          "profit": "Beneficio",
+          "roi": "ROI"
+        }
       }
     },
     "coach": {

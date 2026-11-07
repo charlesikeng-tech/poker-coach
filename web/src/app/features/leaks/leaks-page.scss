@@ -52,6 +52,60 @@
   font-size: var(--font-size-sm);
 }
 
+.icm-banner {
+  --icon-size: 1.25rem;
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  margin-bottom: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border-left: 3px solid var(--accent-primary);
+
+  app-icon {
+    flex: none;
+    margin-top: var(--space-0);
+    color: var(--accent-primary);
+  }
+
+  &[data-pressure='medium'] {
+    border-left-color: var(--warning, #e9a23b);
+
+    app-icon {
+      color: var(--warning, #e9a23b);
+    }
+  }
+
+  &[data-pressure='high'] {
+    border-left-color: var(--danger);
+
+    app-icon {
+      color: var(--danger);
+    }
+  }
+}
+
+.icm-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+
+  strong {
+    font-size: var(--font-size-sm);
+  }
+}
+
+.icm-meta {
+  color: var(--text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.icm-description {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+}
+
 .all-clear {
   --icon-size: 1.5rem;
   display: flex;

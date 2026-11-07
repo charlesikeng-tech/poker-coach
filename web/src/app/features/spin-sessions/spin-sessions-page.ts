@@ -13,14 +13,22 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { ChevronLeft, ChevronRight, CircleAlert, Upload } from 'lucide';
 
 import { LanguageService } from '../../core/i18n/language.service';
-import { formatDateTime, formatSignedMoney } from '../../shared/format/format';
+import { formatDateTime, formatInteger, formatSignedMoney } from '../../shared/format/format';
+import { AnimatedNumber } from '../../shared/ui/effects/animated-number';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
+import { StatTile } from '../../shared/ui/effects/stat-tile';
 import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { SpinDebriefPanel } from '../coaching/spin-debrief-panel';
 import { PERIOD_FILTERS, PeriodFilter, toQuery } from '../tournaments/filters';
-import { SpinSessionPage, SpinSessionSummary, SpinSessionsApi } from './spin-sessions-api';
+import {
+  SpinPerformanceStats,
+  SpinSessionPage,
+  SpinSessionSummary,
+  SpinSessionsApi,
+} from './spin-sessions-api';
 
 const PAGE_SIZE = 25;
 
@@ -28,7 +36,7 @@ type LoadState = 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'app-spin-sessions-page',
-  imports: [TranslocoDirective, PageHeader, EmptyState, Button, Icon, SpinDebriefPanel],
+  imports: [TranslocoDirective, PageHeader, EmptyState, Button, Icon, SpinDebriefPanel, StatTile],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-enter' },
   templateUrl: './spin-sessions-page.html',
@@ -45,6 +53,7 @@ export class SpinSessionsPage {
   protected readonly data = signal<SpinSessionPage | null>(null);
   protected readonly icons = { ChevronLeft, ChevronRight, CircleAlert, Upload };
   protected readonly selectedSession = signal<SpinSessionSummary | null>(null);
+  protected readonly stats = signal<SpinPerformanceStats | null>(null);
 
   @ViewChild(SpinDebriefPanel) private debriefPanel?: SpinDebriefPanel;
 
@@ -121,6 +130,34 @@ export class SpinSessionsPage {
     }
   }
 
+  protected readonly formats = computed(() => {
+    const locale = this.locale();
+    return {
+      signedMoney: (v: number | null) => formatSignedMoney(v, 'EUR', locale),
+      percent: (v: number | null) =>
+        v === null
+          ? '—'
+          : `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1, signDisplay: 'exceptZero' }).format(v)} %`,
+      share: (v: number | null) =>
+        v === null
+          ? '—'
+          : new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }).format(v),
+      integer: (v: number | null) => (v === null ? '—' : formatInteger(v, locale)),
+    };
+  });
+
+  protected integer(value: number): string {
+    return formatInteger(value, this.locale());
+  }
+
+  protected money(value: number): string {
+    return new Intl.NumberFormat(this.locale(), {
+      style: 'currency',
+      currency: 'EUR',
+      maximumFractionDigits: 2,
+    }).format(value);
+  }
+
   protected tableSizeLabel(size: number): string {
     if (size === 2) return 'HU';
     if (size === 3) return '3-max';
@@ -132,9 +169,13 @@ export class SpinSessionsPage {
     this.state.set('loading');
     try {
       const query = toQuery(period, 'all', 'all', page, PAGE_SIZE, new Date());
-      const data = await this.api.list(query.from, page, PAGE_SIZE);
+      const [data, stats] = await Promise.all([
+        this.api.list(query.from, page, PAGE_SIZE),
+        this.api.getStats(query.from),
+      ]);
       if (request === this.request) {
         this.data.set(data);
+        this.stats.set(stats);
         this.state.set('ready');
       }
     } catch {
