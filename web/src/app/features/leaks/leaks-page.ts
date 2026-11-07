@@ -150,16 +150,24 @@ export class LeaksPage {
     if (!dialog) return;
     this.drawerHandId.set(handId);
     dialog.showModal();
-    // Trigger slide-in: the dialog must be in the DOM (display:block) before the class applies.
-    requestAnimationFrame(() => dialog.classList.add('open'));
+    // Force the browser to paint the off-screen state before animating in.
+    void dialog.offsetWidth;
+    dialog.classList.add('open');
   }
 
   protected closeDrawer(): void {
     const dialog = this.drawerEl()?.nativeElement;
-    if (!dialog) return;
+    if (!dialog || !dialog.open) return;
     dialog.classList.remove('open');
-    // Wait for the slide-out transition before actually closing.
-    dialog.addEventListener('transitionend', () => dialog.close(), { once: true });
+    const fallback = setTimeout(() => dialog.close(), 350);
+    dialog.addEventListener(
+      'transitionend',
+      () => {
+        clearTimeout(fallback);
+        dialog.close();
+      },
+      { once: true },
+    );
   }
 
   protected onDrawerClose(): void {

@@ -5,6 +5,7 @@
 ### Correctifs
 
 - **leaks**: Use @starting-style for drawer slide-in animation
+- **leaks**: JS-driven drawer slide animation for cross-browser support
 
 ## [2026.11.07-e59a3b6] — 2026-11-07
 
