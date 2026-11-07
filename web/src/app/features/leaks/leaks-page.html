@@ -66,6 +66,7 @@
             }}
           }
         </p>
+        <a routerLink="/leaks/references" class="ref-action">{{ t('customizeRef') }}</a>
       </div>
 
       @if (analysis.icmContext; as icm) {
@@ -237,7 +238,6 @@
 
       <p class="method">
         {{ t('method', { version: analysis.referenceVersion }) }}
-        <a routerLink="/leaks/references" class="ref-link">{{ t('customizeRef') }}</a>
       </p>
     }
   } @else {

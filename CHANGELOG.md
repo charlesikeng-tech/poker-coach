@@ -7,6 +7,7 @@
 - **domain**: Stakes-differentiated reference ranges for 3-max and HU
 - **api**: Aggregate Spin performance KPIs with multiplier breakdown
 - **leaks**: ICM pressure context in leak analysis and Spin debrief
+- **web**: ICM badge on leaks page and Spin performance KPI panel
 
 ## [2026.11.07-1ee3143] — 2026-11-07
 
