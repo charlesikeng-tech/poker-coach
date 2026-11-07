@@ -27,7 +27,9 @@ export type LeakStat =
   | 'foldToCbetTurn'
   | 'donkBetFlop'
   | 'probeBetTurn'
-  | 'squeeze';
+  | 'squeeze'
+  | 'cbetRiver'
+  | 'foldToCbetRiver';
 
 export interface Leak {
   readonly stat: LeakStat;

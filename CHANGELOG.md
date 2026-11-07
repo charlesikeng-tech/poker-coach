@@ -1,6 +1,10 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.07-ef88633] — 2026-11-07
+
+### Fonctionnalités
+
+- **coaching**: Dynamic language for HUD prompts, game-type-aware context for monthly report
 
 ### Refactoring
 
