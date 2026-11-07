@@ -147,7 +147,8 @@ if !axResults.isEmpty {
 } else if !cgWins.isEmpty {
     // AX unavailable — fall back to CG titles (Screen Recording permission required).
     for cg in cgWins {
-        if !cg.cgTitle.isEmpty && cg.cgTitle == "Winamax" { continue }
+        // Skip lobby (title "Winamax") and untitled windows (no title = lobby without Screen Recording).
+        if cg.cgTitle.isEmpty || cg.cgTitle == "Winamax" { continue }
         results.append(["x": cg.x, "y": cg.y, "w": cg.w, "h": cg.h, "title": cg.cgTitle])
     }
 }

@@ -5,3 +5,4 @@ out/
 
 # Published sidecar binaries (built via npm run build:sidecar)
 sidecar-bin/
+test-results/

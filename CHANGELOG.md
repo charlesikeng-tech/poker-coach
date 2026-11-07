@@ -1,5 +1,11 @@
 # Changelog
 
+## [hud-v0.7.8] — 2026-11-07
+
+### Fonctionnalités
+
+- **hud**: Add companion dashboard with charts and coach
+
 ## [hud-v0.7.7] — 2026-11-07
 
 ### Correctifs

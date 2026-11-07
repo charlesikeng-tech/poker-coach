@@ -273,12 +273,14 @@ let replayerStreet = 0;
 let replayerVisible = true;
 
 // Dashboard state
-let dashboardVisible = false;
 /** @type {{ t: number, vpip: number|null, pfr: number|null }[]} */
 const dashStatsSeries = [];
 /** @type {{ t: number, score: number }[]} */
 const dashScoreSeries = [];
 const DASH_MAX_POINTS = 120; // cap at ~120 data points
+/** @type {HandSummary[]} */
+const sessionHands = [];
+const DASH_MAX_HANDS = 100;
 
 // ────────────────────────────────────────────
 // DOM refs
@@ -454,30 +456,6 @@ const osOpacityVal = /** @type {HTMLElement} */ (
 );
 
 // Dashboard DOM refs
-const dashboardEl = /** @type {HTMLElement} */ (
-  document.getElementById("dashboard")
-);
-const dashboardBtn = /** @type {HTMLElement} */ (
-  document.getElementById("dashboardBtn")
-);
-const dashKpiDurationVal = /** @type {HTMLElement} */ (
-  document.getElementById("dashKpiDurationVal")
-);
-const dashKpiHandsVal = /** @type {HTMLElement} */ (
-  document.getElementById("dashKpiHandsVal")
-);
-const dashKpiTablesVal = /** @type {HTMLElement} */ (
-  document.getElementById("dashKpiTablesVal")
-);
-const dashKpiVpipVal = /** @type {HTMLElement} */ (
-  document.getElementById("dashKpiVpipVal")
-);
-const dashKpiPfrVal = /** @type {HTMLElement} */ (
-  document.getElementById("dashKpiPfrVal")
-);
-const dashKpiAfVal = /** @type {HTMLElement} */ (
-  document.getElementById("dashKpiAfVal")
-);
 const dashStatsChartEl = /** @type {HTMLElement} */ (
   document.getElementById("dashStatsChart")
 );
@@ -495,6 +473,12 @@ const dashTimelineEl = /** @type {HTMLElement} */ (
 );
 const dashAlertCountEl = /** @type {HTMLElement} */ (
   document.getElementById("dashAlertCount")
+);
+const dashHandsListEl = /** @type {HTMLElement} */ (
+  document.getElementById("dashHandsList")
+);
+const dashHandsCountEl = /** @type {HTMLElement} */ (
+  document.getElementById("dashHandsCount")
 );
 
 // ────────────────────────────────────────────
@@ -647,6 +631,9 @@ function handleMessage(msg) {
         replayerStreet = getMaxStreet(lastHand);
         replayerVisible = true;
         renderReplayer();
+        sessionHands.unshift(msg.hand);
+        if (sessionHands.length > DASH_MAX_HANDS) sessionHands.pop();
+        renderDashboard();
       }
       break;
 
@@ -2248,7 +2235,7 @@ function getScoreInfo(score) {
 
 function renderTableScore() {
   const players = getAllPlayers();
-  if (players.length === 0 || dashboardVisible) {
+  if (players.length === 0) {
     tableScoreEl.classList.add("hidden");
     return;
   }
@@ -2839,7 +2826,7 @@ function formatChips(amount) {
 }
 
 function renderReplayer() {
-  if (!lastHand || !replayerVisible || dashboardVisible) {
+  if (!lastHand || !replayerVisible) {
     replayerEl.classList.add("hidden");
     return;
   }
@@ -3277,19 +3264,6 @@ function renderSessionHistory(sessions) {
 // Dashboard
 // ────────────────────────────────────────────
 
-/** Toggle between live view and dashboard. */
-function toggleDashboard() {
-  dashboardVisible = !dashboardVisible;
-  dashboardBtn.classList.toggle("active", dashboardVisible);
-  dashboardEl.classList.toggle("hidden", !dashboardVisible);
-  playersContainer.classList.toggle("hidden", dashboardVisible);
-  tableScoreEl.classList.toggle("hidden", dashboardVisible);
-  replayerEl.classList.toggle("hidden", dashboardVisible || !replayerVisible);
-  if (dashboardVisible) renderDashboard();
-}
-
-dashboardBtn.addEventListener("click", toggleDashboard);
-
 /** Record a data point for hero stats sparkline. */
 function dashRecordStats() {
   if (!currentSession) return;
@@ -3314,46 +3288,17 @@ function dashRecordScore() {
 function dashClearSeries() {
   dashStatsSeries.length = 0;
   dashScoreSeries.length = 0;
+  sessionHands.length = 0;
 }
 
 /** Full dashboard render. */
 function renderDashboard() {
-  if (!dashboardVisible) return;
-  renderDashKpis();
   renderDashStatsChart();
   renderDashDonut();
   renderDashScoreChart();
   renderDashCoach();
+  renderDashHands();
   renderDashTimeline();
-}
-
-// ── KPIs ──
-function renderDashKpis() {
-  if (currentSession) {
-    const start = new Date(currentSession.startedAt).getTime();
-    const elapsed = Math.max(0, Math.floor((Date.now() - start) / 1000));
-    const h = Math.floor(elapsed / 3600);
-    const m = Math.floor((elapsed % 3600) / 60);
-    dashKpiDurationVal.textContent =
-      h > 0 ? `${h}h${String(m).padStart(2, "0")}` : `${m}min`;
-    dashKpiHandsVal.textContent = String(currentSession.hands);
-    dashKpiTablesVal.textContent = String(getActiveTables().length);
-    dashKpiVpipVal.textContent =
-      currentSession.vpip != null
-        ? String(Math.round(currentSession.vpip))
-        : "—";
-    dashKpiPfrVal.textContent =
-      currentSession.pfr != null ? String(Math.round(currentSession.pfr)) : "—";
-    dashKpiAfVal.textContent =
-      currentSession.af != null ? currentSession.af.toFixed(1) : "—";
-  } else {
-    dashKpiDurationVal.textContent = "—";
-    dashKpiHandsVal.textContent = "0";
-    dashKpiTablesVal.textContent = "0";
-    dashKpiVpipVal.textContent = "—";
-    dashKpiPfrVal.textContent = "—";
-    dashKpiAfVal.textContent = "—";
-  }
 }
 
 // ── SVG sparkline (VPIP / PFR) ──
@@ -3719,6 +3664,66 @@ function renderDashCoach() {
     </div>
   `;
 }
+
+// ── Hand history ──
+function renderDashHands() {
+  dashHandsCountEl.textContent = String(sessionHands.length);
+
+  if (sessionHands.length === 0) {
+    dashHandsListEl.innerHTML =
+      '<div class="dash-timeline-empty">Aucune main cette session</div>';
+    return;
+  }
+
+  dashHandsListEl.innerHTML = sessionHands
+    .slice(0, 30)
+    .map((h, idx) => {
+      const shortId =
+        h.handId.length > 10 ? "…" + h.handId.slice(-8) : h.handId;
+      const cards =
+        h.heroCards && h.heroCards.length > 0
+          ? h.heroCards.map((c) => renderCard(c)).join("")
+          : '<span class="hud-card-back"></span><span class="hud-card-back"></span>';
+      const blinds = `${formatChips(h.smallBlind)}/${formatChips(h.bigBlind)}`;
+      const maxSt = getMaxStreet(h);
+      const streetLabel = STREET_NAMES[maxSt] || "Preflop";
+      const heroResult = h.results.find((r) => h.hero && r.player === h.hero);
+      const resultHtml = heroResult
+        ? `<span class="dash-hand-won">+${formatChips(heroResult.amount)}</span>`
+        : "";
+      const shortTable = shortenTableName(h.table);
+      return `
+      <div class="dash-hand-item" data-hand-idx="${idx}">
+        <div class="dash-hand-cards">${cards}</div>
+        <div class="dash-hand-info">
+          <span class="dash-hand-id">${esc(shortId)}</span>
+          <span class="dash-hand-blinds">${esc(blinds)}</span>
+          <span class="dash-hand-street">${esc(streetLabel)}</span>
+        </div>
+        <div class="dash-hand-right">
+          ${resultHtml}
+          <span class="dash-hand-table">${esc(shortTable)}</span>
+        </div>
+      </div>`;
+    })
+    .join("");
+}
+
+// Hand click → open in replayer
+dashHandsListEl.addEventListener("click", (e) => {
+  const item = /** @type {HTMLElement} */ (e.target).closest(".dash-hand-item");
+  if (!item) return;
+  const idx = Number(item.getAttribute("data-hand-idx"));
+  const hand = sessionHands[idx];
+  if (!hand) return;
+
+  lastHand = hand;
+  replayerStreet = getMaxStreet(hand);
+  replayerVisible = true;
+  renderReplayer();
+  // Scroll to the replayer so the user sees it.
+  replayerEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+});
 
 // ── Alert timeline ──
 function renderDashTimeline() {

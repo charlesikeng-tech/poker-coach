@@ -4145,3 +4145,288 @@ body::after {
   font-size: var(--fs-xs);
   text-align: center;
 }
+
+/* Hand history list */
+.dash-card-body--hands {
+  min-height: 60px;
+  max-height: 260px;
+  overflow-y: auto;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+
+.dash-hand-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: background var(--motion-fast);
+}
+
+.dash-hand-item:last-child {
+  border-bottom: none;
+}
+
+.dash-hand-item:hover {
+  background: var(--surface-hover);
+}
+
+.dash-hand-cards {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.dash-hand-cards .hud-card {
+  font-size: 10px;
+  padding: 1px 3px;
+  border-radius: 3px;
+}
+
+.dash-hand-cards .hud-card-back {
+  width: 18px;
+  height: 22px;
+  border-radius: 3px;
+}
+
+.dash-hand-info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+}
+
+.dash-hand-id {
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-semibold);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.dash-hand-blinds {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+}
+
+.dash-hand-street {
+  font-size: 10px;
+  color: var(--text-muted);
+  padding: 1px 5px;
+  background: rgb(214 236 224 / 0.06);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-subtle);
+}
+
+.dash-hand-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.dash-hand-won {
+  font-family: var(--font-display);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  color: var(--success);
+}
+
+.dash-hand-table {
+  font-size: 10px;
+  color: var(--text-muted);
+  max-width: 100px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ─────────────────────────────────────────
+   Responsive — companion panel (360-480px)
+   ───────────────────────────────────────── */
+
+/* Status bar: wrap buttons below info on narrow windows */
+.status-bar {
+  flex-wrap: wrap;
+}
+
+.status-info {
+  flex-basis: auto;
+}
+
+/* Session bar: allow wrapping */
+.session-bar {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 440px) {
+  /* Tighter padding overall */
+  .content {
+    padding: var(--space-3);
+    gap: var(--space-2);
+  }
+
+  /* Status bar: stack buttons */
+  .status-bar {
+    gap: var(--space-1);
+    padding: var(--space-2);
+  }
+
+  .status-info {
+    font-size: 10px;
+  }
+
+  .dashboard-btn,
+  .overlay-btn {
+    font-size: 10px;
+    padding: 2px 7px;
+  }
+
+  /* Player cards: tighter padding */
+  .player-card {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .player-header {
+    gap: var(--space-1);
+  }
+
+  .player-name {
+    font-size: var(--fs-sm);
+  }
+
+  /* Stats grid: 3 cols on narrow */
+  .stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Session bar: tighter */
+  .session-bar {
+    gap: var(--space-2);
+    padding: var(--space-2);
+  }
+
+  .session-stats {
+    margin-left: 0;
+    flex-basis: 100%;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+
+  /* Table score: compact */
+  .ts-number {
+    font-size: 26px;
+    min-width: 40px;
+  }
+
+  /* Dashboard: KPIs 3 cols instead of 6 */
+  .dash-kpis {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Dashboard: charts stack vertically */
+  .dash-charts {
+    grid-template-columns: 1fr;
+  }
+
+  /* Dashboard: KPI values smaller */
+  .dash-kpi-value {
+    font-size: var(--fs-lg);
+  }
+
+  .dash-kpi {
+    padding: var(--space-2);
+  }
+
+  /* Replayer: tighter */
+  .replayer {
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .replayer-streets {
+    gap: var(--space-1);
+  }
+
+  /* Coaching modal: full width */
+  .coaching-panel {
+    max-width: 100%;
+    margin: var(--space-2);
+  }
+
+  .recap-panel {
+    max-width: 100%;
+    margin: var(--space-2);
+  }
+
+  /* Settings: narrower stat toggles */
+  .stat-toggles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Hand history: hide table column */
+  .dash-hand-table {
+    display: none;
+  }
+
+  .dash-hand-info {
+    gap: var(--space-1);
+  }
+}
+
+@media (max-width: 380px) {
+  /* Extra-narrow: further reductions */
+  .content {
+    padding: var(--space-2);
+  }
+
+  /* Stats grid: 2 cols */
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Dashboard: KPIs 2 cols */
+  .dash-kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* Hide dashboard/overlay labels, keep icons */
+  .dashboard-btn,
+  .overlay-btn {
+    font-size: 0;
+    padding: 4px 6px;
+    gap: 0;
+  }
+
+  .dashboard-btn svg,
+  .overlay-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Player type badge: smaller */
+  .player-type {
+    font-size: 9px;
+    padding: 1px 5px;
+  }
+
+  /* Session bar: very compact */
+  .session-stat-label {
+    font-size: 8px;
+  }
+
+  .session-stat-value {
+    font-size: var(--fs-xs);
+  }
+
+  /* Hide blinds in hand history */
+  .dash-hand-blinds {
+    display: none;
+  }
+}

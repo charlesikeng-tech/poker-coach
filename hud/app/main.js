@@ -31,10 +31,17 @@ let tray = null;
 let isQuitting = false;
 
 function createWindow() {
+  // Adapt companion size to the screen — stays a narrow side panel.
+  const { screen } = require("electron");
+  const { width: sw, height: sh } = screen.getPrimaryDisplay().workAreaSize;
+  const w = Math.round(Math.min(480, Math.max(360, sw * 0.18)));
+  const h = Math.round(Math.min(sh * 0.8, Math.max(500, w * 1.5)));
+
   mainWindow = new BrowserWindow({
-    width: 480,
-    height: 720,
-    minWidth: 360,
+    width: w,
+    height: h,
+    minWidth: 340,
+    maxWidth: 520,
     minHeight: 400,
     title: "NutsIQ HUD",
     backgroundColor: "#0b1411",
@@ -145,9 +152,7 @@ app.whenReady().then(async () => {
   if (process.platform === "darwin") {
     const trusted = systemPreferences.isTrustedAccessibilityClient(false);
     if (!trusted) {
-      console.log(
-        "[a11y] Accessibility not granted — prompting.",
-      );
+      console.log("[a11y] Accessibility not granted — prompting.");
       const { response } = await dialog.showMessageBox({
         type: "warning",
         title: "Permission requise",
@@ -521,17 +526,23 @@ function syncOverlays() {
 
     for (let i = 0; i < windows.length; i++) {
       const win = windows[i];
-      // Use window title as key; fall back to position-based key if no title.
-      const key = win.title || `untitled-${win.x}-${win.y}-${win.w}x${win.h}`;
+      // Skip untitled windows — lobby or windows without a table title.
+      if (!win.title) continue;
+      const key = win.title;
       detectedKeys.add(key);
 
       const existing = overlayWindows.get(key);
       if (existing) {
-        // Update bounds if they changed.
-        const b = existing.bounds;
-        if (b.x !== win.x || b.y !== win.y || b.w !== win.w || b.h !== win.h) {
-          existing.bounds = { x: win.x, y: win.y, w: win.w, h: win.h };
-          if (!existing.window.isDestroyed()) {
+        if (!existing.window.isDestroyed()) {
+          // Update bounds if they changed.
+          const b = existing.bounds;
+          if (
+            b.x !== win.x ||
+            b.y !== win.y ||
+            b.w !== win.w ||
+            b.h !== win.h
+          ) {
+            existing.bounds = { x: win.x, y: win.y, w: win.w, h: win.h };
             existing.window.setBounds({
               x: win.x,
               y: win.y,
@@ -539,15 +550,24 @@ function syncOverlays() {
               height: win.h,
             });
           }
+          // Re-enforce always-on-top — macOS can drop it on window switch.
+          if (!existing.window.isAlwaysOnTop()) {
+            existing.window.setAlwaysOnTop(true, "screen-saver");
+          }
         }
       } else {
         // New window — create an overlay.
-        createOverlayForWindow(key, win.title, {
-          x: win.x,
-          y: win.y,
-          w: win.w,
-          h: win.h,
-        }, i);
+        createOverlayForWindow(
+          key,
+          win.title,
+          {
+            x: win.x,
+            y: win.y,
+            w: win.w,
+            h: win.h,
+          },
+          i,
+        );
       }
     }
 
