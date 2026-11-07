@@ -272,6 +272,14 @@ let lastHand = null;
 let replayerStreet = 0;
 let replayerVisible = true;
 
+// Dashboard state
+let dashboardVisible = false;
+/** @type {{ t: number, vpip: number|null, pfr: number|null }[]} */
+const dashStatsSeries = [];
+/** @type {{ t: number, score: number }[]} */
+const dashScoreSeries = [];
+const DASH_MAX_POINTS = 120; // cap at ~120 data points
+
 // ────────────────────────────────────────────
 // DOM refs
 // ────────────────────────────────────────────
@@ -445,6 +453,50 @@ const osOpacityVal = /** @type {HTMLElement} */ (
   document.getElementById("osOpacityVal")
 );
 
+// Dashboard DOM refs
+const dashboardEl = /** @type {HTMLElement} */ (
+  document.getElementById("dashboard")
+);
+const dashboardBtn = /** @type {HTMLElement} */ (
+  document.getElementById("dashboardBtn")
+);
+const dashKpiDurationVal = /** @type {HTMLElement} */ (
+  document.getElementById("dashKpiDurationVal")
+);
+const dashKpiHandsVal = /** @type {HTMLElement} */ (
+  document.getElementById("dashKpiHandsVal")
+);
+const dashKpiTablesVal = /** @type {HTMLElement} */ (
+  document.getElementById("dashKpiTablesVal")
+);
+const dashKpiVpipVal = /** @type {HTMLElement} */ (
+  document.getElementById("dashKpiVpipVal")
+);
+const dashKpiPfrVal = /** @type {HTMLElement} */ (
+  document.getElementById("dashKpiPfrVal")
+);
+const dashKpiAfVal = /** @type {HTMLElement} */ (
+  document.getElementById("dashKpiAfVal")
+);
+const dashStatsChartEl = /** @type {HTMLElement} */ (
+  document.getElementById("dashStatsChart")
+);
+const dashDonutChartEl = /** @type {HTMLElement} */ (
+  document.getElementById("dashDonutChart")
+);
+const dashScoreChartEl = /** @type {HTMLElement} */ (
+  document.getElementById("dashScoreChart")
+);
+const dashCoachEl = /** @type {HTMLElement} */ (
+  document.getElementById("dashCoach")
+);
+const dashTimelineEl = /** @type {HTMLElement} */ (
+  document.getElementById("dashTimeline")
+);
+const dashAlertCountEl = /** @type {HTMLElement} */ (
+  document.getElementById("dashAlertCount")
+);
+
 // ────────────────────────────────────────────
 // WebSocket
 // ────────────────────────────────────────────
@@ -536,7 +588,10 @@ function handleMessage(msg) {
         const m = new Map();
         for (const p of t.players) {
           if (p.playerName !== heroName)
-            m.set(p.playerName, { type: classifyPlayer(p, currentMaxPlayers), vpip: p.vpip });
+            m.set(p.playerName, {
+              type: classifyPlayer(p, currentMaxPlayers),
+              vpip: p.vpip,
+            });
         }
         prevPlayerState.set(t.table, m);
       }
@@ -544,6 +599,9 @@ function handleMessage(msg) {
         const allP = getAllPlayers();
         if (allP.length > 0) prevTableScoreValue = computeTableScore(allP);
       }
+      dashRecordStats();
+      dashRecordScore();
+      renderDashboard();
       break;
 
     case "tableUpdate": {
@@ -567,12 +625,16 @@ function handleMessage(msg) {
       renderPlayers(true);
       renderTableScore();
       checkAlerts(msg.table, msg.players);
+      dashRecordScore();
+      renderDashboard();
       break;
     }
 
     case "sessionUpdate":
       currentSession = msg.session || null;
       renderSession();
+      dashRecordStats();
+      renderDashboard();
       break;
 
     case "leakAlert":
@@ -594,6 +656,8 @@ function handleMessage(msg) {
       if (msg.session) {
         showSessionRecap(msg.session, msg.leaks || []);
       }
+      dashClearSeries();
+      renderDashboard();
       break;
   }
 }
@@ -1060,33 +1124,33 @@ function statCell(label, value, color, isRatio, trend) {
 /** @typedef {{ whale: number[], fish: number[], nit: number[], rock: number[], tag: number[], lag: number[], maniac: number[] }} ClassifyThresholds */
 /** @type {ClassifyThresholds} — [vpip>, pfr<] or [vpipMin, vpipMax, gapMax] */
 const THRESHOLDS_6MAX = {
-  whale:  [50, 15],       // vpip > 50, pfr < 15
-  fish:   [40, 12],       // vpip > 40, pfr < 12
-  nit:    [15, 12],       // vpip < 15, pfr < 12
-  rock:   [22, 18],       // vpip < 22, pfr < 18
-  tag:    [15, 25, 8],    // vpip 15-25, gap < 8
-  lag:    [25, 50, 10],   // vpip 25-50, gap < 10
-  maniac: [40, 25],       // vpip > 40, pfr > 25
+  whale: [50, 15], // vpip > 50, pfr < 15
+  fish: [40, 12], // vpip > 40, pfr < 12
+  nit: [15, 12], // vpip < 15, pfr < 12
+  rock: [22, 18], // vpip < 22, pfr < 18
+  tag: [15, 25, 8], // vpip 15-25, gap < 8
+  lag: [25, 50, 10], // vpip 25-50, gap < 10
+  maniac: [40, 25], // vpip > 40, pfr > 25
 };
 /** @type {ClassifyThresholds} */
 const THRESHOLDS_FR = {
-  whale:  [40, 12],       // vpip > 40, pfr < 12
-  fish:   [30, 10],       // vpip > 30, pfr < 10
-  nit:    [10, 8],        // vpip < 10, pfr < 8
-  rock:   [16, 13],       // vpip < 16, pfr < 13
-  tag:    [10, 20, 6],    // vpip 10-20, gap < 6
-  lag:    [20, 40, 8],    // vpip 20-40, gap < 8
-  maniac: [35, 20],       // vpip > 35, pfr > 20
+  whale: [40, 12], // vpip > 40, pfr < 12
+  fish: [30, 10], // vpip > 30, pfr < 10
+  nit: [10, 8], // vpip < 10, pfr < 8
+  rock: [16, 13], // vpip < 16, pfr < 13
+  tag: [10, 20, 6], // vpip 10-20, gap < 6
+  lag: [20, 40, 8], // vpip 20-40, gap < 8
+  maniac: [35, 20], // vpip > 35, pfr > 20
 };
 /** @type {ClassifyThresholds} */
 const THRESHOLDS_SPIN = {
-  whale:  [65, 20],       // vpip > 65, pfr < 20
-  fish:   [55, 18],       // vpip > 55, pfr < 18
-  nit:    [25, 20],       // vpip < 25, pfr < 20
-  rock:   [30, 25],       // vpip < 30, pfr < 25
-  tag:    [25, 38, 8],    // vpip 25-38, gap < 8
-  lag:    [35, 60, 18],   // vpip 35-60, gap < 18
-  maniac: [55, 40],       // vpip > 55, pfr > 40
+  whale: [65, 20], // vpip > 65, pfr < 20
+  fish: [55, 18], // vpip > 55, pfr < 18
+  nit: [25, 20], // vpip < 25, pfr < 20
+  rock: [30, 25], // vpip < 30, pfr < 25
+  tag: [25, 38, 8], // vpip 25-38, gap < 8
+  lag: [35, 60, 18], // vpip 35-60, gap < 18
+  maniac: [55, 40], // vpip > 55, pfr > 40
 };
 
 /** @param {PlayerStats} p @param {number} [maxPlayers] @returns {string} */
@@ -1095,11 +1159,12 @@ function classifyPlayer(p, maxPlayers) {
   const vpip = p.vpip != null ? p.vpip : 0;
   const pfr = p.pfr != null ? p.pfr : 0;
   const gap = vpip - pfr;
-  const t = maxPlayers != null && maxPlayers <= 4
-    ? THRESHOLDS_SPIN
-    : maxPlayers != null && maxPlayers >= 7
-      ? THRESHOLDS_FR
-      : THRESHOLDS_6MAX;
+  const t =
+    maxPlayers != null && maxPlayers <= 4
+      ? THRESHOLDS_SPIN
+      : maxPlayers != null && maxPlayers >= 7
+        ? THRESHOLDS_FR
+        : THRESHOLDS_6MAX;
 
   if (vpip > t.whale[0] && pfr < t.whale[1]) return "whale";
   if (vpip > t.fish[0] && pfr < t.fish[1]) return "fish";
@@ -2183,7 +2248,7 @@ function getScoreInfo(score) {
 
 function renderTableScore() {
   const players = getAllPlayers();
-  if (players.length === 0) {
+  if (players.length === 0 || dashboardVisible) {
     tableScoreEl.classList.add("hidden");
     return;
   }
@@ -2774,7 +2839,7 @@ function formatChips(amount) {
 }
 
 function renderReplayer() {
-  if (!lastHand || !replayerVisible) {
+  if (!lastHand || !replayerVisible || dashboardVisible) {
     replayerEl.classList.add("hidden");
     return;
   }
@@ -3206,6 +3271,480 @@ function renderSessionHistory(sessions) {
     `;
     sessionsListEl.appendChild(item);
   }
+}
+
+// ────────────────────────────────────────────
+// Dashboard
+// ────────────────────────────────────────────
+
+/** Toggle between live view and dashboard. */
+function toggleDashboard() {
+  dashboardVisible = !dashboardVisible;
+  dashboardBtn.classList.toggle("active", dashboardVisible);
+  dashboardEl.classList.toggle("hidden", !dashboardVisible);
+  playersContainer.classList.toggle("hidden", dashboardVisible);
+  tableScoreEl.classList.toggle("hidden", dashboardVisible);
+  replayerEl.classList.toggle("hidden", dashboardVisible || !replayerVisible);
+  if (dashboardVisible) renderDashboard();
+}
+
+dashboardBtn.addEventListener("click", toggleDashboard);
+
+/** Record a data point for hero stats sparkline. */
+function dashRecordStats() {
+  if (!currentSession) return;
+  dashStatsSeries.push({
+    t: Date.now(),
+    vpip: currentSession.vpip,
+    pfr: currentSession.pfr,
+  });
+  if (dashStatsSeries.length > DASH_MAX_POINTS) dashStatsSeries.shift();
+}
+
+/** Record a data point for table score timeline. */
+function dashRecordScore() {
+  const players = getAllPlayers();
+  const score = computeTableScore(players);
+  if (score == null) return;
+  dashScoreSeries.push({ t: Date.now(), score });
+  if (dashScoreSeries.length > DASH_MAX_POINTS) dashScoreSeries.shift();
+}
+
+/** Clear dashboard series (call on session end). */
+function dashClearSeries() {
+  dashStatsSeries.length = 0;
+  dashScoreSeries.length = 0;
+}
+
+/** Full dashboard render. */
+function renderDashboard() {
+  if (!dashboardVisible) return;
+  renderDashKpis();
+  renderDashStatsChart();
+  renderDashDonut();
+  renderDashScoreChart();
+  renderDashCoach();
+  renderDashTimeline();
+}
+
+// ── KPIs ──
+function renderDashKpis() {
+  if (currentSession) {
+    const start = new Date(currentSession.startedAt).getTime();
+    const elapsed = Math.max(0, Math.floor((Date.now() - start) / 1000));
+    const h = Math.floor(elapsed / 3600);
+    const m = Math.floor((elapsed % 3600) / 60);
+    dashKpiDurationVal.textContent =
+      h > 0 ? `${h}h${String(m).padStart(2, "0")}` : `${m}min`;
+    dashKpiHandsVal.textContent = String(currentSession.hands);
+    dashKpiTablesVal.textContent = String(getActiveTables().length);
+    dashKpiVpipVal.textContent =
+      currentSession.vpip != null
+        ? String(Math.round(currentSession.vpip))
+        : "—";
+    dashKpiPfrVal.textContent =
+      currentSession.pfr != null ? String(Math.round(currentSession.pfr)) : "—";
+    dashKpiAfVal.textContent =
+      currentSession.af != null ? currentSession.af.toFixed(1) : "—";
+  } else {
+    dashKpiDurationVal.textContent = "—";
+    dashKpiHandsVal.textContent = "0";
+    dashKpiTablesVal.textContent = "0";
+    dashKpiVpipVal.textContent = "—";
+    dashKpiPfrVal.textContent = "—";
+    dashKpiAfVal.textContent = "—";
+  }
+}
+
+// ── SVG sparkline (VPIP / PFR) ──
+function renderDashStatsChart() {
+  if (dashStatsSeries.length < 2) {
+    dashStatsChartEl.innerHTML =
+      '<div class="dash-chart-empty">En attente de données…</div>';
+    return;
+  }
+
+  const W = 320;
+  const H = 100;
+  const pad = { t: 8, r: 8, b: 18, l: 30 };
+  const iw = W - pad.l - pad.r;
+  const ih = H - pad.t - pad.b;
+
+  // Find value range
+  let minV = Infinity;
+  let maxV = -Infinity;
+  for (const pt of dashStatsSeries) {
+    if (pt.vpip != null) {
+      minV = Math.min(minV, pt.vpip);
+      maxV = Math.max(maxV, pt.vpip);
+    }
+    if (pt.pfr != null) {
+      minV = Math.min(minV, pt.pfr);
+      maxV = Math.max(maxV, pt.pfr);
+    }
+  }
+  if (!isFinite(minV)) {
+    minV = 0;
+    maxV = 50;
+  }
+  const range = Math.max(maxV - minV, 5);
+  minV = Math.max(0, minV - range * 0.1);
+  maxV = maxV + range * 0.1;
+
+  const tMin = dashStatsSeries[0].t;
+  const tMax = dashStatsSeries[dashStatsSeries.length - 1].t;
+  const tRange = Math.max(tMax - tMin, 1);
+
+  /** @param {number} v @returns {number} */
+  const yPos = (v) => pad.t + ih - ((v - minV) / (maxV - minV)) * ih;
+  /** @param {number} t @returns {number} */
+  const xPos = (t) => pad.l + ((t - tMin) / tRange) * iw;
+
+  // Build paths
+  /** @param {'vpip'|'pfr'} field */
+  const buildPath = (field) => {
+    const points = dashStatsSeries
+      .filter((pt) => pt[field] != null)
+      .map((pt) => ({
+        x: xPos(pt.t),
+        y: yPos(/** @type {number} */ (pt[field])),
+      }));
+    if (points.length < 2) return "";
+    return points
+      .map(
+        (p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`,
+      )
+      .join(" ");
+  };
+
+  const vpipPath = buildPath("vpip");
+  const pfrPath = buildPath("pfr");
+
+  // Y-axis labels
+  const yLabels = [minV, (minV + maxV) / 2, maxV];
+  const yLabelsSvg = yLabels
+    .map(
+      (v) =>
+        `<text x="${pad.l - 4}" y="${yPos(v) + 3}" text-anchor="end" fill="var(--text-muted)" font-size="9" font-family="var(--font-display)">${Math.round(v)}</text>`,
+    )
+    .join("");
+
+  // Grid lines
+  const gridLines = yLabels
+    .map(
+      (v) =>
+        `<line x1="${pad.l}" y1="${yPos(v)}" x2="${W - pad.r}" y2="${yPos(v)}" stroke="var(--border-subtle)" stroke-dasharray="3,3" />`,
+    )
+    .join("");
+
+  dashStatsChartEl.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      ${gridLines}
+      ${yLabelsSvg}
+      ${vpipPath ? `<path d="${vpipPath}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />` : ""}
+      ${pfrPath ? `<path d="${pfrPath}" fill="none" stroke="var(--success)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />` : ""}
+      <text x="${pad.l + 4}" y="${H - 2}" fill="var(--accent)" font-size="9" font-family="var(--font-display)" font-weight="600">VPIP</text>
+      <text x="${pad.l + 40}" y="${H - 2}" fill="var(--success)" font-size="9" font-family="var(--font-display)" font-weight="600">PFR</text>
+    </svg>
+  `;
+}
+
+// ── Donut chart (player types) ──
+/** @type {Record<string, { label: string, color: string }>} */
+const DASH_TYPE_COLORS = {
+  fish: { label: "Fish", color: "#3ddc97" },
+  whale: { label: "Whale", color: "#2ab87c" },
+  nit: { label: "Nit", color: "#5fb3e6" },
+  rock: { label: "Rock", color: "#4a9ede" },
+  tag: { label: "TAG", color: "#a78bfa" },
+  lag: { label: "LAG", color: "#f59e0b" },
+  maniac: { label: "Maniac", color: "#ff6b6b" },
+  unknown: { label: "Inconnu", color: "#87978e" },
+};
+
+function renderDashDonut() {
+  const players = getAllPlayers().filter((p) => p.playerName !== heroName);
+  if (players.length === 0) {
+    dashDonutChartEl.innerHTML =
+      '<div class="dash-chart-empty">Aucun adversaire</div>';
+    return;
+  }
+
+  /** @type {Record<string, number>} */
+  const counts = {};
+  for (const p of players) {
+    const type =
+      p.hands >= MIN_HANDS_FOR_TYPE
+        ? classifyPlayer(p, currentMaxPlayers)
+        : "unknown";
+    counts[type] = (counts[type] || 0) + 1;
+  }
+
+  const total = players.length;
+  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+
+  // SVG donut
+  const cx = 60;
+  const cy = 60;
+  const r = 48;
+  const strokeW = 14;
+  const circumference = 2 * Math.PI * r;
+  let offset = 0;
+  const arcs = [];
+
+  for (const [type, count] of entries) {
+    const frac = count / total;
+    const dashLen = frac * circumference;
+    const gap = circumference - dashLen;
+    const color = DASH_TYPE_COLORS[type]?.color || "#87978e";
+    arcs.push(
+      `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="${strokeW}" stroke-dasharray="${dashLen.toFixed(1)} ${gap.toFixed(1)}" stroke-dashoffset="${(-offset).toFixed(1)}" transform="rotate(-90 ${cx} ${cy})" />`,
+    );
+    offset += dashLen;
+  }
+
+  // Center label
+  const centerText = `<text x="${cx}" y="${cy - 4}" text-anchor="middle" fill="var(--text-primary)" font-size="18" font-family="var(--font-display)" font-weight="700">${total}</text>
+    <text x="${cx}" y="${cy + 10}" text-anchor="middle" fill="var(--text-muted)" font-size="9" font-family="var(--font-display)">joueurs</text>`;
+
+  // Legend
+  const legendHtml = entries
+    .map(
+      ([type, count]) =>
+        `<span class="dash-donut-legend-item"><span class="dash-donut-legend-dot" style="background:${DASH_TYPE_COLORS[type]?.color || "#87978e"}"></span>${DASH_TYPE_COLORS[type]?.label || type} <span class="dash-donut-legend-count">${count}</span></span>`,
+    )
+    .join("");
+
+  dashDonutChartEl.innerHTML = `
+    <svg viewBox="0 0 120 120" width="120" height="120">
+      ${arcs.join("")}
+      ${centerText}
+    </svg>
+    <div class="dash-donut-legend">${legendHtml}</div>
+  `;
+}
+
+// ── Table Score timeline ──
+function renderDashScoreChart() {
+  if (dashScoreSeries.length < 2) {
+    dashScoreChartEl.innerHTML =
+      '<div class="dash-chart-empty">En attente de données…</div>';
+    return;
+  }
+
+  const W = 320;
+  const H = 100;
+  const pad = { t: 8, r: 8, b: 18, l: 30 };
+  const iw = W - pad.l - pad.r;
+  const ih = H - pad.t - pad.b;
+
+  const tMin = dashScoreSeries[0].t;
+  const tMax = dashScoreSeries[dashScoreSeries.length - 1].t;
+  const tRange = Math.max(tMax - tMin, 1);
+
+  const yPos = (/** @type {number} */ v) => pad.t + ih - (v / 100) * ih;
+  const xPos = (/** @type {number} */ t) => pad.l + ((t - tMin) / tRange) * iw;
+
+  // Build path
+  const points = dashScoreSeries.map((pt) => ({
+    x: xPos(pt.t),
+    y: yPos(pt.score),
+  }));
+  const path = points
+    .map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+    .join(" ");
+
+  // Gradient fill area
+  const area =
+    path +
+    ` L${points[points.length - 1].x.toFixed(1)},${(H - pad.b).toFixed(1)} L${points[0].x.toFixed(1)},${(H - pad.b).toFixed(1)} Z`;
+
+  // Grid + labels
+  const yVals = [0, 25, 50, 75, 100];
+  const gridLines = yVals
+    .map(
+      (v) =>
+        `<line x1="${pad.l}" y1="${yPos(v)}" x2="${W - pad.r}" y2="${yPos(v)}" stroke="var(--border-subtle)" stroke-dasharray="3,3" />`,
+    )
+    .join("");
+  const yLabels = yVals
+    .map(
+      (v) =>
+        `<text x="${pad.l - 4}" y="${yPos(v) + 3}" text-anchor="end" fill="var(--text-muted)" font-size="9" font-family="var(--font-display)">${v}</text>`,
+    )
+    .join("");
+
+  // Score zones (soft ≥50, tough <35)
+  const lastScore = dashScoreSeries[dashScoreSeries.length - 1].score;
+  const lineColor =
+    lastScore >= 65
+      ? "var(--success)"
+      : lastScore >= 50
+        ? "var(--accent)"
+        : lastScore >= 35
+          ? "var(--text-secondary)"
+          : "var(--info)";
+
+  dashScoreChartEl.innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${lineColor}" stop-opacity="0.2" />
+          <stop offset="100%" stop-color="${lineColor}" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+      ${gridLines}
+      ${yLabels}
+      <path d="${area}" fill="url(#scoreGrad)" />
+      <path d="${path}" fill="none" stroke="${lineColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="${points[points.length - 1].x.toFixed(1)}" cy="${points[points.length - 1].y.toFixed(1)}" r="3" fill="${lineColor}" />
+      <text x="${W - pad.r}" y="${H - 2}" text-anchor="end" fill="${lineColor}" font-size="9" font-family="var(--font-display)" font-weight="600">${lastScore}</text>
+    </svg>
+  `;
+}
+
+// ── Coach rapide ──
+function renderDashCoach() {
+  const players = getAllPlayers().filter(
+    (p) => p.playerName !== heroName && p.hands >= MIN_HANDS_FOR_TYPE,
+  );
+  if (players.length === 0) {
+    dashCoachEl.innerHTML =
+      '<div class="dash-coach-empty">En attente de données…</div>';
+    return;
+  }
+
+  /** @type {{ icon: string, text: string }[]} */
+  const tips = [];
+
+  // Count types
+  /** @type {Record<string, number>} */
+  const typeCounts = {};
+  for (const p of players) {
+    const type = classifyPlayer(p, currentMaxPlayers);
+    typeCounts[type] = (typeCounts[type] || 0) + 1;
+  }
+
+  const fishCount = (typeCounts["fish"] || 0) + (typeCounts["whale"] || 0);
+  const nitCount = (typeCounts["nit"] || 0) + (typeCounts["rock"] || 0);
+  const lagCount = (typeCounts["lag"] || 0) + (typeCounts["maniac"] || 0);
+
+  if (fishCount >= 2) {
+    tips.push({
+      icon: "🐟",
+      text: `<strong>${fishCount} fish/whale</strong> à la table — élargis tes ranges d'isolation et value bet gros`,
+    });
+  } else if (fishCount === 1) {
+    const fishP = players.find((p) => {
+      const t = classifyPlayer(p, currentMaxPlayers);
+      return t === "fish" || t === "whale";
+    });
+    if (fishP)
+      tips.push({
+        icon: "🎯",
+        text: `<strong>${fishP.playerName}</strong> est fish — isole-le en position, value bet large`,
+      });
+  }
+
+  if (nitCount >= 3) {
+    tips.push({
+      icon: "🎰",
+      text: `<strong>${nitCount} nits/rocks</strong> — steal les blinds agressivement, 3-bet light profitable`,
+    });
+  }
+
+  if (lagCount >= 2) {
+    tips.push({
+      icon: "🔥",
+      text: `<strong>${lagCount} LAG/maniac</strong> — resserrer les bluffs, élargir les calls, trap les monsters`,
+    });
+  }
+
+  // Session-level hero tips
+  if (currentSession) {
+    if (currentSession.vpip != null && currentSession.vpip > 30) {
+      tips.push({
+        icon: "⚠️",
+        text: "Ton <strong>VPIP est élevé</strong> — resserre tes ranges preflop",
+      });
+    }
+    if (currentSession.vpip != null && currentSession.pfr != null) {
+      const gap = currentSession.vpip - currentSession.pfr;
+      if (gap > 12) {
+        tips.push({
+          icon: "📉",
+          text: `Écart VPIP-PFR de <strong>${Math.round(gap)} pts</strong> — tu limpes/call trop, relance davantage`,
+        });
+      }
+    }
+    if (currentSession.af != null && currentSession.af < 1) {
+      tips.push({
+        icon: "😴",
+        text: "AF trop bas — <strong>augmente l'agressivité</strong> postflop (bet/raise vs check/call)",
+      });
+    }
+  }
+
+  // Table softness tip
+  const score = computeTableScore(getAllPlayers());
+  if (score != null) {
+    if (score >= 65) {
+      tips.push({
+        icon: "💰",
+        text: `Table très soft <strong>(score ${score})</strong> — profite, value bet thin, bluff moins`,
+      });
+    } else if (score < 30) {
+      tips.push({
+        icon: "🧊",
+        text: `Table tough <strong>(score ${score})</strong> — joue tight, choisis tes spots, évite les gros pots marginaux`,
+      });
+    }
+  }
+
+  if (tips.length === 0) {
+    dashCoachEl.innerHTML =
+      '<div class="dash-coach-empty">Pas assez de données pour des conseils</div>';
+    return;
+  }
+
+  dashCoachEl.innerHTML = `
+    <div class="dash-coach-tips">
+      ${tips
+        .slice(0, 5)
+        .map(
+          (t) =>
+            `<div class="dash-coach-tip"><span class="dash-coach-tip-icon">${t.icon}</span><span class="dash-coach-tip-text">${t.text}</span></div>`,
+        )
+        .join("")}
+    </div>
+  `;
+}
+
+// ── Alert timeline ──
+function renderDashTimeline() {
+  const alerts = alertHistory.slice(0, 20);
+  dashAlertCountEl.textContent = String(alertHistory.length);
+
+  if (alerts.length === 0) {
+    dashTimelineEl.innerHTML =
+      '<div class="dash-timeline-empty">Aucune alerte cette session</div>';
+    return;
+  }
+
+  dashTimelineEl.innerHTML = alerts
+    .map((a) => {
+      const d = new Date(a.time);
+      const timeStr = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      return `
+        <div class="dash-timeline-item">
+          <span class="dash-timeline-time">${timeStr}</span>
+          <span class="dash-timeline-icon">${a.icon}</span>
+          <span class="dash-timeline-title">${esc(a.title)}</span>
+          <span class="dash-timeline-desc">${esc(a.desc)}</span>
+        </div>
+      `;
+    })
+    .join("");
 }
 
 // ────────────────────────────────────────────

@@ -485,6 +485,28 @@
             <span class="tagged-badge hidden" id="taggedBadge">0</span>
           </button>
           <button
+            class="dashboard-btn"
+            id="dashboardBtn"
+            title="Tableau de bord"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              width="14"
+              height="14"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="4" rx="1" />
+              <rect x="14" y="10" width="7" height="11" rx="1" />
+              <rect x="3" y="13" width="7" height="8" rx="1" />
+            </svg>
+            Dashboard
+          </button>
+          <button
             class="overlay-btn"
             id="overlayBtn"
             title="Overlay sur la table"
@@ -603,6 +625,103 @@
           </div>
           <div class="replayer-actions" id="replayerActions"></div>
           <div class="replayer-results" id="replayerResults"></div>
+        </div>
+
+        <!-- Dashboard view -->
+        <div class="dashboard hidden" id="dashboard">
+          <!-- KPI tiles -->
+          <div class="dash-kpis" id="dashKpis">
+            <div class="dash-kpi" id="dashKpiDuration">
+              <span class="dash-kpi-icon">⏱</span>
+              <span class="dash-kpi-value" id="dashKpiDurationVal">—</span>
+              <span class="dash-kpi-label">Durée</span>
+            </div>
+            <div class="dash-kpi" id="dashKpiHands">
+              <span class="dash-kpi-icon">🃏</span>
+              <span class="dash-kpi-value" id="dashKpiHandsVal">0</span>
+              <span class="dash-kpi-label">Mains</span>
+            </div>
+            <div class="dash-kpi" id="dashKpiTables">
+              <span class="dash-kpi-icon">♠</span>
+              <span class="dash-kpi-value" id="dashKpiTablesVal">0</span>
+              <span class="dash-kpi-label">Tables</span>
+            </div>
+            <div class="dash-kpi" id="dashKpiVpip">
+              <span class="dash-kpi-value dash-kpi-stat" id="dashKpiVpipVal"
+                >—</span
+              >
+              <span class="dash-kpi-label">VPIP</span>
+            </div>
+            <div class="dash-kpi" id="dashKpiPfr">
+              <span class="dash-kpi-value dash-kpi-stat" id="dashKpiPfrVal"
+                >—</span
+              >
+              <span class="dash-kpi-label">PFR</span>
+            </div>
+            <div class="dash-kpi" id="dashKpiAf">
+              <span class="dash-kpi-value dash-kpi-stat" id="dashKpiAfVal"
+                >—</span
+              >
+              <span class="dash-kpi-label">AF</span>
+            </div>
+          </div>
+
+          <!-- Charts row -->
+          <div class="dash-charts">
+            <!-- Hero stats sparkline -->
+            <div class="dash-card dash-card--wide">
+              <div class="dash-card-header">
+                <span class="dash-card-title">📈 Évolution VPIP / PFR</span>
+              </div>
+              <div class="dash-card-body" id="dashStatsChart"></div>
+            </div>
+
+            <!-- Player type donut -->
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <span class="dash-card-title">🎯 Types d'adversaires</span>
+              </div>
+              <div
+                class="dash-card-body dash-card-body--donut"
+                id="dashDonutChart"
+              ></div>
+            </div>
+          </div>
+
+          <!-- Second row -->
+          <div class="dash-charts">
+            <!-- Table score timeline -->
+            <div class="dash-card dash-card--wide">
+              <div class="dash-card-header">
+                <span class="dash-card-title">📊 Table Score</span>
+              </div>
+              <div class="dash-card-body" id="dashScoreChart"></div>
+            </div>
+
+            <!-- Coach résumé -->
+            <div class="dash-card">
+              <div class="dash-card-header">
+                <span class="dash-card-title">🤖 Coach rapide</span>
+              </div>
+              <div class="dash-card-body dash-card-body--coach" id="dashCoach">
+                <div class="dash-coach-empty">En attente de données…</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Alert timeline -->
+          <div class="dash-card dash-card--full">
+            <div class="dash-card-header">
+              <span class="dash-card-title">🔔 Timeline alertes</span>
+              <span class="dash-alert-count" id="dashAlertCount">0</span>
+            </div>
+            <div
+              class="dash-card-body dash-card-body--timeline"
+              id="dashTimeline"
+            >
+              <div class="dash-timeline-empty">Aucune alerte cette session</div>
+            </div>
+          </div>
         </div>
 
         <!-- Player cards -->
