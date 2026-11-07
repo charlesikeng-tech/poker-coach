@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **hud**: Prevent click-saves-position bug and make overlay responsive
+
 ## [2026.11.07-99b1322] — 2026-11-07
 
 ### Correctifs
