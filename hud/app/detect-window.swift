@@ -78,6 +78,24 @@ if axErr == .success, let axElements = axWindowsRef as? [AXUIElement] {
         // Skip untitled or lobby windows.
         if title.isEmpty || title == "Winamax" { continue }
 
+        // Normalize AX title to match CGWindowList / HH format.
+        // AX returns: "Winamax CRYSTAL MYSTERY(1199062350)(#0015)"
+        // Expected:   "CRYSTAL MYSTERY(1199062350)#0015"  or similar.
+        var cleanTitle = title
+        if cleanTitle.hasPrefix("Winamax ") {
+            cleanTitle = String(cleanTitle.dropFirst(8))
+        }
+        // Unwrap table number: "(#0015)" → "#0015".
+        cleanTitle = cleanTitle.replacingOccurrences(
+            of: #"\(#(\d+)\)$"#,
+            with: "#$1",
+            options: .regularExpression
+        )
+
+        // After normalization the lobby window (originally "Winamax") was already
+        // skipped above, but guard again in case a title collapsed to empty.
+        if cleanTitle.isEmpty { continue }
+
         // Skip minimized windows.
         var minimizedRef: CFTypeRef?
         AXUIElementCopyAttributeValue(axWin, kAXMinimizedAttribute as CFString, &minimizedRef)
@@ -97,7 +115,7 @@ if axErr == .success, let axElements = axWindowsRef as? [AXUIElement] {
         let h = Int(size.height)
         guard w > 600 && h > 400 else { continue }
 
-        axResults.append(TableWindow(x: Int(pos.x), y: Int(pos.y), w: w, h: h, title: title))
+        axResults.append(TableWindow(x: Int(pos.x), y: Int(pos.y), w: w, h: h, title: cleanTitle))
     }
 }
 

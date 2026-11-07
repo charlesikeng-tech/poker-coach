@@ -89,19 +89,31 @@ function includesAtBoundary(haystack, needle) {
 }
 
 // ────────────────────────────────────────────
-// Visual seat positions (% of overlay window) for Winamax 6-max
+// Visual seat positions (% of overlay window) for Winamax tables.
 // Indexed by relative offset from the hero (0 = hero, 1 = next seat clockwise, …).
-// Winamax shows: hero bottom-center, then counterclockwise on screen:
-//   bottom-left → top-left → top-center → top-right → bottom-right
+// Winamax shows: hero bottom-center, others counterclockwise on screen.
 // ────────────────────────────────────────────
 /** @type {Record<number, { x: number, y: number }>} */
 const WINAMAX_SEATS_6MAX = {
   0: { x: 50, y: 88 }, // Hero — bottom center
-  1: { x: 20, y: 80 }, // Bottom left  (AphelionEV on screenshot)
-  2: { x: 20, y: 33 }, // Top left     (GICusto)
-  3: { x: 50, y: 23 }, // Top center   (MewPrincesse)
-  4: { x: 80, y: 33 }, // Top right    (Jarzzzz)
-  5: { x: 80, y: 80 }, // Bottom right (PokoTeyko)
+  1: { x: 20, y: 80 }, // Bottom left
+  2: { x: 20, y: 33 }, // Top left
+  3: { x: 50, y: 23 }, // Top center
+  4: { x: 80, y: 33 }, // Top right
+  5: { x: 80, y: 80 }, // Bottom right
+};
+
+/** @type {Record<number, { x: number, y: number }>} */
+const WINAMAX_SEATS_9MAX = {
+  0: { x: 50, y: 88 }, // Hero — bottom center
+  1: { x: 18, y: 78 }, // Bottom-left
+  2: { x: 5, y: 50 },  // Left
+  3: { x: 12, y: 22 }, // Top-left
+  4: { x: 35, y: 10 }, // Top center-left
+  5: { x: 60, y: 10 }, // Top center-right
+  6: { x: 85, y: 22 }, // Top-right
+  7: { x: 95, y: 50 }, // Right
+  8: { x: 82, y: 78 }, // Bottom-right
 };
 
 // ────────────────────────────────────────────
@@ -314,9 +326,9 @@ function handleMessage(msg) {
 // ────────────────────────────────────────────
 
 /**
- * Returns players mapped to visual positions (offset 0–5).
+ * Returns players mapped to visual positions.
  * @param {PlayerStats[]} players
- * @returns {{ offset: number, player: PlayerStats, isHero: boolean }[]}
+ * @returns {{ seats: { offset: number, player: PlayerStats, isHero: boolean }[], maxSeats: number }}
  */
 function assignSeats(players) {
   const hero = players.find((p) => heroName && p.playerName === heroName);
@@ -342,7 +354,7 @@ function assignSeats(players) {
     result.push({ offset, player: p, isHero });
   }
 
-  return result;
+  return { seats: result, maxSeats };
 }
 
 // ────────────────────────────────────────────
@@ -361,7 +373,7 @@ function render(isUpdate) {
   // Data is flowing — hide the waiting badge.
   overlayBadge.classList.add("hidden");
 
-  const seats = assignSeats(players);
+  const { seats, maxSeats } = assignSeats(players);
 
   // Close popup on re-render (data refresh).
   closePopup();
@@ -370,9 +382,10 @@ function render(isUpdate) {
   overlayEl.innerHTML = "";
 
   const maxPlayers = players.length;
+  const seatMap = maxSeats > 6 ? WINAMAX_SEATS_9MAX : WINAMAX_SEATS_6MAX;
 
   for (const { offset, player, isHero } of seats) {
-    const box = createStatBox(player, isHero, offset, maxPlayers);
+    const box = createStatBox(player, isHero, offset, maxPlayers, seatMap);
     if (isUpdate) {
       box.classList.add("pulse");
       box.addEventListener(
@@ -390,8 +403,9 @@ function render(isUpdate) {
  * @param {boolean} isHero
  * @param {number} offset — relative offset from hero (0 = hero)
  * @param {number} [maxPlayers] — number of players at the table (for format-aware classification)
+ * @param {Record<number, { x: number, y: number }>} [seatMap] — position map for the table format
  */
-function createStatBox(p, isHero, offset, maxPlayers) {
+function createStatBox(p, isHero, offset, maxPlayers, seatMap) {
   const box = document.createElement("div");
   const type = classifyPlayer(p, maxPlayers);
   box.className = `stat-box${isHero ? " hero" : ""}${isLocked ? " locked" : ""}`;
@@ -400,8 +414,9 @@ function createStatBox(p, isHero, offset, maxPlayers) {
   box.dataset.seat = String(offset);
 
   // Position: custom saved position, or Winamax layout by relative offset.
+  const map = seatMap || WINAMAX_SEATS_6MAX;
   const pos = customPositions[p.playerName] ||
-    WINAMAX_SEATS_6MAX[offset] || { x: 50, y: 50 };
+    map[offset] || { x: 50, y: 50 };
   box.style.left = `${pos.x}%`;
   box.style.top = `${pos.y}%`;
   box.style.transform = "translate(-50%, -50%)";
