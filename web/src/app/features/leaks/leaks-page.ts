@@ -145,9 +145,8 @@ export class LeaksPage {
     }
     event.preventDefault();
     this.drawerHandId.set(handId);
+    this.drawerOpen.set(true);
     document.documentElement.style.overflow = 'hidden';
-    // One frame delay so the browser paints the panel at translateX(100%) before transitioning.
-    requestAnimationFrame(() => this.drawerOpen.set(true));
   }
 
   protected closeDrawer(): void {
