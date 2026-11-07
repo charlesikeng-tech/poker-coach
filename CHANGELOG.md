@@ -1,6 +1,10 @@
 # Changelog
 
-## [hud-v0.7.5] — 2026-11-07
+## [Non publié]
+
+### Correctifs
+
+- **hud**: Remove tight isOnScreen filter that rejected valid AX windows
 
 ### Maintenance
 
