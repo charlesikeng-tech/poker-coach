@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **hud**: Prevent overlay swap between tables with similar names
+
 ## [hud-v0.7.2] — 2026-11-07
 
 ### Correctifs
