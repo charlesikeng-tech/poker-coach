@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Correctifs
+
+- **web**: Move customize references link into leaks toolbar
+
 ### Fonctionnalités
 
 - **domain**: Stakes-differentiated reference ranges for 3-max and HU
