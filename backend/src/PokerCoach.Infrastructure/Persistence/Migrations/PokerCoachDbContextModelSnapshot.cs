@@ -1400,6 +1400,10 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_hands_tournament_entry_id")
                         .HasFilter("tournament_entry_id IS NOT NULL");
 
+                    b.HasIndex("TournamentId")
+                        .HasDatabaseName("ix_hands_tournament_id")
+                        .HasFilter("tournament_id IS NOT NULL AND tournament_entry_id IS NULL");
+
                     b.HasIndex("PokerAccountId", "ExternalHandId")
                         .IsUnique()
                         .HasDatabaseName("ux_hands_poker_account_id_external_hand_id");

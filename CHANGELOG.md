@@ -1,6 +1,16 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.08-5b2cb76] — 2026-11-08
+
+### Maintenance
+
+- **web**: Update hud-latest.json to v0.8.0
+
+## [hud-v0.8.0] — 2026-11-08
+
+### Fonctionnalités
+
+- **hud**: Quick ranges, push/fold Nash, table tabs, layout split
 
 ### Maintenance
 

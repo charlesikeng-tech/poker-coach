@@ -246,6 +246,11 @@ internal sealed class HandConfiguration : IEntityTypeConfiguration<HandRecord>
 
         builder.HasIndex(h => h.TournamentEntryId).HasFilter("tournament_entry_id IS NOT NULL");
 
+        // Fast lookup for the entry-attribution backfill: find tournament hands not yet attributed.
+        // Name is ix_hands_tournament_id (SnakeCaseNaming convention).
+        builder.HasIndex(h => h.TournamentId)
+            .HasFilter("tournament_id IS NOT NULL AND tournament_entry_id IS NULL");
+
         builder.HasOne<PokerAccountRecord>().WithMany().HasForeignKey(h => h.PokerAccountId).OnDelete(DeleteBehavior.Cascade);
         builder.HasOne<TournamentRecord>().WithMany().HasForeignKey(h => h.TournamentId).IsRequired(false).OnDelete(DeleteBehavior.SetNull);
         builder.HasOne<TournamentEntryRecord>().WithMany().HasForeignKey(h => h.TournamentEntryId).IsRequired(false).OnDelete(DeleteBehavior.SetNull);
