@@ -1357,7 +1357,7 @@
         "empty": "Pas encore assez de données pour tracer une courbe.",
         "aria": "Évolution mensuelle : {{stat}}"
       },
-      "method": "Repères version {{version}} : MTT en ligne de 5 à 20 €, joueurs réguliers solides, mains à 15 BB ou plus. Un leak n'est confirmé que si tout l'intervalle de confiance à 95 % sort du repère.",
+      "method": "Repères version {{version}} : {{methodContext}} de 5 à 20 €, joueurs réguliers solides, mains à 15 BB ou plus. Un leak n'est confirmé que si tout l'intervalle de confiance à 95 % sort du repère.",
       "positions": {
         "utg": "UTG",
         "utg1": "UTG+1",
@@ -1368,6 +1368,18 @@
         "button": "button",
         "smallBlind": "small blind",
         "bigBlind": "big blind"
+      },
+      "stealPositions": {
+        "headsUp": "au button",
+        "superShortHanded": "au button ou small blind",
+        "sixMax": "en cutoff, button ou small blind",
+        "fullRing": "en cutoff, button ou small blind"
+      },
+      "tightenContext": {
+        "headsUp": "surtout hors position",
+        "superShortHanded": "surtout au button et en small blind",
+        "sixMax": "surtout en early position et face aux raises",
+        "fullRing": "surtout en early et middle position et face aux raises"
       },
       "stats": {
         "vpip": "VPIP",
@@ -1399,12 +1411,12 @@
           "tooHigh": {
             "title": "Tu joues trop de mains",
             "why": "Tu entres dans {{rate}} des coups (repère {{min}}–{{max}}). Trop de mains faibles se retrouvent out of position ou dominées postflop.",
-            "work": "Resserre tes ranges d'open et de call, surtout en early position et face aux raises."
+            "work": "Resserre tes ranges d'open et de call, {{tightenContext}}."
           },
           "tooLow": {
             "title": "Tu joues trop peu de mains",
             "why": "Tu entres dans {{rate}} des coups (repère {{min}}–{{max}}). Tu laisses passer des blinds et des antes faciles à gagner.",
-            "work": "Élargis tes opens en late position et défends davantage ta big blind."
+            "work": "Élargis tes opens {{widenContext}} et défends davantage ta big blind."
           }
         },
         "pfr": {
@@ -1446,8 +1458,8 @@
         "limp": {
           "tooHigh": {
             "title": "Tu limp trop",
-            "why": "Tu entres en faisant un call {{rate}} des fois où c'est fold jusqu'à toi (repère jusqu'à {{max}}). En MTT, le limp donne des pots multiway out of position.",
-            "work": "Quand personne n'est entré, raise ou fold."
+            "why": "Tu entres en faisant un call {{rate}} des fois où c'est fold jusqu'à toi (repère jusqu'à {{max}}). {{limpReason}}",
+            "work": "{{limpAdvice}}"
           },
           "tooLow": {
             "title": "Limp",
@@ -1458,13 +1470,13 @@
         "steal": {
           "tooHigh": {
             "title": "Tu steal trop",
-            "why": "Tu open {{rate}} des fois en cutoff, button ou small blind quand c'est fold (repère {{min}}–{{max}}). Les blinds vont finir par te 3-bet.",
+            "why": "Tu open {{rate}} des fois {{stealPositions}} quand c'est fold (repère {{min}}–{{max}}). Les blinds vont finir par te 3-bet.",
             "work": "Garde une range de steal défendable face à un 3-bet."
           },
           "tooLow": {
             "title": "Tu ne steal pas assez les blinds",
-            "why": "Tu open {{rate}} des fois en cutoff, button ou small blind quand c'est fold (repère {{min}}–{{max}}). Les antes rendent ces steals très rentables en tournoi.",
-            "work": "Open plus souvent en late position quand c'est fold jusqu'à toi."
+            "why": "Tu open {{rate}} des fois {{stealPositions}} quand c'est fold (repère {{min}}–{{max}}). Ces steals sont très rentables.",
+            "work": "Open plus souvent {{stealPositions}} quand c'est fold jusqu'à toi."
           }
         },
         "threeBet": {
@@ -1632,7 +1644,7 @@
           "tooLow": {
             "title": "Tu squeeze rarement",
             "why": "Tu ne squeeze que {{rate}} quand un joueur a open et au moins un autre a call (repère {{min}}–{{max}}). Tu laisses des spots profitables inexploités.",
-            "work": "Ajoute des squeezes en bluff avec des mains à bon blocage (Ax suited, petites paires) surtout en position tardive."
+            "work": "Ajoute des squeezes en bluff avec des mains à bon blocage (Ax suited, petites paires) {{squeezePosition}}."
           }
         },
         "cbetRiver": {
@@ -1682,7 +1694,36 @@
           "high": "Pression forte"
         }
       },
-      "close": "Fermer"
+      "close": "Fermer",
+      "methodContext": {
+        "headsUp": "Spin/SNG heads-up en ligne",
+        "superShortHanded": "Spin/SNG 3-max en ligne",
+        "sixMax": "MTT 6-max en ligne",
+        "fullRing": "MTT full-ring en ligne"
+      },
+      "widenContext": {
+        "headsUp": "au button",
+        "superShortHanded": "au button et en small blind",
+        "sixMax": "en late position",
+        "fullRing": "en late position"
+      },
+      "limpReason": {
+        "headsUp": "Au-delà d'un certain taux, les limps incluent trop de mains faibles.",
+        "superShortHanded": "Au-delà d'un certain taux, les limps incluent trop de mains faibles.",
+        "sixMax": "Le limp donne des pots multiway out of position.",
+        "fullRing": "Le limp donne des pots multiway out of position."
+      },
+      "limpAdvice": {
+        "headsUp": "Le limp au button est correct avec une partie de ta range, mais vérifie que tu ne limps pas trop de mains faibles.",
+        "superShortHanded": "Le limp au button est correct avec une partie de ta range, mais vérifie que tu ne limps pas trop de mains faibles.",
+        "sixMax": "Quand personne n'est entré, raise ou fold.",
+        "fullRing": "Quand personne n'est entré, raise ou fold."
+      },
+      "squeezePosition": {
+        "superShortHanded": "depuis le button ou les blinds",
+        "sixMax": "surtout en position tardive",
+        "fullRing": "surtout en position tardive"
+      }
     },
     "hand": {
       "pageTitle": "Main",

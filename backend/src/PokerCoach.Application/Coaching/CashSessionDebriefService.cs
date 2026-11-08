@@ -4,6 +4,7 @@ using System.Text;
 using PokerCoach.Application.Hands;
 using PokerCoach.Application.Statistics;
 using PokerCoach.Domain.Poker.Analysis;
+using PokerCoach.Domain.Poker.Ranges;
 
 namespace PokerCoach.Application.Coaching;
 
@@ -97,10 +98,14 @@ public sealed class CashSessionDebriefService(
                 var opponentTypes = opponentNames.Count > 0
                     ? HandNarrator.ClassifyOpponents(await opponentStatsReader.GetByUserAsync(userId, opponentNames, ct))
                     : new Dictionary<string, PlayerType>();
+                // Derive the dominant table format from the session hands.
+                var dominantMaxSeats = hands.GroupBy(h => h.MaxSeats).MaxBy(g => g.Count())?.Key ?? 6;
+                var cashFormat = TableFormats.Of(dominantMaxSeats);
                 var prompt = new DebriefPrompt(
                     language,
                     Facts(day, hands, moments),
-                    moments.Where(m => narratedHands.ContainsKey(m.HandId)).Select(m => (m.Ref, HandNarrator.Tell(narratedHands[m.HandId], opponentTypes))).ToList());
+                    moments.Where(m => narratedHands.ContainsKey(m.HandId)).Select(m => (m.Ref, HandNarrator.Tell(narratedHands[m.HandId], opponentTypes))).ToList(),
+                    Format: cashFormat);
                 return await model.DebriefCashSessionAsync(prompt, ct);
             },
             cancellationToken);

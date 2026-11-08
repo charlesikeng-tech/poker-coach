@@ -55,7 +55,7 @@ public sealed class PlayerProfileService(
         var outcome = await guard.RunAsync(
             userId,
             AiTask.PlayerProfile,
-            (model, ct) => model.ProfilePlayerAsync(new PlayerProfilePrompt(language, facts, gameType, stakesLevel), ct),
+            (model, ct) => model.ProfilePlayerAsync(new PlayerProfilePrompt(language, facts, gameType, stakesLevel, stats.Format), ct),
             cancellationToken);
         if (outcome.Answer is not { } answer)
             return ReportOutcome<PlayerProfile>.Fail(outcome.Failure!.Value);

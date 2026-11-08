@@ -7,6 +7,7 @@ using PokerCoach.Application.Tournaments;
 using PokerCoach.Domain.Identity;
 using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Leaks;
+using PokerCoach.Domain.Poker.Ranges;
 
 namespace PokerCoach.Application.Coaching;
 
@@ -69,7 +70,7 @@ public sealed class StrategyPlanService(
         var outcome = await guard.RunAsync(
             userId,
             AiTask.StrategyPlan,
-            (model, ct) => model.AdviseStrategyPlanAsync(new StrategyPlanPrompt(language, BuildFacts(facts), GameType.Tournament, stakesLevel), ct),
+            (model, ct) => model.AdviseStrategyPlanAsync(new StrategyPlanPrompt(language, BuildFacts(facts), GameType.Tournament, stakesLevel, facts.Format), ct),
             cancellationToken);
         if (outcome.Answer is not { } answer)
             return ReportOutcome<StrategyPlanAdvice>.Fail(outcome.Failure!.Value);
@@ -96,7 +97,7 @@ public sealed class StrategyPlanService(
         var outcome = await guard.RunAsync(
             userId,
             AiTask.StrategyPlan,
-            (model, ct) => model.AdviseStrategyPlanAsync(new StrategyPlanPrompt(language, BuildCashFacts(facts), GameType.CashGame, stakesLevel), ct),
+            (model, ct) => model.AdviseStrategyPlanAsync(new StrategyPlanPrompt(language, BuildCashFacts(facts), GameType.CashGame, stakesLevel, facts.Format), ct),
             cancellationToken);
         if (outcome.Answer is not { } answer)
             return ReportOutcome<StrategyPlanAdvice>.Fail(outcome.Failure!.Value);
@@ -112,13 +113,15 @@ public sealed class StrategyPlanService(
         IReadOnlyList<PerformanceGroup> ByType,
         IReadOnlyList<PerformanceGroup> BySpeed,
         IReadOnlyList<Leak> ConfirmedLeaks,
-        IReadOnlyList<Leak> PossibleLeaks);
+        IReadOnlyList<Leak> PossibleLeaks,
+        TableFormat Format = TableFormat.SixMax);
 
     internal sealed record CashStrategyFacts(
         int TotalHands,
         IReadOnlyList<CashPerformanceGroup> ByStakes,
         IReadOnlyList<Leak> ConfirmedLeaks,
-        IReadOnlyList<Leak> PossibleLeaks);
+        IReadOnlyList<Leak> PossibleLeaks,
+        TableFormat Format = TableFormat.SixMax);
 
     private async Task<StrategyFacts?> MeasureAsync(Guid userId, StakesLevel stakesLevel, CancellationToken cancellationToken)
     {
@@ -135,7 +138,8 @@ public sealed class StrategyPlanService(
             report.ByType,
             report.BySpeed,
             confirmed,
-            possible);
+            possible,
+            leakAnalysis.Format);
     }
 
     private async Task<CashStrategyFacts?> MeasureCashAsync(Guid userId, StakesLevel stakesLevel, CancellationToken cancellationToken)
@@ -151,7 +155,8 @@ public sealed class StrategyPlanService(
             report.Totals.Hands,
             report.ByStakes,
             confirmed,
-            possible);
+            possible,
+            leakAnalysis.Format);
     }
 
     internal static string BuildFacts(StrategyFacts facts)

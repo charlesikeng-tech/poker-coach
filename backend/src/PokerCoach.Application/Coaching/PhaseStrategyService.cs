@@ -5,6 +5,7 @@ using PokerCoach.Application.Leaks;
 using PokerCoach.Domain.Identity;
 using PokerCoach.Domain.Poker.Analysis;
 using PokerCoach.Domain.Poker.Leaks;
+using PokerCoach.Domain.Poker.Ranges;
 
 namespace PokerCoach.Application.Coaching;
 
@@ -48,7 +49,7 @@ public sealed class PhaseStrategyService(
         var outcome = await guard.RunAsync(
             userId,
             AiTask.PhaseStrategy,
-            (model, ct) => model.AdvisePhaseStrategyAsync(new PhaseStrategyPrompt(language, BuildFacts(facts), stakesLevel), ct),
+            (model, ct) => model.AdvisePhaseStrategyAsync(new PhaseStrategyPrompt(language, BuildFacts(facts), stakesLevel, facts.Format), ct),
             cancellationToken);
         if (outcome.Answer is not { } answer)
             return ReportOutcome<PhaseStrategyAdvice>.Fail(outcome.Failure!.Value);
@@ -60,7 +61,7 @@ public sealed class PhaseStrategyService(
 
     internal sealed record PhaseFacts(TournamentPhase Phase, int Hands, IReadOnlyList<Leak> ConfirmedLeaks, IReadOnlyList<Leak> PossibleLeaks);
 
-    internal sealed record PhaseStrategyFacts(int TotalHands, IReadOnlyList<PhaseFacts> Phases);
+    internal sealed record PhaseStrategyFacts(int TotalHands, IReadOnlyList<PhaseFacts> Phases, TableFormat Format = TableFormat.SixMax);
 
     private async Task<PhaseStrategyFacts?> MeasureAsync(Guid userId, StakesLevel stakesLevel, CancellationToken cancellationToken)
     {
@@ -77,7 +78,7 @@ public sealed class PhaseStrategyService(
             phases.Add(new PhaseFacts(phase, analysis.Hands, confirmed, possible));
         }
 
-        return new PhaseStrategyFacts(overall.Hands, phases);
+        return new PhaseStrategyFacts(overall.Hands, phases, overall.Format);
     }
 
     internal static string BuildFacts(PhaseStrategyFacts facts)

@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
@@ -33,6 +41,7 @@ export class SpinDebriefPanel {
 
   readonly sessionId = input.required<string>();
   readonly spinCount = input.required<number>();
+  readonly handClick = output<string>();
 
   protected readonly state = signal<PanelState>({ kind: 'empty' });
   protected readonly writing = signal(false);
@@ -66,6 +75,13 @@ export class SpinDebriefPanel {
       const debrief = await this.api.writeSpinDebrief(this.sessionId(), this.language.current());
       this.state.set({ kind: 'ready', debrief });
     });
+  }
+
+  /** Emit to parent drawer; Ctrl/Cmd+click falls through to browser navigation. */
+  protected openHand(handId: string, event: MouseEvent): void {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    this.handClick.emit(handId);
   }
 
   protected number(moment: SpinDebriefMoment): string {

@@ -98,11 +98,18 @@ public sealed class SpinSessionDebriefService(
                 var opponentTypes = opponentNames.Count > 0
                     ? HandNarrator.ClassifyOpponents(await opponentStatsReader.GetByUserAsync(userId, opponentNames, ct))
                     : new Dictionary<string, PlayerType>();
+                var spinFormat = session.Summary.TableSize switch
+                {
+                    2 => TableFormat.HeadsUp,
+                    3 => TableFormat.SuperShortHanded,
+                    _ => TableFormat.SixMax,
+                };
                 var prompt = new DebriefPrompt(
                     language,
                     Facts(session, moments),
                     moments.Where(m => narratedHands.ContainsKey(m.HandId)).Select(m => (m.Ref, HandNarrator.Tell(narratedHands[m.HandId], opponentTypes))).ToList(),
-                    TournamentSubFormat.Spin);
+                    TournamentSubFormat.Spin,
+                    Format: spinFormat);
                 return await model.DebriefSpinSessionAsync(prompt, ct);
             },
             cancellationToken);

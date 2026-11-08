@@ -8,6 +8,7 @@ using Microsoft.Extensions.Options;
 using PokerCoach.Application.Coaching;
 using PokerCoach.Domain.Identity;
 using PokerCoach.Domain.Poker;
+using PokerCoach.Domain.Poker.Ranges;
 using PokerCoach.Domain.Tournaments;
 
 namespace PokerCoach.Infrastructure.Coaching;
@@ -89,27 +90,81 @@ internal sealed partial class AnthropicCoachingModel(
         _ => "at low stakes (0.01€/0.02€ to 0.25€/0.50€)",
     };
 
-    private static string MttContext(StakesLevel stakes) => $"""
+    // ── Format-specific coaching expertise, injected into every context. ──
+
+    /// <summary>Short label for inline use in context sentences ("6-max", "heads-up", etc.).</summary>
+    private static string FormatLabel(TableFormat format) => format switch
+    {
+        TableFormat.HeadsUp => "heads-up",
+        TableFormat.SuperShortHanded => "3-max",
+        TableFormat.FullRing => "full-ring (9-max)",
+        _ => "6-max",
+    };
+
+    /// <summary>
+    /// Format-specific coaching expertise and key dynamics, appended to the game-type context.
+    /// Returns empty for 6-max (the default assumed by existing prompts) to preserve prompt size.
+    /// </summary>
+    private static string FormatContext(TableFormat format) => format switch
+    {
+        TableFormat.HeadsUp => """
+
+            You specialize in heads-up play and know it inside out.
+            Positions: BTN (= SB, acts first preflop) and BB (acts first postflop).
+            Ranges are very wide (BTN opens >80%). Limping from the BTN is standard, not a weakness.
+            BB defends aggressively with frequent light 3-bets.
+            Exploitation is the primary edge source: adapt constantly to the opponent's tendencies.
+            Sizing is polarized. Pot control with medium-strength hands is crucial.
+            Never apply 6-max or full-ring ranges to a heads-up spot.
+
+            """,
+        TableFormat.SuperShortHanded => """
+
+            You specialize in 3-max / short-handed play and know it inside out.
+            Positions: BTN (acts first preflop), SB, BB.
+            Open ranges are wide from all positions (BTN >50%). SB plays open-or-fold, rarely flat calls.
+            Stack sizes dictate strategy: push/fold from ~12-15 BB, reshove (3-bet shove) from 12-20 BB.
+            After an elimination the game transitions to heads-up — adapt ranges and dynamics immediately.
+            Relative stack sizes among the 3 players shape every decision.
+            Never apply 6-max ranges to a 3-max spot.
+
+            """,
+        TableFormat.FullRing => """
+
+            You specialize in full-ring (9-max) play and know it inside out.
+            Positions: UTG, UTG+1, UTG+2, LJ, HJ, CO, BTN, SB, BB.
+            Early-position ranges are tight (top 10-15%), widening progressively toward the BTN.
+            Multiway pots are frequent: hands without nut potential lose value.
+            Reverse implied odds matter more than in short-handed. 3-bets from EP are read as very strong.
+            Implied odds drive set-mining and suited-connector decisions.
+            Position weight is amplified with more players left to act.
+            Never apply 6-max or HU ranges to a full-ring spot.
+
+            """,
+        _ => "", // SixMax — existing prompts already assume 6-max; no extra text needed.
+    };
+
+    private static string MttContext(StakesLevel stakes, TableFormat format = TableFormat.SixMax) => $"""
         You are the coach inside NutsIQ, an analysis tool for online multi-table tournament (MTT) players
-        {MttStakes(stakes)}, mostly 6-max, with antes. Large fields (50 to 2000+ players):
+        {MttStakes(stakes)}, {FormatLabel(format)}, with antes. Large fields (50 to 2000+ players):
         chip EV early, ICM pressure builds at the bubble and pay jumps.
 
-        """;
+        """ + FormatContext(format);
 
-    private static string RebuyMttContext(StakesLevel stakes) => $"""
+    private static string RebuyMttContext(StakesLevel stakes, TableFormat format = TableFormat.SixMax) => $"""
         You are the coach inside NutsIQ, an analysis tool for online rebuy MTT players {MttStakes(stakes)},
-        mostly 6-max, with antes. During the rebuy period chip EV logic applies
+        {FormatLabel(format)}, with antes. During the rebuy period chip EV logic applies
         (ICM is low); after the add-on the dynamics match a standard MTT.
 
-        """;
+        """ + FormatContext(format);
 
-    private static string SngContext(StakesLevel stakes) => $"""
+    private static string SngContext(StakesLevel stakes, TableFormat format = TableFormat.SixMax) => $"""
         You are the coach inside NutsIQ, an analysis tool for online sit-and-go (SNG) players
-        {SngStakes(stakes)}, mostly 6-max or 9-max. Fixed small field (6 to 9 players), no ante,
+        {SngStakes(stakes)}, {FormatLabel(format)}. Fixed small field (6 to 9 players), no ante,
         no late registration, no rebuy. ICM pressure starts from the first level and increases rapidly:
         the bubble arrives after just a few eliminations. The prize pool covers the top 2 or 3 spots.
 
-        """;
+        """ + FormatContext(format);
 
     private const string BountySnippet = """
         This tournament has bounties (progressive knockout or mystery bounty). Bounty equity is immediate
@@ -118,19 +173,19 @@ internal sealed partial class AnthropicCoachingModel(
 
         """;
 
-    private static string SpinContext(StakesLevel stakes) => $"""
+    private static string SpinContext(StakesLevel stakes, TableFormat format = TableFormat.SixMax) => $"""
         You are the coach inside NutsIQ, an analysis tool for online Spin & Go / Expresso players
-        {SngStakes(stakes)}. Spins are lottery sit-and-go tournaments: 2 to 10 players, hyper-turbo
+        {SngStakes(stakes)}, {FormatLabel(format)}. Spins are lottery sit-and-go tournaments: 2 to 10 players, hyper-turbo
         blinds, random prize pool multiplier (x2 to x1000+). The game is dominated by push/fold and
         short-stack play. Players grind sessions of 30 to 80+ spins.
 
-        """;
+        """ + FormatContext(format);
 
-    private static string CashContext(StakesLevel stakes) => $"""
+    private static string CashContext(StakesLevel stakes, TableFormat format = TableFormat.SixMax) => $"""
         You are the coach inside NutsIQ, an analysis tool for online cash game players
-        {CashStakes(stakes)}, mostly 6-max, no antes.
+        {CashStakes(stakes)}, {FormatLabel(format)}, no antes.
 
-        """;
+        """ + FormatContext(format);
 
     /// <summary>Same voice for every task: the player reads one coach.</summary>
     private const string Voice = """
@@ -247,17 +302,31 @@ internal sealed partial class AnthropicCoachingModel(
         - hands: for each cited hand, one or two sentences on what to do instead and why.
         """;
 
-    private static string LeakInstructions(StakesLevel stakes, GameType gameType) =>
-        (gameType == GameType.CashGame ? CashContext(stakes) : MttContext(stakes)) + LeakRules
-        + (gameType == GameType.CashGame
+    private static string LeakInstructions(StakesLevel stakes, GameType gameType, TableFormat format = TableFormat.SixMax)
+    {
+        var context = gameType == GameType.CashGame
+            ? CashContext(stakes, format)
+            : format is TableFormat.HeadsUp or TableFormat.SuperShortHanded
+                ? SpinContext(stakes, format)
+                : MttContext(stakes, format);
+
+        var contextRules = gameType == GameType.CashGame
             ? """
         - Cash game context: effective stacks in big blinds (typically 50–100 BB), rake, no antes or bounties. BB/100 is the key profit metric.
         """
-            : """
+            : format is TableFormat.HeadsUp or TableFormat.SuperShortHanded
+                ? """
+        - Spin / SNG context matters: hyper-turbo blinds, short stacks, push/fold dominates from level 3-4 onwards.
+        - ICM is significant from the start in a small field. Ranges tighten under ICM pressure; the cost of the leak may differ from a pure chip EV perspective.
+        - No late registration, no bounties, no deep pay jumps. The prize pool covers the top 1 or 2 spots.
+        """
+                : """
         - Tournament context matters: stack depth in big blinds, antes, bounties, pay jumps.
         - When ICM context is present in the facts (bubble factor, chip EV multiplier), factor it into the advice: ranges should tighten under high ICM pressure, and the cost of the leak may differ from a pure chip EV perspective.
-        """)
-        + LeakTone + Voice + LeakFields;
+        """;
+
+        return context + LeakRules + contextRules + LeakTone + Voice + LeakFields;
+    }
 
     private static readonly JsonObject Schema = new()
     {
@@ -330,13 +399,13 @@ internal sealed partial class AnthropicCoachingModel(
     private static string BuildDebriefInstructions(string context, string intro, string contextRules) =>
         context + intro + DebriefRules + contextRules + DebriefTone + Voice + DebriefFields;
 
-    private static string TournamentDebriefInstructions(TournamentSubFormat subFormat, bool isBounty, StakesLevel stakes)
+    private static string TournamentDebriefInstructions(TournamentSubFormat subFormat, bool isBounty, StakesLevel stakes, TableFormat format = TableFormat.SixMax)
     {
         var context = subFormat switch
         {
-            TournamentSubFormat.Sng => SngContext(stakes),
-            TournamentSubFormat.RebuyMtt => RebuyMttContext(stakes),
-            _ => MttContext(stakes),
+            TournamentSubFormat.Sng => SngContext(stakes, format),
+            TournamentSubFormat.RebuyMtt => RebuyMttContext(stakes, format),
+            _ => MttContext(stakes, format),
         } + (isBounty ? BountySnippet : "");
 
         if (subFormat == TournamentSubFormat.Sng)
@@ -379,7 +448,7 @@ internal sealed partial class AnthropicCoachingModel(
         """);
     }
 
-    private static string CashDebriefInstructions(StakesLevel stakes) => BuildDebriefInstructions(CashContext(stakes), """
+    private static string CashDebriefInstructions(StakesLevel stakes, TableFormat format = TableFormat.SixMax) => BuildDebriefInstructions(CashContext(stakes, format), """
         You receive the facts of one cash game session the player played, computed by the software, and the
         stories of its key moments: the hands with the largest absolute result in big blinds.
 
@@ -390,7 +459,7 @@ internal sealed partial class AnthropicCoachingModel(
           There is no buy-in, no prize pool, no finish position. BB/100 is the performance metric.
         """);
 
-    private static string SpinSessionDebriefInstructions(StakesLevel stakes) => BuildDebriefInstructions(SpinContext(stakes), """
+    private static string SpinSessionDebriefInstructions(StakesLevel stakes, TableFormat format = TableFormat.SixMax) => BuildDebriefInstructions(SpinContext(stakes, format), """
         You receive the facts of one Spin session: multiple Spins played in a sitting, with aggregate
         metrics (ROI, ITM, profit) and the stories of the costliest spots across the session.
 
@@ -426,16 +495,16 @@ internal sealed partial class AnthropicCoachingModel(
         - next_steps: two or three concrete actions for the coming days.
         """;
 
-    private static string ReviewInstructions(StakesLevel stakes, GameType gameType, TournamentSubFormat? subFormat)
+    private static string ReviewInstructions(StakesLevel stakes, GameType gameType, TournamentSubFormat? subFormat, TableFormat format = TableFormat.SixMax)
     {
         var context = gameType == GameType.CashGame
-            ? CashContext(stakes)
+            ? CashContext(stakes, format)
             : subFormat switch
             {
-                TournamentSubFormat.Spin => SpinContext(stakes),
-                TournamentSubFormat.Sng => SngContext(stakes),
-                TournamentSubFormat.RebuyMtt => RebuyMttContext(stakes),
-                _ => MttContext(stakes),
+                TournamentSubFormat.Spin => SpinContext(stakes, format),
+                TournamentSubFormat.Sng => SngContext(stakes, format),
+                TournamentSubFormat.RebuyMtt => RebuyMttContext(stakes, format),
+                _ => MttContext(stakes, format),
             };
         return context + """
         You receive the player's week: the plan's priorities (leaks chosen on Monday), how each one moved on
@@ -541,8 +610,8 @@ internal sealed partial class AnthropicCoachingModel(
             t.English))
         .ToArray();
 
-    private static string BankrollCoachInstructions(StakesLevel stakes, GameType gameType) =>
-        (gameType == GameType.CashGame ? CashContext(stakes) : MttContext(stakes)) + """
+    private static string BankrollCoachInstructions(StakesLevel stakes, GameType gameType, TableFormat format = TableFormat.SixMax) =>
+        (gameType == GameType.CashGame ? CashContext(stakes, format) : MttContext(stakes, format)) + """
         You receive the player's bankroll figures, computed by the software.
 
         Rules:
@@ -588,8 +657,8 @@ internal sealed partial class AnthropicCoachingModel(
         - next_month: two or three concrete recommendations for the next month.
         """;
 
-    private static string MonthlyReportInstructions(StakesLevel stakes, GameType gameType) =>
-        (gameType == GameType.CashGame ? CashContext(stakes) : MttContext(stakes)) + """
+    private static string MonthlyReportInstructions(StakesLevel stakes, GameType gameType, TableFormat format = TableFormat.SixMax) =>
+        (gameType == GameType.CashGame ? CashContext(stakes, format) : MttContext(stakes, format)) + """
         You receive the player's monthly summary: tournament and cash results, leaks compared to the
         previous month, and training activity, all computed by the software.
 
@@ -612,7 +681,7 @@ internal sealed partial class AnthropicCoachingModel(
 
     private const int MonthlyReportMaxOutputTokens = 2_500;
 
-    private static string TournamentSelectionInstructions(StakesLevel stakes) => MttContext(stakes) + """
+    private static string TournamentSelectionInstructions(StakesLevel stakes, TableFormat format = TableFormat.SixMax) => MttContext(stakes, format) + """
         You receive the player's performance figures broken down by buy-in band, tournament type and
         speed, all computed by the software over the player's entire history.
 
@@ -679,7 +748,7 @@ internal sealed partial class AnthropicCoachingModel(
 
         """;
 
-    private static string TournamentStrategyPlanInstructions(StakesLevel stakes) => MttContext(stakes) + """
+    private static string TournamentStrategyPlanInstructions(StakesLevel stakes, TableFormat format = TableFormat.SixMax) => MttContext(stakes, format) + """
         You receive the player's performance figures broken down by buy-in band, tournament type and
         speed, and their confirmed and possible leaks, all computed by the software over the player's
         entire history.
@@ -702,7 +771,7 @@ internal sealed partial class AnthropicCoachingModel(
 
         """ + StrategyPlanRules + MonthlyTone + Voice;
 
-    private static string CashStrategyPlanInstructions(StakesLevel stakes) => CashContext(stakes) + """
+    private static string CashStrategyPlanInstructions(StakesLevel stakes, TableFormat format = TableFormat.SixMax) => CashContext(stakes, format) + """
         You receive the player's performance figures broken down by stake level, and their confirmed
         and possible leaks, all computed by the software over the player's entire history.
 
@@ -789,8 +858,8 @@ internal sealed partial class AnthropicCoachingModel(
 
         """;
 
-    private static string PlayerProfileInstructions(StakesLevel stakes, GameType gameType) =>
-        (gameType == GameType.CashGame ? CashContext(stakes) : MttContext(stakes))
+    private static string PlayerProfileInstructions(StakesLevel stakes, GameType gameType, TableFormat format = TableFormat.SixMax) =>
+        (gameType == GameType.CashGame ? CashContext(stakes, format) : MttContext(stakes, format))
         + PlayerProfileBody + PlayerProfileExample + Voice;
 
     private static readonly JsonObject PlayerProfileSchema = new()
@@ -811,7 +880,7 @@ internal sealed partial class AnthropicCoachingModel(
 
     private const int PlayerProfileMaxOutputTokens = 1_000;
 
-    private static string HandCommentaryInstructions(StakesLevel stakes) => MttContext(stakes) + """
+    private static string HandCommentaryInstructions(StakesLevel stakes, TableFormat format = TableFormat.SixMax) => MttContext(stakes, format) + """
         You receive one or more hands from a tournament the player played, told as short anonymous stories
         by the software. Your task is to comment each hand: what happened, whether the hero played well,
         and what to do differently if applicable.
@@ -857,7 +926,7 @@ internal sealed partial class AnthropicCoachingModel(
 
     private const int HandCommentaryMaxOutputTokens = 4_000;
 
-    private static string OpponentCoachingInstructions(StakesLevel stakes) => MttContext(stakes) + """
+    private static string OpponentCoachingInstructions(StakesLevel stakes, TableFormat format = TableFormat.SixMax) => MttContext(stakes, format) + """
         You receive an opponent's aggregate statistics over multiple hands, their deterministic archetype
         classification, and the generic exploit tips the software already provides for that archetype.
 
@@ -907,7 +976,7 @@ internal sealed partial class AnthropicCoachingModel(
 
     private const int OpponentCoachingMaxOutputTokens = 1_500;
 
-    private static string PhaseStrategyInstructions(StakesLevel stakes) => MttContext(stakes) + """
+    private static string PhaseStrategyInstructions(StakesLevel stakes, TableFormat format = TableFormat.SixMax) => MttContext(stakes, format) + """
         You receive the player's leak analysis broken down by tournament phase (early, middle, late),
         all computed by the software over the player's entire tournament history.
 
@@ -1052,13 +1121,13 @@ internal sealed partial class AnthropicCoachingModel(
             () => ExplainCoreAsync(prompt, ModelFor(AiTask.LeakExplanation), cancellationToken));
 
     public Task<ModelAnswer<TournamentDebrief>> DebriefTournamentAsync(DebriefPrompt prompt, CancellationToken cancellationToken) =>
-        LoggedAsync("tournament-debrief", () => DebriefCoreAsync(TournamentDebriefInstructions(prompt.SubFormat, prompt.IsBounty, prompt.StakesLevel), prompt, AiTask.TournamentDebrief, cancellationToken));
+        LoggedAsync("tournament-debrief", () => DebriefCoreAsync(TournamentDebriefInstructions(prompt.SubFormat, prompt.IsBounty, prompt.StakesLevel, prompt.Format), prompt, AiTask.TournamentDebrief, cancellationToken));
 
     public Task<ModelAnswer<TournamentDebrief>> DebriefCashSessionAsync(DebriefPrompt prompt, CancellationToken cancellationToken) =>
-        LoggedAsync("cash-debrief", () => DebriefCoreAsync(CashDebriefInstructions(prompt.StakesLevel), prompt, AiTask.CashDebrief, cancellationToken));
+        LoggedAsync("cash-debrief", () => DebriefCoreAsync(CashDebriefInstructions(prompt.StakesLevel, prompt.Format), prompt, AiTask.CashDebrief, cancellationToken));
 
     public Task<ModelAnswer<TournamentDebrief>> DebriefSpinSessionAsync(DebriefPrompt prompt, CancellationToken cancellationToken) =>
-        LoggedAsync("spin-session-debrief", () => DebriefCoreAsync(SpinSessionDebriefInstructions(prompt.StakesLevel), prompt, AiTask.SpinSessionDebrief, cancellationToken));
+        LoggedAsync("spin-session-debrief", () => DebriefCoreAsync(SpinSessionDebriefInstructions(prompt.StakesLevel, prompt.Format), prompt, AiTask.SpinSessionDebrief, cancellationToken));
 
     public Task<ModelAnswer<WeekReview>> ReviewWeekAsync(WeekReviewPrompt prompt, CancellationToken cancellationToken) =>
         LoggedAsync("week-review", () => ReviewCoreAsync(prompt, ModelFor(AiTask.WeekReview), cancellationToken));
@@ -1280,7 +1349,7 @@ internal sealed partial class AnthropicCoachingModel(
     private async Task<ModelAnswer<LeakExplanation>> ExplainCoreAsync(ExplanationPrompt prompt, string model, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(prompt);
-        var instructions = LeakInstructions(prompt.StakesLevel, prompt.GameType);
+        var instructions = LeakInstructions(prompt.StakesLevel, prompt.GameType, prompt.Format);
         var user = $"Answer language: {prompt.Language}.\n\nLeak:\n{prompt.Facts}\n\n"
             + string.Join("\n\n", prompt.Hands.Select(h => $"Hand {h.Ref}:\n{h.Story}"));
         var (answer, usage) = await CallAsync<Answer>(instructions, Schema, user, MaxOutputTokensFor(AiTask.LeakExplanation), Reasoning.Writing, cancellationToken, model: model);
@@ -1328,7 +1397,7 @@ internal sealed partial class AnthropicCoachingModel(
     private async Task<ModelAnswer<WeekReview>> ReviewCoreAsync(WeekReviewPrompt prompt, string model, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(prompt);
-        var instructions = ReviewInstructions(prompt.StakesLevel, prompt.GameType, prompt.SubFormat);
+        var instructions = ReviewInstructions(prompt.StakesLevel, prompt.GameType, prompt.SubFormat, prompt.Format);
         var user = $"Answer language: {prompt.Language}.\n\n{prompt.Facts}";
         var (answer, usage) = await CallAsync<ReviewAnswer>(instructions, ReviewSchema, user, MaxOutputTokensFor(AiTask.WeekReview), Reasoning.Writing, cancellationToken, model: model);
         if (string.IsNullOrWhiteSpace(answer.Headline) || string.IsNullOrWhiteSpace(answer.Summary))
@@ -1349,7 +1418,7 @@ internal sealed partial class AnthropicCoachingModel(
     {
         ArgumentNullException.ThrowIfNull(prompt);
         var user = $"Answer language: {prompt.Language}.\n\n{prompt.Facts}";
-        var (answer, usage) = await CallAsync<BankrollAdviceAnswer>(BankrollCoachInstructions(prompt.StakesLevel, prompt.GameType), BankrollSchema, user, MaxOutputTokensFor(AiTask.BankrollCoach), Reasoning.Writing, cancellationToken, model: model);
+        var (answer, usage) = await CallAsync<BankrollAdviceAnswer>(BankrollCoachInstructions(prompt.StakesLevel, prompt.GameType, prompt.Format), BankrollSchema, user, MaxOutputTokensFor(AiTask.BankrollCoach), Reasoning.Writing, cancellationToken, model: model);
         if (string.IsNullOrWhiteSpace(answer.Headline) || string.IsNullOrWhiteSpace(answer.Reasoning))
         {
             throw new CoachingModelException("The model answer misses required fields.", usage);
@@ -1642,7 +1711,7 @@ internal sealed partial class AnthropicCoachingModel(
     {
         ArgumentNullException.ThrowIfNull(prompt);
         var user = $"Answer language: {prompt.Language}.\n\n{prompt.Facts}";
-        var (answer, usage) = await CallAsync<MonthlyReportAnswer>(MonthlyReportInstructions(prompt.StakesLevel, prompt.GameType), MonthlyReportSchema, user, MaxOutputTokensFor(AiTask.MonthlyReport), Reasoning.Writing, cancellationToken, model: model);
+        var (answer, usage) = await CallAsync<MonthlyReportAnswer>(MonthlyReportInstructions(prompt.StakesLevel, prompt.GameType, prompt.Format), MonthlyReportSchema, user, MaxOutputTokensFor(AiTask.MonthlyReport), Reasoning.Writing, cancellationToken, model: model);
         if (string.IsNullOrWhiteSpace(answer.Headline) || string.IsNullOrWhiteSpace(answer.Summary))
         {
             throw new CoachingModelException("The model answer misses required fields.", usage);
@@ -1664,7 +1733,7 @@ internal sealed partial class AnthropicCoachingModel(
     {
         ArgumentNullException.ThrowIfNull(prompt);
         var user = $"Answer language: {prompt.Language}.\n\n{prompt.Facts}";
-        var (answer, usage) = await CallAsync<TournamentSelectionAnswer>(TournamentSelectionInstructions(prompt.StakesLevel), TournamentSelectionSchema, user, MaxOutputTokensFor(AiTask.TournamentSelection), Reasoning.Writing, cancellationToken, model: model);
+        var (answer, usage) = await CallAsync<TournamentSelectionAnswer>(TournamentSelectionInstructions(prompt.StakesLevel, prompt.Format), TournamentSelectionSchema, user, MaxOutputTokensFor(AiTask.TournamentSelection), Reasoning.Writing, cancellationToken, model: model);
         if (string.IsNullOrWhiteSpace(answer.Headline) || string.IsNullOrWhiteSpace(answer.Summary))
         {
             throw new CoachingModelException("The model answer misses required fields.", usage);
@@ -1687,7 +1756,7 @@ internal sealed partial class AnthropicCoachingModel(
     private async Task<ModelAnswer<StrategyPlanAdvice>> StrategyPlanCoreAsync(StrategyPlanPrompt prompt, string model, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(prompt);
-        var instructions = prompt.GameType == GameType.CashGame ? CashStrategyPlanInstructions(prompt.StakesLevel) : TournamentStrategyPlanInstructions(prompt.StakesLevel);
+        var instructions = prompt.GameType == GameType.CashGame ? CashStrategyPlanInstructions(prompt.StakesLevel, prompt.Format) : TournamentStrategyPlanInstructions(prompt.StakesLevel, prompt.Format);
         var user = $"Answer language: {prompt.Language}.\n\n{prompt.Facts}";
         var (answer, usage) = await CallAsync<StrategyPlanAnswer>(instructions, StrategyPlanSchema, user, MaxOutputTokensFor(AiTask.StrategyPlan), Reasoning.Writing, cancellationToken, model: model);
         if (string.IsNullOrWhiteSpace(answer.Headline) || string.IsNullOrWhiteSpace(answer.Overview))
@@ -1724,7 +1793,7 @@ internal sealed partial class AnthropicCoachingModel(
     private async Task<ModelAnswer<PlayerProfile>> PlayerProfileCoreAsync(PlayerProfilePrompt prompt, string model, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(prompt);
-        var instructions = PlayerProfileInstructions(prompt.StakesLevel, prompt.GameType);
+        var instructions = PlayerProfileInstructions(prompt.StakesLevel, prompt.GameType, prompt.Format);
         var user = $"Answer language: {prompt.Language}.\n\n{prompt.Facts}";
         var (answer, usage) = await CallAsync<PlayerProfileAnswer>(instructions, PlayerProfileSchema, user, MaxOutputTokensFor(AiTask.PlayerProfile), Reasoning.Writing, cancellationToken, model: model);
         if (string.IsNullOrWhiteSpace(answer.Archetype) || string.IsNullOrWhiteSpace(answer.Title) || string.IsNullOrWhiteSpace(answer.Description))
@@ -1752,7 +1821,7 @@ internal sealed partial class AnthropicCoachingModel(
         var user = $"Answer language: {prompt.Language}.\n\n{prompt.TournamentFacts}\n\n"
             + string.Join("\n\n", prompt.Hands.Select(h => $"Hand {h.Ref}:\n{h.Story}"));
         var (answer, usage) = await CallAsync<HandCommentaryAnswer>(
-            HandCommentaryInstructions(prompt.StakesLevel), HandCommentarySchema, user,
+            HandCommentaryInstructions(prompt.StakesLevel, prompt.Format), HandCommentarySchema, user,
             MaxOutputTokensFor(AiTask.HandCommentary), Reasoning.Judging, cancellationToken, model: model);
 
         var notes = (answer.Hands ?? [])
@@ -1776,7 +1845,7 @@ internal sealed partial class AnthropicCoachingModel(
         ArgumentNullException.ThrowIfNull(prompt);
         var user = $"Answer language: {prompt.Language}.\n\n{prompt.Facts}";
         var (answer, usage) = await CallAsync<OpponentCoachingAnswer>(
-            OpponentCoachingInstructions(prompt.StakesLevel), OpponentCoachingSchema, user,
+            OpponentCoachingInstructions(prompt.StakesLevel, prompt.Format), OpponentCoachingSchema, user,
             MaxOutputTokensFor(AiTask.OpponentCoaching), Reasoning.Writing, cancellationToken, model: model);
         if (string.IsNullOrWhiteSpace(answer.Summary))
         {
@@ -1803,7 +1872,7 @@ internal sealed partial class AnthropicCoachingModel(
         ArgumentNullException.ThrowIfNull(prompt);
         var user = $"Answer language: {prompt.Language}.\n\n{prompt.Facts}";
         var (answer, usage) = await CallAsync<PhaseStrategyAnswer>(
-            PhaseStrategyInstructions(prompt.StakesLevel), PhaseStrategySchema, user,
+            PhaseStrategyInstructions(prompt.StakesLevel, prompt.Format), PhaseStrategySchema, user,
             MaxOutputTokensFor(AiTask.PhaseStrategy), Reasoning.Writing, cancellationToken, model: model);
         if (string.IsNullOrWhiteSpace(answer.Title) || string.IsNullOrWhiteSpace(answer.Summary))
         {

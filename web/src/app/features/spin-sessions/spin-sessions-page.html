@@ -163,6 +163,7 @@
                   <app-spin-debrief-panel
                     [sessionId]="session.id"
                     [spinCount]="session.spinCount"
+                    (handClick)="openDrawer($event)"
                   />
                 }
               </li>
@@ -206,4 +207,32 @@
       </div>
     </div>
   }
+
+  <!-- Hand replay drawer -->
+  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+  <div
+    class="hand-drawer-backdrop"
+    [class.hand-drawer-backdrop--visible]="drawerOpen()"
+    (click)="closeDrawer()"
+    aria-hidden="true"
+  ></div>
+  <aside
+    class="hand-drawer-panel"
+    [class.hand-drawer-panel--open]="drawerOpen()"
+    [attr.aria-hidden]="!drawerOpen()"
+    role="dialog"
+    (transitionend)="onDrawerTransitionEnd($event)"
+  >
+    <button
+      type="button"
+      class="hand-drawer__close"
+      [attr.aria-label]="t('close')"
+      (click)="closeDrawer()"
+    >
+      <app-icon [icon]="icons.X" />
+    </button>
+    @if (drawerHandId(); as hid) {
+      <app-hand-replay-page [id]="hid" mode="drawer" />
+    }
+  </aside>
 </ng-container>

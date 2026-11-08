@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using PokerCoach.Application.Opponents;
 using PokerCoach.Domain.Poker.Analysis;
+using PokerCoach.Domain.Poker.Ranges;
 
 namespace PokerCoach.Application.Coaching;
 
@@ -47,7 +48,7 @@ public sealed class OpponentCoachService(
         var outcome = await guard.RunAsync(
             userId,
             AiTask.OpponentCoaching,
-            (model, ct) => model.CoachAgainstOpponentAsync(new OpponentCoachingPrompt(language, facts), ct),
+            (model, ct) => model.CoachAgainstOpponentAsync(new OpponentCoachingPrompt(language, facts, Format: detail.PredominantFormat ?? TableFormat.SixMax), ct),
             cancellationToken);
         if (outcome.Answer is not { } answer)
             return ReportOutcome<OpponentCoachingAdvice>.Fail(outcome.Failure!.Value);

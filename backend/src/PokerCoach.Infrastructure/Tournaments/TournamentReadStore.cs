@@ -46,7 +46,7 @@ internal sealed class TournamentReadStore(PokerCoachDbContext db) : ITournamentR
             .ToListAsync(cancellationToken);
 
         return rows
-            .Select(r => new TournamentHandRow(r.Id, r.StartedAt, r.Level, r.BigBlind, r.HeroStack, r.HeroCards, r.Facts?.ToDomain(), r.EntryNumber))
+            .Select(r => new TournamentHandRow(r.Id, r.StartedAt, r.Level, r.BigBlind, r.HeroStack, r.HeroCards, r.Facts?.ToDomain(), r.EntryNumber, r.Facts?.MaxSeats))
             .ToList();
     }
 

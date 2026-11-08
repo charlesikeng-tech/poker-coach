@@ -1357,7 +1357,7 @@
         "empty": "Not enough data yet to draw a curve.",
         "aria": "Monthly evolution: {{stat}}"
       },
-      "method": "References version {{version}}: online MTTs from €5 to €20, solid regulars, hands with 15 BB or more. A leak is confirmed only when the whole 95 % confidence interval is outside the reference.",
+      "method": "References version {{version}}: {{methodContext}} from €5 to €20, solid regulars, hands with 15 BB or more. A leak is confirmed only when the whole 95 % confidence interval is outside the reference.",
       "positions": {
         "utg": "UTG",
         "utg1": "UTG+1",
@@ -1368,6 +1368,18 @@
         "button": "the button",
         "smallBlind": "the small blind",
         "bigBlind": "the big blind"
+      },
+      "stealPositions": {
+        "headsUp": "on the button",
+        "superShortHanded": "on the button or small blind",
+        "sixMax": "in the cutoff, button or small blind",
+        "fullRing": "in the cutoff, button or small blind"
+      },
+      "tightenContext": {
+        "headsUp": "especially out of position",
+        "superShortHanded": "especially from the button and small blind",
+        "sixMax": "especially in early position and facing raises",
+        "fullRing": "especially in early and middle position and facing raises"
       },
       "stats": {
         "vpip": "VPIP",
@@ -1399,12 +1411,12 @@
           "tooHigh": {
             "title": "You play too many hands",
             "why": "You enter {{rate}} of pots (reference {{min}}–{{max}}). Too many weak hands end up out of position or dominated after the flop.",
-            "work": "Tighten your opening and calling ranges, especially early and against raises."
+            "work": "Tighten your opening and calling ranges, {{tightenContext}}."
           },
           "tooLow": {
             "title": "You play too few hands",
             "why": "You enter {{rate}} of pots (reference {{min}}–{{max}}). You give up blinds and antes that are easy to win.",
-            "work": "Open wider in late position and defend your big blind more."
+            "work": "Open wider {{widenContext}} and defend your big blind more."
           }
         },
         "pfr": {
@@ -1446,8 +1458,8 @@
         "limp": {
           "tooHigh": {
             "title": "You limp too much",
-            "why": "You enter by calling {{rate}} of the times it is folded to you (reference up to {{max}}). In MTTs, limping leads to multiway pots out of position.",
-            "work": "When nobody has entered, raise or fold."
+            "why": "You enter by calling {{rate}} of the times it is folded to you (reference up to {{max}}). {{limpReason}}",
+            "work": "{{limpAdvice}}"
           },
           "tooLow": {
             "title": "Limp",
@@ -1458,13 +1470,13 @@
         "steal": {
           "tooHigh": {
             "title": "You steal too much",
-            "why": "You open {{rate}} of the times it is folded to you in the cutoff, button or small blind (reference {{min}}–{{max}}). The blinds will start re-raising you.",
+            "why": "You open {{rate}} of the times it is folded to you {{stealPositions}} (reference {{min}}–{{max}}). The blinds will start re-raising you.",
             "work": "Keep a stealing range you can defend against a re-raise."
           },
           "tooLow": {
             "title": "You do not steal the blinds enough",
-            "why": "You open {{rate}} of the times it is folded to you in the cutoff, button or small blind (reference {{min}}–{{max}}). Antes make these steals very profitable in tournaments.",
-            "work": "Open more often in late position when it is folded to you."
+            "why": "You open {{rate}} of the times it is folded to you {{stealPositions}} (reference {{min}}–{{max}}). These steals are very profitable.",
+            "work": "Open more often {{stealPositions}} when it is folded to you."
           }
         },
         "threeBet": {
@@ -1632,7 +1644,7 @@
           "tooLow": {
             "title": "You rarely squeeze",
             "why": "You only squeeze {{rate}} when a player opened and at least one other called (reference {{min}}–{{max}}). You're leaving profitable spots unexploited.",
-            "work": "Add squeeze bluffs with good blockers (Ax suited, small pairs) especially from late position."
+            "work": "Add squeeze bluffs with good blockers (Ax suited, small pairs) {{squeezePosition}}."
           }
         },
         "cbetRiver": {
@@ -1682,7 +1694,36 @@
           "high": "High pressure"
         }
       },
-      "close": "Close"
+      "close": "Close",
+      "methodContext": {
+        "headsUp": "online heads-up Spin/SNG",
+        "superShortHanded": "online 3-max Spin/SNG",
+        "sixMax": "online 6-max MTTs",
+        "fullRing": "online full-ring MTTs"
+      },
+      "widenContext": {
+        "headsUp": "on the button",
+        "superShortHanded": "on the button and small blind",
+        "sixMax": "in late position",
+        "fullRing": "in late position"
+      },
+      "limpReason": {
+        "headsUp": "Beyond a certain rate, limps include too many weak hands.",
+        "superShortHanded": "Beyond a certain rate, limps include too many weak hands.",
+        "sixMax": "Limping leads to multiway pots out of position.",
+        "fullRing": "Limping leads to multiway pots out of position."
+      },
+      "limpAdvice": {
+        "headsUp": "Button limping is correct with part of your range, but check you are not limping too many weak hands.",
+        "superShortHanded": "Button limping is correct with part of your range, but check you are not limping too many weak hands.",
+        "sixMax": "When nobody has entered, raise or fold.",
+        "fullRing": "When nobody has entered, raise or fold."
+      },
+      "squeezePosition": {
+        "superShortHanded": "from the button or the blinds",
+        "sixMax": "especially from late position",
+        "fullRing": "especially from late position"
+      }
     },
     "hand": {
       "pageTitle": "Hand",

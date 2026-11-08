@@ -152,13 +152,13 @@ export class LeaksPage {
   protected closeDrawer(): void {
     if (!this.drawerOpen()) return;
     this.drawerOpen.set(false);
+    document.documentElement.style.overflow = '';
   }
 
   protected onDrawerTransitionEnd(event: TransitionEvent): void {
     if (event.propertyName !== 'transform') return;
     if (!this.drawerOpen()) {
       this.drawerHandId.set(null);
-      document.documentElement.style.overflow = '';
     }
   }
 
@@ -235,6 +235,7 @@ export class LeaksPage {
   /** Translation params shared by a leak's title and texts. */
   protected params(leak: Leak, t: (key: string) => string): Record<string, string> {
     const f = this.formats();
+    const fmt = this.analysis()?.format ?? 'sixMax';
     return {
       position: leak.position ? t('positions.' + leak.position) : '',
       rate: f.share(leak.rate),
@@ -242,6 +243,12 @@ export class LeaksPage {
       max: f.share(leak.range.max),
       made: f.integer(leak.made),
       opportunities: f.integer(leak.opportunities),
+      stealPositions: t('stealPositions.' + fmt),
+      tightenContext: t('tightenContext.' + fmt),
+      widenContext: t('widenContext.' + fmt),
+      limpReason: t('limpReason.' + fmt),
+      limpAdvice: t('limpAdvice.' + fmt),
+      squeezePosition: t('squeezePosition.' + fmt),
     };
   }
 

@@ -1,5 +1,18 @@
 # Changelog
 
+## [2026.11.07-10ba8f8] — 2026-11-07
+
+### Fonctionnalités
+
+- **hud**: Unified dashboard, responsive companion, lobby filter, alwaysOnTop fix
+
+### Maintenance
+
+- **web**: Update hud-latest.json to v0.7.4
+- **web**: Update hud-latest.json to v0.7.5
+- **web**: Update hud-latest.json to v0.7.7
+- **web**: Update hud-latest.json to v0.7.8
+
 ## [hud-v0.7.8] — 2026-11-07
 
 ### Fonctionnalités

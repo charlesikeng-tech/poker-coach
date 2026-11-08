@@ -1357,7 +1357,7 @@
         "empty": "Aún no hay suficientes datos para trazar una curva.",
         "aria": "Evolución mensual: {{stat}}"
       },
-      "method": "Referencias versión {{version}}: MTT online de 5 a 20 €, regulares sólidos, manos con 15 BB o más. Un leak solo se confirma si todo el intervalo de confianza al 95 % sale de la referencia.",
+      "method": "Referencias versión {{version}}: {{methodContext}} de 5 a 20 €, regulares sólidos, manos con 15 BB o más. Un leak solo se confirma si todo el intervalo de confianza al 95 % sale de la referencia.",
       "positions": {
         "utg": "UTG",
         "utg1": "UTG+1",
@@ -1368,6 +1368,18 @@
         "button": "botón",
         "smallBlind": "ciega pequeña",
         "bigBlind": "ciega grande"
+      },
+      "stealPositions": {
+        "headsUp": "en el botón",
+        "superShortHanded": "en el botón o ciega pequeña",
+        "sixMax": "en cutoff, botón o ciega pequeña",
+        "fullRing": "en cutoff, botón o ciega pequeña"
+      },
+      "tightenContext": {
+        "headsUp": "sobre todo fuera de posición",
+        "superShortHanded": "sobre todo desde el botón y la ciega pequeña",
+        "sixMax": "sobre todo en posición temprana y frente a raises",
+        "fullRing": "sobre todo en posición temprana y media y frente a raises"
       },
       "stats": {
         "vpip": "VPIP",
@@ -1399,12 +1411,12 @@
           "tooHigh": {
             "title": "Juegas demasiadas manos",
             "why": "Entras en el {{rate}} de los botes (referencia {{min}}–{{max}}). Demasiadas manos débiles acaban fuera de posición o dominadas tras el flop.",
-            "work": "Ajusta tus rangos de apertura y de call, sobre todo en primeras posiciones y frente a subidas."
+            "work": "Ajusta tus rangos de apertura y de call, {{tightenContext}}."
           },
           "tooLow": {
             "title": "Juegas muy pocas manos",
             "why": "Entras en el {{rate}} de los botes (referencia {{min}}–{{max}}). Dejas pasar ciegas y antes fáciles de ganar.",
-            "work": "Abre más en posiciones tardías y defiende más tu ciega grande."
+            "work": "Abre más {{widenContext}} y defiende más tu ciega grande."
           }
         },
         "pfr": {
@@ -1446,8 +1458,8 @@
         "limp": {
           "tooHigh": {
             "title": "Haces demasiado limp",
-            "why": "Entras pagando el {{rate}} de las veces que te llega foldeado (referencia hasta {{max}}). En MTT, el limp lleva a botes multijugador fuera de posición.",
-            "work": "Si nadie ha entrado, sube o tira."
+            "why": "Entras pagando el {{rate}} de las veces que te llega foldeado (referencia hasta {{max}}). {{limpReason}}",
+            "work": "{{limpAdvice}}"
           },
           "tooLow": {
             "title": "Limp",
@@ -1458,13 +1470,13 @@
         "steal": {
           "tooHigh": {
             "title": "Robas demasiado",
-            "why": "Abres el {{rate}} de las veces que te llega foldeado en cutoff, botón o ciega pequeña (referencia {{min}}–{{max}}). Las ciegas acabarán resubiéndote.",
+            "why": "Abres el {{rate}} de las veces que te llega foldeado {{stealPositions}} (referencia {{min}}–{{max}}). Las ciegas acabarán resubiéndote.",
             "work": "Mantén un rango de robo que puedas defender frente a una resubida."
           },
           "tooLow": {
             "title": "No robas suficientes ciegas",
-            "why": "Abres el {{rate}} de las veces que te llega foldeado en cutoff, botón o ciega pequeña (referencia {{min}}–{{max}}). Los antes hacen muy rentables estos robos en torneo.",
-            "work": "Abre más a menudo en posiciones tardías cuando te llegue foldeado."
+            "why": "Abres el {{rate}} de las veces que te llega foldeado {{stealPositions}} (referencia {{min}}–{{max}}). Estos robos son muy rentables.",
+            "work": "Abre más a menudo {{stealPositions}} cuando te llegue foldeado."
           }
         },
         "threeBet": {
@@ -1632,7 +1644,7 @@
           "tooLow": {
             "title": "Rara vez haces squeeze",
             "why": "Solo haces squeeze el {{rate}} cuando un jugador abrió y al menos otro pagó (referencia {{min}}–{{max}}). Estás dejando spots rentables sin explotar.",
-            "work": "Añade squeezes de farol con buenos blockers (Ax suited, pares bajas) especialmente desde posición tardía."
+            "work": "Añade squeezes de farol con buenos blockers (Ax suited, pares bajas) {{squeezePosition}}."
           }
         },
         "cbetRiver": {
@@ -1682,7 +1694,36 @@
           "high": "Presión alta"
         }
       },
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "methodContext": {
+        "headsUp": "Spin/SNG heads-up online",
+        "superShortHanded": "Spin/SNG 3-max online",
+        "sixMax": "MTT 6-max online",
+        "fullRing": "MTT full-ring online"
+      },
+      "widenContext": {
+        "headsUp": "en el botón",
+        "superShortHanded": "en el botón y ciega pequeña",
+        "sixMax": "en posiciones tardías",
+        "fullRing": "en posiciones tardías"
+      },
+      "limpReason": {
+        "headsUp": "Más allá de cierto ratio, los limps incluyen demasiadas manos débiles.",
+        "superShortHanded": "Más allá de cierto ratio, los limps incluyen demasiadas manos débiles.",
+        "sixMax": "El limp lleva a botes multijugador fuera de posición.",
+        "fullRing": "El limp lleva a botes multijugador fuera de posición."
+      },
+      "limpAdvice": {
+        "headsUp": "El limp en el botón es correcto con parte de tu rango, pero verifica que no limpes demasiadas manos débiles.",
+        "superShortHanded": "El limp en el botón es correcto con parte de tu rango, pero verifica que no limpes demasiadas manos débiles.",
+        "sixMax": "Si nadie ha entrado, sube o tira.",
+        "fullRing": "Si nadie ha entrado, sube o tira."
+      },
+      "squeezePosition": {
+        "superShortHanded": "desde el botón o las ciegas",
+        "sixMax": "especialmente desde posición tardía",
+        "fullRing": "especialmente desde posición tardía"
+      }
     },
     "hand": {
       "pageTitle": "Mano",

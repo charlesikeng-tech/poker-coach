@@ -8,6 +8,7 @@ using PokerCoach.Application.Training;
 using PokerCoach.Domain.Identity;
 using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Leaks;
+using PokerCoach.Domain.Poker.Ranges;
 using PokerCoach.Domain.Tournaments;
 
 namespace PokerCoach.Application.Coaching;
@@ -71,7 +72,7 @@ public sealed class MonthlyReportService(
         var outcome = await guard.RunAsync(
             userId,
             AiTask.MonthlyReport,
-            (model, ct) => model.ReviewMonthAsync(new MonthlyReportPrompt(language, BuildFacts(facts), stakesLevel, DominantGameType(facts)), ct),
+            (model, ct) => model.ReviewMonthAsync(new MonthlyReportPrompt(language, BuildFacts(facts), stakesLevel, DominantGameType(facts), facts.Format), ct),
             cancellationToken);
         if (outcome.Answer is not { } answer)
             return ReportOutcome<MonthlyReportData>.Fail(outcome.Failure!.Value);
@@ -101,7 +102,8 @@ public sealed class MonthlyReportService(
         int LeakCount,
         int PreviousLeakCount,
         int DrillAttempts,
-        int DrillCorrect);
+        int DrillCorrect,
+        TableFormat Format = TableFormat.SixMax);
 
     private async Task<MonthFacts?> MeasureAsync(Guid userId, DateOnly month, StakesLevel stakesLevel, CancellationToken cancellationToken)
     {
@@ -131,7 +133,8 @@ public sealed class MonthlyReportService(
             leakAnalysis.Report.Leaks.Count,
             previousLeaks.Report.Leaks.Count,
             drillAttempts,
-            drillCorrect);
+            drillCorrect,
+            leakAnalysis.Format);
     }
 
     internal static string BuildFacts(MonthFacts facts)

@@ -124,7 +124,8 @@ public sealed class LeakCoachService(
                     Facts(leak, analysis.Format, positionRates),
                     examples.Select((e, i) => (labels[i].Ref, HandNarrator.Tell(e, opponentTypes))).ToList(),
                     gameType ?? GameType.Tournament,
-                    stakesLevel);
+                    stakesLevel,
+                    analysis.Format);
                 return await model.ExplainAsync(prompt, ct);
             },
             cancellationToken);
@@ -150,7 +151,14 @@ public sealed class LeakCoachService(
     {
         string Pct(decimal ratio) => (ratio * 100m).ToString("0.#", CultureInfo.InvariantCulture) + " %";
         var where = leak.Position is { } p ? $" from {HandNarrator.Label(p)}" : string.Empty;
-        var result = $"Statistic: {leak.Stat}{where}, {(format == TableFormat.SixMax ? "6-max" : "full-ring")} tables. "
+        var formatLabel = format switch
+        {
+            TableFormat.HeadsUp => "heads-up",
+            TableFormat.SuperShortHanded => "3-max",
+            TableFormat.FullRing => "full-ring",
+            _ => "6-max",
+        };
+        var result = $"Statistic: {leak.Stat}{where}, {formatLabel} tables. "
             + $"Player's rate: {Pct(leak.Rate)} over {leak.Opportunities} situations "
             + $"(95 % interval {Pct(leak.IntervalLow)}–{Pct(leak.IntervalHigh)}). "
             + $"Reference for solid regulars at these stakes: {Pct(leak.Range.Min)}–{Pct(leak.Range.Max)}. "
@@ -177,8 +185,9 @@ public sealed class LeakCoachService(
     /// explanations written under the old ones are then written again. 2: informal address, English poker
     /// terms ("leak" never translated). 3: accents checked (mojibake repaired or rejected, ModelText).
     /// 4: structured actions (spot/advice/why), next_session_focus, raises narrated with total amount.
+    /// 5: format-aware context (Spin/SNG for HU/3-max instead of MTT), correct format label in facts.
     /// </summary>
-    internal const int ExplanationVersion = 4;
+    internal const int ExplanationVersion = 5;
 
     /// <summary>
     /// What makes an explanation still valid: the leak, its confidence and its rate to the percent. A few

@@ -8,6 +8,7 @@ using PokerCoach.Application.Tournaments;
 using PokerCoach.Domain.Identity;
 using PokerCoach.Domain.Poker.Analysis;
 using PokerCoach.Domain.Poker.Leaks;
+using PokerCoach.Domain.Poker.Ranges;
 using PokerCoach.Domain.Tournaments;
 
 namespace PokerCoach.Application.Coaching;
@@ -44,7 +45,8 @@ public sealed record DebriefPrompt(
     IReadOnlyList<(string Ref, string Story)> Moments,
     TournamentSubFormat SubFormat = TournamentSubFormat.Mtt,
     bool IsBounty = false,
-    StakesLevel StakesLevel = StakesLevel.Low);
+    StakesLevel StakesLevel = StakesLevel.Low,
+    TableFormat Format = TableFormat.SixMax);
 
 /// <summary>A key moment as Poker Coach measured it, shown next to the coach's note: our facts, not the model's.</summary>
 public sealed record DebriefMoment(
@@ -160,7 +162,8 @@ public sealed class TournamentDebriefService(
                     moments.Where(m => hands.ContainsKey(m.HandId)).Select(m => (m.Ref, HandNarrator.Tell(hands[m.HandId], opponentTypes))).ToList(),
                     subFormat,
                     isBounty,
-                    stakesLevel);
+                    stakesLevel,
+                    Format: detail.Format);
                 return await model.DebriefTournamentAsync(prompt, ct);
             },
             cancellationToken);

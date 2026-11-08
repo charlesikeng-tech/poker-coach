@@ -108,7 +108,8 @@ internal sealed class OpponentStore(PokerCoachDbContext db) : IOpponentStore
             ParseTags(row.Tags),
             row.FirstSeenAt,
             row.LastSeenAt,
-            row.DistinctTournaments);
+            row.DistinctTournaments,
+            format);
     }
 
     public async Task<bool> SetNoteAsync(Guid userId, Guid opponentId, string? note, CancellationToken cancellationToken)

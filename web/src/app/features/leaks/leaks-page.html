@@ -240,7 +240,12 @@
       }
 
       <p class="method">
-        {{ t('method', { version: analysis.referenceVersion }) }}
+        {{
+          t('method', {
+            version: analysis.referenceVersion,
+            methodContext: t('methodContext.' + analysis.format),
+          })
+        }}
       </p>
     }
   } @else {

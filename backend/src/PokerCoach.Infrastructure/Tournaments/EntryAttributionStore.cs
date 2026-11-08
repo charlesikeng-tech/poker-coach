@@ -75,9 +75,12 @@ internal sealed class EntryAttributionStore(PokerCoachDbContext db) : IEntryAttr
         var handIds = attributions.Select(a => a.HandId).ToArray();
         var entryIds = attributions.Select(a => a.EntryId).ToArray();
 
-        await using var connection = db.Database.GetDbConnection() as NpgsqlConnection
+        var connection = db.Database.GetDbConnection() as NpgsqlConnection
             ?? throw new InvalidOperationException("Expected NpgsqlConnection.");
-        await connection.OpenAsync(cancellationToken);
+        if (connection.State != System.Data.ConnectionState.Open)
+        {
+            await connection.OpenAsync(cancellationToken);
+        }
 
         await using var cmd = new NpgsqlCommand(sql, connection);
         cmd.Parameters.Add(new NpgsqlParameter<Guid[]> { NpgsqlDbType = NpgsqlDbType.Array | NpgsqlDbType.Uuid, TypedValue = handIds });

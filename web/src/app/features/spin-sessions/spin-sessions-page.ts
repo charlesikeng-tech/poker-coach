@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { ChevronLeft, ChevronRight, CircleAlert, Upload } from 'lucide';
+import { ChevronLeft, ChevronRight, CircleAlert, Upload, X } from 'lucide';
 
 import { LanguageService } from '../../core/i18n/language.service';
 import { formatDateTime, formatInteger, formatSignedMoney } from '../../shared/format/format';
@@ -20,6 +20,7 @@ import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
+import { HandReplayPage } from '../hands/hand-replay-page';
 import { SpinDebriefPanel } from '../coaching/spin-debrief-panel';
 import { PERIOD_FILTERS, PeriodFilter, toQuery } from '../tournaments/filters';
 import {
@@ -44,9 +45,10 @@ type LoadState = 'loading' | 'ready' | 'error';
     Icon,
     SpinDebriefPanel,
     StatTile,
+    HandReplayPage,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'page-enter' },
+  host: { class: 'page-enter', '(window:keydown)': 'onEscape($event)' },
   templateUrl: './spin-sessions-page.html',
   styleUrl: './spin-sessions-page.scss',
 })
@@ -59,9 +61,13 @@ export class SpinSessionsPage {
   protected readonly page = signal(1);
   protected readonly state = signal<LoadState>('loading');
   protected readonly data = signal<SpinSessionPage | null>(null);
-  protected readonly icons = { ChevronLeft, ChevronRight, CircleAlert, Upload };
+  protected readonly icons = { ChevronLeft, ChevronRight, CircleAlert, Upload, X };
   protected readonly selectedSession = signal<SpinSessionSummary | null>(null);
   protected readonly stats = signal<SpinPerformanceStats | null>(null);
+
+  // Hand replay drawer
+  protected readonly drawerHandId = signal<string | null>(null);
+  protected readonly drawerOpen = signal(false);
 
   @ViewChild(SpinDebriefPanel) private debriefPanel?: SpinDebriefPanel;
 
@@ -126,6 +132,31 @@ export class SpinSessionsPage {
     const hours = Math.floor(minutes / 60);
     const rest = String(minutes % 60).padStart(2, '0');
     return hours > 0 ? `${hours} h ${rest}` : `${minutes} min`;
+  }
+
+  protected openDrawer(handId: string): void {
+    this.drawerHandId.set(handId);
+    this.drawerOpen.set(true);
+    document.documentElement.style.overflow = 'hidden';
+  }
+
+  protected closeDrawer(): void {
+    if (!this.drawerOpen()) return;
+    this.drawerOpen.set(false);
+    document.documentElement.style.overflow = '';
+  }
+
+  protected onDrawerTransitionEnd(event: TransitionEvent): void {
+    if (event.propertyName !== 'transform') return;
+    if (!this.drawerOpen()) {
+      this.drawerHandId.set(null);
+    }
+  }
+
+  protected onEscape(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.drawerOpen()) {
+      this.closeDrawer();
+    }
   }
 
   protected selectSession(session: SpinSessionSummary): void {

@@ -1,5 +1,6 @@
 using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Analysis;
+using PokerCoach.Domain.Poker.Ranges;
 
 namespace PokerCoach.Application.Opponents;
 
@@ -31,7 +32,8 @@ public sealed record OpponentDetail(
     IReadOnlyList<string> Tags,
     DateTimeOffset FirstSeenAt,
     DateTimeOffset LastSeenAt,
-    int DistinctTournaments);
+    int DistinctTournaments,
+    TableFormat? PredominantFormat = null);
 
 public enum OpponentSort { Hands, Name, LastSeen, Vpip }
 

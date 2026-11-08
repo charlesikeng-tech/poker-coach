@@ -1,5 +1,6 @@
 using PokerCoach.Application.Statistics;
 using PokerCoach.Domain.Poker.Analysis;
+using PokerCoach.Domain.Poker.Ranges;
 using PokerCoach.Domain.Tournaments;
 
 namespace PokerCoach.Application.Tournaments;
@@ -16,7 +17,8 @@ public sealed record TournamentHandRow(
     long? HeroStack,
     string? HeroCards,
     HeroHandFacts? Facts,
-    int? EntryNumber = null);
+    int? EntryNumber = null,
+    int? MaxSeats = null);
 
 public interface ITournamentDetailStore
 {
@@ -60,7 +62,8 @@ public sealed record TournamentDetail(
     IReadOnlyList<KeyMomentDetail> KeyMoments,
     StatLine Stats,
     int PendingHands,
-    Guid? FirstHandId);
+    Guid? FirstHandId,
+    TableFormat Format = TableFormat.SixMax);
 
 /// <summary>The detail of one tournament: result, stack over time, the hands that decided it, session stats.</summary>
 public sealed class TournamentDetailService(ITournamentDetailStore store)
@@ -105,6 +108,12 @@ public sealed class TournamentDetailService(ITournamentDetailStore store)
             .Where(h => h.Facts is not null)
             .Aggregate(HeroStatCounts.Zero, (total, h) => total.Add(HeroStatCounts.Of(h.Facts!, h.BigBlind)));
 
+        var dominantMaxSeats = hands
+            .Where(h => h.MaxSeats is > 0)
+            .GroupBy(h => h.MaxSeats!.Value)
+            .MaxBy(g => g.Count())?.Key ?? 6;
+        var format = TableFormats.Of(dominantMaxSeats);
+
         return new TournamentDetail(
             TournamentListService.ToItem(facts),
             facts.Type,
@@ -117,6 +126,7 @@ public sealed class TournamentDetailService(ITournamentDetailStore store)
             moments,
             StatLine.From(counts),
             hands.Count(h => h.Facts is null),
-            hands.Count > 0 ? hands[0].HandId : null);
+            hands.Count > 0 ? hands[0].HandId : null,
+            format);
     }
 }

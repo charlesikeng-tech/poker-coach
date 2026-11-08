@@ -113,7 +113,8 @@ public sealed class TournamentReviewService(
             language,
             TournamentContext(detail),
             stories.Select(s => (s.Ref, s.Story)).ToList(),
-            stakesLevel);
+            stakesLevel,
+            detail.Format);
 
         var outcome = await guard.RunAsync(
             userId, AiTask.HandCommentary,
