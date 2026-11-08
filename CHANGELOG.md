@@ -1,5 +1,17 @@
 # Changelog
 
+## [Non publié]
+
+### Maintenance
+
+- **web**: Update hud-latest.json to v0.7.9
+
+## [2026.11.08-1541f44] — 2026-11-08
+
+### Fonctionnalités
+
+- Format-aware coaching, leak context, hand replay drawer & fixes
+
 ## [2026.11.07-10ba8f8] — 2026-11-07
 
 ### Fonctionnalités

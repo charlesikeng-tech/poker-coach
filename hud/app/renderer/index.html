@@ -558,82 +558,15 @@
         <!-- Dynamic alerts -->
         <div class="alerts-container" id="alertsContainer"></div>
 
-        <!-- Mini-replayer (last hand) -->
-        <div class="replayer hidden" id="replayer">
-          <div class="replayer-header">
-            <span class="replayer-icon">🃏</span>
-            <span class="replayer-hand-id" id="replayerHandId"></span>
-            <span class="replayer-blinds" id="replayerBlinds"></span>
-            <button
-              class="replayer-tag"
-              id="replayerTag"
-              title="Taguer cette main"
-            >
-              ☆
-            </button>
-            <button class="replayer-close" id="replayerClose" title="Fermer">
-              ✕
-            </button>
-          </div>
-          <div class="replayer-cards">
-            <div class="replayer-hero-cards" id="replayerHeroCards"></div>
-            <div class="replayer-board" id="replayerBoard"></div>
-          </div>
-          <div class="replayer-streets">
-            <button
-              class="replayer-street-btn active"
-              data-street="0"
-              id="streetPreflop"
-            >
-              Preflop
-            </button>
-            <button class="replayer-street-btn" data-street="1" id="streetFlop">
-              Flop
-            </button>
-            <button class="replayer-street-btn" data-street="2" id="streetTurn">
-              Turn
-            </button>
-            <button
-              class="replayer-street-btn"
-              data-street="3"
-              id="streetRiver"
-            >
-              River
-            </button>
-          </div>
-          <div class="replayer-actions" id="replayerActions"></div>
-          <div class="replayer-results" id="replayerResults"></div>
+        <!-- Players — sticky at top -->
+        <div class="players-sticky" id="playersSticky">
+          <div class="table-tabs" id="tableTabs"></div>
+          <div id="playersContainer" class="players-compact"></div>
         </div>
 
-        <!-- Dashboard charts (always visible) -->
+        <!-- Dashboard charts -->
         <div class="dashboard" id="dashboard">
-          <!-- Charts row -->
           <div class="dash-charts">
-            <div class="dash-card dash-card--wide">
-              <div class="dash-card-header">
-                <span class="dash-card-title">📈 Évolution VPIP / PFR</span>
-              </div>
-              <div class="dash-card-body" id="dashStatsChart"></div>
-            </div>
-            <div class="dash-card">
-              <div class="dash-card-header">
-                <span class="dash-card-title">🎯 Types d'adversaires</span>
-              </div>
-              <div
-                class="dash-card-body dash-card-body--donut"
-                id="dashDonutChart"
-              ></div>
-            </div>
-          </div>
-
-          <!-- Second row -->
-          <div class="dash-charts">
-            <div class="dash-card dash-card--wide">
-              <div class="dash-card-header">
-                <span class="dash-card-title">📊 Table Score</span>
-              </div>
-              <div class="dash-card-body" id="dashScoreChart"></div>
-            </div>
             <div class="dash-card">
               <div class="dash-card-header">
                 <span class="dash-card-title">🤖 Coach rapide</span>
@@ -645,61 +578,99 @@
           </div>
         </div>
 
-        <!-- Player cards -->
-        <div id="playersContainer">
-          <div class="empty-state" id="emptyState">
-            <!-- Floating NutsIQ icon -->
-            <svg
-              class="empty-logo"
-              viewBox="-3 -3 28 28"
-              width="64"
-              height="64"
-            >
-              <g fill="#e9b949">
-                <rect x="16" y="0" width="6" height="6" rx="1.25" />
-                <rect x="8" y="8" width="6" height="6" rx="1.25" />
-                <rect x="16" y="8" width="6" height="6" rx="1.25" />
-                <rect x="0" y="16" width="6" height="6" rx="1.25" />
-                <rect x="8" y="16" width="6" height="6" rx="1.25" />
-                <rect x="16" y="16" width="6" height="6" rx="1.25" />
-              </g>
-              <g fill="#ecf2ee" fill-opacity="0.18">
-                <rect x="0" y="0" width="6" height="6" rx="1.25" />
-                <rect x="8" y="0" width="6" height="6" rx="1.25" />
-                <rect x="0" y="8" width="6" height="6" rx="1.25" />
-              </g>
-            </svg>
-            <div class="empty-title">En attente de mains…</div>
-            <div class="empty-desc">
-              Ouvre une table sur Winamax et joue une main. Les stats
-              apparaîtront ici en temps réel.
+        <!-- Main split: history left, ranges right -->
+        <div class="main-split">
+          <!-- Left column: history + alerts -->
+          <div class="main-split-left">
+            <!-- Hand history -->
+            <div class="dash-card dash-card--full" id="dashHandsCard">
+              <div class="dash-card-header">
+                <span class="dash-card-title">🃏 Historique des mains</span>
+                <span class="dash-alert-count" id="dashHandsCount">0</span>
+              </div>
+              <div
+                class="dash-card-body dash-card-body--hands"
+                id="dashHandsList"
+              >
+                <div class="dash-timeline-empty">Aucune main cette session</div>
+              </div>
             </div>
-            <div class="empty-hint">♠ Winamax détecté automatiquement</div>
-          </div>
-        </div>
 
-        <!-- Hand history -->
-        <div class="dash-card dash-card--full" id="dashHandsCard">
-          <div class="dash-card-header">
-            <span class="dash-card-title">🃏 Historique des mains</span>
-            <span class="dash-alert-count" id="dashHandsCount">0</span>
+            <!-- Alert timeline -->
+            <div class="dash-card dash-card--full" id="dashTimelineCard">
+              <div class="dash-card-header">
+                <span class="dash-card-title">🔔 Timeline alertes</span>
+                <span class="dash-alert-count" id="dashAlertCount">0</span>
+              </div>
+              <div
+                class="dash-card-body dash-card-body--timeline"
+                id="dashTimeline"
+              >
+                <div class="dash-timeline-empty">
+                  Aucune alerte cette session
+                </div>
+              </div>
+            </div>
           </div>
-          <div class="dash-card-body dash-card-body--hands" id="dashHandsList">
-            <div class="dash-timeline-empty">Aucune main cette session</div>
-          </div>
-        </div>
 
-        <!-- Alert timeline -->
-        <div class="dash-card dash-card--full" id="dashTimelineCard">
-          <div class="dash-card-header">
-            <span class="dash-card-title">🔔 Timeline alertes</span>
-            <span class="dash-alert-count" id="dashAlertCount">0</span>
-          </div>
-          <div
-            class="dash-card-body dash-card-body--timeline"
-            id="dashTimeline"
-          >
-            <div class="dash-timeline-empty">Aucune alerte cette session</div>
+          <!-- Right column: Quick Ranges -->
+          <div class="main-split-right">
+            <div class="dash-card dash-card--full" id="dashRangesCard">
+              <div class="dash-card-header">
+                <span class="dash-card-title">📊 Ranges de référence</span>
+                <span class="qr-combo-count" id="qrComboCount"></span>
+              </div>
+              <div class="dash-card-body dash-card-body--ranges">
+                <div class="qr-spot-tabs" id="qrSpotTabs">
+                  <button class="qr-tab active" data-spot="open">Open</button>
+                  <button class="qr-tab" data-spot="defence">Defence</button>
+                  <button class="qr-tab" data-spot="vs3bet">Vs 3-Bet</button>
+                  <button class="qr-tab" data-spot="pushfold">Push/Fold</button>
+                </div>
+                <div class="qr-selectors">
+                  <div class="qr-select-group" id="qrBandGroup">
+                    <label class="qr-label">Stack</label>
+                    <select class="qr-select" id="qrBandSelect">
+                      <option value="deep">Deep (40+)</option>
+                      <option value="mid">Mid (25-40)</option>
+                      <option value="short">Short (15-25)</option>
+                    </select>
+                  </div>
+                  <div class="qr-select-group hidden" id="qrStackGroup">
+                    <label class="qr-label">Stack (BB)</label>
+                    <select class="qr-select" id="qrStackSelect">
+                      <option value="3">3 BB</option>
+                      <option value="4">4 BB</option>
+                      <option value="5">5 BB</option>
+                      <option value="6">6 BB</option>
+                      <option value="7">7 BB</option>
+                      <option value="8">8 BB</option>
+                      <option value="9">9 BB</option>
+                      <option value="10" selected>10 BB</option>
+                      <option value="11">11 BB</option>
+                      <option value="12">12 BB</option>
+                      <option value="13">13 BB</option>
+                      <option value="14">14 BB</option>
+                      <option value="15">15 BB</option>
+                    </select>
+                  </div>
+                  <div class="qr-select-group">
+                    <label class="qr-label" id="qrPosLabel">Position</label>
+                    <select class="qr-select" id="qrPositionSelect"></select>
+                  </div>
+                  <div class="qr-select-group hidden" id="qrVsGroup">
+                    <label class="qr-label" id="qrVsLabel">Vs</label>
+                    <select class="qr-select" id="qrVsSelect"></select>
+                  </div>
+                </div>
+                <div class="qr-legend" id="qrLegend">
+                  <span class="qr-legend-item qr-legend--open"
+                    ><span class="qr-legend-dot"></span>Open</span
+                  >
+                </div>
+                <div class="qr-grid" id="qrGrid"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -763,6 +734,7 @@
       </div>
     </div>
 
+    <script src="ranges-data.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

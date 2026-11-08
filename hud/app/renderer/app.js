@@ -297,9 +297,7 @@ const statusInfo = /** @type {HTMLElement} */ (
 const playersContainer = /** @type {HTMLElement} */ (
   document.getElementById("playersContainer")
 );
-const emptyState = /** @type {HTMLElement} */ (
-  document.getElementById("emptyState")
-);
+const emptyState = document.getElementById("emptyState");
 const settingsPanel = /** @type {HTMLElement} */ (
   document.getElementById("settingsPanel")
 );
@@ -397,33 +395,15 @@ const recapBody = /** @type {HTMLElement} */ (
 const recapCloseBtn = /** @type {HTMLElement} */ (
   document.getElementById("recapClose")
 );
-const replayerEl = /** @type {HTMLElement} */ (
-  document.getElementById("replayer")
-);
-const replayerHandId = /** @type {HTMLElement} */ (
-  document.getElementById("replayerHandId")
-);
-const replayerBlinds = /** @type {HTMLElement} */ (
-  document.getElementById("replayerBlinds")
-);
-const replayerHeroCards = /** @type {HTMLElement} */ (
-  document.getElementById("replayerHeroCards")
-);
-const replayerBoard = /** @type {HTMLElement} */ (
-  document.getElementById("replayerBoard")
-);
-const replayerActions = /** @type {HTMLElement} */ (
-  document.getElementById("replayerActions")
-);
-const replayerResults = /** @type {HTMLElement} */ (
-  document.getElementById("replayerResults")
-);
-const replayerCloseBtn = /** @type {HTMLElement} */ (
-  document.getElementById("replayerClose")
-);
-const replayerTagBtn = /** @type {HTMLElement} */ (
-  document.getElementById("replayerTag")
-);
+const replayerEl = document.getElementById("replayer");
+const replayerHandId = document.getElementById("replayerHandId");
+const replayerBlinds = document.getElementById("replayerBlinds");
+const replayerHeroCards = document.getElementById("replayerHeroCards");
+const replayerBoard = document.getElementById("replayerBoard");
+const replayerActions = document.getElementById("replayerActions");
+const replayerResults = document.getElementById("replayerResults");
+const replayerCloseBtn = document.getElementById("replayerClose");
+const replayerTagBtn = document.getElementById("replayerTag");
 const taggedBtn = /** @type {HTMLElement} */ (
   document.getElementById("taggedBtn")
 );
@@ -456,15 +436,9 @@ const osOpacityVal = /** @type {HTMLElement} */ (
 );
 
 // Dashboard DOM refs
-const dashStatsChartEl = /** @type {HTMLElement} */ (
-  document.getElementById("dashStatsChart")
-);
-const dashDonutChartEl = /** @type {HTMLElement} */ (
-  document.getElementById("dashDonutChart")
-);
-const dashScoreChartEl = /** @type {HTMLElement} */ (
-  document.getElementById("dashScoreChart")
-);
+const dashStatsChartEl = document.getElementById("dashStatsChart");
+const dashDonutChartEl = document.getElementById("dashDonutChart");
+const dashScoreChartEl = document.getElementById("dashScoreChart");
 const dashCoachEl = /** @type {HTMLElement} */ (
   document.getElementById("dashCoach")
 );
@@ -563,6 +537,7 @@ function handleMessage(msg) {
       syncMaxPlayers();
       currentSession = msg.session || null;
       updateInfo();
+      renderTableTabs();
       renderPlayers();
       renderTableScore();
       renderSession();
@@ -606,6 +581,7 @@ function handleMessage(msg) {
       syncMaxPlayers();
 
       updateInfo();
+      renderTableTabs();
       renderPlayers(true);
       renderTableScore();
       checkAlerts(msg.table, msg.players);
@@ -670,10 +646,39 @@ function updateInfo() {
 }
 
 // ────────────────────────────────────────────
-// Render — tabs
+// Render — table tabs + player cards
 // ────────────────────────────────────────────
-// Render — player cards (in-place update)
-// All active tables merged into a single list.
+
+const tableTabsEl = /** @type {HTMLElement} */ (
+  document.getElementById("tableTabs")
+);
+
+/** Render table tabs — one per active table, auto-select activeTable. */
+function renderTableTabs() {
+  const active = getActiveTables();
+  tableTabsEl.innerHTML = "";
+  if (active.length === 0) return;
+  for (const name of active) {
+    const btn = document.createElement("button");
+    btn.className = "table-tab" + (name === activeTable ? " active" : "");
+    btn.textContent = name;
+    btn.title = name;
+    btn.dataset.table = name;
+    tableTabsEl.appendChild(btn);
+  }
+}
+
+tableTabsEl.addEventListener("click", (e) => {
+  const btn = /** @type {HTMLElement} */ (e.target).closest(".table-tab");
+  if (!btn || !btn.dataset.table) return;
+  activeTable = btn.dataset.table;
+  syncMaxPlayers();
+  renderTableTabs();
+  renderPlayers();
+});
+
+// ────────────────────────────────────────────
+// Render — player cards (active table only)
 // ────────────────────────────────────────────
 /** @type {Map<string, HTMLElement>} playerName → existing card element */
 const cardElements = new Map();
@@ -682,10 +687,10 @@ let currentGrid = null;
 
 /** @param {boolean} [isUpdate] true when triggered by a live tableUpdate (not init). */
 function renderPlayers(isUpdate) {
-  const players = getAllPlayers();
+  const players = activeTable ? tables.get(activeTable) || [] : [];
 
   if (players.length === 0) {
-    emptyState.style.display = "flex";
+    if (emptyState) emptyState.style.display = "flex";
     for (const el of [...playersContainer.children]) {
       if (el !== emptyState) el.remove();
     }
@@ -694,7 +699,7 @@ function renderPlayers(isUpdate) {
     return;
   }
 
-  emptyState.style.display = "none";
+  if (emptyState) emptyState.style.display = "none";
 
   // Hero first, then opponents sorted by most hands.
   const sorted = [...players].sort((a, b) => {
@@ -2826,6 +2831,7 @@ function formatChips(amount) {
 }
 
 function renderReplayer() {
+  if (!replayerEl) return;
   if (!lastHand || !replayerVisible) {
     replayerEl.classList.add("hidden");
     return;
@@ -2908,19 +2914,23 @@ function renderReplayer() {
 }
 
 // Street navigation — event delegation.
-replayerEl.addEventListener("click", (e) => {
-  const btn = /** @type {HTMLElement} */ (e.target).closest(
-    ".replayer-street-btn",
-  );
-  if (!btn || /** @type {HTMLButtonElement} */ (btn).disabled) return;
-  replayerStreet = Number(btn.getAttribute("data-street"));
-  renderReplayer();
-});
+if (replayerEl) {
+  replayerEl.addEventListener("click", (e) => {
+    const btn = /** @type {HTMLElement} */ (e.target).closest(
+      ".replayer-street-btn",
+    );
+    if (!btn || /** @type {HTMLButtonElement} */ (btn).disabled) return;
+    replayerStreet = Number(btn.getAttribute("data-street"));
+    renderReplayer();
+  });
+}
 
-replayerCloseBtn.addEventListener("click", () => {
-  replayerVisible = false;
-  replayerEl.classList.add("hidden");
-});
+if (replayerCloseBtn) {
+  replayerCloseBtn.addEventListener("click", () => {
+    replayerVisible = false;
+    replayerEl.classList.add("hidden");
+  });
+}
 
 // ── Hand tagging ──
 
@@ -2947,7 +2957,7 @@ function toggleTagHand() {
 }
 
 function updateTagButton() {
-  if (!lastHand) return;
+  if (!lastHand || !replayerTagBtn) return;
   const tagged = isHandTagged(lastHand.handId);
   replayerTagBtn.textContent = tagged ? "★" : "☆";
   replayerTagBtn.classList.toggle("active", tagged);
@@ -2964,7 +2974,7 @@ function updateTaggedBadge() {
   }
 }
 
-replayerTagBtn.addEventListener("click", toggleTagHand);
+if (replayerTagBtn) replayerTagBtn.addEventListener("click", toggleTagHand);
 
 // Tagged hands panel.
 function renderTaggedPanel() {
@@ -3303,6 +3313,7 @@ function renderDashboard() {
 
 // ── SVG sparkline (VPIP / PFR) ──
 function renderDashStatsChart() {
+  if (!dashStatsChartEl) return;
   if (dashStatsSeries.length < 2) {
     dashStatsChartEl.innerHTML =
       '<div class="dash-chart-empty">En attente de données…</div>';
@@ -3408,6 +3419,7 @@ const DASH_TYPE_COLORS = {
 };
 
 function renderDashDonut() {
+  if (!dashDonutChartEl) return;
   const players = getAllPlayers().filter((p) => p.playerName !== heroName);
   if (players.length === 0) {
     dashDonutChartEl.innerHTML =
@@ -3471,6 +3483,7 @@ function renderDashDonut() {
 
 // ── Table Score timeline ──
 function renderDashScoreChart() {
+  if (!dashScoreChartEl) return;
   if (dashScoreSeries.length < 2) {
     dashScoreChartEl.innerHTML =
       '<div class="dash-chart-empty">En attente de données…</div>';
@@ -3722,7 +3735,8 @@ dashHandsListEl.addEventListener("click", (e) => {
   replayerVisible = true;
   renderReplayer();
   // Scroll to the replayer so the user sees it.
-  replayerEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  if (replayerEl)
+    replayerEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
 });
 
 // ── Alert timeline ──
@@ -3751,6 +3765,384 @@ function renderDashTimeline() {
     })
     .join("");
 }
+
+// ────────────────────────────────────────────
+// Quick Ranges widget
+// ────────────────────────────────────────────
+
+const qrGrid = /** @type {HTMLElement} */ (document.getElementById("qrGrid"));
+const qrSpotTabs = /** @type {HTMLElement} */ (
+  document.getElementById("qrSpotTabs")
+);
+const qrBandSelect = /** @type {HTMLSelectElement} */ (
+  document.getElementById("qrBandSelect")
+);
+const qrBandGroup = /** @type {HTMLElement} */ (
+  document.getElementById("qrBandGroup")
+);
+const qrPositionSelect = /** @type {HTMLSelectElement} */ (
+  document.getElementById("qrPositionSelect")
+);
+const qrVsSelect = /** @type {HTMLSelectElement} */ (
+  document.getElementById("qrVsSelect")
+);
+const qrVsGroup = /** @type {HTMLElement} */ (
+  document.getElementById("qrVsGroup")
+);
+const qrVsLabel = /** @type {HTMLElement} */ (
+  document.getElementById("qrVsLabel")
+);
+const qrPosLabel = /** @type {HTMLElement} */ (
+  document.getElementById("qrPosLabel")
+);
+const qrLegend = /** @type {HTMLElement} */ (
+  document.getElementById("qrLegend")
+);
+const qrComboCount = /** @type {HTMLElement} */ (
+  document.getElementById("qrComboCount")
+);
+
+const qrStackSelect = /** @type {HTMLSelectElement} */ (
+  document.getElementById("qrStackSelect")
+);
+const qrStackGroup = /** @type {HTMLElement} */ (
+  document.getElementById("qrStackGroup")
+);
+
+let qrSpot = "open"; // "open" | "defence" | "vs3bet" | "pushfold"
+
+/** Build the 13×13 cell grid once. */
+function initQrGrid() {
+  qrGrid.innerHTML = "";
+  for (let r = 0; r < 13; r++) {
+    for (let c = 0; c < 13; c++) {
+      const cell = document.createElement("div");
+      cell.className = "qr-cell" + (r === c ? " qr-cell--pair" : "");
+      cell.textContent = HAND_NAMES[r][c];
+      cell.dataset.hand = HAND_NAMES[r][c];
+      cell.title = HAND_NAMES[r][c];
+      qrGrid.appendChild(cell);
+    }
+  }
+}
+
+/** Get the current table format string. */
+function qrFormat() {
+  return detectFormat(currentMaxPlayers);
+}
+
+/** Populate position dropdown based on spot & format. */
+function qrPopulatePositions() {
+  const format = qrFormat();
+  qrPositionSelect.innerHTML = "";
+
+  if (qrSpot === "open") {
+    const positions = OPEN_POSITIONS[format] || OPEN_POSITIONS.sixMax;
+    for (const pos of positions) {
+      const opt = document.createElement("option");
+      opt.value = pos;
+      opt.textContent = pos;
+      qrPositionSelect.appendChild(opt);
+    }
+    // Default to CO or the last available
+    const defaultPos = positions.includes("CO")
+      ? "CO"
+      : positions[positions.length - 1];
+    qrPositionSelect.value = defaultPos;
+  } else if (qrSpot === "defence") {
+    const defenders = DEFENDER_POSITIONS[format] || DEFENDER_POSITIONS.sixMax;
+    for (const pos of defenders) {
+      const opt = document.createElement("option");
+      opt.value = pos;
+      opt.textContent = pos;
+      qrPositionSelect.appendChild(opt);
+    }
+    qrPositionSelect.value = defenders[0]; // BB by default
+  } else if (qrSpot === "vs3bet") {
+    const openers = availableVs3BetOpeners(format);
+    for (const pos of openers) {
+      const opt = document.createElement("option");
+      opt.value = pos;
+      opt.textContent = pos;
+      qrPositionSelect.appendChild(opt);
+    }
+    const defaultPos = openers.includes("CO") ? "CO" : openers[0];
+    qrPositionSelect.value = defaultPos;
+  } else if (qrSpot === "pushfold") {
+    const positions = pushShovePositions(format);
+    for (const pos of positions) {
+      const opt = document.createElement("option");
+      opt.value = pos;
+      opt.textContent = POSITION_LABELS[pos] || pos;
+      qrPositionSelect.appendChild(opt);
+    }
+    const defaultPos = positions.includes("BTN")
+      ? "BTN"
+      : positions[positions.length - 1];
+    qrPositionSelect.value = defaultPos;
+  }
+
+  qrPopulateVs();
+}
+
+/** Populate the "Vs" dropdown (for defence & vs3bet spots). */
+function qrPopulateVs() {
+  const format = qrFormat();
+  qrVsSelect.innerHTML = "";
+
+  if (qrSpot === "defence") {
+    const defender = qrPositionSelect.value;
+    const openers = availableOpeners(format, defender);
+    for (const pos of openers) {
+      const opt = document.createElement("option");
+      opt.value = pos;
+      opt.textContent = pos;
+      qrVsSelect.appendChild(opt);
+    }
+    // Default: latest position available (BTN or last)
+    if (openers.includes("BTN")) qrVsSelect.value = "BTN";
+    else if (openers.length > 0) qrVsSelect.value = openers[openers.length - 1];
+  } else if (qrSpot === "vs3bet") {
+    const opener = qrPositionSelect.value;
+    const bettors = available3Bettors(format, opener);
+    for (const pos of bettors) {
+      const opt = document.createElement("option");
+      opt.value = pos;
+      opt.textContent = pos;
+      qrVsSelect.appendChild(opt);
+    }
+    if (bettors.includes("BB")) qrVsSelect.value = "BB";
+    else if (bettors.length > 0) qrVsSelect.value = bettors[bettors.length - 1];
+  } else if (qrSpot === "pushfold") {
+    const shover = qrPositionSelect.value;
+    const stack = Number(qrStackSelect.value);
+    const callers = availableCallers(format, stack, shover);
+    for (const pos of callers) {
+      const opt = document.createElement("option");
+      opt.value = pos;
+      opt.textContent = POSITION_LABELS[pos] || pos;
+      qrVsSelect.appendChild(opt);
+    }
+    if (callers.length > 0) qrVsSelect.value = callers[0];
+  }
+}
+
+/** Update legend based on spot. */
+function qrUpdateLegend() {
+  if (qrSpot === "open") {
+    qrLegend.innerHTML = `
+      <span class="qr-legend-item qr-legend--open"><span class="qr-legend-dot"></span>Open</span>
+      <span class="qr-legend-item qr-legend--fold"><span class="qr-legend-dot"></span>Fold</span>`;
+  } else if (qrSpot === "defence") {
+    qrLegend.innerHTML = `
+      <span class="qr-legend-item qr-legend--call"><span class="qr-legend-dot"></span>Call</span>
+      <span class="qr-legend-item qr-legend--raise"><span class="qr-legend-dot"></span>3-Bet</span>
+      <span class="qr-legend-item qr-legend--fold"><span class="qr-legend-dot"></span>Fold</span>`;
+  } else if (qrSpot === "vs3bet") {
+    qrLegend.innerHTML = `
+      <span class="qr-legend-item qr-legend--call"><span class="qr-legend-dot"></span>Call</span>
+      <span class="qr-legend-item qr-legend--raise"><span class="qr-legend-dot"></span>4-Bet</span>
+      <span class="qr-legend-item qr-legend--fold"><span class="qr-legend-dot"></span>Fold</span>`;
+  } else if (qrSpot === "pushfold") {
+    qrLegend.innerHTML = `
+      <span class="qr-legend-item qr-legend--open"><span class="qr-legend-dot"></span>Shove</span>
+      <span class="qr-legend-item qr-legend--call"><span class="qr-legend-dot"></span>Call</span>
+      <span class="qr-legend-item qr-legend--fold"><span class="qr-legend-dot"></span>Fold</span>`;
+  }
+}
+
+/** Number of combos for a hand name. Pair: 6, suited: 4, offsuit: 12. */
+function handCombos(name) {
+  if (name.length === 2) return 6; // pair
+  return name.endsWith("s") ? 4 : 12;
+}
+
+/** Render the grid for the current selection. */
+function qrRenderGrid() {
+  const format = qrFormat();
+  const band = qrBandSelect.value;
+  const cells = qrGrid.querySelectorAll(".qr-cell");
+  let totalCombos = 0;
+
+  if (qrSpot === "open") {
+    const pos = qrPositionSelect.value;
+    const range = getOpeningRange(format, band, pos);
+    for (const cell of cells) {
+      const hand = cell.dataset.hand;
+      // Remove all state classes
+      cell.classList.remove(
+        "qr-cell--open",
+        "qr-cell--in",
+        "qr-cell--call",
+        "qr-cell--raise",
+        "qr-cell--mixed",
+        "qr-cell--fold",
+      );
+      if (range && range.has(hand)) {
+        cell.classList.add("qr-cell--open");
+        totalCombos += handCombos(hand);
+      } else {
+        cell.classList.add("qr-cell--fold");
+      }
+    }
+  } else if (qrSpot === "defence") {
+    const defender = qrPositionSelect.value;
+    const openerDisplay = qrVsSelect.value;
+    const openerCanonical = displayToCanonical(openerDisplay);
+    const ref = getDefenceRange(format, defender, openerCanonical);
+    for (const cell of cells) {
+      const hand = cell.dataset.hand;
+      cell.classList.remove(
+        "qr-cell--open",
+        "qr-cell--in",
+        "qr-cell--call",
+        "qr-cell--raise",
+        "qr-cell--mixed",
+        "qr-cell--fold",
+      );
+      if (ref) {
+        const isCall = ref.call.has(hand);
+        const is3Bet = ref.threeBet.has(hand);
+        if (is3Bet) {
+          cell.classList.add("qr-cell--raise");
+          totalCombos += handCombos(hand);
+        } else if (isCall) {
+          cell.classList.add("qr-cell--call");
+          totalCombos += handCombos(hand);
+        } else {
+          cell.classList.add("qr-cell--fold");
+        }
+      } else {
+        cell.classList.add("qr-cell--fold");
+      }
+    }
+  } else if (qrSpot === "vs3bet") {
+    const opener = qrPositionSelect.value;
+    const bettorDisplay = qrVsSelect.value;
+    const bettorCanonical = displayToCanonical(bettorDisplay);
+    const ref = getVsThreeBetRange(format, opener, bettorCanonical);
+    for (const cell of cells) {
+      const hand = cell.dataset.hand;
+      cell.classList.remove(
+        "qr-cell--open",
+        "qr-cell--in",
+        "qr-cell--call",
+        "qr-cell--raise",
+        "qr-cell--mixed",
+        "qr-cell--fold",
+      );
+      if (ref) {
+        const isCall = ref.call.has(hand);
+        const is4Bet = ref.fourBet.has(hand);
+        if (is4Bet) {
+          cell.classList.add("qr-cell--raise");
+          totalCombos += handCombos(hand);
+        } else if (isCall) {
+          cell.classList.add("qr-cell--call");
+          totalCombos += handCombos(hand);
+        } else {
+          cell.classList.add("qr-cell--fold");
+        }
+      } else {
+        cell.classList.add("qr-cell--fold");
+      }
+    }
+  } else if (qrSpot === "pushfold") {
+    const stack = Number(qrStackSelect.value);
+    const shover = qrPositionSelect.value;
+    const caller = qrVsSelect.value;
+    const shoveRange = getPushRange(format, stack, shover);
+    const callRange = caller
+      ? getCallVsShoveRange(format, stack, caller, shover)
+      : null;
+    for (const cell of cells) {
+      const hand = cell.dataset.hand;
+      cell.classList.remove(
+        "qr-cell--open",
+        "qr-cell--in",
+        "qr-cell--call",
+        "qr-cell--raise",
+        "qr-cell--mixed",
+        "qr-cell--fold",
+      );
+      const inShove = shoveRange && shoveRange.has(hand);
+      const inCall = callRange && callRange.has(hand);
+      if (inShove && inCall) {
+        // Hand is both shoved and called — show as call (the more useful info)
+        cell.classList.add("qr-cell--call");
+        totalCombos += handCombos(hand);
+      } else if (inShove) {
+        cell.classList.add("qr-cell--open"); // green = shove
+        totalCombos += handCombos(hand);
+      } else {
+        cell.classList.add("qr-cell--fold");
+      }
+    }
+  }
+
+  // Update combo count
+  const pct = ((totalCombos / 1326) * 100).toFixed(1);
+  qrComboCount.textContent = `${totalCombos} combos · ${pct}%`;
+}
+
+/** Full refresh: positions + vs + legend + grid. */
+function qrRefresh() {
+  const showBand = qrSpot === "open";
+  qrBandGroup.classList.toggle("hidden", !showBand);
+
+  const showStack = qrSpot === "pushfold";
+  qrStackGroup.classList.toggle("hidden", !showStack);
+
+  const showVs =
+    qrSpot === "defence" || qrSpot === "vs3bet" || qrSpot === "pushfold";
+  qrVsGroup.classList.toggle("hidden", !showVs);
+
+  if (qrSpot === "defence") {
+    qrPosLabel.textContent = "Héros";
+    qrVsLabel.textContent = "Opener";
+  } else if (qrSpot === "vs3bet") {
+    qrPosLabel.textContent = "Opener";
+    qrVsLabel.textContent = "3-Bettor";
+  } else if (qrSpot === "pushfold") {
+    qrPosLabel.textContent = "Shover";
+    qrVsLabel.textContent = "Caller";
+  } else {
+    qrPosLabel.textContent = "Position";
+  }
+
+  qrPopulatePositions();
+  qrUpdateLegend();
+  qrRenderGrid();
+}
+
+// Event listeners
+qrSpotTabs.addEventListener("click", (e) => {
+  const btn = /** @type {HTMLElement} */ (e.target).closest(".qr-tab");
+  if (!btn || !btn.dataset.spot) return;
+  qrSpotTabs
+    .querySelectorAll(".qr-tab")
+    .forEach((t) => t.classList.remove("active"));
+  btn.classList.add("active");
+  qrSpot = btn.dataset.spot;
+  qrRefresh();
+});
+
+qrBandSelect.addEventListener("change", () => qrRenderGrid());
+qrStackSelect.addEventListener("change", () => {
+  if (qrSpot === "pushfold") qrPopulateVs();
+  qrRenderGrid();
+});
+qrPositionSelect.addEventListener("change", () => {
+  if (qrSpot === "defence" || qrSpot === "vs3bet" || qrSpot === "pushfold")
+    qrPopulateVs();
+  qrRenderGrid();
+});
+qrVsSelect.addEventListener("change", () => qrRenderGrid());
+
+// Build grid cells once
+initQrGrid();
+// Initial render
+qrRefresh();
 
 // ────────────────────────────────────────────
 // Init

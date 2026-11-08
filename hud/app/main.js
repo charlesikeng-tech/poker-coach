@@ -34,14 +34,14 @@ function createWindow() {
   // Adapt companion size to the screen — stays a narrow side panel.
   const { screen } = require("electron");
   const { width: sw, height: sh } = screen.getPrimaryDisplay().workAreaSize;
-  const w = Math.round(Math.min(480, Math.max(360, sw * 0.18)));
-  const h = Math.round(Math.min(sh * 0.8, Math.max(500, w * 1.5)));
+  const w = Math.round(Math.min(860, Math.max(480, sw * 0.35)));
+  const h = Math.round(Math.min(sh * 0.85, Math.max(600, w * 1.1)));
 
   mainWindow = new BrowserWindow({
     width: w,
     height: h,
-    minWidth: 340,
-    maxWidth: 520,
+    minWidth: 480,
+    maxWidth: 960,
     minHeight: 400,
     title: "NutsIQ HUD",
     backgroundColor: "#0b1411",
