@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.08-27f11ee] — 2026-11-08
+
+### Performance
+
+- Add partial index for entry-attribution backfill query
+
 ## [2026.11.08-5b2cb76] — 2026-11-08
 
 ### Maintenance
