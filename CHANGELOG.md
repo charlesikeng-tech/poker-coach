@@ -5,6 +5,7 @@
 ### Fonctionnalités
 
 - **hud**: Unify classification with backend and add confidence/format context
+- **hud**: Phase C — confidence UI, StatsStore migration, extended stats tests, overlay popup
 
 ## [2026.11.09-92e13ff] — 2026-11-09
 

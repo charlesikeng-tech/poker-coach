@@ -38,13 +38,13 @@ public sealed class CashSessionDebriefService(
 
     public const int MinHands = 20;
 
-    /// <summary>2: Opening range and sizing references injected into key moment facts.</summary>
-    internal const int Version = 2;
+    /// <summary>3: Propagate user stakes level instead of hardcoding Low; GameType-aware opening ranges.</summary>
+    internal const int Version = 3;
 
     private const int MaxKeyMoments = 6;
 
     /// <summary>The stored debrief, if any, and whether the session's facts changed since. Free.</summary>
-    public async Task<ReportView<CashDebriefReport>?> GetAsync(Guid userId, DateOnly day, string language, CancellationToken cancellationToken)
+    public async Task<ReportView<CashDebriefReport>?> GetAsync(Guid userId, DateOnly day, string language, StakesLevel stakesLevel, CancellationToken cancellationToken)
     {
         var stored = await reports.FindAsync<CashDebriefReport>(userId, Kind, Subject(day), language, cancellationToken);
         if (stored is null)
@@ -53,11 +53,11 @@ public sealed class CashSessionDebriefService(
         }
 
         var hands = await LoadDay(userId, day, cancellationToken);
-        return View(stored, Fingerprint(day, hands, language));
+        return View(stored, Fingerprint(day, hands, language, stakesLevel));
     }
 
     /// <summary>Writes the debrief, unless the stored one is still up to date (then it is returned, unpaid).</summary>
-    public async Task<ReportOutcome<CashDebriefReport>> GenerateAsync(Guid userId, DateOnly day, string language, CancellationToken cancellationToken)
+    public async Task<ReportOutcome<CashDebriefReport>> GenerateAsync(Guid userId, DateOnly day, string language, StakesLevel stakesLevel, CancellationToken cancellationToken)
     {
         var hands = await LoadDay(userId, day, cancellationToken);
         if (hands.Count == 0)
@@ -70,7 +70,7 @@ public sealed class CashSessionDebriefService(
             return ReportOutcome<CashDebriefReport>.Fail(CoachingFailure.NotEnoughData);
         }
 
-        var fingerprint = Fingerprint(day, hands, language);
+        var fingerprint = Fingerprint(day, hands, language, stakesLevel);
         var stored = await reports.FindAsync<CashDebriefReport>(userId, Kind, Subject(day), language, cancellationToken);
         if (stored is not null && stored.Fingerprint == fingerprint)
         {
@@ -106,7 +106,7 @@ public sealed class CashSessionDebriefService(
                 var cashFormat = TableFormats.Of(dominantMaxSeats);
                 var prompt = new DebriefPrompt(
                     language,
-                    Facts(day, hands, moments),
+                    Facts(day, hands, moments, stakesLevel),
                     moments.Where(m => narratedHands.ContainsKey(m.HandId)).Select(m => (m.Ref, HandNarrator.Tell(narratedHands[m.HandId], opponentTypes))).ToList(),
                     Format: cashFormat);
                 return await model.DebriefCashSessionAsync(prompt, ct);
@@ -139,7 +139,7 @@ public sealed class CashSessionDebriefService(
         return debrief with { Moments = notes };
     }
 
-    internal static string Facts(DateOnly day, IReadOnlyList<CashHandSummary> hands, IReadOnlyList<CashDebriefMoment> moments)
+    internal static string Facts(DateOnly day, IReadOnlyList<CashHandSummary> hands, IReadOnlyList<CashDebriefMoment> moments, StakesLevel stakesLevel = StakesLevel.Low)
     {
         var text = new StringBuilder();
         string Bb(decimal value) => value.ToString("0.#", CultureInfo.InvariantCulture) + " BB";
@@ -181,7 +181,7 @@ public sealed class CashSessionDebriefService(
             if (m.Position is { } mPos && mPos != PokerPosition.BigBlind && m.StackInBigBlinds >= ReferenceRanges.MinStackBigBlinds)
             {
                 var band = m.StackInBigBlinds < 25m ? StackBand.Short : m.StackInBigBlinds < 40m ? StackBand.Mid : StackBand.Deep;
-                var notation = ReferenceOpeningRanges.NotationFor(band, cashFormat, mPos, StakesLevel.Low);
+                var notation = ReferenceOpeningRanges.NotationFor(band, cashFormat, mPos, stakesLevel);
                 if (notation is not null)
                     text.AppendLine(CultureInfo.InvariantCulture, $"    Reference open from {HandNarrator.Label(mPos)} at {Bb(m.StackInBigBlinds)}: {notation}.");
 
@@ -194,7 +194,7 @@ public sealed class CashSessionDebriefService(
         return text.ToString();
     }
 
-    internal static string Fingerprint(DateOnly day, IReadOnlyList<CashHandSummary> hands, string language)
+    internal static string Fingerprint(DateOnly day, IReadOnlyList<CashHandSummary> hands, string language, StakesLevel stakesLevel = StakesLevel.Low)
     {
         var totalNetBb = hands.Sum(h => h.NetBigBlinds);
         var key = string.Join(
@@ -204,7 +204,8 @@ public sealed class CashSessionDebriefService(
             hands.Count.ToString(CultureInfo.InvariantCulture),
             totalNetBb.ToString(CultureInfo.InvariantCulture),
             HeroHandFacts.Version.ToString(CultureInfo.InvariantCulture),
-            language);
+            language,
+            stakesLevel.ToString());
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
     }
 

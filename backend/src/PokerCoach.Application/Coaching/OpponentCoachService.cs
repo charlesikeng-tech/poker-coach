@@ -16,8 +16,8 @@ public sealed class OpponentCoachService(
 {
     internal const string Kind = "opponent-coaching";
     public const int MinHands = 20;
-    /// <summary>3: extended postflop stats in prompt (c-bet turn, check-raise, donk, probe, squeeze).</summary>
-    internal const int Version = 3;
+    /// <summary>4: cash-aware classification thresholds and GameType-aware exploit tips.</summary>
+    internal const int Version = 4;
 
     public async Task<ReportView<OpponentCoachingAdvice>?> GetAsync(Guid userId, Guid opponentId, string language, CancellationToken cancellationToken)
     {
@@ -28,7 +28,8 @@ public sealed class OpponentCoachService(
         var stored = await reports.FindAsync<OpponentCoachingAdvice>(userId, Kind, subject, language, cancellationToken);
         if (stored is null) return null;
 
-        return View(stored, Fingerprint(detail, language));
+        var gameType = detail.DistinctTournaments > 0 ? GameType.Tournament : GameType.CashGame;
+        return View(stored, Fingerprint(detail, language, gameType));
     }
 
     public async Task<ReportOutcome<OpponentCoachingAdvice>> GenerateAsync(Guid userId, Guid opponentId, string language, CancellationToken cancellationToken)
@@ -41,14 +42,13 @@ public sealed class OpponentCoachService(
             return ReportOutcome<OpponentCoachingAdvice>.Fail(CoachingFailure.NotEnoughData);
 
         var subject = Subject(opponentId);
-        var fingerprint = Fingerprint(detail, language);
+        // Infer the game type from whether the opponent was seen in tournaments or only cash games.
+        var gameType = detail.DistinctTournaments > 0 ? GameType.Tournament : GameType.CashGame;
+        var fingerprint = Fingerprint(detail, language, gameType);
         var stored = await reports.FindAsync<OpponentCoachingAdvice>(userId, Kind, subject, language, cancellationToken);
         if (stored is not null && stored.Fingerprint == fingerprint)
             return ReportOutcome<OpponentCoachingAdvice>.Of(View(stored, fingerprint));
-
-        var facts = BuildFacts(detail);
-        // Infer the game type from whether the opponent was seen in tournaments or only cash games.
-        var gameType = detail.DistinctTournaments > 0 ? GameType.Tournament : GameType.CashGame;
+        var facts = BuildFacts(detail, gameType);
         var outcome = await guard.RunAsync(
             userId,
             AiTask.OpponentCoaching,
@@ -62,11 +62,11 @@ public sealed class OpponentCoachService(
         return ReportOutcome<OpponentCoachingAdvice>.Of(View(report, fingerprint));
     }
 
-    internal static string BuildFacts(OpponentDetail detail)
+    internal static string BuildFacts(OpponentDetail detail, GameType? gameType = null)
     {
         string Pct(decimal? ratio) => ratio is { } r ? (r * 100m).ToString("0.#", CultureInfo.InvariantCulture) + " %" : "N/A";
         var s = detail.Stats;
-        var type = detail.Type;
+        var type = s.Classify(detail.PredominantFormat, gameType);
 
         var text = new StringBuilder();
         text.AppendLine(CultureInfo.InvariantCulture, $"Opponent scouting report — {s.Hands} hands across {detail.DistinctTournaments} tournament(s).");
@@ -97,7 +97,7 @@ public sealed class OpponentCoachService(
         text.AppendLine(CultureInfo.InvariantCulture, $"  W$SD: {Pct(s.WsdRate)}");
 
         // Append the deterministic exploit tips for context.
-        var exploit = ExploitAdjustment.For(type);
+        var exploit = ExploitAdjustment.For(type, gameType);
         if (exploit.Tips.Count > 0)
         {
             text.AppendLine();
@@ -111,16 +111,17 @@ public sealed class OpponentCoachService(
         return text.ToString();
     }
 
-    internal static string Fingerprint(OpponentDetail detail, string language)
+    internal static string Fingerprint(OpponentDetail detail, string language, GameType? gameType = null)
     {
         var s = detail.Stats;
+        var classifiedType = s.Classify(detail.PredominantFormat, gameType);
         var key = string.Join(
             '|',
             Version.ToString(CultureInfo.InvariantCulture),
             s.Hands.ToString(CultureInfo.InvariantCulture),
             Round(s.VpipRate), Round(s.PfrRate), Round(s.ThreeBetRate),
             Round(s.AggressionFrequency), Round(s.WtsdRate),
-            detail.Type.ToString(),
+            classifiedType.ToString(),
             language);
         return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(key)));
     }

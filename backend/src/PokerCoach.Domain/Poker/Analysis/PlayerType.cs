@@ -100,13 +100,14 @@ public sealed record OpponentStats(
 
     /// <summary>
     /// Classify with format-specific thresholds. Spin/3-max and HU use wider ranges
-    /// because 3-handed play produces naturally higher VPIP/PFR.
+    /// because 3-handed play produces naturally higher VPIP/PFR. Cash games shift
+    /// thresholds up by ~3-5pp because deeper stacks and no ICM widen normal ranges.
     /// </summary>
-    public PlayerType Classify(Ranges.TableFormat? format)
+    public PlayerType Classify(Ranges.TableFormat? format, GameType? gameType = null)
     {
         if (Hands < MinHandsForClassification) return PlayerType.Unknown;
 
-        var t = Thresholds.For(format);
+        var t = Thresholds.For(format, gameType);
         var vpip = VpipRate;
         var gap = VpipPfrGap;
         var pfrR = PfrRate;
@@ -159,11 +160,33 @@ public sealed record OpponentStats(
             SharkVpipMin: 0.30m, SharkVpipMax: 0.45m, SharkGap: 0.08m, SharkAf: 0.40m,
             TagVpipMin: 0.25m, TagVpipMax: 0.38m, TagGap: 0.08m);
 
-        public static Thresholds For(Ranges.TableFormat? format) => format switch
+        /// <summary>Cash 6-max — deeper stacks and no ICM shift normal play wider (+3-5pp on VPIP-based thresholds).</summary>
+        public static readonly Thresholds CashSixMax = new(
+            ManiacVpip: 0.45m, ManiacPfr: 0.28m,
+            CallingStationVpip: 0.30m, CallingStationGap: 0.12m, CallingStationPfrMax: 0.23m,
+            LagVpip: 0.30m, LagGap: 0.10m,
+            NitVpip: 0.18m,
+            SharkVpipMin: 0.22m, SharkVpipMax: 0.32m, SharkGap: 0.06m, SharkAf: 0.40m,
+            TagVpipMin: 0.18m, TagVpipMax: 0.30m, TagGap: 0.08m);
+
+        /// <summary>Cash full ring — same shift applied to the full ring base.</summary>
+        public static readonly Thresholds CashFullRing = new(
+            ManiacVpip: 0.40m, ManiacPfr: 0.23m,
+            CallingStationVpip: 0.25m, CallingStationGap: 0.10m, CallingStationPfrMax: 0.18m,
+            LagVpip: 0.25m, LagGap: 0.08m,
+            NitVpip: 0.13m,
+            SharkVpipMin: 0.18m, SharkVpipMax: 0.26m, SharkGap: 0.05m, SharkAf: 0.40m,
+            TagVpipMin: 0.13m, TagVpipMax: 0.25m, TagGap: 0.06m);
+
+        public static Thresholds For(Ranges.TableFormat? format, GameType? gameType = null)
         {
-            Ranges.TableFormat.SuperShortHanded or Ranges.TableFormat.HeadsUp => ShortHanded,
-            Ranges.TableFormat.FullRing => FullRing,
-            _ => SixMax,
-        };
+            var isCash = gameType == GameType.CashGame;
+            return format switch
+            {
+                Ranges.TableFormat.SuperShortHanded or Ranges.TableFormat.HeadsUp => ShortHanded,
+                Ranges.TableFormat.FullRing => isCash ? CashFullRing : FullRing,
+                _ => isCash ? CashSixMax : SixMax,
+            };
+        }
     }
 }

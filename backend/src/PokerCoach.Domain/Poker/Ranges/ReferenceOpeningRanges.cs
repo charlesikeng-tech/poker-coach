@@ -20,17 +20,18 @@ public enum StackBand
 }
 
 /// <summary>
-/// Reference opening ranges, version 1 (ADR-0009): what a solid regular raises first in, by position,
-/// stack band and stakes level, in online MTTs with antes. Deep (40+ BB) and mid (25–40 BB) ranges are
-/// derived from a GTO preflop solver (pokerai.bet, 6-max with antes): hands whose raise frequency
-/// exceeds 50% are "in". Short (15–25 BB) ranges are hand-written conventions. Below 15 BB play is
-/// push/fold, covered separately. Written for full-ring seats by distance to the button; 6-max seats
-/// map onto them (<see cref="OpeningSeat.FullRingEquivalent"/>). Open rates stay inside the ADR-0007
+/// Reference opening ranges, version 2 (ADR-0009): what a solid regular raises first in, by position,
+/// stack band, stakes level and game type, in online MTTs and cash games. Deep (40+ BB) and mid (25–40 BB)
+/// ranges are derived from a GTO preflop solver (pokerai.bet, 6-max with antes): hands whose raise
+/// frequency exceeds 50% are "in". Cash game deep-stack ranges are wider than MTT ranges (no ICM, deeper
+/// stacks allow more speculative hands). Short (15–25 BB) ranges are hand-written conventions. Below 15 BB
+/// play is push/fold, covered separately. Written for full-ring seats by distance to the button; 6-max
+/// seats map onto them (<see cref="OpeningSeat.FullRingEquivalent"/>). Open rates stay inside the ADR-0007
 /// reference rates.
 /// </summary>
 public static class ReferenceOpeningRanges
 {
-    public const int Version = 1;
+    public const int Version = 2;
 
     private static readonly Dictionary<(StakesLevel Stakes, StackBand Band, PokerPosition Position), string> Notation = new()
     {

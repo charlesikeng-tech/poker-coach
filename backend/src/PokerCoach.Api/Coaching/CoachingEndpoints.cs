@@ -378,7 +378,7 @@ public static class CoachingEndpoints
         if (validationError is not null) return validationError;
         if (user is not { } u) return TypedResults.Unauthorized();
 
-        var view = await debriefs.GetAsync(u.UserId, day, u.Language, cancellationToken);
+        var view = await debriefs.GetAsync(u.UserId, day, u.Language, u.StakesLevel, cancellationToken);
         return view is null
             ? ApiProblems.WithCode(StatusCodes.Status404NotFound, "CASH_DEBRIEF_NOT_FOUND", "No debrief written for this cash session yet.")
             : TypedResults.Ok(ToCashResponse(day, view));
@@ -395,7 +395,7 @@ public static class CoachingEndpoints
         if (validationError is not null) return validationError;
         if (user is not { } u) return TypedResults.Unauthorized();
 
-        var outcome = await debriefs.GenerateAsync(u.UserId, request.Day, u.Language, cancellationToken);
+        var outcome = await debriefs.GenerateAsync(u.UserId, request.Day, u.Language, u.StakesLevel, cancellationToken);
         return outcome.View is { } view ? TypedResults.Ok(ToCashResponse(request.Day, view)) : Problem(outcome.Failure!.Value, "CASH_SESSION_NOT_FOUND");
     }
 
