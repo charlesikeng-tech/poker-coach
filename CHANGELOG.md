@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Correctifs
+
+- **hud**: Phase D — empty state, quit hang fix, confidence badge companion
+
 ### Fonctionnalités
 
 - **hud**: Unify classification with backend and add confidence/format context

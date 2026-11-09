@@ -160,6 +160,15 @@ public sealed record OpponentStats(
             SharkVpipMin: 0.30m, SharkVpipMax: 0.45m, SharkGap: 0.08m, SharkAf: 0.40m,
             TagVpipMin: 0.25m, TagVpipMax: 0.38m, TagGap: 0.08m);
 
+        /// <summary>Cash short-handed (HU/3-max) — same +3-5pp shift applied to the short-handed base.</summary>
+        public static readonly Thresholds CashShortHanded = new(
+            ManiacVpip: 0.60m, ManiacPfr: 0.43m,
+            CallingStationVpip: 0.45m, CallingStationGap: 0.20m, CallingStationPfrMax: 0.23m,
+            LagVpip: 0.40m, LagGap: 0.18m,
+            NitVpip: 0.28m,
+            SharkVpipMin: 0.34m, SharkVpipMax: 0.49m, SharkGap: 0.08m, SharkAf: 0.40m,
+            TagVpipMin: 0.28m, TagVpipMax: 0.43m, TagGap: 0.08m);
+
         /// <summary>Cash 6-max — deeper stacks and no ICM shift normal play wider (+3-5pp on VPIP-based thresholds).</summary>
         public static readonly Thresholds CashSixMax = new(
             ManiacVpip: 0.45m, ManiacPfr: 0.28m,
@@ -183,7 +192,7 @@ public sealed record OpponentStats(
             var isCash = gameType == GameType.CashGame;
             return format switch
             {
-                Ranges.TableFormat.SuperShortHanded or Ranges.TableFormat.HeadsUp => ShortHanded,
+                Ranges.TableFormat.SuperShortHanded or Ranges.TableFormat.HeadsUp => isCash ? CashShortHanded : ShortHanded,
                 Ranges.TableFormat.FullRing => isCash ? CashFullRing : FullRing,
                 _ => isCash ? CashSixMax : SixMax,
             };
