@@ -5,6 +5,7 @@
 ### Correctifs
 
 - **hud**: Validate sample size on HUD AI endpoints and add auth test coverage
+- **opponents**: Pass distinct tournament count instead of always zero
 
 ### Fonctionnalités
 
