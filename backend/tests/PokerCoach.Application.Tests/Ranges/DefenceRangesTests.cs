@@ -50,6 +50,89 @@ public sealed class ReferenceDefenceRangesTests
         // An early seat facing an earlier open has no reference written.
         Assert.Null(ReferenceDefenceRanges.For(StackBand.Mid, TableFormat.FullRing, PokerPosition.Utg2, PokerPosition.Utg));
     }
+
+    [Fact]
+    public void Hu_bb_vs_sb_defence_is_wider_than_6max_bb_vs_sb()
+    {
+        var hu = ReferenceDefenceRanges.For(StackBand.Mid, TableFormat.HeadsUp, PokerPosition.BigBlind, PokerPosition.SmallBlind);
+        var sixMax = ReferenceDefenceRanges.For(StackBand.Mid, TableFormat.SixMax, PokerPosition.BigBlind, PokerPosition.SmallBlind);
+
+        Assert.NotNull(hu);
+        Assert.NotNull(sixMax);
+
+        var huShare = Share(hu);
+        var sixMaxShare = Share(sixMax);
+        Assert.True(huShare > sixMaxShare,
+            $"HU BB vs SB defence ({huShare:P0}) should be wider than 6-max ({sixMaxShare:P0})");
+    }
+
+    [Fact]
+    public void Three_max_bb_vs_btn_defence_exists_and_no_overlap()
+    {
+        var reference = ReferenceDefenceRanges.For(StackBand.Mid, TableFormat.SuperShortHanded, PokerPosition.BigBlind, PokerPosition.Button);
+        Assert.NotNull(reference);
+        Assert.Empty(reference.Call.Intersect(reference.ThreeBet));
+        Assert.Contains(reference.ThreeBet, h => h.ToString() == "AA");
+    }
+
+    [Fact]
+    public void Three_max_sb_vs_btn_defence_exists_and_no_overlap()
+    {
+        var reference = ReferenceDefenceRanges.For(StackBand.Mid, TableFormat.SuperShortHanded, PokerPosition.SmallBlind, PokerPosition.Button);
+        Assert.NotNull(reference);
+        Assert.Empty(reference.Call.Intersect(reference.ThreeBet));
+    }
+
+    [Fact]
+    public void Hu_defence_uses_format_specific_reference_not_6max()
+    {
+        // The HU BB vs SB entry should be different from the standard 6-max/FR BB vs SB.
+        var hu = ReferenceDefenceRanges.For(StackBand.Mid, TableFormat.HeadsUp, PokerPosition.BigBlind, PokerPosition.SmallBlind);
+        var fr = ReferenceDefenceRanges.For(StackBand.Mid, TableFormat.FullRing, PokerPosition.BigBlind, PokerPosition.SmallBlind);
+
+        Assert.NotNull(hu);
+        Assert.NotNull(fr);
+        // HU should have wider 3-bet range than FR (SB opens wider → defend wider).
+        Assert.True(ReferenceOpeningRanges.ComboShare(hu.ThreeBet) >= ReferenceOpeningRanges.ComboShare(fr.ThreeBet),
+            "HU 3-bet range should be at least as wide as FR");
+    }
+}
+
+public sealed class ReferenceVsThreeBetRangesTests
+{
+    [Fact]
+    public void No_hand_is_both_called_and_4bet()
+    {
+        Assert.All(ReferenceVsThreeBetRanges.All, r =>
+        {
+            Assert.Empty(r.Call.Intersect(r.FourBet));
+            Assert.Contains(r.FourBet, h => h.ToString() == "AA");
+        });
+    }
+
+    [Fact]
+    public void Hu_sb_vs_bb_3bet_exists_and_continues_wide()
+    {
+        var reference = ReferenceVsThreeBetRanges.For(StackBand.Mid, TableFormat.HeadsUp, PokerPosition.SmallBlind, PokerPosition.BigBlind);
+        Assert.NotNull(reference);
+        Assert.Empty(reference.Call.Intersect(reference.FourBet));
+        Assert.Contains(reference.FourBet, h => h.ToString() == "AA");
+        Assert.Contains(reference.FourBet, h => h.ToString() == "AKs");
+        // HU SB should call wider than multiway (IP advantage + wide open).
+        Assert.True(reference.Call.Count > 10, "HU SB should call at least 10 hand classes vs BB 3-bet");
+    }
+
+    [Fact]
+    public void Three_max_btn_vs_sb_and_bb_3bet_exist()
+    {
+        var vsSb = ReferenceVsThreeBetRanges.For(StackBand.Mid, TableFormat.SuperShortHanded, PokerPosition.Button, PokerPosition.SmallBlind);
+        var vsBb = ReferenceVsThreeBetRanges.For(StackBand.Mid, TableFormat.SuperShortHanded, PokerPosition.Button, PokerPosition.BigBlind);
+
+        Assert.NotNull(vsSb);
+        Assert.NotNull(vsBb);
+        Assert.Empty(vsSb.Call.Intersect(vsSb.FourBet));
+        Assert.Empty(vsBb.Call.Intersect(vsBb.FourBet));
+    }
 }
 
 public sealed class DefenceRangeServiceTests

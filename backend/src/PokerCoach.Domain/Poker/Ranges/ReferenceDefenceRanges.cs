@@ -36,7 +36,7 @@ public sealed record DefenceReference(
 /// </summary>
 public static class ReferenceDefenceRanges
 {
-    public const int Version = 1;
+    public const int Version = 2;
 
     private enum Defender
     {
@@ -94,6 +94,32 @@ public static class ReferenceDefenceRanges
         e => e.Key,
         e => new DefenceReference(RangeNotation.Parse(e.Value.Call), RangeNotation.Parse(e.Value.ThreeBet), e.Value.Call, e.Value.ThreeBet));
 
+    // ── Heads-up and super short-handed overrides ───────────────────────────────
+    // The standard references above assume multiway dynamics (SB opens ~40%, BTN opens ~50% in 6-max).
+    // In HU the SB opens ~80%, and in 3-max the BTN opens ~55%: defences must widen accordingly.
+
+    private static readonly Dictionary<(TableFormat, Defender, Opener), (string Call, string ThreeBet)> SmallTableNotation = new()
+    {
+        // HU: BB vs SB — SB opens ~80%, BB defends very wide (~67%).
+        [(TableFormat.HeadsUp, Defender.BigBlind, Opener.SmallBlind)] = (
+            "22-77, A6s-A8s, K2s-K9s, Q2s-QTs, J3s-JTs, T4s-T9s, 94s-98s, 83s-87s, 73s-76s, 63s-65s, 52s-54s, 42s-43s, 32s, A2o-A9o, K3o-KTo, Q6o-QJo, J7o-JTo, T7o-T9o, 97o-98o, 86o-87o, 76o, 65o",
+            "88+, A9s+, KTs+, QJs, ATo+, KJo+, A5s-A2s"),
+
+        // 3-max: BB vs BTN — BTN opens ~55%, BB defends wider than 6-max BTN spot.
+        [(TableFormat.SuperShortHanded, Defender.BigBlind, Opener.Button)] = (
+            "22-88, A2s, A6s-A9s, K2s-KTs, Q3s-QJs, J4s-JTs, T5s-T9s, 95s-98s, 84s-87s, 74s-76s, 63s-65s, 53s-54s, 43s, A2o-ATo, K4o-KJo, Q7o-QJo, J8o-JTo, T8o-T9o, 97o-98o, 87o",
+            "99+, ATs+, KJs+, AJo+, KQo, A5s-A3s"),
+
+        // 3-max: SB vs BTN — OOP, tighter than BB but wider than 6-max SB vs BTN.
+        [(TableFormat.SuperShortHanded, Defender.SmallBlind, Opener.Button)] = (
+            "22-77, A6s-A7s, K7s-K8s, Q9s, J9s, T9s, 98s, 87s, 76s",
+            "88+, A8s+, K9s+, QTs+, JTs, ATo+, KJo+, A5s-A2s"),
+    };
+
+    private static readonly Dictionary<(TableFormat, Defender, Opener), DefenceReference> SmallTableParsed = SmallTableNotation.ToDictionary(
+        e => e.Key,
+        e => new DefenceReference(RangeNotation.Parse(e.Value.Call), RangeNotation.Parse(e.Value.ThreeBet), e.Value.Call, e.Value.ThreeBet));
+
     /// <summary>The stack bands a reference is written for: 25 BB and more.</summary>
     public static bool Covers(StackBand band) => band is StackBand.Mid or StackBand.Deep;
 
@@ -101,15 +127,24 @@ public static class ReferenceDefenceRanges
     /// The reference for a defender facing an open, or null when none is written (band below 25 BB, a spot left
     /// out, or a defender acting before the opener). Seats as <see cref="OpeningSeat.Canonical"/> names them.
     /// </summary>
-    public static DefenceReference? For(StackBand band, TableFormat format, PokerPosition defender, PokerPosition opener) =>
-        Covers(band) && DefenderOf(OpeningSeat.FullRingEquivalent(defender, format)) is { } d
-            && OpenerOf(OpeningSeat.FullRingEquivalent(opener, format)) is { } o
-            && Parsed.TryGetValue((d, o), out var reference)
-            ? reference
-            : null;
+    public static DefenceReference? For(StackBand band, TableFormat format, PokerPosition defender, PokerPosition opener)
+    {
+        if (!Covers(band)) return null;
+
+        var d = DefenderOf(OpeningSeat.FullRingEquivalent(defender, format));
+        var o = OpenerOf(OpeningSeat.FullRingEquivalent(opener, format));
+        if (d is null || o is null) return null;
+
+        // HU/3-max: format-specific references override the standard ones (wider defences vs wider opens).
+        if (format is TableFormat.HeadsUp or TableFormat.SuperShortHanded
+            && SmallTableParsed.TryGetValue((format, d.Value, o.Value), out var smallRef))
+            return smallRef;
+
+        return Parsed.GetValueOrDefault((d.Value, o.Value));
+    }
 
     /// <summary>Every written reference, for checks: no hand both called and 3-bet, every notation readable.</summary>
-    public static IEnumerable<DefenceReference> All => Parsed.Values;
+    public static IEnumerable<DefenceReference> All => Parsed.Values.Concat(SmallTableParsed.Values);
 
     private static Defender? DefenderOf(PokerPosition seat) => seat switch
     {

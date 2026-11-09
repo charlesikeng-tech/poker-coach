@@ -1,6 +1,6 @@
 # Changelog
 
-## [Non publié]
+## [hud-v0.8.1] — 2026-11-09
 
 ### Correctifs
 
@@ -12,6 +12,10 @@
 - **hud**: Phase C — confidence UI, StatsStore migration, extended stats tests, overlay popup
 - **coaching**: Propagate stakes level in cash debrief and add cash-aware classification
 - **coaching**: Add CashShortHanded classification thresholds for HU/3-max cash
+
+### Maintenance
+
+- **hud**: Bump version to 0.8.1
 
 ## [2026.11.09-92e13ff] — 2026-11-09
 

@@ -35,9 +35,14 @@ public static class CbetDrill
         .SelectMany(r => Enum.GetValues<Suit>(), (r, s) => new Card(r, s))
         .ToArray();
 
-    /// <summary>Positions that can open preflop (all except BB, who doesn't "open" in this drill context).</summary>
-    private static readonly PokerPosition[] Openers6Max =
-        [PokerPosition.Utg, PokerPosition.Hijack, PokerPosition.Cutoff, PokerPosition.Button, PokerPosition.SmallBlind];
+    /// <summary>Opener positions per format (all except BB, who doesn't "open" in this drill context).</summary>
+    private static readonly Dictionary<TableFormat, PokerPosition[]> OpenersByFormat = new()
+    {
+        [TableFormat.HeadsUp] = [PokerPosition.SmallBlind],
+        [TableFormat.SuperShortHanded] = [PokerPosition.Button, PokerPosition.SmallBlind],
+        [TableFormat.SixMax] = [PokerPosition.Utg, PokerPosition.Hijack, PokerPosition.Cutoff, PokerPosition.Button, PokerPosition.SmallBlind],
+        [TableFormat.FullRing] = [PokerPosition.Utg, PokerPosition.Utg1, PokerPosition.Utg2, PokerPosition.Lojack, PokerPosition.Hijack, PokerPosition.Cutoff, PokerPosition.Button, PokerPosition.SmallBlind],
+    };
 
     /// <summary>
     /// Deal a c-bet drill spot: random hero position, one caller behind or from the blinds, random flop.
@@ -46,11 +51,14 @@ public static class CbetDrill
     {
         ArgumentNullException.ThrowIfNull(random);
 
+        var openers = OpenersByFormat.GetValueOrDefault(format)
+            ?? OpenersByFormat[TableFormat.SixMax];
+
         // Pick hero opener position.
-        var hero = Openers6Max[random.Next(Openers6Max.Length)];
+        var hero = openers[random.Next(openers.Length)];
 
         // Pick a caller position (someone behind hero or a blind).
-        var caller = PickCaller(random, hero);
+        var caller = PickCaller(random, hero, format);
 
         // Is hero in position? IP if hero acts after caller on postflop streets.
         var isIp = PostflopOrder(hero) > PostflopOrder(caller);
@@ -79,22 +87,25 @@ public static class CbetDrill
         return answer == spot.Expected;
     }
 
-    /// <summary>Pick a realistic caller: someone behind hero or from the blinds.</summary>
-    private static PokerPosition PickCaller(Random random, PokerPosition hero)
+    /// <summary>All seats in preflop order per format (opener positions + big blind as caller).</summary>
+    private static readonly Dictionary<TableFormat, PokerPosition[]> SeatsByFormat = new()
     {
-        // Possible callers: positions after hero, plus blinds if hero is not a blind.
+        [TableFormat.HeadsUp] = [PokerPosition.SmallBlind, PokerPosition.BigBlind],
+        [TableFormat.SuperShortHanded] = [PokerPosition.Button, PokerPosition.SmallBlind, PokerPosition.BigBlind],
+        [TableFormat.SixMax] = [PokerPosition.Utg, PokerPosition.Hijack, PokerPosition.Cutoff, PokerPosition.Button, PokerPosition.SmallBlind, PokerPosition.BigBlind],
+        [TableFormat.FullRing] = [PokerPosition.Utg, PokerPosition.Utg1, PokerPosition.Utg2, PokerPosition.Lojack, PokerPosition.Hijack, PokerPosition.Cutoff, PokerPosition.Button, PokerPosition.SmallBlind, PokerPosition.BigBlind],
+    };
+
+    /// <summary>Pick a realistic caller: someone behind hero or from the blinds.</summary>
+    private static PokerPosition PickCaller(Random random, PokerPosition hero, TableFormat format)
+    {
+        var seats = SeatsByFormat.GetValueOrDefault(format) ?? SeatsByFormat[TableFormat.SixMax];
         var callers = new List<PokerPosition>();
 
-        var all6Max = new[]
+        var heroIndex = Array.IndexOf(seats, hero);
+        for (var i = heroIndex + 1; i < seats.Length; i++)
         {
-            PokerPosition.Utg, PokerPosition.Hijack, PokerPosition.Cutoff,
-            PokerPosition.Button, PokerPosition.SmallBlind, PokerPosition.BigBlind,
-        };
-
-        var heroIndex = Array.IndexOf(all6Max, hero);
-        for (var i = heroIndex + 1; i < all6Max.Length; i++)
-        {
-            callers.Add(all6Max[i]);
+            callers.Add(seats[i]);
         }
 
         // BB is the most common cold-caller.
@@ -106,16 +117,19 @@ public static class CbetDrill
         return callers[random.Next(callers.Count)];
     }
 
-    /// <summary>Postflop action order: SB = 0, BB = 1, UTG = 2, ... BTN = 5.</summary>
+    /// <summary>Postflop action order: SB first (0), then BB, then position seats earliest to latest, BTN last.</summary>
     private static int PostflopOrder(PokerPosition position) => position switch
     {
         PokerPosition.SmallBlind => 0,
         PokerPosition.BigBlind => 1,
         PokerPosition.Utg => 2,
-        PokerPosition.Hijack => 3,
-        PokerPosition.Cutoff => 4,
-        PokerPosition.Button => 5,
-        _ => 3,
+        PokerPosition.Utg1 => 3,
+        PokerPosition.Utg2 => 4,
+        PokerPosition.Lojack => 5,
+        PokerPosition.Hijack => 6,
+        PokerPosition.Cutoff => 7,
+        PokerPosition.Button => 8,
+        _ => 4,
     };
 
     private static Card[] DealFlop(Random random, Card hero1, Card hero2)

@@ -37,7 +37,7 @@ public static class PushFoldNash
 {
     public const decimal Ante = 0.125m;
     public const int MinStack = 3;
-    public const int MaxStack = 15;
+    public const int MaxStack = 20;
     public const int Iterations = 250;
 
     private static readonly ConcurrentDictionary<(TableFormat, int, decimal), Lazy<PushFoldChart>> Cache = new();

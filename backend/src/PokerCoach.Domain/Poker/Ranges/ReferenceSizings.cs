@@ -71,7 +71,7 @@ public sealed record SizingAdvice(SizingKind Kind, RaiseSize Best, decimal? Min,
 public static class ReferenceSizings
 {
     /// <summary>Bump on any change below: drill answers are checked against one version.</summary>
-    public const int Version = 1;
+    public const int Version = 2;
 
     /// <summary>Below this stack, an open is a shove (the push/fold band).</summary>
     public const decimal ShoveOpenBelow = 15m;
@@ -90,12 +90,20 @@ public static class ReferenceSizings
     public static IReadOnlyList<RaiseSize> ThreeBetChoices { get; } =
         [RaiseSize.Of(2.5m), RaiseSize.Of(3m), RaiseSize.Of(3.5m), RaiseSize.Of(4m), RaiseSize.Of(4.5m), RaiseSize.AllIn];
 
-    /// <summary>The open size for a seat (as <see cref="PositionResolver"/> names it) at a stack, folded to.</summary>
-    public static SizingAdvice Open(PokerPosition seat, decimal stackBigBlinds)
+    /// <summary>The open size for a seat (as <see cref="PositionResolver"/> names it) at a stack, folded to.
+    /// When <paramref name="format"/> is heads-up, the standard size is a min-raise (2 BB) since the
+    /// SB/BTN always faces exactly one opponent.</summary>
+    public static SizingAdvice Open(PokerPosition seat, decimal stackBigBlinds, TableFormat? format = null)
     {
         if (stackBigBlinds < ShoveOpenBelow)
         {
             return new SizingAdvice(SizingKind.Open, RaiseSize.AllIn, null, null, null);
+        }
+
+        // HU: min-raise is the standard open from the SB/BTN at all depths.
+        if (format == TableFormat.HeadsUp)
+        {
+            return new SizingAdvice(SizingKind.Open, RaiseSize.Of(2m), 2m, 2.5m, 2m);
         }
 
         var (best, min, max) = (seat, stackBigBlinds < 25m, stackBigBlinds < 40m) switch

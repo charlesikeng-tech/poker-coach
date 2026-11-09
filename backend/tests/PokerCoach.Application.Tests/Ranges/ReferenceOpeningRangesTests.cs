@@ -1,3 +1,4 @@
+using PokerCoach.Domain.Identity;
 using PokerCoach.Domain.Poker.Analysis;
 using PokerCoach.Domain.Poker.Leaks;
 using PokerCoach.Domain.Poker.Ranges;
@@ -94,5 +95,87 @@ public sealed class ReferenceOpeningRangesTests
     public void Format_follows_the_seats_of_the_table(int maxSeats, TableFormat expected)
     {
         Assert.Equal(expected, TableFormats.Of(maxSeats));
+    }
+
+    // ── Small table (HU / 3-max) completeness and coherence ─────────────────
+
+    [Theory]
+    [InlineData(TableFormat.HeadsUp)]
+    [InlineData(TableFormat.SuperShortHanded)]
+    public void Every_small_table_position_band_stakes_has_a_range(TableFormat format)
+    {
+        foreach (var stakes in Enum.GetValues<StakesLevel>())
+            foreach (var band in Written)
+                foreach (var position in ReferenceOpeningRanges.Positions(format))
+                {
+                    var range = ReferenceOpeningRanges.For(band, format, position, stakesLevel: stakes);
+                    Assert.True(range is not null && range.Count > 0,
+                        $"Missing range: {format} {stakes} {band} {position}");
+                }
+    }
+
+    [Fact]
+    public void Small_table_ranges_widen_with_depth()
+    {
+        foreach (var format in new[] { TableFormat.HeadsUp, TableFormat.SuperShortHanded })
+            foreach (var stakes in Enum.GetValues<StakesLevel>())
+                foreach (var position in ReferenceOpeningRanges.Positions(format))
+                {
+                    var shortRange = ReferenceOpeningRanges.For(StackBand.Short, format, position, stakesLevel: stakes)!;
+                    var midRange = ReferenceOpeningRanges.For(StackBand.Mid, format, position, stakesLevel: stakes)!;
+                    var deepRange = ReferenceOpeningRanges.For(StackBand.Deep, format, position, stakesLevel: stakes)!;
+
+                    Assert.True(ReferenceOpeningRanges.ComboShare(shortRange) <= ReferenceOpeningRanges.ComboShare(midRange),
+                        $"{format} {stakes} {position}: Short ({ReferenceOpeningRanges.ComboShare(shortRange):P0}) should be <= Mid ({ReferenceOpeningRanges.ComboShare(midRange):P0})");
+                    Assert.True(ReferenceOpeningRanges.ComboShare(midRange) <= ReferenceOpeningRanges.ComboShare(deepRange),
+                        $"{format} {stakes} {position}: Mid ({ReferenceOpeningRanges.ComboShare(midRange):P0}) should be <= Deep ({ReferenceOpeningRanges.ComboShare(deepRange):P0})");
+                }
+    }
+
+    [Fact]
+    public void Low_stakes_ranges_are_wider_than_high_stakes()
+    {
+        foreach (var format in new[] { TableFormat.HeadsUp, TableFormat.SuperShortHanded })
+            foreach (var band in Written)
+                foreach (var position in ReferenceOpeningRanges.Positions(format))
+                {
+                    var low = ReferenceOpeningRanges.ComboShare(ReferenceOpeningRanges.For(band, format, position, stakesLevel: StakesLevel.Low)!);
+                    var high = ReferenceOpeningRanges.ComboShare(ReferenceOpeningRanges.For(band, format, position, stakesLevel: StakesLevel.High)!);
+
+                    Assert.True(low >= high,
+                        $"{format} {band} {position}: Low ({low:P0}) should be >= High ({high:P0})");
+                }
+    }
+
+    [Fact]
+    public void Three_max_btn_opens_wider_than_sb()
+    {
+        foreach (var stakes in Enum.GetValues<StakesLevel>())
+            foreach (var band in Written)
+            {
+                var btn = ReferenceOpeningRanges.ComboShare(
+                    ReferenceOpeningRanges.For(band, TableFormat.SuperShortHanded, PokerPosition.Button, stakesLevel: stakes)!);
+                var sb = ReferenceOpeningRanges.ComboShare(
+                    ReferenceOpeningRanges.For(band, TableFormat.SuperShortHanded, PokerPosition.SmallBlind, stakesLevel: stakes)!);
+
+                Assert.True(btn >= sb,
+                    $"3-max {stakes} {band}: BTN ({btn:P0}) should open wider than SB ({sb:P0})");
+            }
+    }
+
+    [Fact]
+    public void Hu_and_3max_ranges_are_wider_than_6max()
+    {
+        // HU SB should open wider than 6-max BTN at the same band.
+        foreach (var band in Written)
+        {
+            var huSb = ReferenceOpeningRanges.ComboShare(
+                ReferenceOpeningRanges.For(band, TableFormat.HeadsUp, PokerPosition.SmallBlind)!);
+            var sixMaxBtn = ReferenceOpeningRanges.ComboShare(
+                ReferenceOpeningRanges.For(band, TableFormat.SixMax, PokerPosition.Button)!);
+
+            Assert.True(huSb > sixMaxBtn,
+                $"{band}: HU SB ({huSb:P0}) should be wider than 6-max BTN ({sixMaxBtn:P0})");
+        }
     }
 }

@@ -31,7 +31,7 @@ public enum StackBand
 /// </summary>
 public static class ReferenceOpeningRanges
 {
-    public const int Version = 2;
+    public const int Version = 3;
 
     private static readonly Dictionary<(StakesLevel Stakes, StackBand Band, PokerPosition Position), string> Notation = new()
     {
@@ -131,36 +131,85 @@ public static class ReferenceOpeningRanges
 
     // ── Heads-up and super short-handed opening ranges ──────────────────────────
     // Format-specific: the dynamics at 2-3 players differ too much from 6-max/FR for a positional mapping.
-    // Stakes-independent for v1: table size dominates the range decisions.
+    // Stakes-differentiated since v3: Low = opponents under-defend (wider opens), High = opponents 3-bet more
+    // (tighter opens). The adjustment is small (~3-5% of combos) because table size dominates.
 
-    private static readonly Dictionary<(TableFormat Format, StackBand Band, PokerPosition Position), string> SmallTableNotation = new()
+    private static readonly Dictionary<(TableFormat Format, StakesLevel Stakes, StackBand Band, PokerPosition Position), string> SmallTableNotation = new()
     {
-        // ── Heads-Up · SB (= BTN, only opener) ─────────────────────────────────
-        [(TableFormat.HeadsUp, StackBand.Deep, PokerPosition.SmallBlind)] =
+        // ── Heads-Up · Low Stakes · SB (= BTN, only opener) ────────────────────
+        [(TableFormat.HeadsUp, StakesLevel.Low, StackBand.Deep, PokerPosition.SmallBlind)] =
+            "22+, A2s+, K2s+, Q2s+, J2s+, T2s+, 94s+, 83s+, 73s+, 63s+, 53s+, 43s, A2o+, K2o+, Q3o+, J5o+, T6o+, 96o+, 85o+, 75o+, 65o",
+        [(TableFormat.HeadsUp, StakesLevel.Low, StackBand.Mid, PokerPosition.SmallBlind)] =
+            "22+, A2s+, K2s+, Q2s+, J2s+, T4s+, 94s+, 84s+, 73s+, 63s+, 53s+, 43s, A2o+, K2o+, Q5o+, J6o+, T7o+, 96o+, 86o+, 76o",
+        [(TableFormat.HeadsUp, StakesLevel.Low, StackBand.Short, PokerPosition.SmallBlind)] =
+            "22+, A2s+, K2s+, Q2s+, J4s+, T5s+, 95s+, 84s+, 74s+, 63s+, 53s+, 43s, A2o+, K4o+, Q7o+, J7o+, T7o+, 97o+, 87o",
+
+        // ── Heads-Up · Mid Stakes · SB ──────────────────────────────────────────
+        [(TableFormat.HeadsUp, StakesLevel.Mid, StackBand.Deep, PokerPosition.SmallBlind)] =
             "22+, A2s+, K2s+, Q2s+, J2s+, T3s+, 95s+, 84s+, 74s+, 63s+, 53s+, 43s, A2o+, K2o+, Q4o+, J6o+, T7o+, 97o+, 86o+, 76o",
-        [(TableFormat.HeadsUp, StackBand.Mid, PokerPosition.SmallBlind)] =
+        [(TableFormat.HeadsUp, StakesLevel.Mid, StackBand.Mid, PokerPosition.SmallBlind)] =
             "22+, A2s+, K2s+, Q2s+, J3s+, T5s+, 95s+, 85s+, 74s+, 64s+, 53s+, 43s, A2o+, K3o+, Q6o+, J7o+, T8o+, 97o+, 87o",
-        [(TableFormat.HeadsUp, StackBand.Short, PokerPosition.SmallBlind)] =
+        [(TableFormat.HeadsUp, StakesLevel.Mid, StackBand.Short, PokerPosition.SmallBlind)] =
             "22+, A2s+, K2s+, Q3s+, J5s+, T6s+, 96s+, 85s+, 75s+, 64s+, 54s, A2o+, K5o+, Q8o+, J8o+, T8o+, 98o",
 
-        // ── Super Short-Handed · BTN (opens first) ──────────────────────────────
-        [(TableFormat.SuperShortHanded, StackBand.Deep, PokerPosition.Button)] =
+        // ── Heads-Up · High Stakes · SB ─────────────────────────────────────────
+        [(TableFormat.HeadsUp, StakesLevel.High, StackBand.Deep, PokerPosition.SmallBlind)] =
+            "22+, A2s+, K2s+, Q2s+, J2s+, T4s+, 95s+, 85s+, 74s+, 64s+, 54s, A2o+, K2o+, Q5o+, J7o+, T8o+, 97o+, 87o",
+        [(TableFormat.HeadsUp, StakesLevel.High, StackBand.Mid, PokerPosition.SmallBlind)] =
+            "22+, A2s+, K2s+, Q2s+, J4s+, T6s+, 96s+, 85s+, 75s+, 65s, 54s, A2o+, K4o+, Q7o+, J8o+, T8o+, 98o",
+        [(TableFormat.HeadsUp, StakesLevel.High, StackBand.Short, PokerPosition.SmallBlind)] =
+            "22+, A2s+, K2s+, Q4s+, J6s+, T7s+, 97s+, 86s+, 76s, 65s, A2o+, K6o+, Q9o+, J9o+, T9o",
+
+        // ── Super Short-Handed · Low Stakes · BTN (opens first) ─────────────────
+        [(TableFormat.SuperShortHanded, StakesLevel.Low, StackBand.Deep, PokerPosition.Button)] =
+            "22+, A2s+, K2s+, Q2s+, J4s+, T5s+, 95s+, 85s+, 74s+, 64s+, 53s+, 43s, A2o+, K4o+, Q7o+, J7o+, T7o+, 97o+, 87o",
+        [(TableFormat.SuperShortHanded, StakesLevel.Low, StackBand.Mid, PokerPosition.Button)] =
+            "22+, A2s+, K2s+, Q3s+, J5s+, T6s+, 95s+, 85s+, 75s+, 64s+, 54s, A2o+, K6o+, Q8o+, J8o+, T8o+, 98o",
+        [(TableFormat.SuperShortHanded, StakesLevel.Low, StackBand.Short, PokerPosition.Button)] =
+            "22+, A2s+, K2s+, Q5s+, J6s+, T6s+, 96s+, 85s+, 75s+, 65s, A2o+, K7o+, Q8o+, J8o+, T8o+, 98o",
+
+        // ── Super Short-Handed · Mid Stakes · BTN ───────────────────────────────
+        [(TableFormat.SuperShortHanded, StakesLevel.Mid, StackBand.Deep, PokerPosition.Button)] =
             "22+, A2s+, K2s+, Q3s+, J5s+, T6s+, 96s+, 86s+, 75s+, 65s, 54s, A2o+, K5o+, Q8o+, J8o+, T8o+, 98o",
-        [(TableFormat.SuperShortHanded, StackBand.Mid, PokerPosition.Button)] =
+        [(TableFormat.SuperShortHanded, StakesLevel.Mid, StackBand.Mid, PokerPosition.Button)] =
             "22+, A2s+, K2s+, Q4s+, J6s+, T7s+, 96s+, 86s+, 76s, 65s, A2o+, K7o+, Q9o+, J9o+, T9o",
-        [(TableFormat.SuperShortHanded, StackBand.Short, PokerPosition.Button)] =
+        [(TableFormat.SuperShortHanded, StakesLevel.Mid, StackBand.Short, PokerPosition.Button)] =
             "22+, A2s+, K3s+, Q6s+, J7s+, T7s+, 97s+, 86s+, 76s, A3o+, K8o+, Q9o+, J9o+, T9o",
 
-        // ── Super Short-Handed · SB (opens when BTN folds) ──────────────────────
-        [(TableFormat.SuperShortHanded, StackBand.Deep, PokerPosition.SmallBlind)] =
+        // ── Super Short-Handed · High Stakes · BTN ──────────────────────────────
+        [(TableFormat.SuperShortHanded, StakesLevel.High, StackBand.Deep, PokerPosition.Button)] =
+            "22+, A2s+, K2s+, Q4s+, J6s+, T7s+, 97s+, 87s, 76s, A2o+, K6o+, Q9o+, J9o+, T9o",
+        [(TableFormat.SuperShortHanded, StakesLevel.High, StackBand.Mid, PokerPosition.Button)] =
+            "22+, A2s+, K2s+, Q5s+, J7s+, T8s+, 97s+, 87s, A2o+, K8o+, QTo+, JTo",
+        [(TableFormat.SuperShortHanded, StakesLevel.High, StackBand.Short, PokerPosition.Button)] =
+            "22+, A2s+, K4s+, Q7s+, J8s+, T8s+, 98s, 87s, A4o+, K9o+, QTo+, JTo",
+
+        // ── Super Short-Handed · Low Stakes · SB (opens when BTN folds) ─────────
+        [(TableFormat.SuperShortHanded, StakesLevel.Low, StackBand.Deep, PokerPosition.SmallBlind)] =
+            "22+, A2s+, K2s+, Q4s+, J6s+, T6s+, 96s+, 85s+, 75s+, 64s+, 53s+, 43s, A2o+, K6o+, Q8o+, J8o+, T7o+, 97o+, 87o",
+        [(TableFormat.SuperShortHanded, StakesLevel.Low, StackBand.Mid, PokerPosition.SmallBlind)] =
+            "22+, A2s+, K3s+, Q6s+, J7s+, T7s+, 96s+, 86s+, 75s+, 65s, A4o+, K7o+, Q9o+, J9o+, T9o",
+        [(TableFormat.SuperShortHanded, StakesLevel.Low, StackBand.Short, PokerPosition.SmallBlind)] =
+            "22+, A2s+, K5s+, Q7s+, J7s+, T7s+, 97s+, 86s+, 76s, A5o+, K8o+, Q9o+, J9o+, T9o",
+
+        // ── Super Short-Handed · Mid Stakes · SB ────────────────────────────────
+        [(TableFormat.SuperShortHanded, StakesLevel.Mid, StackBand.Deep, PokerPosition.SmallBlind)] =
             "22+, A2s+, K2s+, Q5s+, J7s+, T7s+, 97s+, 86s+, 76s, 65s, 54s, A3o+, K7o+, Q9o+, J9o+, T8o+, 98o",
-        [(TableFormat.SuperShortHanded, StackBand.Mid, PokerPosition.SmallBlind)] =
+        [(TableFormat.SuperShortHanded, StakesLevel.Mid, StackBand.Mid, PokerPosition.SmallBlind)] =
             "22+, A2s+, K4s+, Q7s+, J8s+, T8s+, 97s+, 87s, 76s, A5o+, K8o+, QTo+, JTo",
-        [(TableFormat.SuperShortHanded, StackBand.Short, PokerPosition.SmallBlind)] =
+        [(TableFormat.SuperShortHanded, StakesLevel.Mid, StackBand.Short, PokerPosition.SmallBlind)] =
             "22+, A2s+, K6s+, Q8s+, J8s+, T8s+, 98s, 87s, A7o+, K9o+, QTo+, JTo",
+
+        // ── Super Short-Handed · High Stakes · SB ───────────────────────────────
+        [(TableFormat.SuperShortHanded, StakesLevel.High, StackBand.Deep, PokerPosition.SmallBlind)] =
+            "22+, A2s+, K2s+, Q6s+, J8s+, T8s+, 98s, 87s, A4o+, K8o+, QTo+, JTo, T9o",
+        [(TableFormat.SuperShortHanded, StakesLevel.High, StackBand.Mid, PokerPosition.SmallBlind)] =
+            "22+, A2s+, K5s+, Q8s+, J9s+, T9s, 98s, A6o+, K9o+, QTo+, JTo",
+        [(TableFormat.SuperShortHanded, StakesLevel.High, StackBand.Short, PokerPosition.SmallBlind)] =
+            "22+, A2s+, K7s+, Q9s+, J9s+, T9s, A8o+, KTo+, QTo+",
     };
 
-    private static readonly Dictionary<(TableFormat, StackBand, PokerPosition), IReadOnlySet<HandClass>> SmallTableParsed =
+    private static readonly Dictionary<(TableFormat, StakesLevel, StackBand, PokerPosition), IReadOnlySet<HandClass>> SmallTableParsed =
         SmallTableNotation.ToDictionary(e => e.Key, e => RangeNotation.Parse(e.Value));
 
     private static readonly PokerPosition[] FullRingPositions =
@@ -225,7 +274,7 @@ public static class ReferenceOpeningRanges
 
         if (format is TableFormat.HeadsUp or TableFormat.SuperShortHanded)
         {
-            return SmallTableParsed.GetValueOrDefault((format, band, position));
+            return SmallTableParsed.GetValueOrDefault((format, stakesLevel, band, position));
         }
 
         return Parsed.GetValueOrDefault((stakesLevel, band, OpeningSeat.FullRingEquivalent(position, format)));
@@ -238,7 +287,7 @@ public static class ReferenceOpeningRanges
 
         if (format is TableFormat.HeadsUp or TableFormat.SuperShortHanded)
         {
-            return SmallTableNotation.GetValueOrDefault((format, band, position));
+            return SmallTableNotation.GetValueOrDefault((format, stakesLevel, band, position));
         }
 
         return Notation.GetValueOrDefault((stakesLevel, band, OpeningSeat.FullRingEquivalent(position, format)));

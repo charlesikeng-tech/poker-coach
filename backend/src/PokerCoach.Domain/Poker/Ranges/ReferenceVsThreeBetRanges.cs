@@ -39,7 +39,7 @@ public sealed record VsThreeBetReference(
 /// </summary>
 public static class ReferenceVsThreeBetRanges
 {
-    public const int Version = 1;
+    public const int Version = 2;
 
     private enum Opener
     {
@@ -121,6 +121,33 @@ public static class ReferenceVsThreeBetRanges
         e => e.Key,
         e => new VsThreeBetReference(RangeNotation.Parse(e.Value.Call), RangeNotation.Parse(e.Value.FourBet), e.Value.Call, e.Value.FourBet));
 
+    // ── Heads-up and super short-handed overrides ───────────────────────────────
+    // In HU the SB opens ~80% and faces a BB 3-bet of ~12-15%: the SB continues wider because its
+    // opening range is wide and the SB is in position postflop. In 3-max the BTN is in position vs both
+    // blinds' 3-bets: it also continues wider than a 6-max button facing an early-position 3-bet.
+
+    private static readonly Dictionary<(TableFormat, Opener, ThreeBettor), (string Call, string FourBet)> SmallTableNotation = new()
+    {
+        // HU: SB opened, BB 3-bet — SB is IP postflop, wide open → wide continue.
+        [(TableFormat.HeadsUp, Opener.SmallBlind, ThreeBettor.BigBlind)] = (
+            "TT-77, AJs-A9s, KQs-KTs, QJs-QTs, JTs, T9s, 98s, 87s, AJo-ATo, KQo-KJo",
+            "AA, KK, QQ, JJ, AKs, AQs, AKo, A5s-A2s"),
+
+        // 3-max: BTN opened, SB 3-bet — BTN is IP, continues wide.
+        [(TableFormat.SuperShortHanded, Opener.Button, ThreeBettor.SmallBlind)] = (
+            "TT-88, AJs-A9s, KQs-KTs, QJs-QTs, JTs, T9s, 98s, AJo-ATo, KQo",
+            "AA, KK, QQ, JJ, AKs, AQs, AKo, A5s-A2s"),
+
+        // 3-max: BTN opened, BB 3-bet — BTN is IP, same posture.
+        [(TableFormat.SuperShortHanded, Opener.Button, ThreeBettor.BigBlind)] = (
+            "TT-88, AJs-A9s, KQs-KTs, QJs-QTs, JTs, T9s, 98s, 87s, AJo-ATo, KQo",
+            "AA, KK, QQ, JJ, AKs, AQs, AKo, A5s-A2s"),
+    };
+
+    private static readonly Dictionary<(TableFormat, Opener, ThreeBettor), VsThreeBetReference> SmallTableParsed = SmallTableNotation.ToDictionary(
+        e => e.Key,
+        e => new VsThreeBetReference(RangeNotation.Parse(e.Value.Call), RangeNotation.Parse(e.Value.FourBet), e.Value.Call, e.Value.FourBet));
+
     /// <summary>The stack bands a reference is written for: 25 BB and more.</summary>
     public static bool Covers(StackBand band) => band is StackBand.Mid or StackBand.Deep;
 
@@ -128,15 +155,24 @@ public static class ReferenceVsThreeBetRanges
     /// The reference for an opener facing a 3-bet, or null when none is written (band below 25 BB, a spot
     /// left out, or an opener acting after the 3-bettor). Seats as <see cref="OpeningSeat.Canonical"/> names them.
     /// </summary>
-    public static VsThreeBetReference? For(StackBand band, TableFormat format, PokerPosition opener, PokerPosition threeBettor) =>
-        Covers(band) && OpenerOf(OpeningSeat.FullRingEquivalent(opener, format)) is { } o
-            && ThreeBettorOf(OpeningSeat.FullRingEquivalent(threeBettor, format)) is { } tb
-            && Parsed.TryGetValue((o, tb), out var reference)
-            ? reference
-            : null;
+    public static VsThreeBetReference? For(StackBand band, TableFormat format, PokerPosition opener, PokerPosition threeBettor)
+    {
+        if (!Covers(band)) return null;
+
+        var o = OpenerOf(OpeningSeat.FullRingEquivalent(opener, format));
+        var tb = ThreeBettorOf(OpeningSeat.FullRingEquivalent(threeBettor, format));
+        if (o is null || tb is null) return null;
+
+        // HU/3-max: format-specific references override the standard ones (wider continues vs wider opens).
+        if (format is TableFormat.HeadsUp or TableFormat.SuperShortHanded
+            && SmallTableParsed.TryGetValue((format, o.Value, tb.Value), out var smallRef))
+            return smallRef;
+
+        return Parsed.GetValueOrDefault((o.Value, tb.Value));
+    }
 
     /// <summary>Every written reference, for checks: no hand both called and 4-bet, every notation readable.</summary>
-    public static IEnumerable<VsThreeBetReference> All => Parsed.Values;
+    public static IEnumerable<VsThreeBetReference> All => Parsed.Values.Concat(SmallTableParsed.Values);
 
     private static Opener? OpenerOf(PokerPosition seat) => seat switch
     {
