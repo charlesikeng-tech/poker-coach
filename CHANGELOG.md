@@ -7,6 +7,7 @@
 - **ranges**: HU/3-max range expansion — stakes-aware opens, defence, vs-3-bet, sizing, drills
 - **ranges**: Add FR push-fold positions (UTG, UTG1, UTG2) to free tool
 - **coaching**: HU limp/raise strategy reference and debrief integration
+- **ranges**: Asymmetric stacks push/fold solver (ADR-0023)
 
 ## [hud-v0.8.1] — 2026-11-09
 

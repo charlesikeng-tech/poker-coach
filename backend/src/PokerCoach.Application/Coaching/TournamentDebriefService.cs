@@ -86,8 +86,9 @@ public sealed class TournamentDebriefService(
     /// Bump when the instructions change in a way the player would see: stored debriefs show as out of date.
     /// 2: Spin-specific debrief context; Nash push/fold and opening range references injected into key moment facts.
     /// 3: ICM context, bounty note, sizing references injected into facts.
+    /// 4: Asymmetric stacks push/fold (per-seat stacks from hand history, ADR-0023).
     /// </summary>
-    internal const int Version = 3;
+    internal const int Version = 4;
 
     /// <summary>Leaks are read over the same recent window as the weekly plan.</summary>
     private const int LeakDays = 90;
@@ -161,9 +162,10 @@ public sealed class TournamentDebriefService(
                     : new Dictionary<string, PlayerType>();
                 var subFormat = detail.SubFormat ?? TournamentSubFormat.Mtt;
                 var isBounty = detail.IsBounty;
+                var seatStacks = SeatStacks(moments, hands);
                 var prompt = new DebriefPrompt(
                     language,
-                    Facts(detail, moments, analysis.Report.Leaks, stakesLevel),
+                    Facts(detail, moments, analysis.Report.Leaks, stakesLevel, seatStacks),
                     moments.Where(m => hands.ContainsKey(m.HandId)).Select(m => (m.Ref, HandNarrator.Tell(hands[m.HandId], opponentTypes))).ToList(),
                     subFormat,
                     isBounty,
@@ -208,7 +210,8 @@ public sealed class TournamentDebriefService(
         && ((equity > 0.5m && moment.NetBigBlinds < 0) || (equity < 0.5m && moment.NetBigBlinds > 0));
 
     /// <summary>The tournament in plain facts, all computed by us. No name, no date, no id.</summary>
-    internal static string Facts(TournamentDetail detail, IReadOnlyList<DebriefMoment> moments, IReadOnlyList<Leak> leaks, StakesLevel stakesLevel = StakesLevel.Low)
+    /// <param name="seatStacks">Per-seat stacks in BB for each moment's hand; null uses symmetric charts.</param>
+    internal static string Facts(TournamentDetail detail, IReadOnlyList<DebriefMoment> moments, IReadOnlyList<Leak> leaks, StakesLevel stakesLevel = StakesLevel.Low, IReadOnlyDictionary<Guid, IReadOnlyDictionary<PokerPosition, int>>? seatStacks = null)
     {
         var t = detail.Tournament;
         var r = t.Result;
@@ -290,7 +293,11 @@ public sealed class TournamentDebriefService(
                 {
                     if (m.StackInBigBlinds < ReferenceRanges.MinStackBigBlinds)
                     {
-                        var shoveRange = PushFoldNash.Solve(detail.Format, stackBb).Shove(pos);
+                        // Use asymmetric solver when per-seat stacks are available; fall back to symmetric.
+                        var chart = seatStacks is not null && seatStacks.TryGetValue(m.HandId, out var perSeat)
+                            ? PushFoldNash.SolveAsymmetric(detail.Format, perSeat)
+                            : PushFoldNash.Solve(detail.Format, stackBb);
+                        var shoveRange = chart.Shove(pos);
                         if (shoveRange.Count > 0)
                         {
                             var share = ReferenceOpeningRanges.ComboShare(shoveRange);
@@ -368,6 +375,40 @@ public sealed class TournamentDebriefService(
         KeyMomentStage.Postflop => "after the flop, before showdown",
         _ => "at showdown",
     };
+
+    /// <summary>
+    /// Builds a lookup of per-seat stacks in BB from the loaded hands, for push/fold spots only.
+    /// Returns hand ID → (position → stack in BB). Positions that cannot be resolved are excluded.
+    /// </summary>
+    internal static Dictionary<Guid, IReadOnlyDictionary<PokerPosition, int>> SeatStacks(
+        IReadOnlyList<DebriefMoment> moments,
+        Dictionary<Guid, ExampleHand> hands)
+    {
+        var result = new Dictionary<Guid, IReadOnlyDictionary<PokerPosition, int>>();
+        foreach (var m in moments)
+        {
+            if (m.StackInBigBlinds >= ReferenceRanges.MinStackBigBlinds) continue;
+            if (!hands.TryGetValue(m.HandId, out var ex)) continue;
+            if (ex.Hand.BigBlind <= 0) continue;
+
+            var positions = PositionResolver.Resolve(ex.Hand);
+            var stacks = new Dictionary<PokerPosition, int>();
+            foreach (var seat in ex.Hand.Seats)
+            {
+                if (positions.TryGetValue(seat.Player, out var pos))
+                {
+                    stacks[pos] = (int)Math.Round((decimal)seat.Stack / ex.Hand.BigBlind);
+                }
+            }
+
+            if (stacks.Count >= 2)
+            {
+                result[m.HandId] = stacks;
+            }
+        }
+
+        return result;
+    }
 
     private static IEnumerable<(string Name, StatRate Rate)> Rates(StatLine s) =>
     [

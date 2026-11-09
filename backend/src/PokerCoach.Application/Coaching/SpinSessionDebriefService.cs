@@ -38,8 +38,9 @@ public sealed class SpinSessionDebriefService(
 {
     internal const string Kind = "spin-session-debrief";
 
-    /// <summary>2: Nash push/fold references injected into key moment facts.</summary>
-    internal const int Version = 2;
+    /// <summary>2: Nash push/fold references injected into key moment facts.
+    /// 3: Asymmetric stacks push/fold (per-seat stacks from hand history, ADR-0023).</summary>
+    internal const int Version = 3;
 
     private const int MaxKeyMoments = 8;
 
@@ -107,9 +108,10 @@ public sealed class SpinSessionDebriefService(
                     3 => TableFormat.SuperShortHanded,
                     _ => TableFormat.SixMax,
                 };
+                var seatStacks = SpinSeatStacks(moments, narratedHands);
                 var prompt = new DebriefPrompt(
                     language,
-                    Facts(session, moments),
+                    Facts(session, moments, seatStacks),
                     moments.Where(m => narratedHands.ContainsKey(m.HandId)).Select(m => (m.Ref, HandNarrator.Tell(narratedHands[m.HandId], opponentTypes))).ToList(),
                     TournamentSubFormat.Spin,
                     Format: spinFormat);
@@ -141,7 +143,8 @@ public sealed class SpinSessionDebriefService(
         return debrief with { Moments = notes };
     }
 
-    internal static string Facts(SpinSessionData session, IReadOnlyList<SpinDebriefMoment> moments)
+    /// <param name="seatStacks">Per-seat stacks in BB for each moment's hand; null uses symmetric charts.</param>
+    internal static string Facts(SpinSessionData session, IReadOnlyList<SpinDebriefMoment> moments, IReadOnlyDictionary<Guid, IReadOnlyDictionary<PokerPosition, int>>? seatStacks = null)
     {
         var text = new StringBuilder();
         string Bb(decimal value) => value.ToString("0.#", CultureInfo.InvariantCulture) + " BB";
@@ -195,9 +198,13 @@ public sealed class SpinSessionDebriefService(
                 var mBand = m.StackInBigBlinds < 25m ? StackBand.Short : m.StackInBigBlinds < 40m ? StackBand.Mid : StackBand.Deep;
 
                 // Push/fold reference: most Spin moments are in short-stack territory.
+                // Use asymmetric solver when per-seat stacks are available; fall back to symmetric.
                 if (mPos != PokerPosition.BigBlind && m.StackInBigBlinds < ReferenceRanges.MinStackBigBlinds)
                 {
-                    var shoveRange = PushFoldNash.Solve(tableFormat, (int)Math.Round(m.StackInBigBlinds)).Shove(mPos);
+                    var chart = seatStacks is not null && seatStacks.TryGetValue(m.HandId, out var perSeat)
+                        ? PushFoldNash.SolveAsymmetric(tableFormat, perSeat)
+                        : PushFoldNash.Solve(tableFormat, (int)Math.Round(m.StackInBigBlinds));
+                    var shoveRange = chart.Shove(mPos);
                     if (shoveRange.Count > 0)
                     {
                         var share = ReferenceOpeningRanges.ComboShare(shoveRange);
@@ -230,6 +237,40 @@ public sealed class SpinSessionDebriefService(
         }
 
         return text.ToString();
+    }
+
+    /// <summary>
+    /// Builds a lookup of per-seat stacks in BB from the loaded hands, for push/fold spots only.
+    /// Same logic as <see cref="TournamentDebriefService.SeatStacks"/> but keyed on <see cref="SpinDebriefMoment"/>.
+    /// </summary>
+    internal static Dictionary<Guid, IReadOnlyDictionary<PokerPosition, int>> SpinSeatStacks(
+        IReadOnlyList<SpinDebriefMoment> moments,
+        Dictionary<Guid, ExampleHand> hands)
+    {
+        var result = new Dictionary<Guid, IReadOnlyDictionary<PokerPosition, int>>();
+        foreach (var m in moments)
+        {
+            if (m.StackInBigBlinds >= ReferenceRanges.MinStackBigBlinds) continue;
+            if (!hands.TryGetValue(m.HandId, out var ex)) continue;
+            if (ex.Hand.BigBlind <= 0) continue;
+
+            var positions = PositionResolver.Resolve(ex.Hand);
+            var stacks = new Dictionary<PokerPosition, int>();
+            foreach (var seat in ex.Hand.Seats)
+            {
+                if (positions.TryGetValue(seat.Player, out var pos))
+                {
+                    stacks[pos] = (int)Math.Round((decimal)seat.Stack / ex.Hand.BigBlind);
+                }
+            }
+
+            if (stacks.Count >= 2)
+            {
+                result[m.HandId] = stacks;
+            }
+        }
+
+        return result;
     }
 
     internal static string Fingerprint(SpinSessionData session, string language)
