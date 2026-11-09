@@ -11,6 +11,7 @@
 - **hud**: Unify classification with backend and add confidence/format context
 - **hud**: Phase C — confidence UI, StatsStore migration, extended stats tests, overlay popup
 - **coaching**: Propagate stakes level in cash debrief and add cash-aware classification
+- **coaching**: Add CashShortHanded classification thresholds for HU/3-max cash
 
 ## [2026.11.09-92e13ff] — 2026-11-09
 
