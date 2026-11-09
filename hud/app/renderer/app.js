@@ -1,262 +1,126 @@
 // @ts-check
-"use strict";
 
-/** @typedef {{ position: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null }} PositionalStats */
-/** @typedef {{ hands: number, vpip: number, pfr: number, rfiOpportunity: number, rfi: number, stealOpportunity: number, steal: number, threeBetOpportunity: number, threeBet: number, foldToThreeBetOpportunity: number, foldToThreeBet: number, sawFlop: number, cbetFlopOpportunity: number, cbetFlop: number, foldToCbetFlopOpportunity: number, foldToCbetFlop: number, wentToShowdown: number, wonAtShowdown: number, postflopAggressive: number, postflopDecisions: number, squeezeOpportunity: number, squeeze: number, cbetTurnOpportunity: number, cbetTurn: number, foldToCbetTurnOpportunity: number, foldToCbetTurn: number, checkRaiseFlopOpportunity: number, checkRaiseFlop: number, donkBetFlopOpportunity: number, donkBetFlop: number, probeBetTurnOpportunity: number, probeBetTurn: number, predominantMaxSeats: number }} PlayerStatCounts */
-/** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null, threeBet: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, af: number|null, squeeze: number|null, cbetTurn: number|null, foldToCbetTurn: number|null, checkRaiseFlop: number|null, donkBetFlop: number|null, probeBetTurn: number|null, type: string|null, confidence: string|null, seatNumber: number|null, byPosition: PositionalStats[]|null, counts: PlayerStatCounts|null }} PlayerStats */
-/** @typedef {{ table: string, players: PlayerStats[] }} TableSnapshot */
-/** @typedef {{ key: string, label: string, field: keyof PlayerStats, color?: (v: number|null) => string, isRatio?: boolean }} StatDef */
-/** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number, overlayStats: string[], hhDirectories: Record<string, string>, alertTypes: Record<string, boolean>, alertCooldown: number, alertSound: boolean, aiAutoNote: boolean }} HudConfig */
+// ────────────────────────────────────────────
+// Module imports
+// ────────────────────────────────────────────
+import { esc, shortenTableName, formatChips, timeAgo } from "./utils.js";
+import {
+  ALL_STATS,
+  STAT_SAMPLES,
+  getSampleText,
+  MIN_HANDS_FOR_TYPE,
+  classifyPlayer,
+  typeLabel,
+  confidenceLabel,
+  vpipColor,
+  pfrColor,
+  threeBetColor,
+  stealColor,
+  afColor,
+} from "./stats.js";
+import {
+  PROFILES,
+  PROFILE_ORDER,
+  hudConfig,
+  loadConfig,
+  saveConfig,
+  getActiveStats,
+  getGridColumns,
+} from "./config.js";
+import {
+  tables,
+  tableLastSeen,
+  activeTable,
+  setActiveTable,
+  heroName,
+  setHeroName,
+  currentMaxPlayers,
+  setCurrentMaxPlayers,
+  ws,
+  setWs,
+  reconnectTimer,
+  setReconnectTimer,
+  wsReconnectAttempt,
+  setWsReconnectAttempt,
+  wsWasConnected,
+  setWsWasConnected,
+  prevPlayerState,
+  prevTableScoreValue,
+  setPrevTableScoreValue,
+  activeAlerts,
+  nextAlertId,
+  alertCooldowns,
+  MAX_ALERTS,
+  ALERT_DURATION,
+  alertHistory,
+  unreadAlertCount,
+  setUnreadAlertCount,
+  prevStatValues,
+  currentSession,
+  setCurrentSession,
+  sessionDurationTimer,
+  setSessionDurationTimer,
+  lastHandAt,
+  setLastHandAt,
+  lastHand,
+  setLastHand,
+  replayerStreet,
+  setReplayerStreet,
+  replayerVisible,
+  setReplayerVisible,
+  dashStatsSeries,
+  dashScoreSeries,
+  DASH_MAX_POINTS,
+  sessionHands,
+  DASH_MAX_HANDS,
+  authUser,
+  setAuthUser,
+  detailPlayer,
+  setDetailPlayer,
+  AI_NOTE_MIN_HANDS,
+  aiNoteInFlight,
+  aiNoteGenerated,
+  audioCtx,
+  setAudioCtx,
+} from "./state.js";
+import {
+  HAND_NAMES,
+  OPEN_POSITIONS,
+  POSITION_LABELS,
+  DEFENDER_POSITIONS,
+  detectFormat,
+  getOpeningRange,
+  getDefenceRange,
+  getVsThreeBetRange,
+  displayToCanonical,
+  availableOpeners,
+  availableVs3BetOpeners,
+  available3Bettors,
+  getPushRange,
+  getCallVsShoveRange,
+  pushShovePositions,
+  availableCallers,
+} from "./ranges-data.js";
+
+/** @typedef {import('./types.js').PlayerStats} PlayerStats */
+/** @typedef {import('./types.js').HandSummary} HandSummary */
 
 const WS_URL = "ws://localhost:9876/";
 const RECONNECT_DELAY = 2000;
-const MIN_HANDS_FOR_TYPE = 15;
 /** Tables active in the last N ms are considered live. */
 const ACTIVE_TABLE_TTL = 10 * 60 * 1000; // 10 minutes
 
-// ────────────────────────────────────────────
-// Stats catalog — single source of truth
-// ────────────────────────────────────────────
-/** @type {StatDef[]} */
-const ALL_STATS = [
-  { key: "vpip", label: "VPIP", field: "vpip", color: vpipColor },
-  { key: "pfr", label: "PFR", field: "pfr", color: pfrColor },
-  { key: "3bet", label: "3Bet", field: "threeBet", color: threeBetColor },
-  { key: "f3b", label: "F3B", field: "foldToThreeBet" },
-  { key: "rfi", label: "RFI", field: "rfi" },
-  { key: "stl", label: "STL", field: "steal", color: stealColor },
-  { key: "cb", label: "CB", field: "cbetFlop" },
-  { key: "fcb", label: "FCB", field: "foldToCbetFlop" },
-  { key: "wtsd", label: "WTSD", field: "wtsd" },
-  { key: "wsd", label: "W$SD", field: "wsd" },
-  { key: "af", label: "AF", field: "af", color: afColor, isRatio: true },
-  { key: "sqz", label: "SQZ", field: "squeeze" },
-  { key: "cbt", label: "CBT", field: "cbetTurn" },
-  { key: "fcbt", label: "FCBT", field: "foldToCbetTurn" },
-  { key: "crf", label: "CRF", field: "checkRaiseFlop" },
-  { key: "dnk", label: "DNK", field: "donkBetFlop" },
-  { key: "prb", label: "PRB", field: "probeBetTurn" },
-];
-
-/** @type {Record<string, { num: string, denom: string }>} stat key → counts fields for (n/N) display */
-const STAT_SAMPLES = {
-  vpip: { num: "vpip", denom: "hands" },
-  pfr: { num: "pfr", denom: "hands" },
-  "3bet": { num: "threeBet", denom: "threeBetOpportunity" },
-  f3b: { num: "foldToThreeBet", denom: "foldToThreeBetOpportunity" },
-  rfi: { num: "rfi", denom: "rfiOpportunity" },
-  stl: { num: "steal", denom: "stealOpportunity" },
-  cb: { num: "cbetFlop", denom: "cbetFlopOpportunity" },
-  fcb: { num: "foldToCbetFlop", denom: "foldToCbetFlopOpportunity" },
-  wtsd: { num: "wentToShowdown", denom: "sawFlop" },
-  wsd: { num: "wonAtShowdown", denom: "wentToShowdown" },
-  af: { num: "postflopAggressive", denom: "postflopDecisions" },
-  sqz: { num: "squeeze", denom: "squeezeOpportunity" },
-  cbt: { num: "cbetTurn", denom: "cbetTurnOpportunity" },
-  fcbt: { num: "foldToCbetTurn", denom: "foldToCbetTurnOpportunity" },
-  crf: { num: "checkRaiseFlop", denom: "checkRaiseFlopOpportunity" },
-  dnk: { num: "donkBetFlop", denom: "donkBetFlopOpportunity" },
-  prb: { num: "probeBetTurn", denom: "probeBetTurnOpportunity" },
-};
-
-/**
- * Returns sample text for a stat, e.g. "(5/40)" or "(12 dec.)" for AF.
- * @param {string} key stat key from ALL_STATS
- * @param {PlayerStatCounts|null|undefined} counts raw counters
- * @returns {string}
- */
-function getSampleText(key, counts) {
-  if (!counts) return "";
-  const mapping = STAT_SAMPLES[key];
-  if (!mapping) return "";
-  const d = counts[mapping.denom] ?? 0;
-  if (d === 0) return "";
-  if (key === "af") return `(${d} dec.)`;
-  const n = counts[mapping.num] ?? 0;
-  return `(${n}/${d})`;
-}
-
-// ────────────────────────────────────────────
-// HUD profiles
-// ────────────────────────────────────────────
-/** @type {Record<string, { name: string, desc: string, stats: string[] }>} */
-const PROFILES = {
-  essentiel: {
-    name: "Essentiel",
-    desc: "VPIP · PFR · 3Bet · AF — vue rapide",
-    stats: ["vpip", "pfr", "3bet", "af"],
-  },
-  standard: {
-    name: "Standard",
-    desc: "VPIP · PFR · 3Bet · F3B · Steal · CB · AF",
-    stats: ["vpip", "pfr", "3bet", "f3b", "stl", "cb", "af"],
-  },
-  complet: {
-    name: "Complet",
-    desc: "Toutes les stats — analyse détaillée",
-    stats: ALL_STATS.map((s) => s.key),
-  },
-  tournoi: {
-    name: "Tournoi",
-    desc: "VPIP · PFR · RFI · Steal · 3Bet · F3B · WTSD · AF",
-    stats: ["vpip", "pfr", "rfi", "stl", "3bet", "f3b", "wtsd", "af"],
-  },
-  custom: {
-    name: "Personnalisé",
-    desc: "Choisis tes stats",
-    stats: ALL_STATS.map((s) => s.key), // default: all
-  },
-};
-
-const PROFILE_ORDER = ["essentiel", "standard", "complet", "tournoi", "custom"];
-
-// ────────────────────────────────────────────
-// Config — active profile + custom stat selection
-// ────────────────────────────────────────────
-/** @type {HudConfig} */
-const DEFAULT_OVERLAY_STATS = ["vpip", "pfr", "3bet", "af"];
-const DEFAULT_ALERT_TYPES = {
-  fish: true,
-  tilt: true,
-  "score-up": true,
-  "score-down": true,
-  steal: true,
-  leak: true,
-};
-let hudConfig = {
-  profile: "standard",
-  customStats: ALL_STATS.map((s) => s.key),
-  notes: /** @type {Record<string, string>} */ ({}),
-  overlayFontSize: 12,
-  overlayOpacity: 82,
-  overlayStats: [...DEFAULT_OVERLAY_STATS],
-  hhDirectories: /** @type {Record<string, string>} */ ({}),
-  alertTypes: { ...DEFAULT_ALERT_TYPES },
-  alertCooldown: 60,
-  alertSound: true,
-  aiAutoNote: true,
-  taggedHands: /** @type {HandSummary[]} */ ([]),
-};
-
-async function loadConfig() {
-  try {
-    // @ts-ignore — exposed via preload
-    const saved = await window.nutsiq.loadConfig();
-    if (saved && saved.profile && PROFILES[saved.profile]) {
-      hudConfig.profile = saved.profile;
-    }
-    if (
-      saved &&
-      Array.isArray(saved.customStats) &&
-      saved.customStats.length > 0
-    ) {
-      hudConfig.customStats = saved.customStats.filter(
-        (/** @type {string} */ k) => ALL_STATS.some((s) => s.key === k),
-      );
-    }
-    if (saved && typeof saved.notes === "object" && saved.notes !== null) {
-      hudConfig.notes = saved.notes;
-    }
-    if (saved && typeof saved.overlayFontSize === "number") {
-      hudConfig.overlayFontSize = saved.overlayFontSize;
-    }
-    if (saved && typeof saved.overlayOpacity === "number") {
-      hudConfig.overlayOpacity = saved.overlayOpacity;
-    }
-    if (
-      saved &&
-      Array.isArray(saved.overlayStats) &&
-      saved.overlayStats.length > 0
-    ) {
-      hudConfig.overlayStats = saved.overlayStats.filter(
-        (/** @type {string} */ k) => ALL_STATS.some((s) => s.key === k),
-      );
-    }
-    if (
-      saved &&
-      typeof saved.hhDirectories === "object" &&
-      saved.hhDirectories !== null
-    ) {
-      hudConfig.hhDirectories = saved.hhDirectories;
-    } else if (
-      saved &&
-      typeof saved.hhDirectory === "string" &&
-      saved.hhDirectory
-    ) {
-      // Migrate old single hhDirectory → per-room map (Winamax).
-      hudConfig.hhDirectories = { winamax: saved.hhDirectory };
-    }
-    if (
-      saved &&
-      typeof saved.alertTypes === "object" &&
-      saved.alertTypes !== null
-    ) {
-      hudConfig.alertTypes = { ...DEFAULT_ALERT_TYPES, ...saved.alertTypes };
-    }
-    if (saved && typeof saved.alertCooldown === "number") {
-      hudConfig.alertCooldown = saved.alertCooldown;
-    }
-    if (saved && typeof saved.alertSound === "boolean") {
-      hudConfig.alertSound = saved.alertSound;
-    }
-    if (saved && typeof saved.aiAutoNote === "boolean") {
-      hudConfig.aiAutoNote = saved.aiAutoNote;
-    }
-    if (saved && Array.isArray(saved.taggedHands)) {
-      hudConfig.taggedHands = saved.taggedHands.slice(0, 50);
-    }
-  } catch (e) {
-    console.warn("[config] Load failed, using defaults:", e);
-  }
-}
-
-async function saveConfig() {
-  try {
-    // @ts-ignore
-    await window.nutsiq.saveConfig(hudConfig);
-  } catch (e) {
-    console.warn("[config] Save failed:", e);
-  }
-}
-
-/** Returns the stat keys for the active profile. */
-function getActiveStats() {
-  if (hudConfig.profile === "custom") return hudConfig.customStats;
-  return PROFILES[hudConfig.profile]?.stats ?? PROFILES.standard.stats;
-}
-
-/** Returns the grid column count based on stat count. */
-function getGridColumns() {
-  const count = getActiveStats().length;
-  if (count <= 4) return 2;
-  if (count <= 6) return 3;
-  return 4;
-}
-
-// ────────────────────────────────────────────
-// State
-// ────────────────────────────────────────────
-/** @type {Map<string, PlayerStats[]>} table name → players */
-const tables = new Map();
-/** @type {Map<string, number>} table name → last update timestamp */
-const tableLastSeen = new Map();
-let activeTable = /** @type {string|null} */ (null);
-let heroName = /** @type {string|null} */ (null);
-/** Number of players at the active table — drives format-aware classification. */
-let currentMaxPlayers = 6;
 function syncMaxPlayers() {
-  // Max players across all active tables (drives format-aware classification).
   let max = 0;
   for (const name of getActiveTables()) {
     const p = tables.get(name);
     if (p && p.length > max) max = p.length;
   }
-  currentMaxPlayers = max || 6;
+  setCurrentMaxPlayers(max || 6);
 }
 
 /**
  * Merge all players from all active tables, deduplicated by name.
- * When a player appears on multiple tables, keep the entry with the most hands.
  * @returns {PlayerStats[]}
  */
 function getAllPlayers() {
@@ -274,54 +138,6 @@ function getAllPlayers() {
   }
   return [...merged.values()];
 }
-/** @type {WebSocket|null} */
-let ws = null;
-let reconnectTimer = /** @type {number|null} */ (null);
-let wsReconnectAttempt = 0;
-let wsWasConnected = false;
-
-// Alert detection state
-/** @type {Map<string, Map<string, { type: string, vpip: number|null }>>} */
-const prevPlayerState = new Map();
-let prevTableScoreValue = /** @type {number|null} */ (null);
-/** @type {{ id: number, icon: string, title: string, desc: string, colorType: string, timer: ReturnType<typeof setTimeout>|null }[]} */
-const activeAlerts = [];
-let alertIdCounter = 0;
-/** @type {Map<string, number>} alert key → last fire timestamp */
-const alertCooldowns = new Map();
-const MAX_ALERTS = 3;
-const ALERT_DURATION = 8000;
-const ALERT_COOLDOWN_DEFAULT = 60000;
-/** @type {{ icon: string, title: string, desc: string, colorType: string, time: number }[]} */
-const alertHistory = [];
-let unreadAlertCount = 0;
-/** @type {Map<string, Record<string, number|null>>} playerName → previous stat values for trends */
-const prevStatValues = new Map();
-
-// Session state
-/** @type {{ id: string, startedAt: string, endedAt: string|null, hands: number, tables: string[], vpip: number|null, pfr: number|null, af: number|null }|null} */
-let currentSession = null;
-/** @type {ReturnType<typeof setInterval>|null} */
-let sessionDurationTimer = null;
-/** @type {number|null} Timestamp of last handComplete received. */
-let lastHandAt = null;
-
-// Replayer state
-/** @typedef {{ handId: string, table: string, smallBlind: number, bigBlind: number, buttonSeat: number, hero: string|null, heroCards: string[], board: string[], players: { name: string, seat: number, stack: number }[], actions: { street: string, player: string, type: string, amount: number, allIn: boolean }[], results: { player: string, amount: number }[] }} HandSummary */
-/** @type {HandSummary|null} */
-let lastHand = null;
-let replayerStreet = 0;
-let replayerVisible = true;
-
-// Dashboard state
-/** @type {{ t: number, vpip: number|null, pfr: number|null }[]} */
-const dashStatsSeries = [];
-/** @type {{ t: number, score: number }[]} */
-const dashScoreSeries = [];
-const DASH_MAX_POINTS = 120; // cap at ~120 data points
-/** @type {HandSummary[]} */
-const sessionHands = [];
-const DASH_MAX_HANDS = 100;
 
 // ────────────────────────────────────────────
 // DOM refs
@@ -531,16 +347,16 @@ function connect() {
     return;
 
   setStatus("connecting", "Connexion…");
-  ws = new WebSocket(WS_URL);
+  setWs(new WebSocket(WS_URL));
 
   ws.onopen = () => {
     const wasReconnect = wsWasConnected;
-    wsReconnectAttempt = 0;
-    wsWasConnected = true;
+    setWsReconnectAttempt(0);
+    setWsWasConnected(true);
     setStatus("connected", wasReconnect ? "Reconnecté ✓" : "Connecté");
     if (reconnectTimer) {
       clearTimeout(reconnectTimer);
-      reconnectTimer = null;
+      setReconnectTimer(null);
     }
   };
 
@@ -554,7 +370,7 @@ function connect() {
   };
 
   ws.onclose = () => {
-    wsReconnectAttempt++;
+    setWsReconnectAttempt(wsReconnectAttempt + 1);
     if (wsReconnectAttempt <= 1) {
       setStatus("error", "Déconnecté — reconnexion…");
     } else {
@@ -570,11 +386,13 @@ function connect() {
 
 function scheduleReconnect() {
   if (reconnectTimer) return;
-  reconnectTimer = /** @type {any} */ (
-    setTimeout(() => {
-      reconnectTimer = null;
-      connect();
-    }, RECONNECT_DELAY)
+  setReconnectTimer(
+    /** @type {any} */ (
+      setTimeout(() => {
+        setReconnectTimer(null);
+        connect();
+      }, RECONNECT_DELAY)
+    ),
   );
 }
 
@@ -589,18 +407,33 @@ function setStatus(state, text) {
 // ────────────────────────────────────────────
 /** @param {any} msg */
 function handleMessage(msg) {
+  performance.mark("hud:msg-start");
+  _handleMessageInner(msg);
+  performance.mark("hud:msg-end");
+  const m = performance.measure(
+    "hud:handleMessage",
+    "hud:msg-start",
+    "hud:msg-end",
+  );
+  if (m.duration > 16)
+    console.debug(
+      `[perf] handleMessage(${msg.type}): ${m.duration.toFixed(1)}ms`,
+    );
+}
+
+function _handleMessageInner(msg) {
   switch (msg.type) {
     case "init":
-      heroName = msg.hero;
+      setHeroName(msg.hero);
       tables.clear();
       tableLastSeen.clear();
       for (const t of msg.tables || []) {
         tables.set(t.table, t.players);
         tableLastSeen.set(t.table, Date.now());
       }
-      activeTable = tables.size > 0 ? tables.keys().next().value : null;
+      setActiveTable(tables.size > 0 ? tables.keys().next().value : null);
       syncMaxPlayers();
-      currentSession = msg.session || null;
+      setCurrentSession(msg.session || null);
       updateInfo();
       renderTableTabs();
       renderPlayers();
@@ -642,7 +475,7 @@ function handleMessage(msg) {
       }
       tables.set(msg.table, msg.players);
       tableLastSeen.set(msg.table, Date.now());
-      activeTable = msg.table;
+      setActiveTable(msg.table);
       syncMaxPlayers();
 
       updateInfo();
@@ -656,7 +489,7 @@ function handleMessage(msg) {
     }
 
     case "sessionUpdate":
-      currentSession = msg.session || null;
+      setCurrentSession(msg.session || null);
       renderSession();
       dashRecordStats();
       renderDashboard();
@@ -668,10 +501,10 @@ function handleMessage(msg) {
 
     case "handComplete":
       if (msg.hand) {
-        lastHand = msg.hand;
-        lastHandAt = Date.now();
-        replayerStreet = getMaxStreet(lastHand);
-        replayerVisible = true;
+        setLastHand(msg.hand);
+        setLastHandAt(Date.now());
+        setReplayerStreet(getMaxStreet(lastHand));
+        setReplayerVisible(true);
         renderReplayer();
         sessionHands.unshift(msg.hand);
         if (sessionHands.length > DASH_MAX_HANDS) sessionHands.pop();
@@ -680,8 +513,8 @@ function handleMessage(msg) {
       break;
 
     case "sessionEnd":
-      currentSession = null;
-      lastHandAt = null;
+      setCurrentSession(null);
+      setLastHandAt(null);
       renderSession();
       if (msg.session) {
         showSessionRecap(msg.session, msg.leaks || []);
@@ -738,7 +571,7 @@ function renderTableTabs() {
 tableTabsEl.addEventListener("click", (e) => {
   const btn = /** @type {HTMLElement} */ (e.target).closest(".table-tab");
   if (!btn || !btn.dataset.table) return;
-  activeTable = btn.dataset.table;
+  setActiveTable(btn.dataset.table);
   syncMaxPlayers();
   renderTableTabs();
   renderPlayers();
@@ -754,6 +587,19 @@ let currentGrid = null;
 
 /** @param {boolean} [isUpdate] true when triggered by a live tableUpdate (not init). */
 function renderPlayers(isUpdate) {
+  performance.mark("hud:renderPlayers-start");
+  _renderPlayersInner(isUpdate);
+  performance.mark("hud:renderPlayers-end");
+  const m = performance.measure(
+    "hud:renderPlayers",
+    "hud:renderPlayers-start",
+    "hud:renderPlayers-end",
+  );
+  if (m.duration > 8)
+    console.debug(`[perf] renderPlayers: ${m.duration.toFixed(1)}ms`);
+}
+
+function _renderPlayersInner(isUpdate) {
   const players = activeTable ? tables.get(activeTable) || [] : [];
 
   if (players.length === 0) {
@@ -1155,7 +1001,11 @@ function createPlayerCard(p) {
     card.addEventListener("click", (e) => {
       // Don't trigger if clicking a button or interactive element inside the card.
       const target = /** @type {HTMLElement} */ (e.target);
-      if (target.closest("button, textarea, .note-add-btn, .note-edit-btn, .ai-note-btn, .coaching-btn, .positional-toggle"))
+      if (
+        target.closest(
+          "button, textarea, .note-add-btn, .note-edit-btn, .ai-note-btn, .coaching-btn, .positional-toggle",
+        )
+      )
         return;
       openPlayerDetail(p);
     });
@@ -1216,63 +1066,8 @@ function statCell(label, value, color, isRatio, trend, sampleText) {
 }
 
 // ────────────────────────────────────────────
-// Player classification (format-aware)
+// Player classification (format-aware) — delegates to stats.js
 // ────────────────────────────────────────────
-/** @typedef {{ whale: number[], fish: number[], nit: number[], rock: number[], tag: number[], lag: number[], maniac: number[] }} ClassifyThresholds */
-/** @type {ClassifyThresholds} — [vpip>, pfr<] or [vpipMin, vpipMax, gapMax] */
-const THRESHOLDS_6MAX = {
-  whale: [50, 15], // vpip > 50, pfr < 15
-  fish: [40, 12], // vpip > 40, pfr < 12
-  nit: [15, 12], // vpip < 15, pfr < 12
-  rock: [22, 18], // vpip < 22, pfr < 18
-  tag: [15, 25, 8], // vpip 15-25, gap < 8
-  lag: [25, 50, 10], // vpip 25-50, gap < 10
-  maniac: [40, 25], // vpip > 40, pfr > 25
-};
-/** @type {ClassifyThresholds} */
-const THRESHOLDS_FR = {
-  whale: [40, 12], // vpip > 40, pfr < 12
-  fish: [30, 10], // vpip > 30, pfr < 10
-  nit: [10, 8], // vpip < 10, pfr < 8
-  rock: [16, 13], // vpip < 16, pfr < 13
-  tag: [10, 20, 6], // vpip 10-20, gap < 6
-  lag: [20, 40, 8], // vpip 20-40, gap < 8
-  maniac: [35, 20], // vpip > 35, pfr > 20
-};
-/** @type {ClassifyThresholds} */
-const THRESHOLDS_SPIN = {
-  whale: [65, 20], // vpip > 65, pfr < 20
-  fish: [55, 18], // vpip > 55, pfr < 18
-  nit: [25, 20], // vpip < 25, pfr < 20
-  rock: [30, 25], // vpip < 30, pfr < 25
-  tag: [25, 38, 8], // vpip 25-38, gap < 8
-  lag: [35, 60, 18], // vpip 35-60, gap < 18
-  maniac: [55, 40], // vpip > 55, pfr > 40
-};
-
-/** @param {PlayerStats} p @param {number} [maxPlayers] @returns {string} */
-function classifyPlayer(p, maxPlayers) {
-  if (p.hands < MIN_HANDS_FOR_TYPE) return "unknown";
-  const vpip = p.vpip != null ? p.vpip : 0;
-  const pfr = p.pfr != null ? p.pfr : 0;
-  const gap = vpip - pfr;
-  const t =
-    maxPlayers != null && maxPlayers <= 4
-      ? THRESHOLDS_SPIN
-      : maxPlayers != null && maxPlayers >= 7
-        ? THRESHOLDS_FR
-        : THRESHOLDS_6MAX;
-
-  if (vpip > t.whale[0] && pfr < t.whale[1]) return "whale";
-  if (vpip > t.fish[0] && pfr < t.fish[1]) return "fish";
-  if (vpip < t.nit[0] && pfr < t.nit[1]) return "nit";
-  if (vpip < t.rock[0] && pfr < t.rock[1]) return "rock";
-  if (vpip >= t.tag[0] && vpip <= t.tag[1] && gap < t.tag[2]) return "tag";
-  if (vpip > t.lag[0] && vpip <= t.lag[1] && gap < t.lag[2]) return "lag";
-  if (vpip > t.maniac[0] && pfr > t.maniac[1]) return "maniac";
-  return "unknown";
-}
-
 /**
  * Returns the player's classification type, preferring the server-provided value
  * (unified domain classification) over the local JS heuristic.
@@ -1283,83 +1078,9 @@ function getPlayerType(p) {
   return classifyPlayer(p, currentMaxPlayers);
 }
 
-/** @param {string} type */
-function typeLabel(type) {
-  const labels = {
-    // Backend domain types (authoritative, from sidecar Classify())
-    unknown: "?",
-    nit: "🧊 Nit",
-    tag: "🎯 TAG",
-    lag: "🔥 LAG",
-    callingStation: "🐟 Fish",
-    maniac: "💀 Maniac",
-    shark: "🦈 Shark",
-    // Legacy JS types (kept for transition / overlay fallback)
-    fish: "🐟 Fish",
-    whale: "🐳 Whale",
-    rock: "🪨 Rock",
-  };
-  return labels[type] || type;
-}
-
-/** @param {string} confidence @returns {string} */
-function confidenceLabel(confidence) {
-  const labels = { none: "⚠ Peu fiable", low: "⚠ ~", medium: "~" };
-  return labels[confidence] || "";
-}
-
-// ────────────────────────────────────────────
-// Color helpers
-// ────────────────────────────────────────────
-/** @param {number|null} v @returns {string} */
-function vpipColor(v) {
-  if (v == null) return "";
-  if (v > 40) return "hot";
-  if (v > 30) return "warm";
-  if (v < 15) return "cold";
-  return "";
-}
-
-/** @param {number|null} v @returns {string} */
-function pfrColor(v) {
-  if (v == null) return "";
-  if (v > 25) return "warm";
-  if (v < 10) return "cool";
-  return "";
-}
-
-/** @param {number|null} v @returns {string} */
-function threeBetColor(v) {
-  if (v == null) return "";
-  if (v > 12) return "warm";
-  if (v < 4) return "cool";
-  return "";
-}
-
-/** @param {number|null} v @returns {string} */
-function stealColor(v) {
-  if (v == null) return "";
-  if (v > 40) return "warm";
-  if (v < 20) return "cool";
-  return "";
-}
-
-/** @param {number|null} v @returns {string} */
-function afColor(v) {
-  if (v == null) return "";
-  if (v > 3) return "warm";
-  if (v < 1) return "cool";
-  return "";
-}
-
 // ────────────────────────────────────────────
 // AI auto-note
 // ────────────────────────────────────────────
-const AI_NOTE_MIN_HANDS = 30;
-/** @type {Set<string>} players currently being generated */
-const aiNoteInFlight = new Set();
-/** @type {Set<string>} players already auto-noted this session (avoid repeat) */
-const aiNoteGenerated = new Set();
 
 /**
  * Build a stats summary string for the AI prompt.
@@ -1725,9 +1446,6 @@ const accountUpgradeLink = /** @type {HTMLAnchorElement} */ (
   document.getElementById("accountUpgradeLink")
 );
 
-/** @type {{ userId: string, displayName?: string, email?: string, plan?: string, monthlyCredits?: number, creditsUsed?: number, purchasedCreditsBalance?: number } | null} */
-let authUser = null;
-
 const PRO_PLANS = ["Pro", "Elite", "Ultimate"];
 
 /** Shows/hides the auth gate and the main app. */
@@ -1788,9 +1506,9 @@ async function doLogin() {
   try {
     // @ts-ignore
     const status = await window.nutsiq.authLogin();
-    authUser = status;
+    setAuthUser(status);
   } catch {
-    authUser = null;
+    setAuthUser(null);
   }
   renderAccountState();
 }
@@ -1799,9 +1517,9 @@ async function checkAuth() {
   try {
     // @ts-ignore
     const status = await window.nutsiq.authStatus();
-    authUser = status;
+    setAuthUser(status);
   } catch {
-    authUser = null;
+    setAuthUser(null);
   }
   renderAccountState();
 }
@@ -1851,7 +1569,7 @@ authGateForm.addEventListener("submit", async (e) => {
     if (result && result.error) {
       showGateError(result.error);
     } else if (result && result.userId) {
-      authUser = result;
+      setAuthUser(result);
       renderAccountState();
     } else {
       showGateError("NETWORK_ERROR");
@@ -1868,7 +1586,7 @@ authGateForm.addEventListener("submit", async (e) => {
 accountLogoutBtn.addEventListener("click", async () => {
   // @ts-ignore
   await window.nutsiq.authLogout();
-  authUser = null;
+  setAuthUser(null);
   renderAccountState();
 });
 
@@ -1884,25 +1602,6 @@ if (overlayBtn) {
     // @ts-ignore
     window.nutsiq.toggleOverlay();
   });
-}
-
-// ────────────────────────────────────────────
-// Utilities
-// ────────────────────────────────────────────
-/** @param {string} name */
-function shortenTableName(name) {
-  // "ACCELERATOR(1169257027)#0026" → "ACCELERATOR #26"
-  return name
-    .replace(/\([^)]+\)/, "")
-    .replace(/#0*(\d+)/, "#$1")
-    .trim();
-}
-
-/** @param {string} s */
-function esc(s) {
-  const d = document.createElement("div");
-  d.textContent = s;
-  return d.innerHTML;
 }
 
 // ────────────────────────────────────────────
@@ -2217,12 +1916,9 @@ coachingModal.addEventListener("click", (e) => {
 // ────────────────────────────────────────────
 // Player detail panel (slide-in)
 // ────────────────────────────────────────────
-/** @type {PlayerStats|null} */
-let detailPlayer = null;
-
 /** @param {PlayerStats} p */
 function openPlayerDetail(p) {
-  detailPlayer = p;
+  setDetailPlayer(p);
   const type = getPlayerType(p);
   const vpip = p.vpip ?? 0;
   const pfr = p.pfr ?? 0;
@@ -2317,7 +2013,7 @@ function openPlayerDetail(p) {
 
 function closePlayerDetail() {
   playerDetailEl.classList.add("hidden");
-  detailPlayer = null;
+  setDetailPlayer(null);
 }
 
 pdCloseEl.addEventListener("click", closePlayerDetail);
@@ -2527,7 +2223,11 @@ function checkAlerts(tableName, players) {
       p.hands >= MIN_HANDS_FOR_TYPE
     ) {
       if (!prevP || (prevP.type !== "fish" && prevP.type !== "whale")) {
-        newFish.push({ name: p.playerName, type, vpip: Math.round(p.vpip ?? 0) });
+        newFish.push({
+          name: p.playerName,
+          type,
+          vpip: Math.round(p.vpip ?? 0),
+        });
       }
     }
 
@@ -2597,7 +2297,7 @@ function checkAlerts(tableName, players) {
       );
     }
   }
-  prevTableScoreValue = score;
+  setPrevTableScoreValue(score);
 
   // Steal opportunity — 3+ tight opponents
   const tightCount = players.filter((p) => {
@@ -2636,7 +2336,7 @@ function pushAlert(key, icon, title, desc, colorType) {
   // Store in history for the notification panel.
   alertHistory.unshift({ icon, title, desc, colorType, time: now });
   if (alertHistory.length > 50) alertHistory.pop(); // cap history
-  unreadAlertCount++;
+  setUnreadAlertCount(unreadAlertCount + 1);
   updateNotifBadge();
 
   // Play notification sound.
@@ -2671,6 +2371,17 @@ function dismissAlert(id) {
 }
 
 function renderAlerts() {
+  performance.mark("hud:renderAlerts-start");
+  _renderAlertsInner();
+  performance.mark("hud:renderAlerts-end");
+  performance.measure(
+    "hud:renderAlerts",
+    "hud:renderAlerts-start",
+    "hud:renderAlerts-end",
+  );
+}
+
+function _renderAlertsInner() {
   const existing = new Set();
   for (const el of [...alertsContainer.children]) {
     const elId = Number(el.getAttribute("data-alert-id"));
@@ -2708,12 +2419,9 @@ function renderAlerts() {
 // ────────────────────────────────────────────
 // Alert sound
 // ────────────────────────────────────────────
-/** @type {AudioContext|null} */
-let audioCtx = null;
-
 function playAlertSound() {
   try {
-    if (!audioCtx) audioCtx = new AudioContext();
+    if (!audioCtx) setAudioCtx(new AudioContext());
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = "sine";
@@ -2747,16 +2455,6 @@ function updateNotifBadge() {
   }
 }
 
-/** @param {number} ts */
-function timeAgo(ts) {
-  const s = Math.floor((Date.now() - ts) / 1000);
-  if (s < 60) return "à l'instant";
-  const m = Math.floor(s / 60);
-  if (m < 60) return `il y a ${m}min`;
-  const h = Math.floor(m / 60);
-  return `il y a ${h}h`;
-}
-
 function renderNotifPanel() {
   if (alertHistory.length === 0) {
     notifList.innerHTML = '<div class="notif-empty">Aucune alerte</div>';
@@ -2783,7 +2481,7 @@ function toggleNotifPanel() {
   if (isOpen) {
     notifPanel.classList.add("hidden");
   } else {
-    unreadAlertCount = 0;
+    setUnreadAlertCount(0);
     updateNotifBadge();
     renderNotifPanel();
     notifPanel.classList.remove("hidden");
@@ -2794,7 +2492,7 @@ notifBtn.addEventListener("click", toggleNotifPanel);
 
 notifClearBtn.addEventListener("click", () => {
   alertHistory.length = 0;
-  unreadAlertCount = 0;
+  setUnreadAlertCount(0);
   updateNotifBadge();
   renderNotifPanel();
 });
@@ -2952,11 +2650,22 @@ onboardingSkipBtn.addEventListener("click", () => {
 // Session bar
 // ────────────────────────────────────────────
 function renderSession() {
+  performance.mark("hud:renderSession-start");
+  _renderSessionInner();
+  performance.mark("hud:renderSession-end");
+  performance.measure(
+    "hud:renderSession",
+    "hud:renderSession-start",
+    "hud:renderSession-end",
+  );
+}
+
+function _renderSessionInner() {
   if (!currentSession || currentSession.endedAt) {
     sessionBar.classList.add("hidden");
     if (sessionDurationTimer) {
       clearInterval(sessionDurationTimer);
-      sessionDurationTimer = null;
+      setSessionDurationTimer(null);
     }
     return;
   }
@@ -3003,7 +2712,7 @@ function renderSession() {
   // Duration timer — update every second.
   updateSessionDuration();
   if (!sessionDurationTimer) {
-    sessionDurationTimer = setInterval(updateSessionDuration, 1000);
+    setSessionDurationTimer(setInterval(updateSessionDuration, 1000));
   }
 }
 
@@ -3090,18 +2799,6 @@ function boardAtStreet(board, street) {
   if (street === 1) return board.slice(0, 3);
   if (street === 2) return board.slice(0, 4);
   return board.slice(0, 5);
-}
-
-/**
- * Format a chip amount as a compact string.
- * @param {number} amount
- * @returns {string}
- */
-function formatChips(amount) {
-  if (amount >= 1000000) return `${(amount / 1000000).toFixed(1)}M`;
-  if (amount >= 10000) return `${(amount / 1000).toFixed(0)}k`;
-  if (amount >= 1000) return `${(amount / 1000).toFixed(1)}k`;
-  return amount.toLocaleString("fr-FR");
 }
 
 function renderReplayer() {
@@ -3194,14 +2891,14 @@ if (replayerEl) {
       ".replayer-street-btn",
     );
     if (!btn || /** @type {HTMLButtonElement} */ (btn).disabled) return;
-    replayerStreet = Number(btn.getAttribute("data-street"));
+    setReplayerStreet(Number(btn.getAttribute("data-street")));
     renderReplayer();
   });
 }
 
 if (replayerCloseBtn) {
   replayerCloseBtn.addEventListener("click", () => {
-    replayerVisible = false;
+    setReplayerVisible(false);
     replayerEl.classList.add("hidden");
   });
 }
@@ -3275,9 +2972,9 @@ function renderTaggedPanel() {
     `;
     // Click to load in replayer.
     item.querySelector(".tagged-item-info")?.addEventListener("click", () => {
-      lastHand = h;
-      replayerStreet = getMaxStreet(h);
-      replayerVisible = true;
+      setLastHand(h);
+      setReplayerStreet(getMaxStreet(h));
+      setReplayerVisible(true);
       renderReplayer();
       updateTagButton();
       taggedPanel.classList.add("hidden");
@@ -3373,11 +3070,23 @@ function showSessionRecap(session, leaks) {
   let statsHtml = "";
   const statItems = [];
   if (session.vpip != null)
-    statItems.push({ label: "VPIP", value: Math.round(session.vpip), ref: "20–28%" });
+    statItems.push({
+      label: "VPIP",
+      value: Math.round(session.vpip),
+      ref: "20–28%",
+    });
   if (session.pfr != null)
-    statItems.push({ label: "PFR", value: Math.round(session.pfr), ref: "15–22%" });
+    statItems.push({
+      label: "PFR",
+      value: Math.round(session.pfr),
+      ref: "15–22%",
+    });
   if (session.af != null)
-    statItems.push({ label: "AF", value: session.af.toFixed(1), ref: "1.5–3.0" });
+    statItems.push({
+      label: "AF",
+      value: session.af.toFixed(1),
+      ref: "1.5–3.0",
+    });
   if (session.vpip != null && session.pfr != null) {
     const gap = Math.round(session.vpip - session.pfr);
     statItems.push({ label: "Gap V-P", value: gap, ref: "≤ 8 pts" });
@@ -3394,7 +3103,9 @@ function showSessionRecap(session, leaks) {
   }
 
   // Tagged hands summary.
-  const taggedCount = sessionHands.filter((h) => hudConfig.notes[`tag:${h.handId}`]).length;
+  const taggedCount = sessionHands.filter(
+    (h) => hudConfig.notes[`tag:${h.handId}`],
+  ).length;
   let taggedHtml = "";
   if (taggedCount > 0) {
     taggedHtml = `
@@ -3448,8 +3159,14 @@ function showSessionRecap(session, leaks) {
   const coachNotes = [];
   if (session.vpip != null && session.vpip > 30)
     coachNotes.push("⚠️ VPIP élevé — travaille la discipline preflop");
-  if (session.vpip != null && session.pfr != null && session.vpip - session.pfr > 12)
-    coachNotes.push("📉 Gap VPIP-PFR important — relance davantage tes mains jouées");
+  if (
+    session.vpip != null &&
+    session.pfr != null &&
+    session.vpip - session.pfr > 12
+  )
+    coachNotes.push(
+      "📉 Gap VPIP-PFR important — relance davantage tes mains jouées",
+    );
   if (session.af != null && session.af < 1)
     coachNotes.push("😴 AF passif — augmente l'agressivité postflop");
   if (session.af != null && session.af > 4)
@@ -3457,7 +3174,9 @@ function showSessionRecap(session, leaks) {
   if (leaks.length === 0 && session.hands >= 50)
     coachNotes.push("✅ Session solide, aucun leak détecté");
   if (leaks.length >= 3)
-    coachNotes.push("📋 Plusieurs leaks détectés — priorise le travail sur le plus impactant");
+    coachNotes.push(
+      "📋 Plusieurs leaks détectés — priorise le travail sur le plus impactant",
+    );
 
   if (coachNotes.length > 0) {
     coachingHtml = `
@@ -3470,7 +3189,13 @@ function showSessionRecap(session, leaks) {
     `;
   }
 
-  recapBody.innerHTML = metricsHtml + statsHtml + taggedHtml + leaksHtml + coachingHtml + tablesHtml;
+  recapBody.innerHTML =
+    metricsHtml +
+    statsHtml +
+    taggedHtml +
+    leaksHtml +
+    coachingHtml +
+    tablesHtml;
   recapModal.classList.remove("hidden");
 }
 
@@ -3620,6 +3345,7 @@ function dashClearSeries() {
 
 /** Full dashboard render. */
 function renderDashboard() {
+  performance.mark("hud:renderDashboard-start");
   renderDashStatsChart();
   renderDashDonut();
   renderDashScoreChart();
@@ -3627,6 +3353,14 @@ function renderDashboard() {
   renderDashPosition();
   renderDashHands();
   renderDashTimeline();
+  performance.mark("hud:renderDashboard-end");
+  const m = performance.measure(
+    "hud:renderDashboard",
+    "hud:renderDashboard-start",
+    "hud:renderDashboard-end",
+  );
+  if (m.duration > 16)
+    console.debug(`[perf] renderDashboard: ${m.duration.toFixed(1)}ms`);
 }
 
 // ── SVG sparkline (VPIP / PFR) ──
@@ -3748,10 +3482,7 @@ function renderDashDonut() {
   /** @type {Record<string, number>} */
   const counts = {};
   for (const p of players) {
-    const type =
-      p.hands >= MIN_HANDS_FOR_TYPE
-        ? getPlayerType(p)
-        : "unknown";
+    const type = p.hands >= MIN_HANDS_FOR_TYPE ? getPlayerType(p) : "unknown";
     counts[type] = (counts[type] || 0) + 1;
   }
 
@@ -3892,7 +3623,11 @@ function renderDashScoreChart() {
  */
 function heroStatDetail(label, value, sample, ref) {
   const conf =
-    sample < 30 ? "⚠ Faible échantillon" : sample < 100 ? "~ Échantillon moyen" : "";
+    sample < 30
+      ? "⚠ Faible échantillon"
+      : sample < 100
+        ? "~ Échantillon moyen"
+        : "";
   return `${label}: <strong>${Math.round(value)}%</strong> (sur ${sample} mains) · Réf: ${ref}${conf ? ` · ${conf}` : ""}`;
 }
 
@@ -3923,7 +3658,10 @@ function renderDashCoach() {
 
   if (fishCount >= 2) {
     const fishNames = players
-      .filter((p) => { const t = getPlayerType(p); return t === "fish" || t === "whale"; })
+      .filter((p) => {
+        const t = getPlayerType(p);
+        return t === "fish" || t === "whale";
+      })
       .map((p) => p.playerName)
       .join(", ");
     tips.push({
@@ -3937,7 +3675,9 @@ function renderDashCoach() {
       return t === "fish" || t === "whale";
     });
     if (fishP) {
-      const vpipSample = fishP.counts ? `(${fishP.counts.vpip}/${fishP.counts.hands})` : "";
+      const vpipSample = fishP.counts
+        ? `(${fishP.counts.vpip}/${fishP.counts.hands})`
+        : "";
       tips.push({
         icon: "🎯",
         text: `<strong>${fishP.playerName}</strong> est fish — isole-le en position, value bet large`,
@@ -3988,7 +3728,11 @@ function renderDashCoach() {
         detail: `AF: ${currentSession.af.toFixed(1)} (sur ${hands} mains) · Réf: 1.5–3.0`,
       });
     }
-    if (currentSession.vpip != null && currentSession.vpip < 15 && hands >= 30) {
+    if (
+      currentSession.vpip != null &&
+      currentSession.vpip < 15 &&
+      hands >= 30
+    ) {
       tips.push({
         icon: "🧊",
         text: "Ton <strong>VPIP est très serré</strong> — tu pourrais manquer des spots profitables",
@@ -4052,12 +3796,19 @@ function renderDashPosition() {
     const h = players.find((p) => p.playerName === heroName);
     if (h && h.byPosition && h.byPosition.length > 0) {
       // Prefer the entry with most positions.
-      if (!heroPlayer || h.byPosition.length > (heroPlayer.byPosition?.length ?? 0))
+      if (
+        !heroPlayer ||
+        h.byPosition.length > (heroPlayer.byPosition?.length ?? 0)
+      )
         heroPlayer = h;
     }
   }
 
-  if (!heroPlayer || !heroPlayer.byPosition || heroPlayer.byPosition.length === 0) {
+  if (
+    !heroPlayer ||
+    !heroPlayer.byPosition ||
+    heroPlayer.byPosition.length === 0
+  ) {
     dashPositionEl.classList.add("hidden");
     return;
   }
@@ -4105,7 +3856,9 @@ function renderDashHands() {
   const opts = ['<option value="">Toutes les tables</option>'];
   for (const t of uniqueTables) {
     const sel = t === currentFilter ? " selected" : "";
-    opts.push(`<option value="${esc(t)}"${sel}>${esc(shortenTableName(t))}</option>`);
+    opts.push(
+      `<option value="${esc(t)}"${sel}>${esc(shortenTableName(t))}</option>`,
+    );
   }
   dashHandsTableFilter.innerHTML = opts.join("");
 
@@ -4114,7 +3867,10 @@ function renderDashHands() {
   const playerFilter = dashHandsPlayerFilter.value.trim().toLowerCase();
   const filtered = sessionHands.filter((h) => {
     if (tableFilter && h.table !== tableFilter) return false;
-    if (playerFilter && !h.players.some((p) => p.name.toLowerCase().includes(playerFilter)))
+    if (
+      playerFilter &&
+      !h.players.some((p) => p.name.toLowerCase().includes(playerFilter))
+    )
       return false;
     return true;
   });
@@ -4174,9 +3930,9 @@ dashHandsListEl.addEventListener("click", (e) => {
   const hand = sessionHands[idx];
   if (!hand) return;
 
-  lastHand = hand;
-  replayerStreet = getMaxStreet(hand);
-  replayerVisible = true;
+  setLastHand(hand);
+  setReplayerStreet(getMaxStreet(hand));
+  setReplayerVisible(true);
   renderReplayer();
   // Scroll to the replayer so the user sees it.
   if (replayerEl)
@@ -4621,3 +4377,7 @@ qrRefresh();
   }
   connect();
 })();
+
+// Expose for Playwright tests (module scope is not global).
+// @ts-ignore
+window.handleMessage = handleMessage;

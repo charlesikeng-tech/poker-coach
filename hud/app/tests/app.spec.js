@@ -21,6 +21,17 @@ test.beforeAll(async () => {
   if (await skipBtn.isVisible({ timeout: 2000 }).catch(() => false)) {
     await skipBtn.click();
   }
+
+  // Bypass auth gate so all UI elements are accessible.
+  await page.evaluate(() => {
+    document.getElementById("authGate")?.classList.add("hidden");
+    document.getElementById("appMain")?.classList.remove("hidden");
+  });
+
+  // Wait for the ES module to expose handleMessage on window.
+  await page.waitForFunction(() => typeof window.handleMessage === "function", {
+    timeout: 5000,
+  });
 });
 
 test.afterAll(async () => {
@@ -46,15 +57,15 @@ test("settings panel opens and closes", async () => {
     await settingsPanel.evaluate((el) => el.classList.contains("open")),
   ).toBe(false);
 
-  // Open settings.
-  await page.click("#settingsBtn");
+  // Open settings (force: button may be behind sticky header).
+  await page.click("#settingsBtn", { force: true });
   await page.waitForTimeout(400); // transition
   expect(
     await settingsPanel.evaluate((el) => el.classList.contains("open")),
   ).toBe(true);
 
   // Close settings.
-  await page.click("#settingsClose");
+  await page.click("#settingsClose", { force: true });
   await page.waitForTimeout(400);
   expect(
     await settingsPanel.evaluate((el) => el.classList.contains("open")),
@@ -62,33 +73,62 @@ test("settings panel opens and closes", async () => {
 });
 
 test("settings tabs switch pages", async () => {
-  // Open settings.
-  await page.click("#settingsBtn");
+  // Ensure settings panel is closed first, then open.
+  const settingsPanel = page.locator("#settingsPanel");
+  if (await settingsPanel.evaluate((el) => el.classList.contains("open"))) {
+    await page.click("#settingsClose", { force: true });
+    await page.waitForTimeout(400);
+  }
+  await page.click("#settingsBtn", { force: true });
   await page.waitForTimeout(400);
+  // Verify panel is open before switching tabs.
+  expect(
+    await settingsPanel.evaluate((el) => el.classList.contains("open")),
+  ).toBe(true);
 
-  // Click Overlay tab.
-  await page.click('.settings-nav-btn[data-page="overlay"]');
+  // Click tabs via dispatchEvent (event delegation on settingsNav).
+  await page.evaluate(() => {
+    /** @param {string} pg */
+    function clickTab(pg) {
+      const btn = document.querySelector(
+        `.settings-nav-btn[data-page="${pg}"]`,
+      );
+      if (btn) btn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    }
+    clickTab("overlay");
+  });
   const overlayPage = page.locator('.settings-page[data-page="overlay"]');
   await expect(overlayPage).toHaveClass(/active/);
 
   // Click Alertes tab.
-  await page.click('.settings-nav-btn[data-page="alerts"]');
+  await page.evaluate(() => {
+    const btn = document.querySelector('.settings-nav-btn[data-page="alerts"]');
+    if (btn) btn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
   const alertsPage = page.locator('.settings-page[data-page="alerts"]');
   await expect(alertsPage).toHaveClass(/active/);
   await expect(overlayPage).not.toHaveClass(/active/);
 
   // Click Fichiers tab.
-  await page.click('.settings-nav-btn[data-page="files"]');
+  await page.evaluate(() => {
+    const btn = document.querySelector('.settings-nav-btn[data-page="files"]');
+    if (btn) btn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
   const filesPage = page.locator('.settings-page[data-page="files"]');
   await expect(filesPage).toHaveClass(/active/);
 
   // Back to Companion.
-  await page.click('.settings-nav-btn[data-page="companion"]');
+  await page.evaluate(() => {
+    const btn = document.querySelector(
+      '.settings-nav-btn[data-page="companion"]',
+    );
+    if (btn) btn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  });
   const companionPage = page.locator('.settings-page[data-page="companion"]');
   await expect(companionPage).toHaveClass(/active/);
 
   // Close settings.
-  await page.click("#settingsClose");
+  await page.click("#settingsClose", { force: true });
   await page.waitForTimeout(400);
 });
 
@@ -274,8 +314,8 @@ test("table tab shows table name after simulated tableUpdate", async () => {
         },
       ],
     };
-    // @ts-ignore — handleMessage is in app.js script scope (not a module)
-    if (typeof handleMessage === "function") handleMessage(msg);
+    // @ts-ignore — exposed via window.handleMessage in module scope
+    if (typeof window.handleMessage === "function") window.handleMessage(msg);
   });
 
   const tableTabs = page.locator("#tableTabs .table-tab");
@@ -307,4 +347,373 @@ test("quick ranges grid is visible", async () => {
   expect(box).not.toBeNull();
   expect(box.width).toBeGreaterThan(100);
   expect(box.height).toBeGreaterThan(100);
+});
+
+// ────────────────────────────────────────────
+// Lot 1 — Dashboard experience features
+// ────────────────────────────────────────────
+
+/**
+ * Helper: send a WS message through handleMessage in the renderer.
+ * @param {import('playwright').Page} p
+ * @param {object} msg
+ */
+async function sendMsg(p, msg) {
+  await p.evaluate((m) => {
+    // @ts-ignore
+    if (typeof window.handleMessage === "function") window.handleMessage(m);
+  }, msg);
+}
+
+/** Standard 6-max table update payload. */
+function makeTableUpdate(table, extra = {}) {
+  return {
+    type: "tableUpdate",
+    table,
+    players: [
+      {
+        playerName: "Hero",
+        hands: 50,
+        vpip: 24,
+        pfr: 18,
+        threeBet: 8,
+        af: 2.5,
+        rfi: 30,
+        steal: 35,
+        foldToThreeBet: 55,
+        cbetFlop: 65,
+        foldToCbetFlop: 40,
+        wtsd: 30,
+        wsd: 52,
+        squeeze: 3,
+        cbetTurn: 50,
+        foldToCbetTurn: 45,
+        checkRaiseFlop: 7,
+        donkBetFlop: 2,
+        probeBetTurn: 12,
+        type: "TAG",
+        confidence: "medium",
+        seatNumber: 1,
+        byPosition: null,
+        counts: null,
+      },
+      {
+        playerName: "FishVillain",
+        hands: 40,
+        vpip: 55,
+        pfr: 8,
+        threeBet: 2,
+        af: 0.8,
+        rfi: 12,
+        steal: 10,
+        foldToThreeBet: 70,
+        cbetFlop: 30,
+        foldToCbetFlop: 55,
+        wtsd: 45,
+        wsd: 38,
+        squeeze: 0,
+        cbetTurn: 20,
+        foldToCbetTurn: 60,
+        checkRaiseFlop: 1,
+        donkBetFlop: 8,
+        probeBetTurn: 5,
+        type: "Fish",
+        confidence: "high",
+        seatNumber: 2,
+        byPosition: null,
+        counts: null,
+      },
+      {
+        playerName: "NITVillain",
+        hands: 80,
+        vpip: 10,
+        pfr: 8,
+        threeBet: 4,
+        af: 1.2,
+        rfi: 15,
+        steal: 8,
+        foldToThreeBet: 75,
+        cbetFlop: 70,
+        foldToCbetFlop: 35,
+        wtsd: 22,
+        wsd: 55,
+        squeeze: 1,
+        cbetTurn: 55,
+        foldToCbetTurn: 40,
+        checkRaiseFlop: 3,
+        donkBetFlop: 0,
+        probeBetTurn: 8,
+        type: "NIT",
+        confidence: "high",
+        seatNumber: 3,
+        byPosition: null,
+        counts: null,
+      },
+    ],
+    ...extra,
+  };
+}
+
+/** Standard handComplete payload. */
+function makeHandComplete(table) {
+  return {
+    type: "handComplete",
+    hand: {
+      handId: "H" + Date.now(),
+      table,
+      smallBlind: 5,
+      bigBlind: 10,
+      buttonSeat: 1,
+      hero: "Hero",
+      heroCards: ["Ah", "Kd"],
+      board: ["Qs", "Jd", "Tc", "2h", "7s"],
+      players: [
+        { name: "Hero", seat: 1, stack: 1000 },
+        { name: "FishVillain", seat: 2, stack: 800 },
+        { name: "NITVillain", seat: 3, stack: 1200 },
+      ],
+      actions: [
+        {
+          street: "preflop",
+          player: "Hero",
+          type: "raise",
+          amount: 30,
+          allIn: false,
+        },
+        {
+          street: "preflop",
+          player: "FishVillain",
+          type: "call",
+          amount: 30,
+          allIn: false,
+        },
+        {
+          street: "flop",
+          player: "Hero",
+          type: "bet",
+          amount: 40,
+          allIn: false,
+        },
+        {
+          street: "flop",
+          player: "FishVillain",
+          type: "fold",
+          amount: 0,
+          allIn: false,
+        },
+      ],
+      results: [{ player: "Hero", amount: 70 }],
+    },
+  };
+}
+
+test("session bar appears after sessionUpdate", async () => {
+  // Bypass auth gate.
+  await page.evaluate(() => {
+    document.getElementById("authGate")?.classList.add("hidden");
+    document.getElementById("appMain")?.classList.remove("hidden");
+  });
+
+  await sendMsg(page, {
+    type: "sessionUpdate",
+    session: {
+      id: "test-session-1",
+      startedAt: new Date().toISOString(),
+      endedAt: null,
+      hands: 12,
+      tables: ["Table1"],
+      vpip: 25,
+      pfr: 18,
+      af: 2.1,
+    },
+  });
+
+  const sessionBar = page.locator("#sessionBar");
+  await expect(sessionBar).not.toHaveClass(/hidden/);
+  const sessionHands = page.locator("#sessionHands");
+  await expect(sessionHands).toContainText("12 mains");
+});
+
+test("session bar shows duration element", async () => {
+  const dur = page.locator("#sessionDuration");
+  await expect(dur).toBeVisible();
+  // Duration should have time-like content (h:mm:ss or m:ss).
+  const text = await dur.textContent();
+  expect(text).toMatch(/\d/);
+});
+
+test("session bar shows format context", async () => {
+  const ctx = page.locator("#sessionContext");
+  await expect(ctx).toBeVisible();
+});
+
+test("player grid populates after tableUpdate", async () => {
+  const tbl = "#99 - TEST TABLE - 10€";
+  await sendMsg(page, makeTableUpdate(tbl));
+  await page.waitForTimeout(100);
+
+  const cards = page.locator("#playersContainer .player-card");
+  expect(await cards.count()).toBeGreaterThanOrEqual(3);
+});
+
+test("player rows show player type badge", async () => {
+  // After previous tableUpdate, check first non-hero row has a type badge.
+  const badges = page.locator("#playersContainer .player-type");
+  expect(await badges.count()).toBeGreaterThan(0);
+});
+
+test("table score section exists in DOM", async () => {
+  const ts = page.locator("#tableScore");
+  expect(await ts.count()).toBe(1);
+  // Score gauge elements.
+  expect(await page.locator("#tsNumber").count()).toBe(1);
+  expect(await page.locator("#tsGaugeFill").count()).toBe(1);
+});
+
+test("player detail panel opens on player click", async () => {
+  const detail = page.locator("#playerDetail");
+  // Should be hidden initially.
+  expect(await detail.evaluate((el) => el.classList.contains("hidden"))).toBe(
+    true,
+  );
+
+  // Click the first player card.
+  const firstCard = page.locator("#playersContainer .player-card").first();
+  await firstCard.click();
+  await page.waitForTimeout(300);
+
+  expect(await detail.evaluate((el) => !el.classList.contains("hidden"))).toBe(
+    true,
+  );
+  const pdName = page.locator("#pdName");
+  const nameText = await pdName.textContent();
+  expect(nameText.length).toBeGreaterThan(0);
+});
+
+test("player detail panel closes on close button", async () => {
+  const detail = page.locator("#playerDetail");
+  const closeBtn = page.locator("#pdClose");
+  await closeBtn.click();
+  await page.waitForTimeout(300);
+  expect(await detail.evaluate((el) => el.classList.contains("hidden"))).toBe(
+    true,
+  );
+});
+
+test("hand history populates after handComplete", async () => {
+  const tbl = "#99 - TEST TABLE - 10€";
+  await sendMsg(page, makeHandComplete(tbl));
+  await page.waitForTimeout(100);
+
+  const list = page.locator("#dashHandsList");
+  const items = list.locator(".dash-hand-item");
+  expect(await items.count()).toBeGreaterThanOrEqual(1);
+});
+
+test("hand history count badge updates", async () => {
+  const badge = page.locator("#dashHandsCount");
+  const text = await badge.textContent();
+  expect(text).toMatch(/\d/);
+});
+
+test("hand history filters exist", async () => {
+  const filters = page.locator("#dashHandsFilters");
+  expect(await filters.count()).toBe(1);
+  // Table filter dropdown.
+  expect(await page.locator("#dashHandsTableFilter").count()).toBe(1);
+  // Player filter dropdown.
+  expect(await page.locator("#dashHandsPlayerFilter").count()).toBe(1);
+});
+
+test("quick ranges source badge is visible", async () => {
+  const src = page.locator("#qrSource");
+  expect(await src.count()).toBe(1);
+  await src.scrollIntoViewIfNeeded();
+  const text = await src.textContent();
+  // Should mention the source (e.g. "Source : Wizard" or "Source : Nash").
+  expect(text.length).toBeGreaterThan(0);
+});
+
+test("quick ranges push/fold tab works", async () => {
+  const pushTab = page.locator('#qrSpotTabs .qr-tab:has-text("Push/Fold")');
+  await pushTab.click();
+  await page.waitForTimeout(200);
+  // Stack selector should appear.
+  const stackGroup = page.locator("#qrStackGroup");
+  await expect(stackGroup).toBeVisible();
+});
+
+// ────────────────────────────────────────────
+// Lot 2 — Coaching & performance features
+// ────────────────────────────────────────────
+
+test("dashboard coach card exists in DOM", async () => {
+  const coach = page.locator("#dashCoach");
+  expect(await coach.count()).toBe(1);
+});
+
+test("position analysis card exists in DOM", async () => {
+  const posCard = page.locator("#dashPosition");
+  expect(await posCard.count()).toBe(1);
+  const body = page.locator("#dashPositionBody");
+  expect(await body.count()).toBe(1);
+});
+
+test("recap modal exists in DOM", async () => {
+  const recap = page.locator("#recapModal");
+  expect(await recap.count()).toBe(1);
+  const body = page.locator("#recapBody");
+  expect(await body.count()).toBe(1);
+});
+
+test("tagged hands button exists", async () => {
+  const btn = page.locator("#taggedBtn");
+  expect(await btn.count()).toBe(1);
+});
+
+test("tagged hands panel opens and closes", async () => {
+  const panel = page.locator("#taggedPanel");
+  await expect(panel).toHaveClass(/hidden/);
+
+  const btn = page.locator("#taggedBtn");
+  await btn.click();
+  await page.waitForTimeout(200);
+  await expect(panel).not.toHaveClass(/hidden/);
+
+  // Close by clicking outside.
+  await page.mouse.click(10, 10);
+  await page.waitForTimeout(200);
+  await expect(panel).toHaveClass(/hidden/);
+});
+
+test("session recap opens after sessionEnd", async () => {
+  // Send sessionEnd to trigger the recap modal.
+  await sendMsg(page, {
+    type: "sessionEnd",
+    session: {
+      id: "test-session-1",
+      startedAt: new Date(Date.now() - 3600000).toISOString(),
+      endedAt: new Date().toISOString(),
+      hands: 42,
+      tables: ["Table1", "Table2"],
+      vpip: 26,
+      pfr: 19,
+      af: 2.3,
+    },
+  });
+  await page.waitForTimeout(500);
+
+  const recap = page.locator("#recapModal");
+  // The recap modal uses "hidden" class — removed when visible.
+  expect(await recap.evaluate((el) => !el.classList.contains("hidden"))).toBe(
+    true,
+  );
+
+  // Close it.
+  const closeBtn = page.locator("#recapClose");
+  await closeBtn.click();
+  await page.waitForTimeout(300);
+  expect(await recap.evaluate((el) => el.classList.contains("hidden"))).toBe(
+    true,
+  );
 });

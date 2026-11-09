@@ -1,5 +1,4 @@
 // @ts-check
-"use strict";
 
 /**
  * Reference ranges for the Quick Ranges widget — transposed from the .NET backend
@@ -2538,3 +2537,25 @@ function availableCallers(format, stack, shover) {
     return PUSH_CALL_RANGES[key] != null;
   });
 }
+
+// ────────────────────────────────────────────
+// Module exports
+// ────────────────────────────────────────────
+export {
+  HAND_NAMES,
+  OPEN_POSITIONS,
+  POSITION_LABELS,
+  DEFENDER_POSITIONS,
+  detectFormat,
+  getOpeningRange,
+  getDefenceRange,
+  getVsThreeBetRange,
+  displayToCanonical,
+  availableOpeners,
+  availableVs3BetOpeners,
+  available3Bettors,
+  getPushRange,
+  getCallVsShoveRange,
+  pushShovePositions,
+  availableCallers,
+};

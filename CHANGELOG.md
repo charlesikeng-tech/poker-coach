@@ -5,6 +5,7 @@
 ### Fonctionnalités
 
 - **hud**: Lot 1 — Dashboard experience enhancements
+- **hud**: Lot 2 — Coaching & performance enhancements
 
 ## [2026.11.09-36cbf8e] — 2026-11-09
 
