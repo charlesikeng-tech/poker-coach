@@ -29,7 +29,8 @@ public sealed record PlayerStats(
     PlayerType? Type = null,
     ClassificationConfidence? Confidence = null,
     int? SeatNumber = null,
-    IReadOnlyList<PositionalStats>? ByPosition = null);
+    IReadOnlyList<PositionalStats>? ByPosition = null,
+    PlayerStatCounts? Counts = null);
 
 /// <summary>Computed stats for a single position (EP, MP, CO, BTN, SB, BB).</summary>
 public sealed record PositionalStats(

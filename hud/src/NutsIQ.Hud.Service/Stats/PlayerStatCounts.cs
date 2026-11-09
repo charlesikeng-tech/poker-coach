@@ -5,7 +5,7 @@ namespace NutsIQ.Hud.Service.Stats;
 /// <see cref="PokerCoach.Domain.Poker.Analysis.OpponentHandFacts"/>; the accumulator increments
 /// the counter when the boolean is true. Thread-safety is the caller's responsibility.
 /// </summary>
-public sealed class PlayerStatCounts
+public sealed class PlayerStatCounts : IEquatable<PlayerStatCounts>
 {
     public int Hands { get; set; }
     public int Vpip { get; set; }
@@ -42,4 +42,31 @@ public sealed class PlayerStatCounts
 
     /// <summary>MaxSeats of the format where this player has been seen the most.</summary>
     public int PredominantMaxSeats { get; set; } = 6;
+
+    public bool Equals(PlayerStatCounts? other)
+    {
+        if (other is null) return false;
+        if (ReferenceEquals(this, other)) return true;
+        return Hands == other.Hands && Vpip == other.Vpip && Pfr == other.Pfr
+            && RfiOpportunity == other.RfiOpportunity && Rfi == other.Rfi
+            && StealOpportunity == other.StealOpportunity && Steal == other.Steal
+            && ThreeBetOpportunity == other.ThreeBetOpportunity && ThreeBet == other.ThreeBet
+            && FoldToThreeBetOpportunity == other.FoldToThreeBetOpportunity && FoldToThreeBet == other.FoldToThreeBet
+            && SawFlop == other.SawFlop
+            && CbetFlopOpportunity == other.CbetFlopOpportunity && CbetFlop == other.CbetFlop
+            && FoldToCbetFlopOpportunity == other.FoldToCbetFlopOpportunity && FoldToCbetFlop == other.FoldToCbetFlop
+            && WentToShowdown == other.WentToShowdown && WonAtShowdown == other.WonAtShowdown
+            && PostflopAggressive == other.PostflopAggressive && PostflopDecisions == other.PostflopDecisions
+            && SqueezeOpportunity == other.SqueezeOpportunity && Squeeze == other.Squeeze
+            && CbetTurnOpportunity == other.CbetTurnOpportunity && CbetTurn == other.CbetTurn
+            && FoldToCbetTurnOpportunity == other.FoldToCbetTurnOpportunity && FoldToCbetTurn == other.FoldToCbetTurn
+            && CheckRaiseFlopOpportunity == other.CheckRaiseFlopOpportunity && CheckRaiseFlop == other.CheckRaiseFlop
+            && DonkBetFlopOpportunity == other.DonkBetFlopOpportunity && DonkBetFlop == other.DonkBetFlop
+            && ProbeBetTurnOpportunity == other.ProbeBetTurnOpportunity && ProbeBetTurn == other.ProbeBetTurn
+            && PredominantMaxSeats == other.PredominantMaxSeats;
+    }
+
+    public override bool Equals(object? obj) => Equals(obj as PlayerStatCounts);
+
+    public override int GetHashCode() => HashCode.Combine(Hands, Vpip, Pfr, ThreeBet, SawFlop, PredominantMaxSeats);
 }

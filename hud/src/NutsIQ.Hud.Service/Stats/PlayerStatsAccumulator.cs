@@ -248,7 +248,8 @@ public sealed class PlayerStatsAccumulator
             Rate(_counts.ProbeBetTurn, _counts.ProbeBetTurnOpportunity),
             Type: type,
             Confidence: confidence,
-            ByPosition: positional);
+            ByPosition: positional,
+            Counts: Snapshot());
     }
 
     /// <summary>Builds a domain <see cref="OpponentStats"/> from the raw counts for classification.</summary>

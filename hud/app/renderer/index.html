@@ -439,6 +439,18 @@
         </div>
       </div>
 
+      <!-- Player detail panel (slide-in right) -->
+      <div class="player-detail hidden" id="playerDetail">
+        <div class="pd-header">
+          <div class="pd-identity">
+            <span class="pd-name" id="pdName"></span>
+            <span class="pd-meta" id="pdMeta"></span>
+          </div>
+          <button class="pd-close" id="pdClose">✕</button>
+        </div>
+        <div class="pd-body" id="pdBody"></div>
+      </div>
+
       <!-- Session recap modal -->
       <div class="recap-modal hidden" id="recapModal">
         <div class="recap-panel">
@@ -538,6 +550,7 @@
             <span class="session-duration" id="sessionDuration">00:00</span>
           </div>
           <div class="session-hands" id="sessionHands">0 mains</div>
+          <div class="session-context" id="sessionContext"></div>
           <div class="session-stats" id="sessionStats"></div>
         </div>
 
@@ -594,6 +607,17 @@
               <div class="dash-card-header">
                 <span class="dash-card-title">🃏 Historique des mains</span>
                 <span class="dash-alert-count" id="dashHandsCount">0</span>
+              </div>
+              <div class="dash-hands-filters" id="dashHandsFilters">
+                <select class="dash-filter-select" id="dashHandsTableFilter">
+                  <option value="">Toutes les tables</option>
+                </select>
+                <input
+                  type="text"
+                  class="dash-filter-input"
+                  id="dashHandsPlayerFilter"
+                  placeholder="Filtrer par joueur…"
+                />
               </div>
               <div
                 class="dash-card-body dash-card-body--hands"

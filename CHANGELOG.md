@@ -1,6 +1,6 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.09-36cbf8e] — 2026-11-09
 
 ### Fonctionnalités
 
@@ -9,6 +9,10 @@
 - **coaching**: HU limp/raise strategy reference and debrief integration
 - **ranges**: Asymmetric stacks push/fold solver (ADR-0023)
 - **coaching**: Integrate asymmetric push/fold into debriefs
+
+### Maintenance
+
+- **web**: Fix lint errors — remove unused imports and stale eslint-disable
 
 ## [hud-v0.8.1] — 2026-11-09
 

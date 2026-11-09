@@ -2,7 +2,8 @@
 "use strict";
 
 /** @typedef {{ position: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null }} PositionalStats */
-/** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null, threeBet: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, af: number|null, squeeze: number|null, cbetTurn: number|null, foldToCbetTurn: number|null, checkRaiseFlop: number|null, donkBetFlop: number|null, probeBetTurn: number|null, type: string|null, confidence: string|null, seatNumber: number|null, byPosition: PositionalStats[]|null }} PlayerStats */
+/** @typedef {{ hands: number, vpip: number, pfr: number, rfiOpportunity: number, rfi: number, stealOpportunity: number, steal: number, threeBetOpportunity: number, threeBet: number, foldToThreeBetOpportunity: number, foldToThreeBet: number, sawFlop: number, cbetFlopOpportunity: number, cbetFlop: number, foldToCbetFlopOpportunity: number, foldToCbetFlop: number, wentToShowdown: number, wonAtShowdown: number, postflopAggressive: number, postflopDecisions: number, squeezeOpportunity: number, squeeze: number, cbetTurnOpportunity: number, cbetTurn: number, foldToCbetTurnOpportunity: number, foldToCbetTurn: number, checkRaiseFlopOpportunity: number, checkRaiseFlop: number, donkBetFlopOpportunity: number, donkBetFlop: number, probeBetTurnOpportunity: number, probeBetTurn: number, predominantMaxSeats: number }} PlayerStatCounts */
+/** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null, threeBet: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, af: number|null, squeeze: number|null, cbetTurn: number|null, foldToCbetTurn: number|null, checkRaiseFlop: number|null, donkBetFlop: number|null, probeBetTurn: number|null, type: string|null, confidence: string|null, seatNumber: number|null, byPosition: PositionalStats[]|null, counts: PlayerStatCounts|null }} PlayerStats */
 /** @typedef {{ table: string, players: PlayerStats[] }} TableSnapshot */
 /** @typedef {{ key: string, label: string, field: keyof PlayerStats, color?: (v: number|null) => string, isRatio?: boolean }} StatDef */
 /** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number, overlayStats: string[], hhDirectories: Record<string, string>, alertTypes: Record<string, boolean>, alertCooldown: number, alertSound: boolean, aiAutoNote: boolean }} HudConfig */
@@ -36,6 +37,44 @@ const ALL_STATS = [
   { key: "dnk", label: "DNK", field: "donkBetFlop" },
   { key: "prb", label: "PRB", field: "probeBetTurn" },
 ];
+
+/** @type {Record<string, { num: string, denom: string }>} stat key → counts fields for (n/N) display */
+const STAT_SAMPLES = {
+  vpip: { num: "vpip", denom: "hands" },
+  pfr: { num: "pfr", denom: "hands" },
+  "3bet": { num: "threeBet", denom: "threeBetOpportunity" },
+  f3b: { num: "foldToThreeBet", denom: "foldToThreeBetOpportunity" },
+  rfi: { num: "rfi", denom: "rfiOpportunity" },
+  stl: { num: "steal", denom: "stealOpportunity" },
+  cb: { num: "cbetFlop", denom: "cbetFlopOpportunity" },
+  fcb: { num: "foldToCbetFlop", denom: "foldToCbetFlopOpportunity" },
+  wtsd: { num: "wentToShowdown", denom: "sawFlop" },
+  wsd: { num: "wonAtShowdown", denom: "wentToShowdown" },
+  af: { num: "postflopAggressive", denom: "postflopDecisions" },
+  sqz: { num: "squeeze", denom: "squeezeOpportunity" },
+  cbt: { num: "cbetTurn", denom: "cbetTurnOpportunity" },
+  fcbt: { num: "foldToCbetTurn", denom: "foldToCbetTurnOpportunity" },
+  crf: { num: "checkRaiseFlop", denom: "checkRaiseFlopOpportunity" },
+  dnk: { num: "donkBetFlop", denom: "donkBetFlopOpportunity" },
+  prb: { num: "probeBetTurn", denom: "probeBetTurnOpportunity" },
+};
+
+/**
+ * Returns sample text for a stat, e.g. "(5/40)" or "(12 dec.)" for AF.
+ * @param {string} key stat key from ALL_STATS
+ * @param {PlayerStatCounts|null|undefined} counts raw counters
+ * @returns {string}
+ */
+function getSampleText(key, counts) {
+  if (!counts) return "";
+  const mapping = STAT_SAMPLES[key];
+  if (!mapping) return "";
+  const d = counts[mapping.denom] ?? 0;
+  if (d === 0) return "";
+  if (key === "af") return `(${d} dec.)`;
+  const n = counts[mapping.num] ?? 0;
+  return `(${n}/${d})`;
+}
 
 // ────────────────────────────────────────────
 // HUD profiles
@@ -264,6 +303,8 @@ const prevStatValues = new Map();
 let currentSession = null;
 /** @type {ReturnType<typeof setInterval>|null} */
 let sessionDurationTimer = null;
+/** @type {number|null} Timestamp of last handComplete received. */
+let lastHandAt = null;
 
 // Replayer state
 /** @typedef {{ handId: string, table: string, smallBlind: number, bigBlind: number, buttonSeat: number, hero: string|null, heroCards: string[], board: string[], players: { name: string, seat: number, stack: number }[], actions: { street: string, player: string, type: string, amount: number, allIn: boolean }[], results: { player: string, amount: number }[] }} HandSummary */
@@ -359,6 +400,9 @@ const sessionHandsEl = /** @type {HTMLElement} */ (
 const sessionStatsEl = /** @type {HTMLElement} */ (
   document.getElementById("sessionStats")
 );
+const sessionContextEl = /** @type {HTMLElement} */ (
+  document.getElementById("sessionContext")
+);
 const alertTypeTogglesEl = /** @type {HTMLElement} */ (
   document.getElementById("alertTypeToggles")
 );
@@ -394,6 +438,15 @@ const recapBody = /** @type {HTMLElement} */ (
 );
 const recapCloseBtn = /** @type {HTMLElement} */ (
   document.getElementById("recapClose")
+);
+const playerDetailEl = /** @type {HTMLElement} */ (
+  document.getElementById("playerDetail")
+);
+const pdNameEl = /** @type {HTMLElement} */ (document.getElementById("pdName"));
+const pdMetaEl = /** @type {HTMLElement} */ (document.getElementById("pdMeta"));
+const pdBodyEl = /** @type {HTMLElement} */ (document.getElementById("pdBody"));
+const pdCloseEl = /** @type {HTMLElement} */ (
+  document.getElementById("pdClose")
 );
 const replayerEl = document.getElementById("replayer");
 const replayerHandId = document.getElementById("replayerHandId");
@@ -453,6 +506,12 @@ const dashHandsListEl = /** @type {HTMLElement} */ (
 );
 const dashHandsCountEl = /** @type {HTMLElement} */ (
   document.getElementById("dashHandsCount")
+);
+const dashHandsTableFilter = /** @type {HTMLSelectElement} */ (
+  document.getElementById("dashHandsTableFilter")
+);
+const dashHandsPlayerFilter = /** @type {HTMLInputElement} */ (
+  document.getElementById("dashHandsPlayerFilter")
 );
 
 // ────────────────────────────────────────────
@@ -604,6 +663,7 @@ function handleMessage(msg) {
     case "handComplete":
       if (msg.hand) {
         lastHand = msg.hand;
+        lastHandAt = Date.now();
         replayerStreet = getMaxStreet(lastHand);
         replayerVisible = true;
         renderReplayer();
@@ -615,6 +675,7 @@ function handleMessage(msg) {
 
     case "sessionEnd":
       currentSession = null;
+      lastHandAt = null;
       renderSession();
       if (msg.session) {
         showSessionRecap(msg.session, msg.leaks || []);
@@ -838,6 +899,26 @@ function updatePlayerCard(card, p) {
       } else {
         delete (/** @type {HTMLElement} */ (valueEl).dataset.color);
       }
+
+      // Update sample (n/N).
+      const newSample = getSampleText(activeStats[i], p.counts);
+      const existingSample = valueEl.querySelector(".stat-sample");
+      if (newSample) {
+        if (existingSample) {
+          if (existingSample.textContent !== newSample)
+            existingSample.textContent = newSample;
+        } else {
+          const span = document.createElement("span");
+          span.className = "stat-sample";
+          span.textContent = newSample;
+          const trendEl = valueEl.querySelector(".trend");
+          if (trendEl) valueEl.insertBefore(span, trendEl);
+          else valueEl.appendChild(span);
+        }
+      } else if (existingSample) {
+        existingSample.remove();
+      }
+
       // Update trend.
       const trend = getTrend(p.playerName, def.field, value, !!def.isRatio);
       const existingTrend = valueEl.querySelector(".trend");
@@ -963,7 +1044,7 @@ function createPlayerCard(p) {
   const activeStats = getActiveStats();
   const cols = getGridColumns();
 
-  // Build stats HTML with trend arrows.
+  // Build stats HTML with trend arrows and sample info.
   let statsHtml = "";
   for (const key of activeStats) {
     const def = ALL_STATS.find((s) => s.key === key);
@@ -971,7 +1052,8 @@ function createPlayerCard(p) {
     const value = /** @type {number|null} */ (p[def.field]);
     const color = def.color ? def.color(value) : "";
     const trend = getTrend(p.playerName, def.field, value, !!def.isRatio);
-    statsHtml += statCell(def.label, value, color, def.isRatio, trend);
+    const sample = getSampleText(key, p.counts);
+    statsHtml += statCell(def.label, value, color, def.isRatio, trend, sample);
   }
   // Pad to fill the grid row.
   const remainder = activeStats.length % cols;
@@ -1061,6 +1143,18 @@ function createPlayerCard(p) {
   // Auto-note trigger.
   if (!isHero) maybeAutoNote(p);
 
+  // Click on card → open player detail panel (not for hero).
+  if (!isHero) {
+    card.style.cursor = "pointer";
+    card.addEventListener("click", (e) => {
+      // Don't trigger if clicking a button or interactive element inside the card.
+      const target = /** @type {HTMLElement} */ (e.target);
+      if (target.closest("button, textarea, .note-add-btn, .note-edit-btn, .ai-note-btn, .coaching-btn, .positional-toggle"))
+        return;
+      openPlayerDetail(p);
+    });
+  }
+
   // Spotlight: update CSS custom properties on pointer move.
   card.addEventListener("mousemove", (e) => {
     const rect = card.getBoundingClientRect();
@@ -1077,8 +1171,9 @@ function createPlayerCard(p) {
  * @param {string} [color]
  * @param {boolean} [isRatio]
  * @param {number} [trend] 1=up, -1=down, 0=none
+ * @param {string} [sampleText] e.g. "(5/40)" from getSampleText
  */
-function statCell(label, value, color, isRatio, trend) {
+function statCell(label, value, color, isRatio, trend, sampleText) {
   if (!label && value == null) return '<div class="stat"></div>';
   const display =
     value == null
@@ -1088,6 +1183,9 @@ function statCell(label, value, color, isRatio, trend) {
         : Math.round(value).toString();
   const colorAttr = color ? ` data-color="${color}"` : "";
   const naClass = value == null ? " na" : "";
+  const sampleHtml = sampleText
+    ? `<span class="stat-sample">${sampleText}</span>`
+    : "";
   const trendHtml =
     trend && trend > 0
       ? '<span class="trend trend-up">↑</span>'
@@ -1105,7 +1203,7 @@ function statCell(label, value, color, isRatio, trend) {
   return `
     <div class="stat">
       <span class="stat-label">${esc(label)}</span>
-      <span class="stat-value${naClass}"${colorAttr}>${display}${trendHtml}</span>
+      <span class="stat-value${naClass}"${colorAttr}>${display}${sampleHtml}${trendHtml}</span>
       ${gaugeHtml}
     </div>
   `;
@@ -2111,6 +2209,117 @@ coachingModal.addEventListener("click", (e) => {
 });
 
 // ────────────────────────────────────────────
+// Player detail panel (slide-in)
+// ────────────────────────────────────────────
+/** @type {PlayerStats|null} */
+let detailPlayer = null;
+
+/** @param {PlayerStats} p */
+function openPlayerDetail(p) {
+  detailPlayer = p;
+  const type = getPlayerType(p);
+  const vpip = p.vpip ?? 0;
+  const pfr = p.pfr ?? 0;
+  const af = p.af ?? 0;
+  const format =
+    (p.counts?.predominantMaxSeats ?? 6) <= 2
+      ? "HU"
+      : (p.counts?.predominantMaxSeats ?? 6) <= 3
+        ? "3-max"
+        : (p.counts?.predominantMaxSeats ?? 6) <= 6
+          ? "6-max"
+          : "FR";
+
+  // Header
+  pdNameEl.textContent = p.playerName;
+  const typeBadge =
+    type !== "unknown"
+      ? `<span class="player-type" data-type="${type}">${typeLabel(type)}</span>`
+      : "";
+  const confBadge =
+    p.confidence && p.confidence !== "high"
+      ? `<span class="confidence-badge" data-confidence="${p.confidence}">${confidenceLabel(p.confidence)}</span>`
+      : "";
+  pdMetaEl.innerHTML = `${typeBadge}${confBadge}<span class="pd-hands">${p.hands} mains</span><span class="pd-format">${format}</span>`;
+
+  // Body — all stats grid (always all 17)
+  let statsRows = "";
+  for (const def of ALL_STATS) {
+    const value = /** @type {number|null} */ (p[def.field]);
+    const display =
+      value == null
+        ? "—"
+        : def.isRatio
+          ? value.toFixed(1)
+          : Math.round(value).toString();
+    const sample = getSampleText(def.key, p.counts);
+    const color = def.color ? ` data-color="${def.color(value)}"` : "";
+    statsRows += `
+      <div class="pd-stat">
+        <span class="pd-stat-label">${esc(def.label)}</span>
+        <span class="pd-stat-value"${color}>${display}</span>
+        ${sample ? `<span class="pd-stat-sample">${sample}</span>` : ""}
+      </div>`;
+  }
+
+  // Positional stats (reuse existing builder)
+  const posHtml = buildPositionalHtml(p.byPosition);
+
+  // Notes
+  const note = hudConfig.notes[p.playerName] || "";
+  const noteHtml = note
+    ? `<div class="pd-note"><span class="note-icon">📝</span> ${esc(note)}</div>`
+    : '<div class="pd-note pd-note--empty">Aucune note</div>';
+
+  // Coaching — delegate to existing modal logic on button click
+  pdBodyEl.innerHTML = `
+    <section class="pd-section">
+      <div class="pd-section-title">📊 Statistiques complètes</div>
+      <div class="pd-stats-grid">${statsRows}</div>
+    </section>
+    ${posHtml ? `<section class="pd-section"><div class="pd-section-title">📍 Par position</div>${posHtml}</section>` : ""}
+    <section class="pd-section">
+      <div class="pd-section-title">📝 Notes</div>
+      ${noteHtml}
+    </section>
+    <section class="pd-section">
+      <div class="pd-section-title">🤖 Coaching</div>
+      <button class="pd-coaching-btn" type="button">Ouvrir l'analyse coaching</button>
+    </section>
+  `;
+
+  // Wire coaching button
+  const coachBtn = pdBodyEl.querySelector(".pd-coaching-btn");
+  if (coachBtn)
+    coachBtn.addEventListener("click", () => {
+      openCoachingModal(p);
+    });
+
+  // Wire positional toggle if present
+  const posToggle = pdBodyEl.querySelector(".positional-toggle");
+  if (posToggle) {
+    // Start expanded in detail view
+    const posSection = pdBodyEl.querySelector(".positional-section");
+    if (posSection) posSection.classList.add("open");
+    posToggle.addEventListener("click", () => {
+      if (posSection) posSection.classList.toggle("open");
+    });
+  }
+
+  playerDetailEl.classList.remove("hidden");
+}
+
+function closePlayerDetail() {
+  playerDetailEl.classList.add("hidden");
+  detailPlayer = null;
+}
+
+pdCloseEl.addEventListener("click", closePlayerDetail);
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && detailPlayer) closePlayerDetail();
+});
+
+// ────────────────────────────────────────────
 // Overlay settings
 // ────────────────────────────────────────────
 function initOverlaySettings() {
@@ -2296,6 +2505,9 @@ function checkAlerts(tableName, players) {
   const prev = prevPlayerState.get(tableName) || new Map();
   const now = new Map();
 
+  /** @type {{ name: string, type: string, vpip: number }[]} */
+  const newFish = [];
+
   for (const p of players) {
     if (p.playerName === heroName) continue;
     const type = getPlayerType(p);
@@ -2303,21 +2515,13 @@ function checkAlerts(tableName, players) {
 
     const prevP = prev.get(p.playerName);
 
-    // New fish/whale detected
+    // New fish/whale detected — collect for grouping.
     if (
       (type === "fish" || type === "whale") &&
       p.hands >= MIN_HANDS_FOR_TYPE
     ) {
       if (!prevP || (prevP.type !== "fish" && prevP.type !== "whale")) {
-        const icon = type === "whale" ? "🐳" : "🐟";
-        const label = type === "whale" ? "Whale" : "Fish";
-        pushAlert(
-          `fish:${tableName}:${p.playerName}`,
-          icon,
-          `Nouveau ${label} détecté`,
-          `${p.playerName} — VPIP ${Math.round(p.vpip ?? 0)} · ${shortTable}`,
-          "fish",
-        );
+        newFish.push({ name: p.playerName, type, vpip: Math.round(p.vpip ?? 0) });
       }
     }
 
@@ -2336,6 +2540,31 @@ function checkAlerts(tableName, players) {
         );
       }
     }
+  }
+
+  // Push grouped fish alerts.
+  if (newFish.length > 1) {
+    const hasWhale = newFish.some((f) => f.type === "whale");
+    const icon = hasWhale ? "🐳" : "🐟";
+    const names = newFish.map((f) => f.name).join(", ");
+    pushAlert(
+      `fish:${tableName}:batch`,
+      icon,
+      `${newFish.length} nouveaux fish`,
+      `${names} · ${shortTable}`,
+      "fish",
+    );
+  } else if (newFish.length === 1) {
+    const f = newFish[0];
+    const icon = f.type === "whale" ? "🐳" : "🐟";
+    const label = f.type === "whale" ? "Whale" : "Fish";
+    pushAlert(
+      `fish:${tableName}:${f.name}`,
+      icon,
+      `Nouveau ${label} détecté`,
+      `${f.name} — VPIP ${f.vpip} · ${shortTable}`,
+      "fish",
+    );
   }
 
   prevPlayerState.set(tableName, now);
@@ -2612,7 +2841,7 @@ function handleLeakAlert(msg) {
     `leak:${msg.stat}`,
     "⚠️",
     `Leak : ${label} ${dir}`,
-    `${msg.rate.toFixed(1)}% — range normal ${msg.rangeMin.toFixed(0)}–${msg.rangeMax.toFixed(0)}%`,
+    `Votre ${label}: ${msg.rate.toFixed(1)}% — range normal ${msg.rangeMin.toFixed(0)}–${msg.rangeMax.toFixed(0)}%`,
     "leak",
   );
 }
@@ -2730,6 +2959,24 @@ function renderSession() {
 
   // Hands.
   sessionHandsEl.textContent = `${currentSession.hands} main${currentSession.hands !== 1 ? "s" : ""}`;
+
+  // Context: tables count + format + activity indicator.
+  const activeTables = getActiveTables();
+  const tableCount = activeTables.length;
+  const formatLabel =
+    currentMaxPlayers <= 2
+      ? "HU"
+      : currentMaxPlayers <= 3
+        ? "3-max"
+        : currentMaxPlayers <= 6
+          ? "6-max"
+          : "FR";
+  const activityClass =
+    lastHandAt && Date.now() - lastHandAt < 30_000 ? "live" : "idle";
+  sessionContextEl.innerHTML =
+    `<span class="session-tables">${tableCount} table${tableCount !== 1 ? "s" : ""}</span>` +
+    `<span class="session-format">${formatLabel}</span>` +
+    `<span class="session-activity ${activityClass}" title="Dernière main reçue"></span>`;
 
   // Stats.
   const parts = [];
@@ -3703,15 +3950,38 @@ function renderDashCoach() {
 function renderDashHands() {
   dashHandsCountEl.textContent = String(sessionHands.length);
 
-  if (sessionHands.length === 0) {
+  // Update table filter dropdown with unique table names.
+  const uniqueTables = [...new Set(sessionHands.map((h) => h.table))];
+  const currentFilter = dashHandsTableFilter.value;
+  const opts = ['<option value="">Toutes les tables</option>'];
+  for (const t of uniqueTables) {
+    const sel = t === currentFilter ? " selected" : "";
+    opts.push(`<option value="${esc(t)}"${sel}>${esc(shortenTableName(t))}</option>`);
+  }
+  dashHandsTableFilter.innerHTML = opts.join("");
+
+  // Apply filters.
+  const tableFilter = dashHandsTableFilter.value;
+  const playerFilter = dashHandsPlayerFilter.value.trim().toLowerCase();
+  const filtered = sessionHands.filter((h) => {
+    if (tableFilter && h.table !== tableFilter) return false;
+    if (playerFilter && !h.players.some((p) => p.name.toLowerCase().includes(playerFilter)))
+      return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
     dashHandsListEl.innerHTML =
-      '<div class="dash-timeline-empty">Aucune main cette session</div>';
+      sessionHands.length === 0
+        ? '<div class="dash-timeline-empty">Aucune main cette session</div>'
+        : '<div class="dash-timeline-empty">Aucun résultat pour ces filtres</div>';
     return;
   }
 
-  dashHandsListEl.innerHTML = sessionHands
+  dashHandsListEl.innerHTML = filtered
     .slice(0, 30)
-    .map((h, idx) => {
+    .map((h) => {
+      const idx = sessionHands.indexOf(h);
       const shortId =
         h.handId.length > 10 ? "…" + h.handId.slice(-8) : h.handId;
       const cards =
@@ -3742,6 +4012,10 @@ function renderDashHands() {
     })
     .join("");
 }
+
+// Re-render hand list when filters change.
+dashHandsTableFilter.addEventListener("change", renderDashHands);
+dashHandsPlayerFilter.addEventListener("input", renderDashHands);
 
 // Hand click → open in replayer
 dashHandsListEl.addEventListener("click", (e) => {

@@ -332,6 +332,32 @@ public sealed class PlayerStatsAccumulatorTests
     }
 
     [Fact]
+    public void ToStats_includes_Counts_matching_Snapshot()
+    {
+        var acc = new PlayerStatsAccumulator("WithCounts");
+        acc.Add(Passive());
+        acc.Add(Aggressive());
+        acc.Add(WithExtendedStats());
+
+        var stats = acc.ToStats();
+        var snapshot = acc.Snapshot();
+
+        Assert.NotNull(stats.Counts);
+        Assert.Equal(snapshot.Hands, stats.Counts.Hands);
+        Assert.Equal(snapshot.Vpip, stats.Counts.Vpip);
+        Assert.Equal(snapshot.Pfr, stats.Counts.Pfr);
+        Assert.Equal(snapshot.ThreeBetOpportunity, stats.Counts.ThreeBetOpportunity);
+        Assert.Equal(snapshot.ThreeBet, stats.Counts.ThreeBet);
+        Assert.Equal(snapshot.CbetFlopOpportunity, stats.Counts.CbetFlopOpportunity);
+        Assert.Equal(snapshot.CbetFlop, stats.Counts.CbetFlop);
+        Assert.Equal(snapshot.SqueezeOpportunity, stats.Counts.SqueezeOpportunity);
+        Assert.Equal(snapshot.Squeeze, stats.Counts.Squeeze);
+        Assert.Equal(snapshot.CheckRaiseFlopOpportunity, stats.Counts.CheckRaiseFlopOpportunity);
+        Assert.Equal(snapshot.CheckRaiseFlop, stats.Counts.CheckRaiseFlop);
+        Assert.Equal(snapshot.PredominantMaxSeats, stats.Counts.PredominantMaxSeats);
+    }
+
+    [Fact]
     public void Classification_is_format_aware_via_PredominantMaxSeats()
     {
         // 12% VPIP, 8% PFR, gap = 4%.
