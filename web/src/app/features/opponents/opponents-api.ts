@@ -46,6 +46,9 @@ export interface OpponentStats {
   readonly probeBetTurnRate: number | null;
 }
 
+export type ClassificationConfidence = 'none' | 'low' | 'medium' | 'high';
+export type TableFormat = 'headsUp' | 'superShortHanded' | 'sixMax' | 'fullRing';
+
 export interface OpponentDetail {
   readonly id: string;
   readonly opponentName: string;
@@ -53,11 +56,13 @@ export interface OpponentDetail {
   readonly screenName: string;
   readonly stats: OpponentStats;
   readonly type: PlayerType;
+  readonly confidence: ClassificationConfidence;
   readonly note: string | null;
   readonly tags: readonly string[];
   readonly firstSeenAt: string;
   readonly lastSeenAt: string;
   readonly distinctTournaments: number;
+  readonly predominantFormat: TableFormat | null;
 }
 
 export interface ExploitTip {

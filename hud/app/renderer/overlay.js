@@ -2,7 +2,7 @@
 "use strict";
 
 /** @typedef {{ position: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null }} PositionalStats */
-/** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, threeBet: number|null, af: number|null, rfi: number|null, steal: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, squeeze: number|null, cbetTurn: number|null, foldToCbetTurn: number|null, checkRaiseFlop: number|null, donkBetFlop: number|null, probeBetTurn: number|null, seatNumber: number|null, byPosition: PositionalStats[]|null }} PlayerStats */
+/** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, threeBet: number|null, af: number|null, rfi: number|null, steal: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, squeeze: number|null, cbetTurn: number|null, foldToCbetTurn: number|null, checkRaiseFlop: number|null, donkBetFlop: number|null, probeBetTurn: number|null, type: string|null, confidence: string|null, seatNumber: number|null, byPosition: PositionalStats[]|null }} PlayerStats */
 
 const WS_URL = "ws://localhost:9876/";
 const RECONNECT_DELAY = 2000;
@@ -407,7 +407,7 @@ function render(isUpdate) {
  */
 function createStatBox(p, isHero, offset, maxPlayers, seatMap) {
   const box = document.createElement("div");
-  const type = classifyPlayer(p, maxPlayers);
+  const type = getPlayerType(p, maxPlayers);
   box.className = `stat-box${isHero ? " hero" : ""}${isLocked ? " locked" : ""}`;
   box.dataset.type = type;
   box.dataset.player = p.playerName;
@@ -605,7 +605,7 @@ function openPopup(p, anchor, maxPlayers) {
   }
   openPopupPlayer = p.playerName;
 
-  const type = classifyPlayer(p, maxPlayers);
+  const type = getPlayerType(p, maxPlayers);
   const typeText = typeFullLabel(type);
 
   // ── Header ──
@@ -1103,15 +1103,28 @@ function afColor(v) {
 /** @param {string} type @returns {string} */
 function typeFullLabel(type) {
   const labels = {
-    fish: "🐟 Fish",
-    whale: "🐳 Whale",
+    // Backend domain types (authoritative)
     nit: "🧊 Nit",
-    rock: "🪨 Rock",
     tag: "🎯 TAG",
     lag: "🔥 LAG",
+    callingStation: "🐟 Fish",
     maniac: "💀 Maniac",
+    shark: "🦈 Shark",
+    // Legacy JS types
+    fish: "🐟 Fish",
+    whale: "🐳 Whale",
+    rock: "🪨 Rock",
   };
   return labels[type] || "";
+}
+
+/**
+ * Returns the player's classification type, preferring the server-provided value.
+ * @param {PlayerStats} p @param {number} [maxPlayers] @returns {string}
+ */
+function getPlayerType(p, maxPlayers) {
+  if (p.type && p.type !== "unknown") return p.type;
+  return classifyPlayer(p, maxPlayers);
 }
 
 // ────────────────────────────────────────────
@@ -1179,13 +1192,15 @@ function classifyPlayer(p, maxPlayers) {
 /** @param {string} type */
 function typeEmoji(type) {
   const map = {
-    fish: "🐟",
-    whale: "🐳",
     nit: "🧊",
-    rock: "🪨",
     tag: "🎯",
     lag: "🔥",
+    callingStation: "🐟",
     maniac: "💀",
+    shark: "🦈",
+    fish: "🐟",
+    whale: "🐳",
+    rock: "🪨",
   };
   return map[type] || "";
 }

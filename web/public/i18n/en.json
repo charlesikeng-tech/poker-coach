@@ -819,6 +819,19 @@
           "adjustments": "Adjustments",
           "keyTips": "Key reminders",
           "notEnoughHands": "At least 20 hands are needed for AI coaching."
+        },
+        "confidence": {
+          "none": "Very unreliable",
+          "low": "Unreliable",
+          "medium": "Moderate",
+          "high": "Reliable",
+          "warning": "Classification is based on a small sample. It may change with more hands."
+        },
+        "format": {
+          "headsUp": "Heads-Up",
+          "superShortHanded": "Spin / 3-max",
+          "sixMax": "6-max",
+          "fullRing": "Full Ring"
         }
       },
       "source": {

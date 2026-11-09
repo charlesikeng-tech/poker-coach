@@ -11,6 +11,10 @@
 
 - **opponents**: Add classification confidence level based on sample size
 
+### Tests
+
+- **coaching**: Add 21 cross-format validation tests for AI fact builders
+
 ## [2026.11.09-15d20d7] — 2026-11-09
 
 ### Fonctionnalités

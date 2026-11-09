@@ -819,6 +819,19 @@
           "adjustments": "Ajustements",
           "keyTips": "Rappels clés",
           "notEnoughHands": "Au moins 20 mains sont nécessaires pour le coaching IA."
+        },
+        "confidence": {
+          "none": "Très peu fiable",
+          "low": "Peu fiable",
+          "medium": "Modéré",
+          "high": "Fiable",
+          "warning": "La classification est basée sur un échantillon faible. Elle peut évoluer avec plus de mains."
+        },
+        "format": {
+          "headsUp": "Heads-Up",
+          "superShortHanded": "Spin / 3-max",
+          "sixMax": "6-max",
+          "fullRing": "Full Ring"
         }
       },
       "source": {

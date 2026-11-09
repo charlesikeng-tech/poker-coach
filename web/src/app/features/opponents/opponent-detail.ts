@@ -17,11 +17,13 @@ import { formatDateTime } from '../../shared/format/format';
 import { Button } from '../../shared/ui/button/button';
 import { Icon } from '../../shared/ui/icon/icon';
 import {
+  ClassificationConfidence,
   ExploitResponse,
   OpponentCoachingResponse,
   OpponentDetail,
   OpponentsApi,
   PlayerType,
+  TableFormat,
 } from './opponents-api';
 
 type LoadState = 'loading' | 'ready' | 'error';

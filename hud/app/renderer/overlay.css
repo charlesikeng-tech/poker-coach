@@ -97,7 +97,8 @@ body {
 }
 
 .stat-box[data-type="fish"]::before,
-.stat-box[data-type="whale"]::before {
+.stat-box[data-type="whale"]::before,
+.stat-box[data-type="callingStation"]::before {
   background: var(--success);
 }
 .stat-box[data-type="nit"]::before,
@@ -110,6 +111,9 @@ body {
 .stat-box[data-type="lag"]::before,
 .stat-box[data-type="maniac"]::before {
   background: var(--danger);
+}
+.stat-box[data-type="shark"]::before {
+  background: #a777ff;
 }
 .stat-box[data-type="unknown"]::before {
   background: var(--text-muted);
@@ -163,7 +167,8 @@ body {
 }
 
 .sb-type[data-type="fish"],
-.sb-type[data-type="whale"] {
+.sb-type[data-type="whale"],
+.sb-type[data-type="callingStation"] {
   background: rgb(61 220 151 / 0.15);
   color: var(--success);
 }
@@ -180,6 +185,10 @@ body {
 .sb-type[data-type="maniac"] {
   background: rgb(255 107 107 / 0.15);
   color: var(--danger);
+}
+.sb-type[data-type="shark"] {
+  background: rgb(167 119 255 / 0.15);
+  color: #a777ff;
 }
 
 /* Row 2: stat line */
@@ -429,7 +438,8 @@ body {
 }
 
 .popup-avatar[data-type="fish"],
-.popup-avatar[data-type="whale"] {
+.popup-avatar[data-type="whale"],
+.popup-avatar[data-type="callingStation"] {
   background: rgb(61 220 151 / 0.12);
 }
 .popup-avatar[data-type="nit"],
@@ -442,6 +452,9 @@ body {
 .popup-avatar[data-type="lag"],
 .popup-avatar[data-type="maniac"] {
   background: rgb(255 107 107 / 0.12);
+}
+.popup-avatar[data-type="shark"] {
+  background: rgb(167 119 255 / 0.12);
 }
 .popup-avatar[data-type="unknown"] {
   background: rgb(135 151 142 / 0.12);
@@ -478,7 +491,8 @@ body {
 }
 
 .popup-type[data-type="fish"],
-.popup-type[data-type="whale"] {
+.popup-type[data-type="whale"],
+.popup-type[data-type="callingStation"] {
   background: rgb(61 220 151 / 0.15);
   color: var(--success);
 }
@@ -490,6 +504,10 @@ body {
 .popup-type[data-type="tag"] {
   background: rgb(233 185 73 / 0.15);
   color: var(--accent);
+}
+.popup-type[data-type="shark"] {
+  background: rgb(167 119 255 / 0.15);
+  color: #a777ff;
 }
 .popup-type[data-type="lag"],
 .popup-type[data-type="maniac"] {

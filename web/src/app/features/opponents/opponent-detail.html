@@ -24,6 +24,11 @@
     <header class="header">
       <h2 class="header__name">{{ d.opponentName }}</h2>
       <span [class]="'type-badge ' + typeClass(d.type)">{{ t('types.' + d.type) }}</span>
+      @if (d.confidence && d.confidence !== 'high') {
+        <span [class]="'confidence-badge confidence--' + d.confidence">
+          {{ t('confidence.' + d.confidence) }}
+        </span>
+      }
     </header>
 
     <p class="meta">
@@ -31,10 +36,20 @@
       @if (d.distinctTournaments > 0) {
         · {{ t('tournaments', { count: d.distinctTournaments }) }}
       }
+      @if (d.predominantFormat) {
+        · {{ t('format.' + d.predominantFormat) }}
+      }
     </p>
     <p class="meta dates">
       {{ t('firstSeen') }} {{ date(d.firstSeenAt) }} — {{ t('lastSeen') }} {{ date(d.lastSeenAt) }}
     </p>
+
+    @if (d.confidence === 'low' || d.confidence === 'none') {
+      <div class="confidence-warning glass">
+        <span class="confidence-warning__icon">⚠️</span>
+        <span>{{ t('confidence.warning') }}</span>
+      </div>
+    }
 
     <!-- Stats grid -->
     <div class="stat-grid">

@@ -2,7 +2,7 @@
 "use strict";
 
 /** @typedef {{ position: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null }} PositionalStats */
-/** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null, threeBet: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, af: number|null, squeeze: number|null, cbetTurn: number|null, foldToCbetTurn: number|null, checkRaiseFlop: number|null, donkBetFlop: number|null, probeBetTurn: number|null, seatNumber: number|null, byPosition: PositionalStats[]|null }} PlayerStats */
+/** @typedef {{ playerName: string, hands: number, vpip: number|null, pfr: number|null, rfi: number|null, steal: number|null, threeBet: number|null, foldToThreeBet: number|null, cbetFlop: number|null, foldToCbetFlop: number|null, wtsd: number|null, wsd: number|null, af: number|null, squeeze: number|null, cbetTurn: number|null, foldToCbetTurn: number|null, checkRaiseFlop: number|null, donkBetFlop: number|null, probeBetTurn: number|null, type: string|null, confidence: string|null, seatNumber: number|null, byPosition: PositionalStats[]|null }} PlayerStats */
 /** @typedef {{ table: string, players: PlayerStats[] }} TableSnapshot */
 /** @typedef {{ key: string, label: string, field: keyof PlayerStats, color?: (v: number|null) => string, isRatio?: boolean }} StatDef */
 /** @typedef {{ profile: string, customStats: string[], notes: Record<string, string>, overlayFontSize: number, overlayOpacity: number, overlayStats: string[], hhDirectories: Record<string, string>, alertTypes: Record<string, boolean>, alertCooldown: number, alertSound: boolean, aiAutoNote: boolean }} HudConfig */
@@ -548,7 +548,7 @@ function handleMessage(msg) {
         for (const p of t.players) {
           if (p.playerName !== heroName)
             m.set(p.playerName, {
-              type: classifyPlayer(p, currentMaxPlayers),
+              type: getPlayerType(p),
               vpip: p.vpip,
             });
         }
@@ -787,7 +787,7 @@ function updatePlayerCard(card, p) {
   }
 
   // Update player type.
-  const type = classifyPlayer(p, currentMaxPlayers);
+  const type = getPlayerType(p);
   const typeEl = card.querySelector(".player-type");
   if (type !== "unknown") {
     const newLabel = typeLabel(type);
@@ -959,7 +959,7 @@ function createPlayerCard(p) {
     delete card.dataset.init;
   }, 600);
 
-  const type = classifyPlayer(p, currentMaxPlayers);
+  const type = getPlayerType(p);
   const activeStats = getActiveStats();
   const cols = getGridColumns();
 
@@ -1168,17 +1168,31 @@ function classifyPlayer(p, maxPlayers) {
   return "unknown";
 }
 
+/**
+ * Returns the player's classification type, preferring the server-provided value
+ * (unified domain classification) over the local JS heuristic.
+ * @param {PlayerStats} p @returns {string}
+ */
+function getPlayerType(p) {
+  if (p.type && p.type !== "unknown") return p.type;
+  return classifyPlayer(p, currentMaxPlayers);
+}
+
 /** @param {string} type */
 function typeLabel(type) {
   const labels = {
-    fish: "🐟 Fish",
-    whale: "🐳 Whale",
+    // Backend domain types (authoritative, from sidecar Classify())
+    unknown: "?",
     nit: "🧊 Nit",
-    rock: "🪨 Rock",
     tag: "🎯 TAG",
     lag: "🔥 LAG",
+    callingStation: "🐟 Fish",
     maniac: "💀 Maniac",
-    unknown: "?",
+    shark: "🦈 Shark",
+    // Legacy JS types (kept for transition / overlay fallback)
+    fish: "🐟 Fish",
+    whale: "🐳 Whale",
+    rock: "🪨 Rock",
   };
   return labels[type] || type;
 }
@@ -1256,7 +1270,7 @@ function statsForPrompt(p) {
   if (p.wtsd != null) parts.push(`WTSD: ${Math.round(p.wtsd)}%`);
   if (p.wsd != null) parts.push(`W$SD: ${Math.round(p.wsd)}%`);
   if (p.af != null) parts.push(`AF: ${p.af.toFixed(1)}`);
-  const type = classifyPlayer(p, currentMaxPlayers);
+  const type = getPlayerType(p);
   if (type !== "unknown") parts.push(`Archetype: ${type}`);
   return parts.join(", ");
 }
@@ -1855,7 +1869,7 @@ function openNoteEditor(playerName, card) {
 // ────────────────────────────────────────────
 /** @param {PlayerStats} p */
 function openCoachingModal(p) {
-  const type = classifyPlayer(p, currentMaxPlayers);
+  const type = getPlayerType(p);
   const vpip = p.vpip ?? 0;
   const pfr = p.pfr ?? 0;
   const gap = vpip - pfr;
@@ -2197,7 +2211,7 @@ function computeTableScore(players) {
 
   // Fish/Whale proportion → 0-30 pts
   const fishCount = opponents.filter((p) => {
-    const t = classifyPlayer(p, currentMaxPlayers);
+    const t = getPlayerType(p);
     return t === "fish" || t === "whale";
   }).length;
   const fishScore = Math.min(30, (fishCount / opponents.length) * 60);
@@ -2277,7 +2291,7 @@ function checkAlerts(tableName, players) {
 
   for (const p of players) {
     if (p.playerName === heroName) continue;
-    const type = classifyPlayer(p, currentMaxPlayers);
+    const type = getPlayerType(p);
     now.set(p.playerName, { type, vpip: p.vpip });
 
     const prevP = prev.get(p.playerName);
@@ -2346,7 +2360,7 @@ function checkAlerts(tableName, players) {
   // Steal opportunity — 3+ tight opponents
   const tightCount = players.filter((p) => {
     if (p.playerName === heroName) return false;
-    const t = classifyPlayer(p, currentMaxPlayers);
+    const t = getPlayerType(p);
     return t === "nit" || t === "rock";
   }).length;
   if (tightCount >= 3) {
@@ -3432,7 +3446,7 @@ function renderDashDonut() {
   for (const p of players) {
     const type =
       p.hands >= MIN_HANDS_FOR_TYPE
-        ? classifyPlayer(p, currentMaxPlayers)
+        ? getPlayerType(p)
         : "unknown";
     counts[type] = (counts[type] || 0) + 1;
   }
@@ -3579,7 +3593,7 @@ function renderDashCoach() {
   /** @type {Record<string, number>} */
   const typeCounts = {};
   for (const p of players) {
-    const type = classifyPlayer(p, currentMaxPlayers);
+    const type = getPlayerType(p);
     typeCounts[type] = (typeCounts[type] || 0) + 1;
   }
 
@@ -3594,7 +3608,7 @@ function renderDashCoach() {
     });
   } else if (fishCount === 1) {
     const fishP = players.find((p) => {
-      const t = classifyPlayer(p, currentMaxPlayers);
+      const t = getPlayerType(p);
       return t === "fish" || t === "whale";
     });
     if (fishP)

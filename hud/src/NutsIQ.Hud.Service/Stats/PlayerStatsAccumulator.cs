@@ -1,4 +1,5 @@
 using PokerCoach.Domain.Poker.Analysis;
+using PokerCoach.Domain.Poker.Ranges;
 
 namespace NutsIQ.Hud.Service.Stats;
 
@@ -219,6 +220,12 @@ public sealed class PlayerStatsAccumulator
                     Rate(kvp.Value.Steal, kvp.Value.StealOpportunity)))
                 .ToList();
 
+        // Classify using the same domain logic as the backend.
+        var domainStats = ToDomainStats();
+        var format = TableFormats.Of(PredominantMaxSeats);
+        var type = domainStats.Classify(format);
+        var confidence = domainStats.Confidence;
+
         return new PlayerStats(
             _playerName,
             _counts.Hands,
@@ -239,8 +246,29 @@ public sealed class PlayerStatsAccumulator
             Rate(_counts.CheckRaiseFlop, _counts.CheckRaiseFlopOpportunity),
             Rate(_counts.DonkBetFlop, _counts.DonkBetFlopOpportunity),
             Rate(_counts.ProbeBetTurn, _counts.ProbeBetTurnOpportunity),
+            Type: type,
+            Confidence: confidence,
             ByPosition: positional);
     }
+
+    /// <summary>Builds a domain <see cref="OpponentStats"/> from the raw counts for classification.</summary>
+    private OpponentStats ToDomainStats() => new(
+        _counts.Hands, _counts.Vpip, _counts.Pfr,
+        _counts.RfiOpportunity, _counts.Rfi,
+        _counts.StealOpportunity, _counts.Steal,
+        _counts.ThreeBetOpportunity, _counts.ThreeBet,
+        _counts.FoldToThreeBetOpportunity, _counts.FoldToThreeBet,
+        _counts.SawFlop,
+        _counts.CbetFlopOpportunity, _counts.CbetFlop,
+        _counts.FoldToCbetFlopOpportunity, _counts.FoldToCbetFlop,
+        _counts.WentToShowdown, _counts.WonAtShowdown,
+        _counts.PostflopAggressive, _counts.PostflopDecisions,
+        _counts.SqueezeOpportunity, _counts.Squeeze,
+        _counts.CbetTurnOpportunity, _counts.CbetTurn,
+        _counts.FoldToCbetTurnOpportunity, _counts.FoldToCbetTurn,
+        _counts.CheckRaiseFlopOpportunity, _counts.CheckRaiseFlop,
+        _counts.DonkBetFlopOpportunity, _counts.DonkBetFlop,
+        _counts.ProbeBetTurnOpportunity, _counts.ProbeBetTurn);
 
     private static double? Rate(int count, int total) =>
         total == 0 ? null : Math.Round(100.0 * count / total, 1);

@@ -1,3 +1,5 @@
+using PokerCoach.Domain.Poker.Analysis;
+
 namespace NutsIQ.Hud.Service.Stats;
 
 /// <summary>
@@ -24,6 +26,8 @@ public sealed record PlayerStats(
     double? CheckRaiseFlop = null,
     double? DonkBetFlop = null,
     double? ProbeBetTurn = null,
+    PlayerType? Type = null,
+    ClassificationConfidence? Confidence = null,
     int? SeatNumber = null,
     IReadOnlyList<PositionalStats>? ByPosition = null);
 

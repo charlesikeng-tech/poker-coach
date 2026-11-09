@@ -7,6 +7,7 @@ using PokerCoach.Application.Identity;
 using PokerCoach.Application.Opponents;
 using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Analysis;
+using PokerCoach.Domain.Poker.Ranges;
 
 namespace PokerCoach.Api.Opponents;
 
@@ -59,7 +60,8 @@ public sealed record OpponentDetailResponse(
     IReadOnlyList<string> Tags,
     DateTimeOffset FirstSeenAt,
     DateTimeOffset LastSeenAt,
-    int DistinctTournaments);
+    int DistinctTournaments,
+    TableFormat? PredominantFormat = null);
 
 public sealed record SetNoteRequest(string? Text);
 
@@ -284,7 +286,8 @@ public static class OpponentEndpoints
                 d.Stats.SqueezeRate,
                 d.Stats.CbetTurnRate, d.Stats.FoldToCbetTurnRate,
                 d.Stats.CheckRaiseFlopRate, d.Stats.DonkBetFlopRate, d.Stats.ProbeBetTurnRate),
-            d.Type, d.Stats.Confidence, d.Note, d.Tags, d.FirstSeenAt, d.LastSeenAt, d.DistinctTournaments);
+            d.Type, d.Stats.Confidence, d.Note, d.Tags, d.FirstSeenAt, d.LastSeenAt, d.DistinctTournaments,
+            d.PredominantFormat);
 
     private static bool TryParseSort(string? value, out OpponentSort sort)
     {
