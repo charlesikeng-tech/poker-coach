@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **hud**: Lot 1 — Dashboard experience enhancements
+
 ## [2026.11.09-36cbf8e] — 2026-11-09
 
 ### Fonctionnalités

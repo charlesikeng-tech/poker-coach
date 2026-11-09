@@ -501,6 +501,12 @@ const dashTimelineEl = /** @type {HTMLElement} */ (
 const dashAlertCountEl = /** @type {HTMLElement} */ (
   document.getElementById("dashAlertCount")
 );
+const dashPositionEl = /** @type {HTMLElement} */ (
+  document.getElementById("dashPosition")
+);
+const dashPositionBodyEl = /** @type {HTMLElement} */ (
+  document.getElementById("dashPositionBody")
+);
 const dashHandsListEl = /** @type {HTMLElement} */ (
   document.getElementById("dashHandsList")
 );
@@ -3363,22 +3369,38 @@ function showSessionRecap(session, leaks) {
     </div>
   `;
 
-  // Hero stats.
+  // Hero stats — enriched with gap analysis.
   let statsHtml = "";
   const statItems = [];
   if (session.vpip != null)
-    statItems.push({ label: "VPIP", value: Math.round(session.vpip) });
+    statItems.push({ label: "VPIP", value: Math.round(session.vpip), ref: "20–28%" });
   if (session.pfr != null)
-    statItems.push({ label: "PFR", value: Math.round(session.pfr) });
+    statItems.push({ label: "PFR", value: Math.round(session.pfr), ref: "15–22%" });
   if (session.af != null)
-    statItems.push({ label: "AF", value: session.af.toFixed(1) });
+    statItems.push({ label: "AF", value: session.af.toFixed(1), ref: "1.5–3.0" });
+  if (session.vpip != null && session.pfr != null) {
+    const gap = Math.round(session.vpip - session.pfr);
+    statItems.push({ label: "Gap V-P", value: gap, ref: "≤ 8 pts" });
+  }
   if (statItems.length > 0) {
     statsHtml = `
       <div>
         <div class="recap-section-title">🎯 Tes stats</div>
         <div class="recap-stats">
-          ${statItems.map((s) => `<div class="recap-stat"><span class="recap-stat-value">${s.value}</span><span class="recap-stat-label">${s.label}</span></div>`).join("")}
+          ${statItems.map((s) => `<div class="recap-stat"><span class="recap-stat-value">${s.value}</span><span class="recap-stat-label">${s.label}</span><span class="recap-stat-ref">${s.ref}</span></div>`).join("")}
         </div>
+      </div>
+    `;
+  }
+
+  // Tagged hands summary.
+  const taggedCount = sessionHands.filter((h) => hudConfig.notes[`tag:${h.handId}`]).length;
+  let taggedHtml = "";
+  if (taggedCount > 0) {
+    taggedHtml = `
+      <div>
+        <div class="recap-section-title">⭐ Mains marquées</div>
+        <div class="recap-tagged">${taggedCount} main${taggedCount > 1 ? "s" : ""} à revoir</div>
       </div>
     `;
   }
@@ -3421,7 +3443,34 @@ function showSessionRecap(session, leaks) {
     ? `<div class="recap-tables">📍 ${esc(tableNames)}</div>`
     : "";
 
-  recapBody.innerHTML = metricsHtml + statsHtml + leaksHtml + tablesHtml;
+  // Post-session coaching summary based on hero session stats.
+  let coachingHtml = "";
+  const coachNotes = [];
+  if (session.vpip != null && session.vpip > 30)
+    coachNotes.push("⚠️ VPIP élevé — travaille la discipline preflop");
+  if (session.vpip != null && session.pfr != null && session.vpip - session.pfr > 12)
+    coachNotes.push("📉 Gap VPIP-PFR important — relance davantage tes mains jouées");
+  if (session.af != null && session.af < 1)
+    coachNotes.push("😴 AF passif — augmente l'agressivité postflop");
+  if (session.af != null && session.af > 4)
+    coachNotes.push("🔥 AF très agressif — attention au sur-bluff");
+  if (leaks.length === 0 && session.hands >= 50)
+    coachNotes.push("✅ Session solide, aucun leak détecté");
+  if (leaks.length >= 3)
+    coachNotes.push("📋 Plusieurs leaks détectés — priorise le travail sur le plus impactant");
+
+  if (coachNotes.length > 0) {
+    coachingHtml = `
+      <div>
+        <div class="recap-section-title">🤖 Bilan coaching</div>
+        <div class="recap-coaching-notes">
+          ${coachNotes.map((n) => `<div class="recap-coaching-note">${n}</div>`).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  recapBody.innerHTML = metricsHtml + statsHtml + taggedHtml + leaksHtml + coachingHtml + tablesHtml;
   recapModal.classList.remove("hidden");
 }
 
@@ -3575,6 +3624,7 @@ function renderDashboard() {
   renderDashDonut();
   renderDashScoreChart();
   renderDashCoach();
+  renderDashPosition();
   renderDashHands();
   renderDashTimeline();
 }
@@ -3830,6 +3880,22 @@ function renderDashScoreChart() {
 }
 
 // ── Coach rapide ──
+/** @typedef {{ icon: string, text: string, detail?: string }} CoachTip */
+
+/**
+ * Formats a hero stat detail line: "VPIP: 35% (sur 50 mains) · Réf: 20–28%".
+ * @param {string} label
+ * @param {number} value
+ * @param {number} sample
+ * @param {string} ref reference range
+ * @returns {string}
+ */
+function heroStatDetail(label, value, sample, ref) {
+  const conf =
+    sample < 30 ? "⚠ Faible échantillon" : sample < 100 ? "~ Échantillon moyen" : "";
+  return `${label}: <strong>${Math.round(value)}%</strong> (sur ${sample} mains) · Réf: ${ref}${conf ? ` · ${conf}` : ""}`;
+}
+
 function renderDashCoach() {
   const players = getAllPlayers().filter(
     (p) => p.playerName !== heroName && p.hands >= MIN_HANDS_FOR_TYPE,
@@ -3840,7 +3906,7 @@ function renderDashCoach() {
     return;
   }
 
-  /** @type {{ icon: string, text: string }[]} */
+  /** @type {CoachTip[]} */
   const tips = [];
 
   // Count types
@@ -3856,20 +3922,28 @@ function renderDashCoach() {
   const lagCount = (typeCounts["lag"] || 0) + (typeCounts["maniac"] || 0);
 
   if (fishCount >= 2) {
+    const fishNames = players
+      .filter((p) => { const t = getPlayerType(p); return t === "fish" || t === "whale"; })
+      .map((p) => p.playerName)
+      .join(", ");
     tips.push({
       icon: "🐟",
       text: `<strong>${fishCount} fish/whale</strong> à la table — élargis tes ranges d'isolation et value bet gros`,
+      detail: fishNames,
     });
   } else if (fishCount === 1) {
     const fishP = players.find((p) => {
       const t = getPlayerType(p);
       return t === "fish" || t === "whale";
     });
-    if (fishP)
+    if (fishP) {
+      const vpipSample = fishP.counts ? `(${fishP.counts.vpip}/${fishP.counts.hands})` : "";
       tips.push({
         icon: "🎯",
         text: `<strong>${fishP.playerName}</strong> est fish — isole-le en position, value bet large`,
+        detail: `VPIP ${Math.round(fishP.vpip ?? 0)}% ${vpipSample} · ${fishP.hands} mains`,
       });
+    }
   }
 
   if (nitCount >= 3) {
@@ -3886,12 +3960,15 @@ function renderDashCoach() {
     });
   }
 
-  // Session-level hero tips
-  if (currentSession) {
+  // Session-level hero tips with stat details.
+  if (currentSession && currentSession.hands >= 10) {
+    const hands = currentSession.hands;
+
     if (currentSession.vpip != null && currentSession.vpip > 30) {
       tips.push({
         icon: "⚠️",
         text: "Ton <strong>VPIP est élevé</strong> — resserre tes ranges preflop",
+        detail: heroStatDetail("VPIP", currentSession.vpip, hands, "20–28%"),
       });
     }
     if (currentSession.vpip != null && currentSession.pfr != null) {
@@ -3900,6 +3977,7 @@ function renderDashCoach() {
         tips.push({
           icon: "📉",
           text: `Écart VPIP-PFR de <strong>${Math.round(gap)} pts</strong> — tu limpes/call trop, relance davantage`,
+          detail: `VPIP ${Math.round(currentSession.vpip)}% / PFR ${Math.round(currentSession.pfr)}% · Écart normal: ≤8 pts`,
         });
       }
     }
@@ -3907,6 +3985,14 @@ function renderDashCoach() {
       tips.push({
         icon: "😴",
         text: "AF trop bas — <strong>augmente l'agressivité</strong> postflop (bet/raise vs check/call)",
+        detail: `AF: ${currentSession.af.toFixed(1)} (sur ${hands} mains) · Réf: 1.5–3.0`,
+      });
+    }
+    if (currentSession.vpip != null && currentSession.vpip < 15 && hands >= 30) {
+      tips.push({
+        icon: "🧊",
+        text: "Ton <strong>VPIP est très serré</strong> — tu pourrais manquer des spots profitables",
+        detail: heroStatDetail("VPIP", currentSession.vpip, hands, "20–28%"),
       });
     }
   }
@@ -3939,10 +4025,73 @@ function renderDashCoach() {
         .slice(0, 5)
         .map(
           (t) =>
-            `<div class="dash-coach-tip"><span class="dash-coach-tip-icon">${t.icon}</span><span class="dash-coach-tip-text">${t.text}</span></div>`,
+            `<div class="dash-coach-tip">
+              <span class="dash-coach-tip-icon">${t.icon}</span>
+              <div class="dash-coach-tip-body">
+                <span class="dash-coach-tip-text">${t.text}</span>
+                ${t.detail ? `<span class="dash-coach-tip-detail">${t.detail}</span>` : ""}
+              </div>
+            </div>`,
         )
         .join("")}
     </div>
+  `;
+}
+
+// ── Hero position analysis ──
+function renderDashPosition() {
+  // Find the hero player across all tables to get their byPosition data.
+  if (!heroName) {
+    dashPositionEl.classList.add("hidden");
+    return;
+  }
+  let heroPlayer = null;
+  for (const name of getActiveTables()) {
+    const players = tables.get(name);
+    if (!players) continue;
+    const h = players.find((p) => p.playerName === heroName);
+    if (h && h.byPosition && h.byPosition.length > 0) {
+      // Prefer the entry with most positions.
+      if (!heroPlayer || h.byPosition.length > (heroPlayer.byPosition?.length ?? 0))
+        heroPlayer = h;
+    }
+  }
+
+  if (!heroPlayer || !heroPlayer.byPosition || heroPlayer.byPosition.length === 0) {
+    dashPositionEl.classList.add("hidden");
+    return;
+  }
+
+  dashPositionEl.classList.remove("hidden");
+
+  /** @param {number|null} v */
+  const fmt = (v) => (v == null ? "—" : String(Math.round(v)));
+  /** @param {number|null} v @param {number} lo @param {number} hi */
+  const colorClass = (v, lo, hi) => {
+    if (v == null) return "";
+    if (v < lo) return ' class="pos-cold"';
+    if (v > hi) return ' class="pos-hot"';
+    return "";
+  };
+
+  let rows = "";
+  for (const ps of heroPlayer.byPosition) {
+    rows += `<tr>
+      <td class="pos-cell-label">${esc(ps.position)}</td>
+      <td class="pos-cell"${colorClass(ps.vpip, 18, 32)}>${fmt(ps.vpip)}</td>
+      <td class="pos-cell"${colorClass(ps.pfr, 14, 24)}>${fmt(ps.pfr)}</td>
+      <td class="pos-cell">${fmt(ps.rfi)}</td>
+      <td class="pos-cell">${fmt(ps.steal)}</td>
+      <td class="pos-cell pos-cell-hands">${ps.hands}</td>
+    </tr>`;
+  }
+
+  dashPositionBodyEl.innerHTML = `
+    <table class="positional-table positional-table--hero">
+      <thead><tr><th></th><th>VPIP</th><th>PFR</th><th>RFI</th><th>STL</th><th class="pos-th-hands">h</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="dash-position-hint">Vert = dans la norme · Rouge = hors norme · Gris = données insuffisantes</div>
   `;
 }
 
@@ -4096,6 +4245,9 @@ const qrLegend = /** @type {HTMLElement} */ (
 const qrComboCount = /** @type {HTMLElement} */ (
   document.getElementById("qrComboCount")
 );
+const qrSourceEl = /** @type {HTMLElement} */ (
+  document.getElementById("qrSource")
+);
 
 const qrStackSelect = /** @type {HTMLSelectElement} */ (
   document.getElementById("qrStackSelect")
@@ -4244,6 +4396,15 @@ function qrUpdateLegend() {
       <span class="qr-legend-item qr-legend--call"><span class="qr-legend-dot"></span>Call</span>
       <span class="qr-legend-item qr-legend--fold"><span class="qr-legend-dot"></span>Fold</span>`;
   }
+
+  // Update source label.
+  const sources = {
+    open: "Référence : solver low-stakes MTT · v3",
+    defence: "Référence : solver low-stakes MTT · v2",
+    vs3bet: "Référence : solver low-stakes MTT · v2",
+    pushfold: "Référence : Nash equilibrium push/fold · v2",
+  };
+  qrSourceEl.textContent = sources[qrSpot] || "";
 }
 
 /** Number of combos for a hand name. Pair: 6, suited: 4, offsuit: 12. */
@@ -4375,9 +4536,15 @@ function qrRenderGrid() {
     }
   }
 
-  // Update combo count
-  const pct = ((totalCombos / 1326) * 100).toFixed(1);
-  qrComboCount.textContent = `${totalCombos} combos · ${pct}%`;
+  // Update combo count — show "Range indisponible" when no data.
+  if (totalCombos === 0) {
+    qrComboCount.textContent = "Range indisponible pour ce spot";
+    qrGrid.classList.add("qr-grid--empty");
+  } else {
+    const pct = ((totalCombos / 1326) * 100).toFixed(1);
+    qrComboCount.textContent = `${totalCombos} combos · ${pct}%`;
+    qrGrid.classList.remove("qr-grid--empty");
+  }
 }
 
 /** Full refresh: positions + vs + legend + grid. */
