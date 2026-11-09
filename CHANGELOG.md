@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.09-15d20d7] — 2026-11-09
+
+### Fonctionnalités
+
+- **coaching**: Enrich all AI tasks with strategic data and fix remaining routing
+
 ## [2026.11.09-b99c600] — 2026-11-09
 
 ### Fonctionnalités

@@ -12,12 +12,14 @@ using PokerCoach.Domain.Subscriptions;
 namespace PokerCoach.Api.Hud;
 
 /// <param name="Language">BCP-47 code (fr, en, es). Optional: defaults to "fr" for backward compatibility.</param>
-public sealed record HudNoteRequest(string StatsText, string? Language = null);
+/// <param name="Hands">Observed hand count. When provided, the server rejects requests below the minimum sample size.</param>
+public sealed record HudNoteRequest(string StatsText, string? Language = null, int? Hands = null);
 
 public sealed record HudNoteResponse(string Note);
 
 /// <param name="Language">BCP-47 code (fr, en, es). Optional: defaults to "fr" for backward compatibility.</param>
-public sealed record HudExploitTipsRequest(string StatsText, string? Language = null);
+/// <param name="Hands">Observed hand count. When provided, the server rejects requests below the minimum sample size.</param>
+public sealed record HudExploitTipsRequest(string StatsText, string? Language = null, int? Hands = null);
 
 public sealed record HudExploitTipsResponse(string Tips);
 
@@ -102,6 +104,8 @@ public sealed record HudOpponentDetailResponse(
 
 public static class HudEndpoints
 {
+    private const int MinHudHands = 20;
+
     public static IEndpointRouteBuilder MapHudEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/hud").WithTags("HUD")
@@ -151,6 +155,11 @@ public static class HudEndpoints
             return ApiProblems.Validation("statsText", "Stats text is required.");
         }
 
+        if (request.Hands is < MinHudHands)
+        {
+            return ApiProblems.Validation("hands", $"At least {MinHudHands} hands are required.");
+        }
+
         var outcome = await guard.RunAsync<HudNote>(
             userId,
             AiTask.HudNote,
@@ -179,6 +188,11 @@ public static class HudEndpoints
         if (string.IsNullOrWhiteSpace(request.StatsText))
         {
             return ApiProblems.Validation("statsText", "Stats text is required.");
+        }
+
+        if (request.Hands is < MinHudHands)
+        {
+            return ApiProblems.Validation("hands", $"At least {MinHudHands} hands are required.");
         }
 
         var outcome = await guard.RunAsync<HudExploitTips>(

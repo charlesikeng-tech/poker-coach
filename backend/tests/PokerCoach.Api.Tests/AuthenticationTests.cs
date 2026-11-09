@@ -49,6 +49,20 @@ public sealed class AuthenticationTests
     [InlineData("GET", "/api/billing")]
     [InlineData("POST", "/api/billing/checkout")]
     [InlineData("POST", "/api/billing/portal")]
+    [InlineData("GET", "/api/opponents")]
+    [InlineData("GET", "/api/opponents/0199c5a8-0000-7000-8000-000000000000")]
+    [InlineData("PUT", "/api/opponents/0199c5a8-0000-7000-8000-000000000000/note")]
+    [InlineData("DELETE", "/api/opponents/0199c5a8-0000-7000-8000-000000000000/note")]
+    [InlineData("PUT", "/api/opponents/0199c5a8-0000-7000-8000-000000000000/tags")]
+    [InlineData("GET", "/api/opponents/0199c5a8-0000-7000-8000-000000000000/exploit")]
+    [InlineData("GET", "/api/opponents/0199c5a8-0000-7000-8000-000000000000/coaching")]
+    [InlineData("POST", "/api/opponents/0199c5a8-0000-7000-8000-000000000000/coaching")]
+    [InlineData("GET", "/api/hud/account")]
+    [InlineData("POST", "/api/hud/ai-note")]
+    [InlineData("POST", "/api/hud/exploit-tips")]
+    [InlineData("POST", "/api/hud/sync")]
+    [InlineData("GET", "/api/hud/opponents")]
+    [InlineData("GET", "/api/hud/opponents/testplayer")]
     [InlineData("GET", "/api/admin")]
     [InlineData("GET", "/api/admin/ai-usage")]
     [InlineData("PUT", "/api/admin/grants")]
@@ -83,6 +97,11 @@ public sealed class AuthenticationTests
     [InlineData("POST", "/api/progress/review")]
     [InlineData("POST", "/api/billing/checkout")]
     [InlineData("POST", "/api/billing/portal")]
+    [InlineData("PUT", "/api/opponents/0199c5a8-0000-7000-8000-000000000000/note")]
+    [InlineData("DELETE", "/api/opponents/0199c5a8-0000-7000-8000-000000000000/note")]
+    [InlineData("PUT", "/api/opponents/0199c5a8-0000-7000-8000-000000000000/tags")]
+    [InlineData("POST", "/api/opponents/0199c5a8-0000-7000-8000-000000000000/coaching")]
+    // HUD endpoints use bearer-token auth (not cookies) so anti-forgery does not apply.
     public async Task Unsafe_requests_without_an_anti_forgery_token_are_rejected(string method, string path)
     {
         await using var factory = new ApiFactory(signedIn: true);
