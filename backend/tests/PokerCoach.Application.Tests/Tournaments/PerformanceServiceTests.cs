@@ -67,7 +67,7 @@ public sealed class PerformanceServiceTests
 
     private sealed class StubStore(params TournamentFacts[] facts) : ITournamentReadStore
     {
-        public Task<IReadOnlyList<TournamentFacts>> ListAsync(Guid userId, DateTimeOffset? from, DateTimeOffset? to, CancellationToken cancellationToken, PokerRoom? room = null) =>
+        public Task<IReadOnlyList<TournamentFacts>> ListAsync(Guid userId, DateTimeOffset? from, DateTimeOffset? to, CancellationToken cancellationToken, PokerRoom? room = null, TournamentSubFormat? subFormat = null) =>
             Task.FromResult<IReadOnlyList<TournamentFacts>>(facts);
 
         public Task<IReadOnlyList<PokerRoom>> ListRoomsAsync(Guid userId, DateTimeOffset? from, DateTimeOffset? to, CancellationToken cancellationToken) =>

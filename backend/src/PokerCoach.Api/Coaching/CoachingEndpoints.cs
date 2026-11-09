@@ -198,32 +198,35 @@ public sealed record PlayerProfileResponse(
 /// </summary>
 public static class CoachingEndpoints
 {
+    /// <summary>Rate-limit policy shared by all endpoints that call the AI model.</summary>
+    public const string AiRateLimitPolicy = "ai";
+
     public static IEndpointRouteBuilder MapCoachingEndpoints(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapGet("/api/tournaments/{id:guid}/debrief", GetDebriefAsync).WithTags("Coaching");
         endpoints.MapPost("/api/tournaments/{id:guid}/debrief", GenerateDebriefAsync).WithTags("Coaching")
-            .AddEndpointFilter<AntiforgeryValidationFilter>();
+            .AddEndpointFilter<AntiforgeryValidationFilter>().RequireRateLimiting(AiRateLimitPolicy);
         endpoints.MapGet("/api/cash/debrief", GetCashDebriefAsync).WithTags("Coaching");
         endpoints.MapPost("/api/cash/debrief", GenerateCashDebriefAsync).WithTags("Coaching")
-            .AddEndpointFilter<AntiforgeryValidationFilter>();
+            .AddEndpointFilter<AntiforgeryValidationFilter>().RequireRateLimiting(AiRateLimitPolicy);
         endpoints.MapGet("/api/progress/review", GetReviewAsync).WithTags("Coaching");
         endpoints.MapPost("/api/progress/review", GenerateReviewAsync).WithTags("Coaching")
-            .AddEndpointFilter<AntiforgeryValidationFilter>();
+            .AddEndpointFilter<AntiforgeryValidationFilter>().RequireRateLimiting(AiRateLimitPolicy);
         endpoints.MapGet("/api/progress/monthly-report", GetMonthlyReportAsync).WithTags("Coaching");
         endpoints.MapPost("/api/progress/monthly-report", GenerateMonthlyReportAsync).WithTags("Coaching")
-            .AddEndpointFilter<AntiforgeryValidationFilter>();
+            .AddEndpointFilter<AntiforgeryValidationFilter>().RequireRateLimiting(AiRateLimitPolicy);
         endpoints.MapGet("/api/coaching/tournament-selection", GetTournamentSelectionAsync).WithTags("Coaching");
         endpoints.MapPost("/api/coaching/tournament-selection", GenerateTournamentSelectionAsync).WithTags("Coaching")
-            .AddEndpointFilter<AntiforgeryValidationFilter>();
+            .AddEndpointFilter<AntiforgeryValidationFilter>().RequireRateLimiting(AiRateLimitPolicy);
         endpoints.MapGet("/api/coaching/strategy-plan", GetStrategyPlanAsync).WithTags("Coaching");
         endpoints.MapPost("/api/coaching/strategy-plan", GenerateStrategyPlanAsync).WithTags("Coaching")
-            .AddEndpointFilter<AntiforgeryValidationFilter>();
+            .AddEndpointFilter<AntiforgeryValidationFilter>().RequireRateLimiting(AiRateLimitPolicy);
         endpoints.MapGet("/api/coaching/phase-strategy", GetPhaseStrategyAsync).WithTags("Coaching");
         endpoints.MapPost("/api/coaching/phase-strategy", GeneratePhaseStrategyAsync).WithTags("Coaching")
-            .AddEndpointFilter<AntiforgeryValidationFilter>();
+            .AddEndpointFilter<AntiforgeryValidationFilter>().RequireRateLimiting(AiRateLimitPolicy);
         endpoints.MapGet("/api/statistics/profile", GetPlayerProfileAsync).WithTags("Coaching");
         endpoints.MapPost("/api/statistics/profile", GeneratePlayerProfileAsync).WithTags("Coaching")
-            .AddEndpointFilter<AntiforgeryValidationFilter>();
+            .AddEndpointFilter<AntiforgeryValidationFilter>().RequireRateLimiting(AiRateLimitPolicy);
         return endpoints;
     }
 

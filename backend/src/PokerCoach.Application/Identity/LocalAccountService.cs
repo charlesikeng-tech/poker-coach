@@ -276,13 +276,11 @@ public sealed class LocalAccountService(
                 await invitationService.ClaimAsync(confirmedUser.Id, credential.Email, cancellationToken);
             }
 
-            _ = contactSync.SyncAsync(
-                new ContactAttributes(
-                    credential.Email,
-                    Plan: "starter",
-                    SignupDate: confirmedUser.CreatedAt,
-                    Language: confirmedUser.PreferredLanguage),
-                CancellationToken.None);
+            _ = SafeSyncContactAsync(new ContactAttributes(
+                credential.Email,
+                Plan: "starter",
+                SignupDate: confirmedUser.CreatedAt,
+                Language: confirmedUser.PreferredLanguage));
         }
 
         return outcome;
@@ -506,6 +504,19 @@ public sealed class LocalAccountService(
 
     private static string Base64Url(byte[] bytes) =>
         Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+
+    /// <summary>Observes the task so a failure does not become an <c>UnobservedTaskException</c>.</summary>
+    private async Task SafeSyncContactAsync(ContactAttributes contact)
+    {
+        try
+        {
+            await contactSync.SyncAsync(contact, CancellationToken.None);
+        }
+        catch
+        {
+            // Fire-and-forget: a Brevo failure must never affect account confirmation.
+        }
+    }
 
     private static string DisplayNameOf(string? displayName, string normalizedEmail)
     {

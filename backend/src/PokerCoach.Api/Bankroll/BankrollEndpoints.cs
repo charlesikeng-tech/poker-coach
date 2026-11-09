@@ -92,7 +92,8 @@ public static class BankrollEndpoints
         group.MapPost("/movements", AddMovementAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
         group.MapDelete("/movements/{id:guid}", DeleteMovementAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
         group.MapGet("/coaching", GetCoachingAsync);
-        group.MapPost("/coaching", GenerateCoachingAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+        group.MapPost("/coaching", GenerateCoachingAsync).AddEndpointFilter<AntiforgeryValidationFilter>()
+            .RequireRateLimiting(CoachingEndpoints.AiRateLimitPolicy);
         return endpoints;
     }
 

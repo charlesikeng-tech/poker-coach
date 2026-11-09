@@ -47,13 +47,11 @@ public sealed class ExternalSignInService(IUserAccountStore store, TimeProvider 
 
                 if (contactSync is not null)
                 {
-                    _ = contactSync.SyncAsync(
-                        new ContactAttributes(
-                            newUser.Email!,
-                            Plan: "starter",
-                            SignupDate: newUser.CreatedAt,
-                            Language: newUser.PreferredLanguage),
-                        CancellationToken.None);
+                    _ = SafeSyncContactAsync(contactSync, new ContactAttributes(
+                        newUser.Email!,
+                        Plan: "starter",
+                        SignupDate: newUser.CreatedAt,
+                        Language: newUser.PreferredLanguage));
                 }
 
                 return newUser;
@@ -92,6 +90,19 @@ public sealed class ExternalSignInService(IUserAccountStore store, TimeProvider 
         // Losing a race against a parallel first sign-in leaves the identity linked anyway.
         await store.TryLinkAsync(ExternalIdentity.Link(user, signIn.Provider, signIn.ProviderSubjectId, signIn.Email, now), cancellationToken);
         return await store.FindByExternalIdentityAsync(signIn.Provider, signIn.ProviderSubjectId, cancellationToken) ?? user;
+    }
+
+    /// <summary>Observes the task so a failure does not become an <c>UnobservedTaskException</c>.</summary>
+    private static async Task SafeSyncContactAsync(IContactSync contactSync, ContactAttributes contact)
+    {
+        try
+        {
+            await contactSync.SyncAsync(contact, CancellationToken.None);
+        }
+        catch
+        {
+            // Fire-and-forget: a Brevo failure must never affect sign-in.
+        }
     }
 
     // Providers do not always send a name; never store an empty display name.

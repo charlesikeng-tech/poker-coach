@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.RateLimiting;
 using PokerCoach.Api.Authentication;
 using PokerCoach.Api.Billing;
+using PokerCoach.Api.Coaching;
 using PokerCoach.Api.Errors;
 using PokerCoach.Application.Subscriptions;
 using PokerCoach.Api.Statistics;
@@ -94,7 +96,8 @@ public static class LeakEndpoints
     public static IEndpointRouteBuilder MapLeakEndpoints(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapGet("/api/leaks", GetAsync).WithTags("Leaks");
-        endpoints.MapPost("/api/leaks/explanations", ExplainAsync).WithTags("Leaks").AddEndpointFilter<AntiforgeryValidationFilter>();
+        endpoints.MapPost("/api/leaks/explanations", ExplainAsync).WithTags("Leaks").AddEndpointFilter<AntiforgeryValidationFilter>()
+            .RequireRateLimiting(CoachingEndpoints.AiRateLimitPolicy);
         return endpoints;
     }
 

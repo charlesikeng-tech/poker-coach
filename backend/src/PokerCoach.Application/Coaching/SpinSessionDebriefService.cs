@@ -288,9 +288,8 @@ public sealed class SpinSessionDebriefService(
 
     private async Task<SpinSessionData?> LoadSession(Guid userId, Guid sessionId, CancellationToken cancellationToken)
     {
-        var facts = await tournamentStore.ListAsync(userId, null, null, cancellationToken);
+        var facts = await tournamentStore.ListAsync(userId, null, null, cancellationToken, subFormat: TournamentSubFormat.Spin);
         var spins = facts
-            .Where(f => f.SubFormat == TournamentSubFormat.Spin)
             .OrderBy(f => f.StartedAt ?? DateTimeOffset.MaxValue)
             .ToList();
 

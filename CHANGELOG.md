@@ -1,12 +1,22 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.09-5de8cb5] — 2026-11-09
+
+### Maintenance
+
+- **web**: Update hud-latest.json to v0.9.0
+
+## [hud-v0.9.0] — 2026-11-09
 
 ### Fonctionnalités
 
 - **hud**: Lot 1 — Dashboard experience enhancements
 - **hud**: Lot 2 — Coaching & performance enhancements
 - **hud**: Lot 3 — ES modules, enriched tests & performance marks
+
+### Maintenance
+
+- **hud**: Bump version to 0.9.0
 
 ## [2026.11.09-36cbf8e] — 2026-11-09
 

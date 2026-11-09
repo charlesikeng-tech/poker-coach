@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Microsoft.AspNetCore.RateLimiting;
 using PokerCoach.Api.Authentication;
 using PokerCoach.Api.Billing;
 using PokerCoach.Api.Coaching;
@@ -113,8 +114,8 @@ public static class HudEndpoints
             .RequiresFeature(Feature.Hud);
 
         group.MapGet("/account", GetAccountAsync);
-        group.MapPost("/ai-note", GenerateAiNoteAsync);
-        group.MapPost("/exploit-tips", GenerateExploitTipsAsync);
+        group.MapPost("/ai-note", GenerateAiNoteAsync).RequireRateLimiting(CoachingEndpoints.AiRateLimitPolicy);
+        group.MapPost("/exploit-tips", GenerateExploitTipsAsync).RequireRateLimiting(CoachingEndpoints.AiRateLimitPolicy);
         group.MapPost("/sync", SyncStatsAsync);
         group.MapGet("/opponents", ListOpponentsAsync);
         group.MapGet("/opponents/{name}", GetOpponentAsync);

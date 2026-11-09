@@ -114,6 +114,14 @@ builder.Services.AddRateLimiter(options =>
     options.AddPolicy(LocalAccountEndpoints.RateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+
+    // AI coaching endpoints: 20 requests a minute per authenticated user. The credit system already prevents
+    // abuse, but rate limiting adds a first line of defence against runaway clients and credential theft.
+    options.AddPolicy(CoachingEndpoints.AiRateLimitPolicy, context => RateLimitPartition.GetFixedWindowLimiter(
+        context.User.FindFirst(AuthenticationSetup.UserIdClaim)?.Value
+            ?? context.Connection.RemoteIpAddress?.ToString()
+            ?? "unknown",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 });
 builder.Services.AddScoped<CoachInvitationService>();
 builder.Services.AddScoped<CoachDashboardService>();

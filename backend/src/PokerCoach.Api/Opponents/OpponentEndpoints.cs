@@ -100,7 +100,8 @@ public static class OpponentEndpoints
         group.MapPut("/{opponentId:guid}/tags", SetTagsAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
         group.MapGet("/{opponentId:guid}/exploit", GetExploitAsync);
         group.MapGet("/{opponentId:guid}/coaching", GetCoachingAsync);
-        group.MapPost("/{opponentId:guid}/coaching", GenerateCoachingAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+        group.MapPost("/{opponentId:guid}/coaching", GenerateCoachingAsync).AddEndpointFilter<AntiforgeryValidationFilter>()
+            .RequireRateLimiting(CoachingEndpoints.AiRateLimitPolicy);
 
         return endpoints;
     }

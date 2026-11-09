@@ -11,8 +11,8 @@ namespace PokerCoach.Infrastructure.Tournaments;
 /// <summary>Three projections (tournaments, entries, hand counts), joined in memory: no N+1, no large graph.</summary>
 internal sealed class TournamentReadStore(PokerCoachDbContext db) : ITournamentReadStore, ITournamentDetailStore
 {
-    public Task<IReadOnlyList<TournamentFacts>> ListAsync(Guid userId, DateTimeOffset? from, DateTimeOffset? to, CancellationToken cancellationToken, PokerRoom? room = null) =>
-        LoadAsync(userId, from, to, null, cancellationToken, room);
+    public Task<IReadOnlyList<TournamentFacts>> ListAsync(Guid userId, DateTimeOffset? from, DateTimeOffset? to, CancellationToken cancellationToken, PokerRoom? room = null, TournamentSubFormat? subFormat = null) =>
+        LoadAsync(userId, from, to, null, cancellationToken, room, subFormat);
 
     public async Task<IReadOnlyList<PokerRoom>> ListRoomsAsync(Guid userId, DateTimeOffset? from, DateTimeOffset? to, CancellationToken cancellationToken)
     {
@@ -56,7 +56,8 @@ internal sealed class TournamentReadStore(PokerCoachDbContext db) : ITournamentR
         DateTimeOffset? to,
         Guid? tournamentId,
         CancellationToken cancellationToken,
-        PokerRoom? room = null)
+        PokerRoom? room = null,
+        TournamentSubFormat? subFormat = null)
     {
         var query =
             from t in db.Set<TournamentRecord>().AsNoTracking()
@@ -101,6 +102,11 @@ internal sealed class TournamentReadStore(PokerCoachDbContext db) : ITournamentR
         if (to is { } upper)
         {
             query = query.Where(t => t.StartedAt < upper);
+        }
+
+        if (subFormat is { } sf)
+        {
+            query = query.Where(t => t.SubFormat == sf);
         }
 
         var tournaments = await query.OrderByDescending(t => t.StartedAt).ToListAsync(cancellationToken);

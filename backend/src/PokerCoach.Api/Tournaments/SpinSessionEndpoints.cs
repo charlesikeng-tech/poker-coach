@@ -87,7 +87,7 @@ public static class SpinSessionEndpoints
         sessions.MapGet("/stats", GetStatsAsync);
         sessions.MapGet("/{id:guid}/debrief", GetDebriefAsync).WithTags("Coaching");
         sessions.MapPost("/{id:guid}/debrief", GenerateDebriefAsync).WithTags("Coaching")
-            .AddEndpointFilter<AntiforgeryValidationFilter>();
+            .AddEndpointFilter<AntiforgeryValidationFilter>().RequireRateLimiting(CoachingEndpoints.AiRateLimitPolicy);
         return endpoints;
     }
 
