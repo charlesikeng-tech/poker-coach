@@ -12,6 +12,22 @@ public enum PlayerType
     Shark = 6,
 }
 
+/// <summary>
+/// How reliable the classification is given the sample size.
+/// Under 50 hands the VPIP 95% CI spans ~±14pp — classification can easily flip.
+/// </summary>
+public enum ClassificationConfidence
+{
+    /// <summary>Fewer than 20 hands — no classification attempted.</summary>
+    None = 0,
+    /// <summary>20–49 hands — classification is tentative, expect it to change.</summary>
+    Low = 1,
+    /// <summary>50–199 hands — reasonable but not definitive.</summary>
+    Medium = 2,
+    /// <summary>200+ hands — stable classification.</summary>
+    High = 3,
+}
+
 /// <summary>Aggregate stats for one opponent, suitable for classification.</summary>
 public sealed record OpponentStats(
     int Hands,
@@ -48,6 +64,14 @@ public sealed record OpponentStats(
     int ProbeBetTurn = 0)
 {
     public const int MinHandsForClassification = 20;
+
+    public ClassificationConfidence Confidence => Hands switch
+    {
+        < MinHandsForClassification => ClassificationConfidence.None,
+        < 50 => ClassificationConfidence.Low,
+        < 200 => ClassificationConfidence.Medium,
+        _ => ClassificationConfidence.High,
+    };
 
     public decimal VpipRate => Hands > 0 ? (decimal)Vpip / Hands : 0;
     public decimal PfrRate => Hands > 0 ? (decimal)Pfr / Hands : 0;

@@ -70,7 +70,7 @@ public sealed class OpponentCoachService(
 
         var text = new StringBuilder();
         text.AppendLine(CultureInfo.InvariantCulture, $"Opponent scouting report — {s.Hands} hands across {detail.DistinctTournaments} tournament(s).");
-        text.AppendLine(CultureInfo.InvariantCulture, $"Classification: {type} (deterministic, based on thresholds).");
+        text.AppendLine(CultureInfo.InvariantCulture, $"Classification: {type} (deterministic, based on thresholds). Confidence: {s.Confidence}.");
         text.AppendLine();
 
         text.AppendLine("Preflop statistics:");

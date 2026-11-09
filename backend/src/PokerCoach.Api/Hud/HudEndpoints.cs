@@ -100,6 +100,7 @@ public sealed record HudOpponentDetailResponse(
     string OpponentName,
     HudOpponentStatsResponse Stats,
     PlayerType Type,
+    ClassificationConfidence Confidence,
     DateTimeOffset SyncedAt);
 
 public static class HudEndpoints
@@ -298,6 +299,7 @@ public static class HudEndpoints
                 s.SqueezeRate, s.CbetTurnRate, s.FoldToCbetTurnRate,
                 s.CheckRaiseFlopRate, s.DonkBetFlopRate, s.ProbeBetTurnRate),
             detail.Type,
+            s.Confidence,
             detail.SyncedAt));
     }
 }

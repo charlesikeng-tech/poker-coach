@@ -54,6 +54,7 @@ public sealed record OpponentDetailResponse(
     string ScreenName,
     OpponentStatsResponse Stats,
     PlayerType Type,
+    ClassificationConfidence Confidence,
     string? Note,
     IReadOnlyList<string> Tags,
     DateTimeOffset FirstSeenAt,
@@ -283,7 +284,7 @@ public static class OpponentEndpoints
                 d.Stats.SqueezeRate,
                 d.Stats.CbetTurnRate, d.Stats.FoldToCbetTurnRate,
                 d.Stats.CheckRaiseFlopRate, d.Stats.DonkBetFlopRate, d.Stats.ProbeBetTurnRate),
-            d.Type, d.Note, d.Tags, d.FirstSeenAt, d.LastSeenAt, d.DistinctTournaments);
+            d.Type, d.Stats.Confidence, d.Note, d.Tags, d.FirstSeenAt, d.LastSeenAt, d.DistinctTournaments);
 
     private static bool TryParseSort(string? value, out OpponentSort sort)
     {

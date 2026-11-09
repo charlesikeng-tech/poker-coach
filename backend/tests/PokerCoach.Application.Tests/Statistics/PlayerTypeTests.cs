@@ -177,6 +177,21 @@ public sealed class PlayerTypeTests
         Assert.Equal(stats.Classify(), stats.Classify(null));
     }
 
+    [Theory]
+    [InlineData(0, ClassificationConfidence.None)]
+    [InlineData(19, ClassificationConfidence.None)]
+    [InlineData(20, ClassificationConfidence.Low)]
+    [InlineData(49, ClassificationConfidence.Low)]
+    [InlineData(50, ClassificationConfidence.Medium)]
+    [InlineData(199, ClassificationConfidence.Medium)]
+    [InlineData(200, ClassificationConfidence.High)]
+    [InlineData(5000, ClassificationConfidence.High)]
+    public void Confidence_reflects_sample_size(int hands, ClassificationConfidence expected)
+    {
+        var stats = Stats(hands, hands / 4, hands / 5, 10, 2, hands / 3, hands / 5, 5, 15);
+        Assert.Equal(expected, stats.Confidence);
+    }
+
     [Fact]
     public void Extended_stats_rates_are_computed_when_passed()
     {
