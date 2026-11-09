@@ -6,6 +6,7 @@ using PokerCoach.Application.Leaks;
 using PokerCoach.Application.Statistics;
 using PokerCoach.Application.Tournaments;
 using PokerCoach.Domain.Identity;
+using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Analysis;
 using PokerCoach.Domain.Poker.Leaks;
 using PokerCoach.Domain.Poker.Ranges;
@@ -84,8 +85,9 @@ public sealed class TournamentDebriefService(
     /// <summary>
     /// Bump when the instructions change in a way the player would see: stored debriefs show as out of date.
     /// 2: Spin-specific debrief context; Nash push/fold and opening range references injected into key moment facts.
+    /// 3: ICM context, bounty note, sizing references injected into facts.
     /// </summary>
-    internal const int Version = 2;
+    internal const int Version = 3;
 
     /// <summary>Leaks are read over the same recent window as the weekly plan.</summary>
     private const int LeakDays = 90;
@@ -233,6 +235,21 @@ public sealed class TournamentDebriefService(
 
         text.AppendLine(CultureInfo.InvariantCulture, $"- Stack: started at {Bb(detail.Stack[0].StackInBigBlinds)}, peaked at {Bb(detail.Stack.Max(p => p.StackInBigBlinds))}, last hand at {Bb(detail.Stack[^1].StackInBigBlinds)}.");
 
+        if (detail.IsBounty)
+            text.AppendLine("- Bounties: this is a bounty tournament (PKO or mystery bounty). Bounty equity is immediate cash that widens calling ranges against covered opponents.");
+
+        // ICM context for the tournament's sub-format and table size.
+        var subFormat = detail.SubFormat ?? TournamentSubFormat.Mtt;
+        var icm = IcmContext.Resolve(detail.Format, GameType.Tournament, subFormat);
+        if (icm.Pressure != IcmPressure.None)
+        {
+            text.AppendLine();
+            text.AppendLine("ICM context:");
+            text.AppendLine(CultureInfo.InvariantCulture, $"- Pressure: {icm.Pressure}.");
+            text.AppendLine(CultureInfo.InvariantCulture, $"- Typical bubble factor: {icm.TypicalBubbleFactor:0.00}.");
+            text.AppendLine(CultureInfo.InvariantCulture, $"- {icm.Description}");
+        }
+
         text.AppendLine();
         text.AppendLine("This tournament's statistics (one tournament is a small sample: describe, never call them leaks):");
         foreach (var (name, rate) in Rates(detail.Stats))
@@ -283,6 +300,13 @@ public sealed class TournamentDebriefService(
                     if (notation is not null)
                     {
                         text.AppendLine(CultureInfo.InvariantCulture, $"    Reference open from {HandNarrator.Label(pos)} at {Bb(m.StackInBigBlinds)}: {notation}.");
+                    }
+
+                    // Sizing reference for the open raise at this position and stack depth.
+                    var sizing = ReferenceSizings.Open(pos, m.StackInBigBlinds);
+                    if (sizing.Best is { IsAllIn: false } && sizing.BestRaiseToBigBlinds is { } best)
+                    {
+                        text.AppendLine(CultureInfo.InvariantCulture, $"    Reference open sizing from {HandNarrator.Label(pos)} at {Bb(m.StackInBigBlinds)}: raise to {best:0.#} BB ({sizing.Min:0.#}–{sizing.Max:0.#} BB).");
                     }
                 }
             }

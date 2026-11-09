@@ -954,7 +954,8 @@ internal sealed partial class AnthropicCoachingModel(
 
     private const int HandCommentaryMaxOutputTokens = 4_000;
 
-    private static string OpponentCoachingInstructions(StakesLevel stakes, TableFormat format = TableFormat.SixMax) => MttContext(stakes, format) + """
+    private static string OpponentCoachingInstructions(StakesLevel stakes, TableFormat format = TableFormat.SixMax, GameType gameType = GameType.Tournament) =>
+        (gameType == GameType.CashGame ? CashContext(stakes, format) : MttContext(stakes, format)) + """
         You receive an opponent's aggregate statistics over multiple hands, their deterministic archetype
         classification, and the generic exploit tips the software already provides for that archetype.
 
@@ -1873,7 +1874,7 @@ internal sealed partial class AnthropicCoachingModel(
         ArgumentNullException.ThrowIfNull(prompt);
         var user = $"Answer language: {prompt.Language}.\n\n{prompt.Facts}";
         var (answer, usage) = await CallAsync<OpponentCoachingAnswer>(
-            OpponentCoachingInstructions(prompt.StakesLevel, prompt.Format), OpponentCoachingSchema, user,
+            OpponentCoachingInstructions(prompt.StakesLevel, prompt.Format, prompt.GameType), OpponentCoachingSchema, user,
             MaxOutputTokensFor(AiTask.OpponentCoaching), Reasoning.Writing, cancellationToken, model: model);
         if (string.IsNullOrWhiteSpace(answer.Summary))
         {

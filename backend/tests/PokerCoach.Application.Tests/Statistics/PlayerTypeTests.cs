@@ -177,6 +177,48 @@ public sealed class PlayerTypeTests
         Assert.Equal(stats.Classify(), stats.Classify(null));
     }
 
+    [Fact]
+    public void Extended_stats_rates_are_computed_when_passed()
+    {
+        var stats = new OpponentStats(
+            Hands: 200, Vpip: 50, Pfr: 40,
+            RfiOpportunity: 0, Rfi: 0, StealOpportunity: 0, Steal: 0,
+            ThreeBetOpportunity: 60, ThreeBet: 12,
+            FoldToThreeBetOpportunity: 0, FoldToThreeBet: 0,
+            SawFlop: 80,
+            CbetFlopOpportunity: 30, CbetFlop: 20,
+            FoldToCbetFlopOpportunity: 0, FoldToCbetFlop: 0,
+            WentToShowdown: 40, WonAtShowdown: 20,
+            PostflopAggressive: 25, PostflopDecisions: 50,
+            SqueezeOpportunity: 10, Squeeze: 3,
+            CbetTurnOpportunity: 15, CbetTurn: 9,
+            FoldToCbetTurnOpportunity: 12, FoldToCbetTurn: 6,
+            CheckRaiseFlopOpportunity: 20, CheckRaiseFlop: 4,
+            DonkBetFlopOpportunity: 18, DonkBetFlop: 5,
+            ProbeBetTurnOpportunity: 8, ProbeBetTurn: 2);
+
+        Assert.Equal(0.3m, stats.SqueezeRate);
+        Assert.Equal(0.6m, stats.CbetTurnRate);
+        Assert.Equal(0.5m, stats.FoldToCbetTurnRate);
+        Assert.Equal(0.2m, stats.CheckRaiseFlopRate);
+        Assert.NotNull(stats.DonkBetFlopRate);
+        Assert.NotNull(stats.ProbeBetTurnRate);
+    }
+
+    [Fact]
+    public void Extended_stats_default_to_zero_when_not_passed()
+    {
+        // This mirrors the old OpponentStore.ToStats() pattern — only 20 positional params.
+        var stats = Stats(200, 50, 40, 60, 12, 30, 10, 20, 50);
+
+        Assert.Null(stats.SqueezeRate);
+        Assert.Null(stats.CbetTurnRate);
+        Assert.Null(stats.FoldToCbetTurnRate);
+        Assert.Null(stats.CheckRaiseFlopRate);
+        Assert.Null(stats.DonkBetFlopRate);
+        Assert.Null(stats.ProbeBetTurnRate);
+    }
+
     private static OpponentStats Stats(int hands, int vpip, int pfr, int threeBetOpp, int threeBet,
         int sawFlop, int wtsd, int aggressive, int decisions) =>
         new(hands, vpip, pfr, 0, 0, 0, 0, threeBetOpp, threeBet, 0, 0, sawFlop, 0, 0, 0, 0, wtsd, 0, aggressive, decisions);

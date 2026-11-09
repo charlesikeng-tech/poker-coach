@@ -6,6 +6,7 @@ using PokerCoach.Domain.Identity;
 using PokerCoach.Domain.Poker.Analysis;
 using PokerCoach.Domain.Poker.Leaks;
 using PokerCoach.Domain.Poker.Ranges;
+using PokerCoach.Domain.Tournaments;
 
 namespace PokerCoach.Application.Coaching;
 
@@ -20,7 +21,9 @@ public sealed class PhaseStrategyService(
     TimeProvider time)
 {
     internal const string Kind = "phase-strategy";
-    internal const int Version = 1;
+
+    /// <summary>2: Reference opening ranges injected per phase.</summary>
+    internal const int Version = 2;
     public const int MinHands = 500;
 
     public async Task<ReportView<PhaseStrategyAdvice>?> GetAsync(Guid userId, string language, StakesLevel stakesLevel, CancellationToken cancellationToken)
@@ -61,7 +64,7 @@ public sealed class PhaseStrategyService(
 
     internal sealed record PhaseFacts(TournamentPhase Phase, int Hands, IReadOnlyList<Leak> ConfirmedLeaks, IReadOnlyList<Leak> PossibleLeaks);
 
-    internal sealed record PhaseStrategyFacts(int TotalHands, IReadOnlyList<PhaseFacts> Phases, TableFormat Format = TableFormat.SixMax);
+    internal sealed record PhaseStrategyFacts(int TotalHands, IReadOnlyList<PhaseFacts> Phases, TableFormat Format = TableFormat.SixMax, StakesLevel StakesLevel = StakesLevel.Low);
 
     private async Task<PhaseStrategyFacts?> MeasureAsync(Guid userId, StakesLevel stakesLevel, CancellationToken cancellationToken)
     {
@@ -78,7 +81,7 @@ public sealed class PhaseStrategyService(
             phases.Add(new PhaseFacts(phase, analysis.Hands, confirmed, possible));
         }
 
-        return new PhaseStrategyFacts(overall.Hands, phases, overall.Format);
+        return new PhaseStrategyFacts(overall.Hands, phases, overall.Format, stakesLevel);
     }
 
     internal static string BuildFacts(PhaseStrategyFacts facts)
@@ -118,6 +121,25 @@ public sealed class PhaseStrategyService(
 
             if (phase.Hands < 200)
                 text.AppendLine("⚠ Small sample: figures may be unreliable.");
+
+            // Reference opening ranges for the typical stack band of this phase.
+            var phaseBand = phase.Phase switch
+            {
+                TournamentPhase.Early => StackBand.Deep,
+                TournamentPhase.Middle => StackBand.Mid,
+                _ => StackBand.Short,
+            };
+            var samplePositions = new[] { PokerPosition.Cutoff, PokerPosition.Button, PokerPosition.SmallBlind };
+            var rangeLines = samplePositions
+                .Select(p => (Pos: p, Notation: ReferenceOpeningRanges.NotationFor(phaseBand, facts.Format, p, facts.StakesLevel)))
+                .Where(x => x.Notation is not null)
+                .ToList();
+            if (rangeLines.Count > 0)
+            {
+                text.AppendLine($"Reference opening ranges ({phaseBand} stack):");
+                foreach (var (pos, notation) in rangeLines)
+                    text.AppendLine(CultureInfo.InvariantCulture, $"  {HandNarrator.Label(pos)}: {notation}");
+            }
 
             text.AppendLine();
         }

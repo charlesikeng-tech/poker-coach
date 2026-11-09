@@ -3,7 +3,9 @@ using System.Security.Cryptography;
 using System.Text;
 using PokerCoach.Application.Hands;
 using PokerCoach.Application.Statistics;
+using PokerCoach.Domain.Identity;
 using PokerCoach.Domain.Poker.Analysis;
+using PokerCoach.Domain.Poker.Leaks;
 using PokerCoach.Domain.Poker.Ranges;
 
 namespace PokerCoach.Application.Coaching;
@@ -36,7 +38,8 @@ public sealed class CashSessionDebriefService(
 
     public const int MinHands = 20;
 
-    internal const int Version = 1;
+    /// <summary>2: Opening range and sizing references injected into key moment facts.</summary>
+    internal const int Version = 2;
 
     private const int MaxKeyMoments = 6;
 
@@ -151,6 +154,10 @@ public sealed class CashSessionDebriefService(
             .Select(g => $"{g.Key / 100m:0.##}€ BB ({g.Count()} hands)")
             .ToList();
 
+        // Derive the dominant table format for range lookups.
+        var dominantMaxSeats = hands.GroupBy(h => h.MaxSeats).MaxBy(g => g.Count())?.Key ?? 6;
+        var cashFormat = TableFormats.Of(dominantMaxSeats);
+
         text.AppendLine("Cash game session:");
         text.AppendLine(CultureInfo.InvariantCulture, $"- Date: {day:yyyy-MM-dd}.");
         text.AppendLine(CultureInfo.InvariantCulture, $"- Stakes: {string.Join(", ", stakes)}.");
@@ -169,6 +176,19 @@ public sealed class CashSessionDebriefService(
         foreach (var m in moments)
         {
             text.AppendLine(CultureInfo.InvariantCulture, $"- {m.Ref}: {m.BigBlind / 100m:0.##}€ BB table, stack {Bb(m.StackInBigBlinds)}, result {(m.NetBigBlinds >= 0 ? "+" : string.Empty)}{Bb(m.NetBigBlinds)}{(m.Position is { } pos ? $", position {HandNarrator.Label(pos)}" : string.Empty)}{(m.HeroCards is { } cards ? $", holding {cards}" : string.Empty)}.");
+
+            // Opening range and sizing references for non-BB positions at playable stacks.
+            if (m.Position is { } mPos && mPos != PokerPosition.BigBlind && m.StackInBigBlinds >= ReferenceRanges.MinStackBigBlinds)
+            {
+                var band = m.StackInBigBlinds < 25m ? StackBand.Short : m.StackInBigBlinds < 40m ? StackBand.Mid : StackBand.Deep;
+                var notation = ReferenceOpeningRanges.NotationFor(band, cashFormat, mPos, StakesLevel.Low);
+                if (notation is not null)
+                    text.AppendLine(CultureInfo.InvariantCulture, $"    Reference open from {HandNarrator.Label(mPos)} at {Bb(m.StackInBigBlinds)}: {notation}.");
+
+                var sizing = ReferenceSizings.Open(mPos, m.StackInBigBlinds);
+                if (sizing.Best is { IsAllIn: false } && sizing.BestRaiseToBigBlinds is { } best)
+                    text.AppendLine(CultureInfo.InvariantCulture, $"    Reference open sizing from {HandNarrator.Label(mPos)} at {Bb(m.StackInBigBlinds)}: raise to {best:0.#} BB ({sizing.Min:0.#}–{sizing.Max:0.#} BB).");
+            }
         }
 
         return text.ToString();

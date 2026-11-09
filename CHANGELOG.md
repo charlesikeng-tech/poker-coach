@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.09-b99c600] — 2026-11-09
+
+### Fonctionnalités
+
+- **coaching**: Fix context routing and inject strategic references into debriefs
+
 ## [2026.11.09-805e7b9] — 2026-11-09
 
 ### Maintenance

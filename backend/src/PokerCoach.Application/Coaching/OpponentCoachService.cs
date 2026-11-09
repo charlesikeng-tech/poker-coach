@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using PokerCoach.Application.Opponents;
+using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Analysis;
 using PokerCoach.Domain.Poker.Ranges;
 
@@ -15,7 +16,8 @@ public sealed class OpponentCoachService(
 {
     internal const string Kind = "opponent-coaching";
     public const int MinHands = 20;
-    internal const int Version = 1;
+    /// <summary>3: extended postflop stats in prompt (c-bet turn, check-raise, donk, probe, squeeze).</summary>
+    internal const int Version = 3;
 
     public async Task<ReportView<OpponentCoachingAdvice>?> GetAsync(Guid userId, Guid opponentId, string language, CancellationToken cancellationToken)
     {
@@ -45,10 +47,12 @@ public sealed class OpponentCoachService(
             return ReportOutcome<OpponentCoachingAdvice>.Of(View(stored, fingerprint));
 
         var facts = BuildFacts(detail);
+        // Infer the game type from whether the opponent was seen in tournaments or only cash games.
+        var gameType = detail.DistinctTournaments > 0 ? GameType.Tournament : GameType.CashGame;
         var outcome = await guard.RunAsync(
             userId,
             AiTask.OpponentCoaching,
-            (model, ct) => model.CoachAgainstOpponentAsync(new OpponentCoachingPrompt(language, facts, Format: detail.PredominantFormat ?? TableFormat.SixMax), ct),
+            (model, ct) => model.CoachAgainstOpponentAsync(new OpponentCoachingPrompt(language, facts, Format: detail.PredominantFormat ?? TableFormat.SixMax, GameType: gameType), ct),
             cancellationToken);
         if (outcome.Answer is not { } answer)
             return ReportOutcome<OpponentCoachingAdvice>.Fail(outcome.Failure!.Value);
@@ -82,6 +86,12 @@ public sealed class OpponentCoachService(
         text.AppendLine("Postflop statistics:");
         text.AppendLine(CultureInfo.InvariantCulture, $"  C-bet flop: {Pct(s.CbetFlopRate)}");
         text.AppendLine(CultureInfo.InvariantCulture, $"  Fold to c-bet flop: {Pct(s.FoldToCbetFlopRate)}");
+        text.AppendLine(CultureInfo.InvariantCulture, $"  C-bet turn: {Pct(s.CbetTurnRate)}");
+        text.AppendLine(CultureInfo.InvariantCulture, $"  Fold to c-bet turn: {Pct(s.FoldToCbetTurnRate)}");
+        text.AppendLine(CultureInfo.InvariantCulture, $"  Check-raise flop: {Pct(s.CheckRaiseFlopRate)}");
+        text.AppendLine(CultureInfo.InvariantCulture, $"  Donk bet flop: {Pct(s.DonkBetFlopRate)}");
+        text.AppendLine(CultureInfo.InvariantCulture, $"  Probe bet turn: {Pct(s.ProbeBetTurnRate)}");
+        text.AppendLine(CultureInfo.InvariantCulture, $"  Squeeze: {Pct(s.SqueezeRate)}");
         text.AppendLine(CultureInfo.InvariantCulture, $"  Postflop aggression: {Pct(s.AggressionFrequency)}");
         text.AppendLine(CultureInfo.InvariantCulture, $"  WTSD: {Pct(s.WtsdRate)}");
         text.AppendLine(CultureInfo.InvariantCulture, $"  W$SD: {Pct(s.WsdRate)}");

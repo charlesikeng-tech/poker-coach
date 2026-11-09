@@ -163,7 +163,13 @@ internal sealed class OpponentStore(PokerCoachDbContext db) : IOpponentStore
             r.CbetFlopOpportunity, r.CbetFlop,
             r.FoldToCbetFlopOpportunity, r.FoldToCbetFlop,
             r.WentToShowdown, r.WonAtShowdown,
-            r.PostflopAggressive, r.PostflopDecisions);
+            r.PostflopAggressive, r.PostflopDecisions,
+            r.SqueezeOpportunity, r.Squeeze,
+            r.CbetTurnOpportunity, r.CbetTurn,
+            r.FoldToCbetTurnOpportunity, r.FoldToCbetTurn,
+            r.CheckRaiseFlopOpportunity, r.CheckRaiseFlop,
+            r.DonkBetFlopOpportunity, r.DonkBetFlop,
+            r.ProbeBetTurnOpportunity, r.ProbeBetTurn);
 
     private static IReadOnlyList<string> ParseTags(string? json)
     {

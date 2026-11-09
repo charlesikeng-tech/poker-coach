@@ -118,7 +118,7 @@ public sealed record HandCommentaryNote(string Ref, string Verdict, string Analy
 public sealed record HandCommentaryBatch(IReadOnlyList<HandCommentaryNote> Hands);
 
 /// <summary>What the model is asked for opponent coaching. No player name or id — opponent is anonymized.</summary>
-public sealed record OpponentCoachingPrompt(string Language, string Facts, StakesLevel StakesLevel = StakesLevel.Low, TableFormat Format = TableFormat.SixMax);
+public sealed record OpponentCoachingPrompt(string Language, string Facts, StakesLevel StakesLevel = StakesLevel.Low, TableFormat Format = TableFormat.SixMax, GameType GameType = GameType.Tournament);
 
 /// <summary>One concrete adjustment when facing this opponent.</summary>
 /// <param name="Spot">The game situation where the adjustment applies.</param>
