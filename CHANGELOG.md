@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.08-1fec818] — 2026-11-08
+
+### Correctifs
+
+- Merge opponent stats across poker accounts in GetByUserAsync
+
 ## [2026.11.08-27f11ee] — 2026-11-08
 
 ### Performance

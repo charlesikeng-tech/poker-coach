@@ -62,6 +62,7 @@ jobs:
             hud/app/dist/*.dmg
             hud/app/dist/*.zip
           if-no-files-found: error
+          retention-days: 1
 
   # ─── Windows (x64) ───
   build-win:
@@ -98,6 +99,7 @@ jobs:
           path: |
             hud/app/dist/*.exe
           if-no-files-found: error
+          retention-days: 1
 
   # ─── GitHub Release ───
   release:
