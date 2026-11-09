@@ -281,32 +281,57 @@ public sealed class TournamentDebriefService(
             text.AppendLine(m.AllInEquity is { } equity ? $"; preflop all-in, hero's computed equity {Pct(equity)}." : ".");
 
             // Inject the strategic reference for the hero's position and stack depth.
-            if (m.Position is { } pos && pos != PokerPosition.BigBlind)
+            if (m.Position is { } pos)
             {
                 var stackBb = (int)Math.Round(m.StackInBigBlinds);
-                if (m.StackInBigBlinds < ReferenceRanges.MinStackBigBlinds)
+                var band = m.StackInBigBlinds < 25m ? StackBand.Short : m.StackInBigBlinds < 40m ? StackBand.Mid : StackBand.Deep;
+
+                if (pos != PokerPosition.BigBlind)
                 {
-                    var shoveRange = PushFoldNash.Solve(detail.Format, stackBb).Shove(pos);
-                    if (shoveRange.Count > 0)
+                    if (m.StackInBigBlinds < ReferenceRanges.MinStackBigBlinds)
                     {
-                        var share = ReferenceOpeningRanges.ComboShare(shoveRange);
-                        text.AppendLine(CultureInfo.InvariantCulture, $"    Nash push/fold reference at {HandNarrator.Label(pos)} {stackBb}BB: shove {share * 100m:0}% of hands.");
+                        var shoveRange = PushFoldNash.Solve(detail.Format, stackBb).Shove(pos);
+                        if (shoveRange.Count > 0)
+                        {
+                            var share = ReferenceOpeningRanges.ComboShare(shoveRange);
+                            text.AppendLine(CultureInfo.InvariantCulture, $"    Nash push/fold reference at {HandNarrator.Label(pos)} {stackBb}BB: shove {share * 100m:0}% of hands.");
+                        }
+                    }
+                    else
+                    {
+                        var notation = ReferenceOpeningRanges.NotationFor(band, detail.Format, pos, stakesLevel);
+                        if (notation is not null)
+                        {
+                            text.AppendLine(CultureInfo.InvariantCulture, $"    Reference open from {HandNarrator.Label(pos)} at {Bb(m.StackInBigBlinds)}: {notation}.");
+                        }
+
+                        // Sizing reference for the open raise at this position and stack depth.
+                        var sizing = ReferenceSizings.Open(pos, m.StackInBigBlinds, detail.Format);
+                        if (sizing.Best is { IsAllIn: false } && sizing.BestRaiseToBigBlinds is { } best)
+                        {
+                            text.AppendLine(CultureInfo.InvariantCulture, $"    Reference open sizing from {HandNarrator.Label(pos)} at {Bb(m.StackInBigBlinds)}: raise to {best:0.#} BB ({sizing.Min:0.#}–{sizing.Max:0.#} BB).");
+                        }
+
+                        // HU SB limp strategy context (deep/mid stacks only).
+                        if (detail.Format == TableFormat.HeadsUp && pos == PokerPosition.SmallBlind)
+                        {
+                            var limpFact = ReferenceHuStrategy.SbLimpFact(stakesLevel, band);
+                            if (limpFact is not null)
+                            {
+                                text.AppendLine(CultureInfo.InvariantCulture, $"    {limpFact}");
+                            }
+                        }
                     }
                 }
-                else
-                {
-                    var band = m.StackInBigBlinds < 25m ? StackBand.Short : m.StackInBigBlinds < 40m ? StackBand.Mid : StackBand.Deep;
-                    var notation = ReferenceOpeningRanges.NotationFor(band, detail.Format, pos, stakesLevel);
-                    if (notation is not null)
-                    {
-                        text.AppendLine(CultureInfo.InvariantCulture, $"    Reference open from {HandNarrator.Label(pos)} at {Bb(m.StackInBigBlinds)}: {notation}.");
-                    }
 
-                    // Sizing reference for the open raise at this position and stack depth.
-                    var sizing = ReferenceSizings.Open(pos, m.StackInBigBlinds);
-                    if (sizing.Best is { IsAllIn: false } && sizing.BestRaiseToBigBlinds is { } best)
+                // HU BB: inject raise-vs-limp context when deep enough for limping to exist.
+                if (detail.Format == TableFormat.HeadsUp && pos == PokerPosition.BigBlind
+                    && m.StackInBigBlinds >= ReferenceHuStrategy.MinLimpStack)
+                {
+                    var bbFact = ReferenceHuStrategy.BbVsLimpFact(band);
+                    if (bbFact is not null)
                     {
-                        text.AppendLine(CultureInfo.InvariantCulture, $"    Reference open sizing from {HandNarrator.Label(pos)} at {Bb(m.StackInBigBlinds)}: raise to {best:0.#} BB ({sizing.Min:0.#}–{sizing.Max:0.#} BB).");
+                        text.AppendLine(CultureInfo.InvariantCulture, $"    {bbFact}");
                     }
                 }
             }

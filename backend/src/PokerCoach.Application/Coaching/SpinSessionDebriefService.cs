@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using PokerCoach.Application.Hands;
 using PokerCoach.Application.Tournaments;
+using PokerCoach.Domain.Identity;
 using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Analysis;
 using PokerCoach.Domain.Poker.Leaks;
@@ -189,14 +190,41 @@ public sealed class SpinSessionDebriefService(
                 $"{(m.Position is { } pos ? $", position {HandNarrator.Label(pos)}" : string.Empty)}" +
                 $"{(m.HeroCards is { } cards ? $", holding {cards}" : string.Empty)}.");
 
-            // Push/fold reference: most Spin moments are in short-stack territory.
-            if (m.Position is { } mPos && mPos != PokerPosition.BigBlind && m.StackInBigBlinds < ReferenceRanges.MinStackBigBlinds)
+            if (m.Position is { } mPos)
             {
-                var shoveRange = PushFoldNash.Solve(tableFormat, (int)Math.Round(m.StackInBigBlinds)).Shove(mPos);
-                if (shoveRange.Count > 0)
+                var mBand = m.StackInBigBlinds < 25m ? StackBand.Short : m.StackInBigBlinds < 40m ? StackBand.Mid : StackBand.Deep;
+
+                // Push/fold reference: most Spin moments are in short-stack territory.
+                if (mPos != PokerPosition.BigBlind && m.StackInBigBlinds < ReferenceRanges.MinStackBigBlinds)
                 {
-                    var share = ReferenceOpeningRanges.ComboShare(shoveRange);
-                    text.AppendLine(CultureInfo.InvariantCulture, $"    Nash push/fold reference at {HandNarrator.Label(mPos)} {(int)Math.Round(m.StackInBigBlinds)}BB: shove {share * 100m:0}% of hands.");
+                    var shoveRange = PushFoldNash.Solve(tableFormat, (int)Math.Round(m.StackInBigBlinds)).Shove(mPos);
+                    if (shoveRange.Count > 0)
+                    {
+                        var share = ReferenceOpeningRanges.ComboShare(shoveRange);
+                        text.AppendLine(CultureInfo.InvariantCulture, $"    Nash push/fold reference at {HandNarrator.Label(mPos)} {(int)Math.Round(m.StackInBigBlinds)}BB: shove {share * 100m:0}% of hands.");
+                    }
+                }
+
+                // HU SB limp strategy context (Spin stakes not available; Mid is a reasonable default).
+                if (tableFormat == TableFormat.HeadsUp && mPos == PokerPosition.SmallBlind
+                    && m.StackInBigBlinds >= ReferenceHuStrategy.MinLimpStack)
+                {
+                    var limpFact = ReferenceHuStrategy.SbLimpFact(StakesLevel.Mid, mBand);
+                    if (limpFact is not null)
+                    {
+                        text.AppendLine(CultureInfo.InvariantCulture, $"    {limpFact}");
+                    }
+                }
+
+                // HU BB raise-vs-limp context.
+                if (tableFormat == TableFormat.HeadsUp && mPos == PokerPosition.BigBlind
+                    && m.StackInBigBlinds >= ReferenceHuStrategy.MinLimpStack)
+                {
+                    var bbFact = ReferenceHuStrategy.BbVsLimpFact(mBand);
+                    if (bbFact is not null)
+                    {
+                        text.AppendLine(CultureInfo.InvariantCulture, $"    {bbFact}");
+                    }
                 }
             }
         }
