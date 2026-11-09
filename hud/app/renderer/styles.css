@@ -1328,6 +1328,26 @@ body::after {
   border: 1px solid var(--border-subtle);
 }
 
+.confidence-badge {
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-display);
+  font-size: 0.5625rem;
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.03em;
+}
+.confidence-badge[data-confidence="none"],
+.confidence-badge[data-confidence="low"] {
+  background: rgb(242 193 78 / 0.12);
+  color: var(--warning);
+  border: 1px solid rgb(242 193 78 / 0.15);
+}
+.confidence-badge[data-confidence="medium"] {
+  background: var(--glass-highlight);
+  color: var(--text-muted);
+  border: 1px solid var(--border-subtle);
+}
+
 /* Stats grid */
 .stats-grid {
   display: grid;

@@ -561,7 +561,14 @@
         <!-- Players — sticky at top -->
         <div class="players-sticky" id="playersSticky">
           <div class="table-tabs" id="tableTabs"></div>
-          <div id="playersContainer" class="players-compact"></div>
+          <div id="playersContainer" class="players-compact">
+            <div id="emptyState" class="empty-state" style="display: none">
+              <div class="empty-logo">♠</div>
+              <div class="empty-title">En attente de données…</div>
+              <div class="empty-desc">Lancez une table Winamax pour afficher les stats joueurs en temps réel.</div>
+              <div class="empty-hint">🔍 Détection automatique des fichiers d'historique</div>
+            </div>
+          </div>
         </div>
 
         <!-- Dashboard charts -->

@@ -243,7 +243,7 @@ app.on("window-all-closed", () => {
   // On non-macOS without tray, quit.
   if (process.platform !== "darwin" && !tray) {
     isQuitting = true;
-    stopSidecar().then(() => app.quit());
+    stopSidecar().catch(() => {}).then(() => app.quit());
   }
 });
 

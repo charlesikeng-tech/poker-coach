@@ -1013,6 +1013,7 @@ function createPlayerCard(p) {
       <div class="player-meta">
         ${!isHero ? '<button class="coaching-btn" title="Coaching IA">🤖</button>' : ""}
         ${type !== "unknown" ? `<span class="player-type" data-type="${type}">${typeLabel(type)}</span>` : ""}
+        ${p.confidence && p.confidence !== "high" ? `<span class="confidence-badge" data-confidence="${p.confidence}">${confidenceLabel(p.confidence)}</span>` : ""}
         <span class="player-hands">${p.hands}h</span>
       </div>
     </div>
@@ -1195,6 +1196,12 @@ function typeLabel(type) {
     rock: "🪨 Rock",
   };
   return labels[type] || type;
+}
+
+/** @param {string} confidence @returns {string} */
+function confidenceLabel(confidence) {
+  const labels = { none: "⚠ Peu fiable", low: "⚠ ~", medium: "~" };
+  return labels[confidence] || "";
 }
 
 // ────────────────────────────────────────────
