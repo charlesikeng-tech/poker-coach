@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.09-805e7b9] — 2026-11-09
+
+### Maintenance
+
+- **ci**: Set 1-day retention on HUD release artifacts
+
 ## [2026.11.08-1fec818] — 2026-11-08
 
 ### Correctifs

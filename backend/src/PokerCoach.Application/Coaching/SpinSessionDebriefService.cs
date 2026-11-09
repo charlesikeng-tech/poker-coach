@@ -5,6 +5,7 @@ using PokerCoach.Application.Hands;
 using PokerCoach.Application.Tournaments;
 using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Analysis;
+using PokerCoach.Domain.Poker.Leaks;
 using PokerCoach.Domain.Poker.Ranges;
 using PokerCoach.Domain.Tournaments;
 
@@ -36,7 +37,8 @@ public sealed class SpinSessionDebriefService(
 {
     internal const string Kind = "spin-session-debrief";
 
-    internal const int Version = 1;
+    /// <summary>2: Nash push/fold references injected into key moment facts.</summary>
+    internal const int Version = 2;
 
     private const int MaxKeyMoments = 8;
 
@@ -186,6 +188,17 @@ public sealed class SpinSessionDebriefService(
                 $"- {m.Ref}: stack {Bb(m.StackInBigBlinds)}, result {(m.NetBigBlinds >= 0 ? "+" : string.Empty)}{Bb(m.NetBigBlinds)}" +
                 $"{(m.Position is { } pos ? $", position {HandNarrator.Label(pos)}" : string.Empty)}" +
                 $"{(m.HeroCards is { } cards ? $", holding {cards}" : string.Empty)}.");
+
+            // Push/fold reference: most Spin moments are in short-stack territory.
+            if (m.Position is { } mPos && mPos != PokerPosition.BigBlind && m.StackInBigBlinds < ReferenceRanges.MinStackBigBlinds)
+            {
+                var shoveRange = PushFoldNash.Solve(tableFormat, (int)Math.Round(m.StackInBigBlinds)).Shove(mPos);
+                if (shoveRange.Count > 0)
+                {
+                    var share = ReferenceOpeningRanges.ComboShare(shoveRange);
+                    text.AppendLine(CultureInfo.InvariantCulture, $"    Nash push/fold reference at {HandNarrator.Label(mPos)} {(int)Math.Round(m.StackInBigBlinds)}BB: shove {share * 100m:0}% of hands.");
+                }
+            }
         }
 
         return text.ToString();

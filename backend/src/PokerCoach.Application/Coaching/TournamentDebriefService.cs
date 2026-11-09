@@ -81,8 +81,11 @@ public sealed class TournamentDebriefService(
     /// <summary>Below this many hands dealt, there is no tournament story to tell.</summary>
     public const int MinHands = 20;
 
-    /// <summary>Bump when the instructions change in a way the player would see: stored debriefs show as out of date.</summary>
-    internal const int Version = 1;
+    /// <summary>
+    /// Bump when the instructions change in a way the player would see: stored debriefs show as out of date.
+    /// 2: Spin-specific debrief context; Nash push/fold and opening range references injected into key moment facts.
+    /// </summary>
+    internal const int Version = 2;
 
     /// <summary>Leaks are read over the same recent window as the weekly plan.</summary>
     private const int LeakDays = 90;
@@ -158,7 +161,7 @@ public sealed class TournamentDebriefService(
                 var isBounty = detail.IsBounty;
                 var prompt = new DebriefPrompt(
                     language,
-                    Facts(detail, moments, analysis.Report.Leaks),
+                    Facts(detail, moments, analysis.Report.Leaks, stakesLevel),
                     moments.Where(m => hands.ContainsKey(m.HandId)).Select(m => (m.Ref, HandNarrator.Tell(hands[m.HandId], opponentTypes))).ToList(),
                     subFormat,
                     isBounty,
@@ -203,7 +206,7 @@ public sealed class TournamentDebriefService(
         && ((equity > 0.5m && moment.NetBigBlinds < 0) || (equity < 0.5m && moment.NetBigBlinds > 0));
 
     /// <summary>The tournament in plain facts, all computed by us. No name, no date, no id.</summary>
-    internal static string Facts(TournamentDetail detail, IReadOnlyList<DebriefMoment> moments, IReadOnlyList<Leak> leaks)
+    internal static string Facts(TournamentDetail detail, IReadOnlyList<DebriefMoment> moments, IReadOnlyList<Leak> leaks, StakesLevel stakesLevel = StakesLevel.Low)
     {
         var t = detail.Tournament;
         var r = t.Result;
@@ -259,6 +262,30 @@ public sealed class TournamentDebriefService(
         {
             text.Append(CultureInfo.InvariantCulture, $"- {m.Ref}: level {m.Level}, stack {Bb(m.StackInBigBlinds)}, result {(m.NetBigBlinds >= 0 ? "+" : string.Empty)}{Bb(m.NetBigBlinds)} ({(m.StackShare >= 0 ? "+" : string.Empty)}{Pct(m.StackShare)} of the stack), decided {Stage(m.Stage)}");
             text.AppendLine(m.AllInEquity is { } equity ? $"; preflop all-in, hero's computed equity {Pct(equity)}." : ".");
+
+            // Inject the strategic reference for the hero's position and stack depth.
+            if (m.Position is { } pos && pos != PokerPosition.BigBlind)
+            {
+                var stackBb = (int)Math.Round(m.StackInBigBlinds);
+                if (m.StackInBigBlinds < ReferenceRanges.MinStackBigBlinds)
+                {
+                    var shoveRange = PushFoldNash.Solve(detail.Format, stackBb).Shove(pos);
+                    if (shoveRange.Count > 0)
+                    {
+                        var share = ReferenceOpeningRanges.ComboShare(shoveRange);
+                        text.AppendLine(CultureInfo.InvariantCulture, $"    Nash push/fold reference at {HandNarrator.Label(pos)} {stackBb}BB: shove {share * 100m:0}% of hands.");
+                    }
+                }
+                else
+                {
+                    var band = m.StackInBigBlinds < 25m ? StackBand.Short : m.StackInBigBlinds < 40m ? StackBand.Mid : StackBand.Deep;
+                    var notation = ReferenceOpeningRanges.NotationFor(band, detail.Format, pos, stakesLevel);
+                    if (notation is not null)
+                    {
+                        text.AppendLine(CultureInfo.InvariantCulture, $"    Reference open from {HandNarrator.Label(pos)} at {Bb(m.StackInBigBlinds)}: {notation}.");
+                    }
+                }
+            }
         }
 
         return text.ToString();

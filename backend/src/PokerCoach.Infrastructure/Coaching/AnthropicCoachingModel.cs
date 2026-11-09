@@ -403,10 +403,28 @@ internal sealed partial class AnthropicCoachingModel(
     {
         var context = subFormat switch
         {
+            TournamentSubFormat.Spin => SpinContext(stakes, format),
             TournamentSubFormat.Sng => SngContext(stakes, format),
             TournamentSubFormat.RebuyMtt => RebuyMttContext(stakes, format),
             _ => MttContext(stakes, format),
         } + (isBounty ? BountySnippet : "");
+
+        if (subFormat == TournamentSubFormat.Spin)
+        {
+            return BuildDebriefInstructions(context, """
+        You receive the facts of one Spin the player played, computed by the software, and the stories
+        of its key moments: the hands that won or lost at least a quarter of the stack.
+
+        """, """
+        - One Spin is a tiny sample: its statistics describe this Spin, they never prove a leak.
+          Link a moment to one of the player's long-term leaks only when the hand clearly shows it.
+        - Spin context matters: hyper-turbo blinds, short stacks fast, push/fold dominates from
+          level 3-4 onwards. The prize pool multiplier is random (lottery) — never judge a Spin
+          by its multiplier luck. Focus on the decisions, not the results.
+        - Adjust advice to the table size reported in the facts: heads-up is pure aggression,
+          3-max is tight-aggressive with ICM, 6-max requires positional awareness.
+        """);
+        }
 
         if (subFormat == TournamentSubFormat.Sng)
         {
@@ -880,7 +898,16 @@ internal sealed partial class AnthropicCoachingModel(
 
     private const int PlayerProfileMaxOutputTokens = 1_000;
 
-    private static string HandCommentaryInstructions(StakesLevel stakes, TableFormat format = TableFormat.SixMax) => MttContext(stakes, format) + """
+    private static string HandCommentaryInstructions(StakesLevel stakes, TableFormat format = TableFormat.SixMax, TournamentSubFormat? subFormat = null)
+    {
+        var context = subFormat switch
+        {
+            TournamentSubFormat.Spin => SpinContext(stakes, format),
+            TournamentSubFormat.Sng => SngContext(stakes, format),
+            TournamentSubFormat.RebuyMtt => RebuyMttContext(stakes, format),
+            _ => MttContext(stakes, format),
+        };
+        return context + """
         You receive one or more hands from a tournament the player played, told as short anonymous stories
         by the software. Your task is to comment each hand: what happened, whether the hero played well,
         and what to do differently if applicable.
@@ -898,6 +925,7 @@ internal sealed partial class AnthropicCoachingModel(
         - suggestion: one sentence on what to do differently; null when well played, routine or variance.
         - Be concrete and practical, for a recreational player who wants to improve.
         """ + DebriefTone + Voice;
+    }
 
     private static readonly JsonObject HandCommentaryNoteSchema = new()
     {
@@ -1821,7 +1849,7 @@ internal sealed partial class AnthropicCoachingModel(
         var user = $"Answer language: {prompt.Language}.\n\n{prompt.TournamentFacts}\n\n"
             + string.Join("\n\n", prompt.Hands.Select(h => $"Hand {h.Ref}:\n{h.Story}"));
         var (answer, usage) = await CallAsync<HandCommentaryAnswer>(
-            HandCommentaryInstructions(prompt.StakesLevel, prompt.Format), HandCommentarySchema, user,
+            HandCommentaryInstructions(prompt.StakesLevel, prompt.Format, prompt.SubFormat), HandCommentarySchema, user,
             MaxOutputTokensFor(AiTask.HandCommentary), Reasoning.Judging, cancellationToken, model: model);
 
         var notes = (answer.Hands ?? [])
