@@ -2,6 +2,12 @@
 
 ## [Non publié]
 
+### Fonctionnalités
+
+- **hud**: Unify classification with backend and add confidence/format context
+
+## [2026.11.09-92e13ff] — 2026-11-09
+
 ### Correctifs
 
 - **hud**: Validate sample size on HUD AI endpoints and add auth test coverage

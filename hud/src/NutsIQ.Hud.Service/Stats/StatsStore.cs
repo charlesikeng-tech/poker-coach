@@ -67,6 +67,19 @@ public sealed class StatsStore : IDisposable
                 continue;
             }
 
+            // Rename PascalCase column to snake_case (pre-B1 → unified naming).
+            if (tableName == "player_stats"
+                && existingColumns.Contains("PredominantMaxSeats")
+                && !existingColumns.Contains("predominant_max_seats"))
+            {
+                using var rename = connection.CreateCommand();
+                rename.CommandText = "ALTER TABLE player_stats RENAME COLUMN PredominantMaxSeats TO predominant_max_seats";
+                rename.ExecuteNonQuery();
+                existingColumns.Remove("PredominantMaxSeats");
+                existingColumns.Add("predominant_max_seats");
+                Console.WriteLine("  [migrate] player_stats: renamed 'PredominantMaxSeats' → 'predominant_max_seats'");
+            }
+
             // Add any column present in the EF model but missing in the database.
             foreach (var property in entityType.GetProperties())
             {
@@ -385,6 +398,7 @@ internal sealed class StatsDbContext : DbContext
             e.Property(p => p.DonkBetFlop).HasColumnName("donk_bet_flop");
             e.Property(p => p.ProbeBetTurnOpportunity).HasColumnName("probe_bet_turn_opportunity");
             e.Property(p => p.ProbeBetTurn).HasColumnName("probe_bet_turn");
+            e.Property(p => p.PredominantMaxSeats).HasColumnName("predominant_max_seats");
         });
 
         model.Entity<FileOffsetRow>(e =>

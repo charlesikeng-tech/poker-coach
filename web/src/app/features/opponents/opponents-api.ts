@@ -113,6 +113,7 @@ export interface HudOpponentDetail {
   readonly opponentName: string;
   readonly stats: OpponentStats;
   readonly type: PlayerType;
+  readonly confidence: ClassificationConfidence;
   readonly syncedAt: string;
 }
 

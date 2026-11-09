@@ -208,4 +208,155 @@ public sealed class PlayerStatsAccumulatorTests
 
         Assert.Equal(33.3, acc.ToStats().Vpip);
     }
+
+    // --- Extended stats (C3) ---
+
+    private static OpponentHandFacts WithExtendedStats() => new(
+        HadDecision: true,
+        Vpip: true, Pfr: true,
+        RfiOpportunity: true, Rfi: true,
+        StealOpportunity: false, Steal: false,
+        ThreeBetOpportunity: false, ThreeBet: false,
+        FoldToThreeBetOpportunity: false, FoldToThreeBet: false,
+        SawFlop: true,
+        CbetFlopOpportunity: true, CbetFlop: true,
+        FoldToCbetFlopOpportunity: false, FoldToCbetFlop: false,
+        WentToShowdown: true, WonAtShowdown: true,
+        PostflopAggressive: 2, PostflopDecisions: 3,
+        SqueezeOpportunity: true, Squeeze: true,
+        CbetTurnOpportunity: true, CbetTurn: true,
+        FoldToCbetTurnOpportunity: true, FoldToCbetTurn: false,
+        CheckRaiseFlopOpportunity: true, CheckRaiseFlop: true,
+        DonkBetFlopOpportunity: true, DonkBetFlop: false,
+        ProbeBetTurnOpportunity: true, ProbeBetTurn: true);
+
+    [Fact]
+    public void Extended_stats_are_accumulated_and_computed()
+    {
+        var acc = new PlayerStatsAccumulator("PostflopVillain");
+        acc.Add(WithExtendedStats());
+        var stats = acc.ToStats();
+
+        Assert.Equal(100.0, stats.Squeeze);        // 1/1
+        Assert.Equal(100.0, stats.CbetTurn);        // 1/1
+        Assert.Equal(0.0, stats.FoldToCbetTurn);    // 0/1
+        Assert.Equal(100.0, stats.CheckRaiseFlop);  // 1/1
+        Assert.Equal(0.0, stats.DonkBetFlop);       // 0/1
+        Assert.Equal(100.0, stats.ProbeBetTurn);    // 1/1
+    }
+
+    [Fact]
+    public void Extended_stats_are_null_when_no_opportunity()
+    {
+        // Passive() has no extended stats opportunities (defaults to false).
+        var acc = new PlayerStatsAccumulator("NoPostflop");
+        acc.Add(Passive());
+        var stats = acc.ToStats();
+
+        Assert.Null(stats.Squeeze);
+        Assert.Null(stats.CbetTurn);
+        Assert.Null(stats.FoldToCbetTurn);
+        Assert.Null(stats.CheckRaiseFlop);
+        Assert.Null(stats.DonkBetFlop);
+        Assert.Null(stats.ProbeBetTurn);
+    }
+
+    // --- Classification and confidence (C3) ---
+
+    [Fact]
+    public void Classification_returns_CallingStation_for_high_vpip_low_pfr()
+    {
+        // CallingStation (6-max): VPIP > 25%, gap > 12%, PFR < 20%.
+        // 50 hands → confidence Medium.
+        var counts = new PlayerStatCounts
+        {
+            Hands = 50,
+            Vpip = 18, // 36%
+            Pfr = 4,   // 8% → gap = 28%
+            SawFlop = 20,
+            WentToShowdown = 12,
+            WonAtShowdown = 3,
+            PostflopAggressive = 4,
+            PostflopDecisions = 20,
+            PredominantMaxSeats = 6,
+        };
+
+        var acc = new PlayerStatsAccumulator("Fish");
+        acc.Restore(counts);
+        var stats = acc.ToStats();
+
+        Assert.Equal(PlayerType.CallingStation, stats.Type);
+        Assert.Equal(ClassificationConfidence.Medium, stats.Confidence);
+    }
+
+    [Fact]
+    public void Classification_returns_Unknown_with_None_confidence_below_20_hands()
+    {
+        var counts = new PlayerStatCounts
+        {
+            Hands = 15,
+            Vpip = 10,
+            Pfr = 8,
+            PredominantMaxSeats = 6,
+        };
+
+        var acc = new PlayerStatsAccumulator("NewPlayer");
+        acc.Restore(counts);
+        var stats = acc.ToStats();
+
+        Assert.Equal(PlayerType.Unknown, stats.Type);
+        Assert.Equal(ClassificationConfidence.None, stats.Confidence);
+    }
+
+    [Fact]
+    public void Classification_returns_Nit_at_Low_confidence()
+    {
+        // Nit (6-max): VPIP < 15%. 30 hands → Low confidence.
+        var counts = new PlayerStatCounts
+        {
+            Hands = 30,
+            Vpip = 3,  // 10%
+            Pfr = 2,   // 6.7%
+            SawFlop = 3,
+            PostflopDecisions = 5,
+            PostflopAggressive = 1,
+            PredominantMaxSeats = 6,
+        };
+
+        var acc = new PlayerStatsAccumulator("Rock");
+        acc.Restore(counts);
+        var stats = acc.ToStats();
+
+        Assert.Equal(PlayerType.Nit, stats.Type);
+        Assert.Equal(ClassificationConfidence.Low, stats.Confidence);
+    }
+
+    [Fact]
+    public void Classification_is_format_aware_via_PredominantMaxSeats()
+    {
+        // 12% VPIP, 8% PFR, gap = 4%.
+        // At 6-max: VPIP < 15% → Nit.
+        // At FullRing (9-max): VPIP between 10-20%, gap ≤ 6% → Tag.
+        var counts = new PlayerStatCounts
+        {
+            Hands = 200,
+            Vpip = 24,  // 12%
+            Pfr = 16,   // 8% → gap = 4%
+            SawFlop = 20,
+            PostflopDecisions = 40,
+            PostflopAggressive = 10,
+            PredominantMaxSeats = 6,
+        };
+
+        var accSixMax = new PlayerStatsAccumulator("Reg6max");
+        accSixMax.Restore(counts);
+        Assert.Equal(PlayerType.Nit, accSixMax.ToStats().Type);
+        Assert.Equal(ClassificationConfidence.High, accSixMax.ToStats().Confidence);
+
+        // Same profile but at FullRing (9-max).
+        counts.PredominantMaxSeats = 9;
+        var accFullRing = new PlayerStatsAccumulator("Reg9max");
+        accFullRing.Restore(counts);
+        Assert.Equal(PlayerType.Tag, accFullRing.ToStats().Type);
+    }
 }
