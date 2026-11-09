@@ -6,6 +6,7 @@
 
 - **hud**: Lot 1 — Dashboard experience enhancements
 - **hud**: Lot 2 — Coaching & performance enhancements
+- **hud**: Lot 3 — ES modules, enriched tests & performance marks
 
 ## [2026.11.09-36cbf8e] — 2026-11-09
 
