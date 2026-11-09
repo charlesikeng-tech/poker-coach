@@ -6,6 +6,10 @@
 
 - **hud**: Validate sample size on HUD AI endpoints and add auth test coverage
 
+### Fonctionnalités
+
+- **opponents**: Add classification confidence level based on sample size
+
 ## [2026.11.09-15d20d7] — 2026-11-09
 
 ### Fonctionnalités

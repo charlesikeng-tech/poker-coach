@@ -279,7 +279,7 @@ public sealed class ImportProcessor(IImportStore store, IEnumerable<IHandHistory
             kv.Value.CheckRaiseFlopOpp, kv.Value.CheckRaiseFlop,
             kv.Value.DonkBetFlopOpp, kv.Value.DonkBetFlop,
             kv.Value.ProbeBetTurnOpp, kv.Value.ProbeBetTurn,
-            kv.Value.FirstSeen, null,
+            kv.Value.FirstSeen, kv.Value.Tournaments.Count,
             kv.Value.HandsByMaxSeats.MaxBy(x => x.Value).Key)).ToList();
     }
 

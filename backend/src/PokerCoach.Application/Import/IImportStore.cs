@@ -99,7 +99,7 @@ public sealed record OpponentStatsToUpsert(
     int ProbeBetTurnOpportunity,
     int ProbeBetTurn,
     DateTimeOffset HandStartedAt,
-    string? TournamentExternalId,
+    int DistinctTournaments,
     int PredominantMaxSeats = 6);
 
 /// <param name="ContentSha256">Lowercase hex SHA-256 of <paramref name="Content"/>: the file deduplication key.</param>
