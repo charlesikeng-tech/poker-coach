@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **ranges**: HU/3-max range expansion — stakes-aware opens, defence, vs-3-bet, sizing, drills
+
 ## [hud-v0.8.1] — 2026-11-09
 
 ### Correctifs
