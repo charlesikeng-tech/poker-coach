@@ -7,6 +7,7 @@
 - Audit P1-P3 — SQL filter Spin debriefs, AI rate limiting, fire-and-forget safety
 - Audit P1/P5/P6 — CSRF antiforgery, parallel phase strategy, bounded stats cache
 - Audit P1/P2 HUD — WebSocket origin validation, DateTimeOffset InvariantCulture
+- Audit P5-P7 — CSRF antiforgery, Busiest tie-break, auth test coverage
 
 ## [2026.11.09-5de8cb5] — 2026-11-09
 
