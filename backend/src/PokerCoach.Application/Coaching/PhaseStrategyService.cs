@@ -72,14 +72,16 @@ public sealed class PhaseStrategyService(
         var overall = await leaks.GetAsync(userId, format: null, from: null, to: null, stakesLevel, cancellationToken);
         if (overall.Hands == 0) return null;
 
-        var phases = new List<PhaseFacts>(3);
-        foreach (var phase in new[] { TournamentPhase.Early, TournamentPhase.Middle, TournamentPhase.Late })
-        {
-            var analysis = await leaks.GetAsync(userId, format: null, from: null, to: null, stakesLevel, cancellationToken, phase: phase);
-            var confirmed = analysis.Report.Leaks.Where(l => l.Confidence == LeakConfidence.Confirmed).ToList();
-            var possible = analysis.Report.Leaks.Where(l => l.Confidence == LeakConfidence.Possible).ToList();
-            phases.Add(new PhaseFacts(phase, analysis.Hands, confirmed, possible));
-        }
+        var phaseTasks = new[] { TournamentPhase.Early, TournamentPhase.Middle, TournamentPhase.Late }
+            .Select(async phase =>
+            {
+                var analysis = await leaks.GetAsync(userId, format: null, from: null, to: null, stakesLevel, cancellationToken, phase: phase);
+                var confirmed = analysis.Report.Leaks.Where(l => l.Confidence == LeakConfidence.Confirmed).ToList();
+                var possible = analysis.Report.Leaks.Where(l => l.Confidence == LeakConfidence.Possible).ToList();
+                return new PhaseFacts(phase, analysis.Hands, confirmed, possible);
+            })
+            .ToList();
+        var phases = (await Task.WhenAll(phaseTasks)).ToList();
 
         return new PhaseStrategyFacts(overall.Hands, phases, overall.Format, stakesLevel);
     }

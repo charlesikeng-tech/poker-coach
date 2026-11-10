@@ -31,9 +31,9 @@ public static class ReferenceEndpoints
     {
         var group = endpoints.MapGroup("/api/references").WithTags("References");
         group.MapGet("/", GetAsync);
-        group.MapPut("/", SaveAsync).RequiresFeature(Feature.CustomReferences);
-        group.MapDelete("/", DeleteAsync).RequiresFeature(Feature.CustomReferences);
-        group.MapPost("/reset", ResetAsync).RequiresFeature(Feature.CustomReferences);
+        group.MapPut("/", SaveAsync).RequiresFeature(Feature.CustomReferences).AddEndpointFilter<AntiforgeryValidationFilter>();
+        group.MapDelete("/", DeleteAsync).RequiresFeature(Feature.CustomReferences).AddEndpointFilter<AntiforgeryValidationFilter>();
+        group.MapPost("/reset", ResetAsync).RequiresFeature(Feature.CustomReferences).AddEndpointFilter<AntiforgeryValidationFilter>();
     }
 
     /// <summary>

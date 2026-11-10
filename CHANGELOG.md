@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- Audit P1-P3 — SQL filter Spin debriefs, AI rate limiting, fire-and-forget safety
+
 ## [2026.11.09-5de8cb5] — 2026-11-09
 
 ### Maintenance

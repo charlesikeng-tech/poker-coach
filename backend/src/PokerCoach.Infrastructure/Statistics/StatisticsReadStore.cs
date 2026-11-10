@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using PokerCoach.Application.Coaching;
@@ -25,14 +24,25 @@ namespace PokerCoach.Infrastructure.Statistics;
 internal sealed class StatisticsReadStore(IDbContextFactory<PokerCoachDbContext> dbFactory, IMemoryCache cache) : IStatisticsReadStore, ICashPerformanceReadStore, ICashSessionReadStore, IRangeReadStore, IAllInReadStore, IRealSpotStore, IPlayedSizingStore, ISpinSessionHandStore
 {
     private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(30);
-    private static readonly ConcurrentDictionary<Guid, long> Generations = new();
 
-    internal static void InvalidateUser(Guid userId) =>
-        Generations.AddOrUpdate(userId, 1, (_, g) => g + 1);
+    /// <summary>Generation entries live longer than the data cache so an invalidation always causes a miss.</summary>
+    private static readonly TimeSpan GenerationTtl = TimeSpan.FromHours(1);
+
+    /// <summary>Set once from the singleton <see cref="IMemoryCache"/>; used by the static <see cref="InvalidateUser"/>.</summary>
+    private static IMemoryCache? SharedCache;
+
+    internal static void InvalidateUser(Guid userId)
+    {
+        if (SharedCache is not { } c) return;
+        var key = $"stats:gen:{userId}";
+        var gen = c.TryGetValue(key, out long current) ? current + 1 : 1;
+        c.Set(key, gen, GenerationTtl);
+    }
 
     private async Task<T> Cached<T>(string method, Guid userId, int factsVersion, StatisticsFilter filter, Func<PokerCoachDbContext, Task<T>> factory)
     {
-        var gen = Generations.GetValueOrDefault(userId);
+        SharedCache ??= cache;
+        var gen = cache.TryGetValue($"stats:gen:{userId}", out long g) ? g : 0L;
         var key = $"stats:{userId}:{factsVersion}:{gen}:{method}:{filter.GetHashCode()}";
         if (cache.TryGetValue(key, out object? cached))
             return (T)cached!;

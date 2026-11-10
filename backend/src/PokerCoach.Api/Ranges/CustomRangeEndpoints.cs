@@ -35,13 +35,13 @@ public static class CustomRangeEndpoints
             .RequiresFeature(Feature.CustomRanges);
 
         group.MapGet("/opening", GetOpeningAsync);
-        group.MapPut("/opening", SaveOpeningAsync);
-        group.MapDelete("/opening", DeleteOpeningAsync);
+        group.MapPut("/opening", SaveOpeningAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+        group.MapDelete("/opening", DeleteOpeningAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
         group.MapGet("/opening/list", ListOpeningsAsync);
 
         group.MapGet("/defence", GetDefenceAsync);
-        group.MapPut("/defence", SaveDefenceAsync);
-        group.MapDelete("/defence", DeleteDefenceAsync);
+        group.MapPut("/defence", SaveDefenceAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+        group.MapDelete("/defence", DeleteDefenceAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
         group.MapGet("/defence/list", ListDefencesAsync);
 
         return endpoints;
