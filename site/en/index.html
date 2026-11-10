@@ -648,6 +648,66 @@
         font-size: 0.85rem;
       }
 
+      /* Promo banner */
+      .promo-banner {
+        display: flex;
+        width: fit-content;
+        margin-inline: auto;
+        align-items: center;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+        margin-bottom: 0.25rem;
+        padding: 0.65rem 1.25rem;
+        border: 1px solid var(--gold);
+        border-radius: var(--radius-md);
+        background: linear-gradient(135deg, rgb(233 185 73 / 0.10), rgb(233 185 73 / 0.04));
+        color: var(--ink);
+        font: 500 0.92rem/1.4 var(--body);
+        box-shadow: 0 0 24px rgb(233 185 73 / 0.08);
+        position: relative;
+        overflow: hidden;
+      }
+      .promo-banner::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent 0%, rgb(233 185 73 / 0.08) 50%, transparent 100%);
+        animation: promo-shimmer 3s ease-in-out infinite;
+        pointer-events: none;
+      }
+      @keyframes promo-shimmer {
+        0%, 100% { transform: translateX(-100%); }
+        50% { transform: translateX(100%); }
+      }
+      .promo-banner svg { flex-shrink: 0; color: var(--gold); }
+      .promo-banner strong { color: var(--gold); }
+      .promo-code {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        padding: 0.15rem 0.6rem;
+        border: 1px solid var(--gold);
+        border-radius: var(--radius-sm);
+        background: rgb(233 185 73 / 0.12);
+        color: var(--gold);
+        font: 700 0.88rem/1.6 var(--body);
+        letter-spacing: 0.06em;
+        cursor: pointer;
+        transition: background-color 140ms, box-shadow 240ms;
+        user-select: all;
+      }
+      .promo-code:hover {
+        background: rgb(233 185 73 / 0.22);
+        box-shadow: 0 0 12px rgb(233 185 73 / 0.2);
+      }
+      .promo-code svg {
+        width: 14px;
+        height: 14px;
+        opacity: 0.7;
+        transition: opacity 140ms;
+      }
+      .promo-code:hover svg { opacity: 1; }
+
       /* Pricing */
       .billing-toggle {
         display: inline-flex;
@@ -1809,6 +1869,16 @@
             <button type="button" id="bill-year" aria-pressed="true">
               Yearly <small>2 months free</small>
             </button>
+          </div>
+
+          <div class="promo-banner" role="status">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="m21.41 11.58-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .55.22 1.05.59 1.42l9 9a2 2 0 0 0 2.82 0l7-7a2 2 0 0 0 0-2.84Z"/><circle cx="7.5" cy="7.5" r="1.5"/>
+            </svg>
+            <span><strong>10% off</strong> your first subscription with</span>
+            <code class="promo-code" onclick="navigator.clipboard.writeText('WELCOME10')" title="Copy code">WELCOME10
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </code>
           </div>
 
           <div class="plans">

@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.10-608f8e8] — 2026-11-10
+
+### Performance
+
+- Cache and optimize CountPendingAsync / CountPendingCashAsync queries
+
 ## [2026.11.10-d19e3fe] — 2026-11-10
 
 ### Correctifs
