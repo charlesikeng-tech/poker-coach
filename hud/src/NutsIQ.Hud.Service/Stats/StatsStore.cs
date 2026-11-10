@@ -1,4 +1,5 @@
 using System.Data;
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage;
@@ -332,8 +333,8 @@ public sealed class StatsStore : IDisposable
             .AsEnumerable()
             .Select(r => new SessionInfo(
                 r.Id,
-                DateTimeOffset.Parse(r.StartedAt),
-                string.IsNullOrEmpty(r.EndedAt) ? null : DateTimeOffset.Parse(r.EndedAt),
+                DateTimeOffset.Parse(r.StartedAt, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
+                string.IsNullOrEmpty(r.EndedAt) ? null : DateTimeOffset.Parse(r.EndedAt, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind),
                 r.Hands,
                 r.Tables.Split(',', StringSplitOptions.RemoveEmptyEntries),
                 r.Vpip,

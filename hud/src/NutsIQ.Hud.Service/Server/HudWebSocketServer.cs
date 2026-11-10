@@ -62,6 +62,13 @@ public sealed class HudWebSocketServer : IDisposable
                 var context = await _listener.GetContextAsync().WaitAsync(ct);
                 if (context.Request.IsWebSocketRequest)
                 {
+                    if (!IsAllowedOrigin(context.Request.Headers["Origin"]))
+                    {
+                        context.Response.StatusCode = 403;
+                        context.Response.Close();
+                        continue;
+                    }
+
                     _ = HandleClientAsync(context, ct);
                 }
                 else if (context.Request.HttpMethod == "GET"
@@ -245,6 +252,17 @@ public sealed class HudWebSocketServer : IDisposable
             context.Response.Close();
         }
     }
+
+    /// <summary>
+    /// Rejects cross-origin WebSocket connections from unknown sources.
+    /// Browsers always send an Origin header on WebSocket upgrades; non-browser clients (Electron
+    /// main process, curl, sidecar) typically don't. Allowed origins: absent/empty (non-browser),
+    /// file:// (Electron renderer), nutsiq:// (deep link).
+    /// </summary>
+    private static bool IsAllowedOrigin(string? origin) =>
+        string.IsNullOrEmpty(origin)
+        || origin.StartsWith("file://", StringComparison.OrdinalIgnoreCase)
+        || origin.StartsWith("nutsiq://", StringComparison.OrdinalIgnoreCase);
 
     private static Task SendAsync(WebSocket ws, string message, CancellationToken ct) =>
         ws.SendAsync(Encoding.UTF8.GetBytes(message), WebSocketMessageType.Text, true, ct);
