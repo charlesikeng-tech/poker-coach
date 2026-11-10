@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.10-d19e3fe] — 2026-11-10
+
+### Correctifs
+
+- Use IDbContextFactory in ReferenceOverrideStore to prevent concurrent DbContext access
+
 ## [2026.11.10-95a87b9] — 2026-11-10
 
 ### Maintenance

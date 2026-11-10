@@ -941,25 +941,39 @@ internal sealed class StatisticsReadStore(IDbContextFactory<PokerCoachDbContext>
 
     public async Task<int> CountPendingCashAsync(Guid userId, int factsVersion, CancellationToken cancellationToken)
     {
+        SharedCache ??= cache;
+        var gen = cache.TryGetValue($"stats:gen:{userId}", out long g) ? g : 0L;
+        var key = $"stats:{userId}:{factsVersion}:{gen}:CountPendingCashAsync";
+        if (cache.TryGetValue(key, out object? cached))
+            return (int)cached!;
+
         await using var db = dbFactory.CreateDbContext();
-        return await (from h in db.Set<HandRecord>()
-                      join a in db.Set<PokerAccountRecord>() on h.PokerAccountId equals a.Id
-                      join f in db.Set<HandHeroFactsRecord>() on h.Id equals f.HandId into facts
-                      from f in facts.DefaultIfEmpty()
-                      where a.UserId == userId && a.ConfirmedAt != null && h.GameType == GameType.CashGame
-                            && (f == null || f.FactsVersion != factsVersion)
-                      select h.Id).CountAsync(cancellationToken);
+        // NOT EXISTS generates an anti-semi-join: much faster than LEFT JOIN + IS NULL on large tables.
+        var result = await db.Set<HandRecord>()
+            .Where(h => db.Set<PokerAccountRecord>().Any(a => a.Id == h.PokerAccountId && a.UserId == userId && a.ConfirmedAt != null)
+                         && h.GameType == GameType.CashGame
+                         && !db.Set<HandHeroFactsRecord>().Any(f => f.HandId == h.Id && f.FactsVersion == factsVersion))
+            .CountAsync(cancellationToken);
+        cache.Set(key, (object)result, CacheDuration);
+        return result;
     }
 
     public async Task<int> CountPendingAsync(Guid userId, int factsVersion, CancellationToken cancellationToken)
     {
+        SharedCache ??= cache;
+        var gen = cache.TryGetValue($"stats:gen:{userId}", out long g) ? g : 0L;
+        var key = $"stats:{userId}:{factsVersion}:{gen}:CountPendingAsync";
+        if (cache.TryGetValue(key, out object? cached))
+            return (int)cached!;
+
         await using var db = dbFactory.CreateDbContext();
-        return await (from h in db.Set<HandRecord>()
-                      join a in db.Set<PokerAccountRecord>() on h.PokerAccountId equals a.Id
-                      join f in db.Set<HandHeroFactsRecord>() on h.Id equals f.HandId into facts
-                      from f in facts.DefaultIfEmpty()
-                      where a.UserId == userId && a.ConfirmedAt != null && (f == null || f.FactsVersion != factsVersion)
-                      select h.Id).CountAsync(cancellationToken);
+        // NOT EXISTS generates an anti-semi-join: much faster than LEFT JOIN + IS NULL on large tables.
+        var result = await db.Set<HandRecord>()
+            .Where(h => db.Set<PokerAccountRecord>().Any(a => a.Id == h.PokerAccountId && a.UserId == userId && a.ConfirmedAt != null)
+                         && !db.Set<HandHeroFactsRecord>().Any(f => f.HandId == h.Id && f.FactsVersion == factsVersion))
+            .CountAsync(cancellationToken);
+        cache.Set(key, (object)result, CacheDuration);
+        return result;
     }
 
     public Task<IReadOnlyList<PokerRoom>> ListRoomsAsync(Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken) =>
