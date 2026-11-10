@@ -1,17 +1,17 @@
 {
-  "version": "0.9.0",
-  "publishedAt": "2026-11-09T14:56:36Z",
-  "htmlUrl": "https://github.com/charlesikeng-tech/nutsiq-hud-releases/releases/tag/hud-v0.9.0",
+  "version": "0.9.1",
+  "publishedAt": "2026-11-10T06:56:14Z",
+  "htmlUrl": "https://github.com/charlesikeng-tech/nutsiq-hud-releases/releases/tag/hud-v0.9.1",
   "assets": {
     "mac": {
-      "name": "NutsIQ.HUD-0.9.0-arm64.dmg",
-      "url": "https://github.com/charlesikeng-tech/nutsiq-hud-releases/releases/download/hud-v0.9.0/NutsIQ.HUD-0.9.0-arm64.dmg",
-      "size": 155588958
+      "name": "NutsIQ.HUD-0.9.1-arm64.dmg",
+      "url": "https://github.com/charlesikeng-tech/nutsiq-hud-releases/releases/download/hud-v0.9.1/NutsIQ.HUD-0.9.1-arm64.dmg",
+      "size": 155594421
     },
     "win": {
-      "name": "NutsIQ.HUD.Setup.0.9.0.exe",
-      "url": "https://github.com/charlesikeng-tech/nutsiq-hud-releases/releases/download/hud-v0.9.0/NutsIQ.HUD.Setup.0.9.0.exe",
-      "size": 145668931
+      "name": "NutsIQ.HUD.Setup.0.9.1.exe",
+      "url": "https://github.com/charlesikeng-tech/nutsiq-hud-releases/releases/download/hud-v0.9.1/NutsIQ.HUD.Setup.0.9.1.exe",
+      "size": 145670786
     }
   }
 }
