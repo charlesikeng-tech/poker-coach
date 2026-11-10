@@ -50,8 +50,10 @@ public static class TournamentReviewEndpoints
         var group = endpoints.MapGroup("/api/tournaments/{tournamentId:guid}/review").WithTags("TournamentReview");
         group.MapGet("", GetReviewAsync);
         group.MapPost("", GenerateReviewAsync).RequiresFeature(Feature.HandCommentary)
+            .AddEndpointFilter<AntiforgeryValidationFilter>()
             .RequireRateLimiting(CoachingEndpoints.AiRateLimitPolicy);
         group.MapPost("hands/{handId:guid}", CommentHandAsync).RequiresFeature(Feature.HandCommentary)
+            .AddEndpointFilter<AntiforgeryValidationFilter>()
             .RequireRateLimiting(CoachingEndpoints.AiRateLimitPolicy);
         return endpoints;
     }

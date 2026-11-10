@@ -14,7 +14,7 @@ public static class HudAuthEndpoints
 
         group.MapGet("/callback", HudCallback);
         group.MapPost("/token", IssueTokenAsync).AllowAnonymous().RequireRateLimiting(LocalAccountEndpoints.RateLimitPolicy);
-        group.MapPost("/revoke", RevokeAsync);
+        group.MapPost("/revoke", RevokeAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
         group.MapGet("/status", Status);
 
         return endpoints;

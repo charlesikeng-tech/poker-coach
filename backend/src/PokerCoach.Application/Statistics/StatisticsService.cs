@@ -40,8 +40,8 @@ public sealed record FormatCounts(int HeadsUp, int SuperShortHanded, int SixMax,
         {
             var max = Math.Max(Math.Max(HeadsUp, SuperShortHanded), Math.Max(SixMax, FullRing));
             if (max == 0) return TableFormat.SixMax;
-            if (FullRing == max) return TableFormat.FullRing;
             if (SixMax == max) return TableFormat.SixMax;
+            if (FullRing == max) return TableFormat.FullRing;
             if (SuperShortHanded == max) return TableFormat.SuperShortHanded;
             return TableFormat.HeadsUp;
         }

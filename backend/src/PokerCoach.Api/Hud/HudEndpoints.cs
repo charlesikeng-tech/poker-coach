@@ -116,7 +116,7 @@ public static class HudEndpoints
         group.MapGet("/account", GetAccountAsync);
         group.MapPost("/ai-note", GenerateAiNoteAsync).RequireRateLimiting(CoachingEndpoints.AiRateLimitPolicy);
         group.MapPost("/exploit-tips", GenerateExploitTipsAsync).RequireRateLimiting(CoachingEndpoints.AiRateLimitPolicy);
-        group.MapPost("/sync", SyncStatsAsync);
+        group.MapPost("/sync", SyncStatsAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
         group.MapGet("/opponents", ListOpponentsAsync);
         group.MapGet("/opponents/{name}", GetOpponentAsync);
 
