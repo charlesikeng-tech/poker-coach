@@ -31,22 +31,34 @@ internal sealed class ReferenceOverrideConfiguration : IEntityTypeConfiguration<
     }
 }
 
-internal sealed class ReferenceOverrideStore(PokerCoachDbContext db) : IReferenceOverrideStore
+/// <remarks>
+/// Each method creates its own <see cref="PokerCoachDbContext"/> from the factory so that callers
+/// can run queries in parallel (e.g. <c>PhaseStrategyService.MeasureAsync</c>) without violating
+/// EF Core's single-thread-per-context rule.
+/// </remarks>
+internal sealed class ReferenceOverrideStore(IDbContextFactory<PokerCoachDbContext> factory) : IReferenceOverrideStore
 {
-    public async Task<IReadOnlyList<ReferenceOverride>> ListAsync(Guid userId, CancellationToken cancellationToken) =>
-        await db.Set<ReferenceOverride>()
+    public async Task<IReadOnlyList<ReferenceOverride>> ListAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        await using var db = await factory.CreateDbContextAsync(cancellationToken);
+        return await db.Set<ReferenceOverride>()
             .Where(o => o.UserId == userId)
             .AsNoTracking()
             .ToListAsync(cancellationToken);
+    }
 
-    public async Task<IReadOnlyList<ReferenceOverride>> ListAsync(Guid userId, GameType gameType, CancellationToken cancellationToken) =>
-        await db.Set<ReferenceOverride>()
+    public async Task<IReadOnlyList<ReferenceOverride>> ListAsync(Guid userId, GameType gameType, CancellationToken cancellationToken)
+    {
+        await using var db = await factory.CreateDbContextAsync(cancellationToken);
+        return await db.Set<ReferenceOverride>()
             .Where(o => o.UserId == userId && o.GameType == gameType)
             .AsNoTracking()
             .ToListAsync(cancellationToken);
+    }
 
     public async Task SaveAsync(ReferenceOverride entry, CancellationToken cancellationToken)
     {
+        await using var db = await factory.CreateDbContextAsync(cancellationToken);
         var existing = await db.Set<ReferenceOverride>()
             .FirstOrDefaultAsync(o => o.UserId == entry.UserId && o.Stat == entry.Stat && o.Position == entry.Position && o.GameType == entry.GameType && o.Format == entry.Format, cancellationToken);
 
@@ -61,16 +73,21 @@ internal sealed class ReferenceOverrideStore(PokerCoachDbContext db) : IReferenc
         }
 
         await db.SaveChangesAsync(cancellationToken);
-        db.ChangeTracker.Clear();
     }
 
-    public async Task<bool> DeleteAsync(Guid userId, LeakStat stat, PokerPosition? position, GameType gameType, TableFormat? format, CancellationToken cancellationToken) =>
-        await db.Set<ReferenceOverride>()
+    public async Task<bool> DeleteAsync(Guid userId, LeakStat stat, PokerPosition? position, GameType gameType, TableFormat? format, CancellationToken cancellationToken)
+    {
+        await using var db = await factory.CreateDbContextAsync(cancellationToken);
+        return await db.Set<ReferenceOverride>()
             .Where(o => o.UserId == userId && o.Stat == stat && o.Position == position && o.GameType == gameType && o.Format == format)
             .ExecuteDeleteAsync(cancellationToken) > 0;
+    }
 
-    public async Task<int> DeleteAllAsync(Guid userId, GameType gameType, CancellationToken cancellationToken) =>
-        await db.Set<ReferenceOverride>()
+    public async Task<int> DeleteAllAsync(Guid userId, GameType gameType, CancellationToken cancellationToken)
+    {
+        await using var db = await factory.CreateDbContextAsync(cancellationToken);
+        return await db.Set<ReferenceOverride>()
             .Where(o => o.UserId == userId && o.GameType == gameType)
             .ExecuteDeleteAsync(cancellationToken);
+    }
 }

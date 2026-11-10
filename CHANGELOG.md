@@ -1,6 +1,12 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.10-95a87b9] — 2026-11-10
+
+### Maintenance
+
+- **web**: Update hud-latest.json to v0.9.1
+
+## [hud-v0.9.1] — 2026-11-10
 
 ### Correctifs
 
@@ -8,6 +14,10 @@
 - Audit P1/P5/P6 — CSRF antiforgery, parallel phase strategy, bounded stats cache
 - Audit P1/P2 HUD — WebSocket origin validation, DateTimeOffset InvariantCulture
 - Audit P5-P7 — CSRF antiforgery, Busiest tie-break, auth test coverage
+
+### Maintenance
+
+- **hud**: Bump version to 0.9.1
 
 ## [2026.11.09-5de8cb5] — 2026-11-09
 
