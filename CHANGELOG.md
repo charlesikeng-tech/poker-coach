@@ -1,5 +1,11 @@
 # Changelog
 
+## [hud-v0.10.7] — 2026-11-11
+
+### Fonctionnalités
+
+- **hud**: Fix phantom session on restart + admin log viewer
+
 ## [2026.11.11-9db17b4] — 2026-11-11
 
 ### Maintenance

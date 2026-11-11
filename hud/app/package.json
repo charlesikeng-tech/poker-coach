@@ -1,6 +1,6 @@
 {
   "name": "nutsiq-hud",
-  "version": "0.10.7",
+  "version": "0.10.8",
   "description": "NutsIQ HUD — Poker HUD with overlay, coaching and analytics",
   "main": "main.js",
   "private": true,
@@ -15,7 +15,8 @@
     "version:minor": "npm version minor --git-tag-version --tag-version-prefix=hud-v",
     "version:major": "npm version major --git-tag-version --tag-version-prefix=hud-v",
     "test": "npx playwright test",
-    "test:headed": "npx playwright test --headed"
+    "test:headed": "npx playwright test --headed",
+    "install:local": "cp -R 'dist/mac-arm64/NutsIQ HUD.app' /Applications/"
   },
   "build": {
     "appId": "com.nutsiq.hud",
@@ -98,7 +99,7 @@
     "publish": {
       "provider": "github",
       "owner": "charlesikeng-tech",
-      "repo": "poker-coach"
+      "repo": "nutsiq-hud-releases"
     }
   },
   "dependencies": {
