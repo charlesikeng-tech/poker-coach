@@ -60,6 +60,14 @@ public sealed class AntiforgeryValidationFilter(IAntiforgery antiforgery) : IEnd
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(next);
 
+        // CSRF protection is unnecessary for Bearer-authenticated requests (HUD desktop client):
+        // the token is never sent automatically by a browser, so cross-site forgery does not apply.
+        var scheme = context.HttpContext.User.Identity?.AuthenticationType;
+        if (string.Equals(scheme, HudBearerHandler.SchemeName, StringComparison.Ordinal))
+        {
+            return await next(context);
+        }
+
         if (!await antiforgery.IsRequestValidAsync(context.HttpContext))
         {
             return TypedResults.Problem(

@@ -213,11 +213,14 @@ const sessionDurationEl = /** @type {HTMLElement} */ (
 const sessionHandsEl = /** @type {HTMLElement} */ (
   document.getElementById("sessionHands")
 );
-const sessionStatsEl = /** @type {HTMLElement} */ (
-  document.getElementById("sessionStats")
-);
 const sessionContextEl = /** @type {HTMLElement} */ (
   document.getElementById("sessionContext")
+);
+const heroSessionBody = /** @type {HTMLElement} */ (
+  document.getElementById("heroSessionBody")
+);
+const heroSessionMeta = /** @type {HTMLElement} */ (
+  document.getElementById("heroSessionMeta")
 );
 const alertTypeTogglesEl = /** @type {HTMLElement} */ (
   document.getElementById("alertTypeToggles")
@@ -491,6 +494,7 @@ function _handleMessageInner(msg) {
     case "sessionUpdate":
       setCurrentSession(msg.session || null);
       renderSession();
+      renderHeroSession();
       dashRecordStats();
       renderDashboard();
       break;
@@ -516,6 +520,7 @@ function _handleMessageInner(msg) {
       setCurrentSession(null);
       setLastHandAt(null);
       renderSession();
+      renderHeroSession();
       if (msg.session) {
         showSessionRecap(msg.session, msg.leaks || []);
       }
@@ -1225,9 +1230,8 @@ function switchSettingsPage(pageId) {
 }
 
 settingsNav.addEventListener("click", (e) => {
-  const btn = /** @type {HTMLElement} */ (e.target).closest(
-    ".settings-nav-btn",
-  );
+  const target = /** @type {HTMLElement} */ (e.target);
+  const btn = target.closest(".settings-nav-btn");
   if (!btn) return;
   const page = btn.getAttribute("data-page");
   if (page) switchSettingsPage(page);
@@ -2347,7 +2351,7 @@ function pushAlert(key, icon, title, desc, colorType) {
     if (old && old.timer) clearTimeout(old.timer);
   }
 
-  const id = ++alertIdCounter;
+  const id = nextAlertId();
   /** @type {ReturnType<typeof setTimeout>|null} */
   const timer = setTimeout(() => dismissAlert(id), ALERT_DURATION);
   activeAlerts.push({ id, icon, title, desc, colorType, timer });
@@ -2693,22 +2697,6 @@ function _renderSessionInner() {
     `<span class="session-format">${formatLabel}</span>` +
     `<span class="session-activity ${activityClass}" title="Dernière main reçue"></span>`;
 
-  // Stats.
-  const parts = [];
-  if (currentSession.vpip != null)
-    parts.push(
-      `<span class="session-stat"><span class="session-stat-label">VPIP</span><span class="session-stat-value">${Math.round(currentSession.vpip)}</span></span>`,
-    );
-  if (currentSession.pfr != null)
-    parts.push(
-      `<span class="session-stat"><span class="session-stat-label">PFR</span><span class="session-stat-value">${Math.round(currentSession.pfr)}</span></span>`,
-    );
-  if (currentSession.af != null)
-    parts.push(
-      `<span class="session-stat"><span class="session-stat-label">AF</span><span class="session-stat-value">${currentSession.af.toFixed(1)}</span></span>`,
-    );
-  sessionStatsEl.innerHTML = parts.join("");
-
   // Duration timer — update every second.
   updateSessionDuration();
   if (!sessionDurationTimer) {
@@ -2727,6 +2715,76 @@ function updateSessionDuration() {
     h > 0
       ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
       : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+// ────────────────────────────────────────────
+// Hero session card
+// ────────────────────────────────────────────
+
+/** TAG reference ranges for trend indicators. */
+const HERO_REF = { vpip: [19, 26], pfr: [15, 21], af: [1.8, 3.5] };
+
+function renderHeroSession() {
+  if (!currentSession || currentSession.endedAt || currentSession.hands < 5) {
+    heroSessionBody.innerHTML =
+      '<div class="dash-coach-empty">En attente de données…</div>';
+    heroSessionMeta.textContent = "";
+    return;
+  }
+
+  const hands = currentSession.hands;
+  heroSessionMeta.textContent = `${hands} main${hands !== 1 ? "s" : ""}`;
+
+  /** @param {string} label @param {number|null|undefined} val @param {string} fmt @param {[number,number]} ref */
+  function tile(label, val, fmt, ref) {
+    if (val == null) return "";
+    const display = fmt === "f1" ? val.toFixed(1) : String(Math.round(val));
+    let trendClass = "hero-stat-trend--ok";
+    let trendText = "→ OK";
+    let tileClass = "hero-stat-tile--good";
+    if (val < ref[0]) {
+      trendClass = "hero-stat-trend--low";
+      trendText = "↓ Bas";
+      tileClass = "hero-stat-tile--warn";
+    } else if (val > ref[1]) {
+      trendClass = "hero-stat-trend--high";
+      trendText = "↑ Haut";
+      tileClass = "hero-stat-tile--warn";
+    }
+    return `<div class="hero-stat-tile ${tileClass}">
+      <span class="hero-stat-value">${esc(display)}</span>
+      <span class="hero-stat-label">${esc(label)}</span>
+      <span class="hero-stat-trend ${trendClass}">${trendText}</span>
+    </div>`;
+  }
+
+  const tiles = [
+    tile("VPIP", currentSession.vpip, "d", HERO_REF.vpip),
+    tile("PFR", currentSession.pfr, "d", HERO_REF.pfr),
+    tile("AF", currentSession.af, "f1", HERO_REF.af),
+  ]
+    .filter(Boolean)
+    .join("");
+
+  let verdict = "";
+  if (currentSession.vpip != null && currentSession.pfr != null) {
+    const gap = Math.round(currentSession.vpip - currentSession.pfr);
+    if (gap > 10) {
+      verdict =
+        '<div class="hero-session-verdict">⚠️ Gap VPIP-PFR élevé — tu limpes ou cold-call trop souvent.</div>';
+    } else if (
+      currentSession.vpip > 30 &&
+      currentSession.af != null &&
+      currentSession.af < 1.5
+    ) {
+      verdict =
+        '<div class="hero-session-verdict">⚠️ Profil passif détecté — relance davantage tes mains jouées.</div>';
+    }
+  }
+
+  heroSessionBody.innerHTML = tiles
+    ? `<div class="hero-session-stats">${tiles}</div>${verdict}`
+    : '<div class="dash-coach-empty">En attente de données…</div>';
 }
 
 // ────────────────────────────────────────────

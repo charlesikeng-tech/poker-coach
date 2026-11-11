@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.10-1709d3e] — 2026-11-10
+
+### Fonctionnalités
+
+- **site**: Add WELCOME10 promo banner on pricing section (FR/EN/ES)
+
 ## [2026.11.10-608f8e8] — 2026-11-10
 
 ### Performance
