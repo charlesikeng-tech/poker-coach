@@ -8,6 +8,7 @@ contextBridge.exposeInMainWorld("nutsiq", {
     ipcRenderer.invoke("config-save", config),
   toggleOverlay: () => ipcRenderer.invoke("overlay-toggle"),
   closeOverlay: () => ipcRenderer.invoke("overlay-close"),
+  overlayStatus: () => ipcRenderer.invoke("overlay-status"),
   selectDirectory: () => ipcRenderer.invoke("select-directory"),
   restartSidecar: (/** @type {string} */ hhDirectory) =>
     ipcRenderer.invoke("restart-sidecar", hhDirectory),

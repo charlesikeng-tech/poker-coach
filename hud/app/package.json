@@ -1,6 +1,6 @@
 {
   "name": "nutsiq-hud",
-  "version": "0.10.0",
+  "version": "0.10.5",
   "description": "NutsIQ HUD — Poker HUD with overlay, coaching and analytics",
   "main": "main.js",
   "private": true,

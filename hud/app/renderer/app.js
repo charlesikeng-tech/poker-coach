@@ -1602,9 +1602,19 @@ checkAuth();
 // ────────────────────────────────────────────
 const overlayBtn = document.getElementById("overlayBtn");
 if (overlayBtn) {
-  overlayBtn.addEventListener("click", () => {
+  overlayBtn.addEventListener("click", async () => {
     // @ts-ignore
-    window.nutsiq.toggleOverlay();
+    const result = await window.nutsiq.toggleOverlay();
+    console.log("[overlay] toggle result:", result);
+    // Show diagnostic after a short delay to let tracking start.
+    setTimeout(async () => {
+      // @ts-ignore
+      const status = await window.nutsiq.overlayStatus();
+      console.log("[overlay] status:", status);
+      if (!status.binaryReady) {
+        console.error("[overlay] detect-window binary not ready!");
+      }
+    }, 2000);
   });
 }
 

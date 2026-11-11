@@ -1,5 +1,17 @@
 # Changelog
 
+## [2026.11.11-7741f8d] — 2026-11-11
+
+### Maintenance
+
+- **web**: Update hud-latest.json to v0.10.0
+
+## [hud-v0.10.0] — 2026-11-11
+
+### Fonctionnalités
+
+- **hud**: V0.10.0 — topbar settings, card reorg, hero session, responsive
+
 ## [2026.11.10-1709d3e] — 2026-11-10
 
 ### Fonctionnalités

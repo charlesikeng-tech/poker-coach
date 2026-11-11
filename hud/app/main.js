@@ -147,33 +147,34 @@ app.on("open-url", (event, url) => {
 
 app.whenReady().then(async () => {
   // Prompt for Accessibility permission (needed to read Winamax window titles
-  // via AXUIElement — without it, overlays cannot differentiate tables).
+  // via AXUIElement — without it, overlays fall back to CGWindowList titles).
+  // Non-blocking: the app continues regardless; permission is picked up on next poll.
   if (process.platform === "darwin") {
-    const trusted = systemPreferences.isTrustedAccessibilityClient(false);
+    const trusted = systemPreferences.isTrustedAccessibilityClient(true);
     if (!trusted) {
-      console.log("[a11y] Accessibility not granted — prompting.");
-      const { response } = await dialog.showMessageBox({
-        type: "warning",
-        title: "Permission requise",
-        message: "NutsIQ HUD a besoin de la permission Accessibilité",
-        detail:
-          "Sans cette permission, les overlays ne peuvent pas distinguer vos tables et afficheront les mêmes données.\n\n" +
-          "Activez NutsIQ HUD dans :\nRéglages Système → Confidentialité → Accessibilité\n\n" +
-          "Puis relancez l'application.",
-        buttons: ["Ouvrir les réglages", "Plus tard"],
-        defaultId: 0,
-        cancelId: 1,
-      });
-      if (response === 0) {
-        const { shell } = require("electron");
-        shell.openExternal(
-          "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
-        );
-        // Quit entirely (tray included) so the user can grant permission and relaunch.
-        isQuitting = true;
-        app.quit();
-        return;
-      }
+      console.log("[a11y] Accessibility not granted — macOS prompt triggered.");
+      dialog
+        .showMessageBox({
+          type: "info",
+          title: "Permission recommandée",
+          message: "NutsIQ HUD fonctionne mieux avec la permission Accessibilité",
+          detail:
+            "Sans cette permission, les overlays peuvent ne pas distinguer vos tables.\n\n" +
+            "Activez NutsIQ HUD dans :\nRéglages Système → Confidentialité → Accessibilité\n\n" +
+            "Vous pouvez le faire maintenant sans quitter l'application.",
+          buttons: ["Ouvrir les réglages", "OK"],
+          defaultId: 1,
+          cancelId: 1,
+          noLink: true,
+        })
+        .then(({ response }) => {
+          if (response === 0) {
+            const { shell } = require("electron");
+            shell.openExternal(
+              "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
+            );
+          }
+        });
     }
   }
 
@@ -373,16 +374,29 @@ function closeAllOverlays() {
 
 ipcMain.handle("overlay-toggle", () => {
   if (overlayWindows.size > 0) {
+    console.log("[overlay] Toggle OFF — closing", overlayWindows.size, "overlay(s).");
     closeAllOverlays();
     stopTracking();
+    return { active: false, count: 0 };
   } else {
+    console.log("[overlay] Toggle ON — starting tracking.");
     startTracking();
+    return { active: true, count: 0, message: "Recherche des tables Winamax…" };
   }
 });
 
 ipcMain.handle("overlay-close", () => {
   closeAllOverlays();
   stopTracking();
+});
+
+ipcMain.handle("overlay-status", () => {
+  return {
+    tracking: trackTimer !== null,
+    overlays: overlayWindows.size,
+    detectMode: detectMethod ? detectMethod.mode : "none",
+    detectReady: detectMethod !== null,
+  };
 });
 
 // Toggle click-through: use event.sender to identify which overlay window.
@@ -404,80 +418,130 @@ const TRACK_INTERVAL_MS = 1500;
 /** @type {ReturnType<typeof setInterval> | null} */
 let trackTimer = null;
 
-// Swift helper binary for macOS (CGWindowListCopyWindowInfo — no Accessibility permission).
+// Swift helper for macOS window detection.
 const DETECT_SWIFT_SRC = path.join(__dirname, "detect-window.swift");
-/** @type {string | null} */
-let detectBinPath = null;
 
 /**
- * Ensure the Swift detect-window helper binary is available.
- * - Packaged mode: pre-compiled binary in resources.
- * - Dev mode: compile from source, cache in userData.
+ * Detection mode:
+ * - "binary": pre-compiled binary (fast, ~20ms)
+ * - "interpreter": `swift <source>` via system interpreter (slower ~2s, but always works)
+ * @type {{ mode: "binary" | "interpreter", cmd: string, args: string[] } | null}
+ */
+let detectMethod = null;
+
+/**
+ * Ensure a working detection method is available.
+ * Tries compiled binary first, falls back to `swift` interpreter.
  * @param {(ready: boolean) => void} cb
  */
 function ensureDetectBinary(cb) {
-  if (detectBinPath) {
+  if (detectMethod) {
     cb(true);
     return;
   }
 
-  // In packaged mode, use the pre-compiled binary from resources.
-  if (app.isPackaged) {
-    const bundledBin = path.join(
-      process.resourcesPath,
-      "sidecar",
-      "detect-window",
-    );
-    if (fs.existsSync(bundledBin)) {
+  /**
+   * Fallback: use the `swift` system interpreter to run the source directly.
+   * Always available on macOS, no code-signing issues.
+   */
+  function fallbackToInterpreter() {
+    // In packaged mode the source is inside the ASAR archive — `swift` can't read it.
+    // Extract to a temp file in userData so the system interpreter can access it.
+    let swiftSrc;
+    if (app.isPackaged) {
+      const asarSrc = path.join(__dirname, "detect-window.swift");
+      const tempDir = app.getPath("userData");
+      swiftSrc = path.join(tempDir, "detect-window.swift");
       try {
-        fs.chmodSync(bundledBin, 0o755);
-      } catch {
-        /* ignore */
-      }
-      detectBinPath = bundledBin;
-      cb(true);
-    } else {
-      console.warn("[tracking] Bundled detect-window not found in resources.");
-      cb(false);
-    }
-    return;
-  }
-
-  // Dev mode: compile from source.
-  const binDir = app.getPath("userData");
-  const binPath = path.join(binDir, "detect-window");
-
-  // Reuse existing binary if it's newer than the source.
-  try {
-    const srcMtime = fs.statSync(DETECT_SWIFT_SRC).mtimeMs;
-    const binMtime = fs.statSync(binPath).mtimeMs;
-    if (binMtime >= srcMtime) {
-      detectBinPath = binPath;
-      cb(true);
-      return;
-    }
-  } catch {
-    /* needs compilation */
-  }
-
-  if (!fs.existsSync(binDir)) fs.mkdirSync(binDir, { recursive: true });
-  console.log("[tracking] Compiling detect-window helper…");
-
-  execFile(
-    "swiftc",
-    [DETECT_SWIFT_SRC, "-o", binPath, "-O", "-framework", "CoreGraphics"],
-    { timeout: 60000 },
-    (err) => {
-      if (err) {
-        console.error("[tracking] Swift compilation failed:", err.message);
+        const content = fs.readFileSync(asarSrc, "utf-8");
+        fs.writeFileSync(swiftSrc, content, "utf-8");
+        console.log("[tracking] Extracted Swift source to:", swiftSrc);
+      } catch (e) {
+        console.error("[tracking] Failed to extract Swift source:", e.message);
         cb(false);
         return;
       }
-      console.log("[tracking] detect-window compiled:", binPath);
-      detectBinPath = binPath;
+    } else {
+      swiftSrc = DETECT_SWIFT_SRC;
+    }
+    console.log("[tracking] Trying swift interpreter with:", swiftSrc);
+    // Test run with the interpreter.
+    execFile("swift", [swiftSrc], { timeout: 15000 }, (err, stdout) => {
+      if (err) {
+        console.error("[tracking] swift interpreter failed:", err.message);
+        cb(false);
+        return;
+      }
+      console.log("[tracking] Using swift interpreter (fallback). Test:", stdout.trim().slice(0, 120));
+      detectMethod = { mode: "interpreter", cmd: "swift", args: [swiftSrc] };
       cb(true);
-    },
-  );
+    });
+  }
+
+  // ── Try compiled binary first ──
+  const bundledBin = app.isPackaged
+    ? path.join(process.resourcesPath, "sidecar", "detect-window")
+    : null;
+
+  // Dev mode: compile from source, cache in userData.
+  if (!app.isPackaged) {
+    const binDir = app.getPath("userData");
+    const binPath = path.join(binDir, "detect-window");
+    try {
+      const srcMtime = fs.statSync(DETECT_SWIFT_SRC).mtimeMs;
+      const binMtime = fs.statSync(binPath).mtimeMs;
+      if (binMtime >= srcMtime) {
+        detectMethod = { mode: "binary", cmd: binPath, args: [] };
+        cb(true);
+        return;
+      }
+    } catch {
+      /* needs compilation */
+    }
+    if (!fs.existsSync(binDir)) fs.mkdirSync(binDir, { recursive: true });
+    console.log("[tracking] Compiling detect-window helper…");
+    execFile(
+      "swiftc",
+      [DETECT_SWIFT_SRC, "-o", binPath, "-O", "-framework", "CoreGraphics"],
+      { timeout: 60000 },
+      (err) => {
+        if (err) {
+          console.warn("[tracking] Compilation failed, falling back to interpreter:", err.message);
+          fallbackToInterpreter();
+          return;
+        }
+        console.log("[tracking] detect-window compiled:", binPath);
+        detectMethod = { mode: "binary", cmd: binPath, args: [] };
+        cb(true);
+      },
+    );
+    return;
+  }
+
+  // ── Packaged mode: try bundled binary, fallback to interpreter ──
+  if (bundledBin && fs.existsSync(bundledBin)) {
+    try { fs.chmodSync(bundledBin, 0o755); } catch { /* ignore */ }
+    try {
+      require("child_process").execSync(
+        `xattr -rd com.apple.quarantine "${bundledBin}"`,
+        { stdio: "ignore" },
+      );
+    } catch { /* OK */ }
+    // Verify execution.
+    execFile(bundledBin, [], { timeout: 5000 }, (err) => {
+      if (err) {
+        console.warn("[tracking] Compiled binary blocked:", err.message, "— falling back to swift interpreter.");
+        fallbackToInterpreter();
+        return;
+      }
+      console.log("[tracking] Using compiled binary.");
+      detectMethod = { mode: "binary", cmd: bundledBin, args: [] };
+      cb(true);
+    });
+  } else {
+    console.warn("[tracking] No bundled binary — trying swift interpreter.");
+    fallbackToInterpreter();
+  }
 }
 
 function startTracking() {
@@ -599,21 +663,24 @@ function detectWinamaxWindows(cb) {
   }
 }
 
-// ── macOS: Swift binary using CGWindowListCopyWindowInfo ──
+// ── macOS: Swift-based window detection ──
 function detectWinamaxWindowsMac(cb) {
-  if (!detectBinPath) {
+  if (!detectMethod) {
     cb([]);
     return;
   }
 
-  execFile(detectBinPath, [], { timeout: 3000 }, (err, stdout) => {
+  const timeout = detectMethod.mode === "interpreter" ? 10000 : 3000;
+  execFile(detectMethod.cmd, detectMethod.args, { timeout }, (err, stdout) => {
     if (err) {
+      console.error(`[tracking] detect (${detectMethod.mode}) error:`, err.message);
       cb([]);
       return;
     }
     try {
       /** @type {{ title: string, x: number, y: number, w: number, h: number }[]} */
       const wins = JSON.parse(stdout.trim());
+      if (wins.length > 0) console.log(`[tracking] Detected ${wins.length} window(s):`, wins.map(w => w.title).join(", "));
       cb(wins);
     } catch {
       cb([]);
