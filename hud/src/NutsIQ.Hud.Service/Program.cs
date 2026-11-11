@@ -40,10 +40,6 @@ if (savedPositional.Count > 0)
     Console.WriteLine($"  Restored positional stats for {savedPositional.Count} players.");
 }
 
-// Wire session tracker to hero hand events.
-tracker.HeroHandProcessed += (tableName, heroFacts, handTime) =>
-    sessionTracker.RecordHeroHand(tableName, heroFacts, handTime);
-
 // Persist completed sessions.
 sessionTracker.SessionEnded += session =>
 {
@@ -77,11 +73,17 @@ if (savedOffsets.Count > 0)
     Console.WriteLine($"  Restored offsets for {savedOffsets.Count} files.");
 }
 
-// Catch up with existing files (only reads content appended since last shutdown).
+// Catch up with existing files (stats only — no session/table creation).
+// Session tracker is wired AFTER the scan so historical hands don't create a phantom session.
 Console.WriteLine("  Scanning existing files...");
 watcher.ScanExisting();
+tracker.ClearTables();
 Console.WriteLine($"  Ready. Watching for new hands. Press Ctrl+C to stop.");
 Console.WriteLine();
+
+// Wire session tracker to hero hand events (after scan to avoid phantom sessions).
+tracker.HeroHandProcessed += (tableName, heroFacts, handTime) =>
+    sessionTracker.RecordHeroHand(tableName, heroFacts, handTime);
 
 // Periodic persistence (every 30 seconds) + session timeout check.
 using var persistTimer = new Timer(_ =>
@@ -119,13 +121,14 @@ Console.WriteLine("Shutting down...");
 // End current session.
 sessionTracker.Stop(DateTimeOffset.UtcNow);
 
-// Final persistence.
+// Final persistence — file offsets FIRST (critical to prevent re-processing on restart;
+// stats are also saved periodically so losing the final save is less impactful).
+var finalOffsets = watcher.GetOffsets();
+if (finalOffsets.Count > 0) store.SaveFileOffsets(finalOffsets);
 var finalSnapshots = tracker.GetAllSnapshots();
 if (finalSnapshots.Count > 0) store.SaveAll(finalSnapshots);
 var finalPositional = tracker.GetAllPositionalSnapshots();
 if (finalPositional.Count > 0) store.SaveAllPositional(finalPositional);
-var finalOffsets = watcher.GetOffsets();
-if (finalOffsets.Count > 0) store.SaveFileOffsets(finalOffsets);
 Console.WriteLine($"Saved stats for {finalSnapshots.Count} players, {finalOffsets.Count} file offsets. Goodbye.");
 
 static string DefaultHandHistoryDirectory()

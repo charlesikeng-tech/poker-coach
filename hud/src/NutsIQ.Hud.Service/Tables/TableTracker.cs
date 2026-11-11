@@ -40,6 +40,18 @@ public sealed class TableTracker
     }
 
     /// <summary>
+    /// Clears table entries without affecting accumulated player stats.
+    /// Called after startup scan so stale tables from historical hands don't appear in the init message.
+    /// </summary>
+    public void ClearTables()
+    {
+        lock (_lock)
+        {
+            _tablesByFile.Clear();
+        }
+    }
+
+    /// <summary>
     /// Processes a batch of hands from a single file. Called by <see cref="Watcher.HandHistoryWatcher"/>.
     /// </summary>
     public void ProcessHands(string filePath, IReadOnlyList<ParsedHand> hands)

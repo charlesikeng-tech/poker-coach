@@ -28,6 +28,35 @@ let mainWindow = null;
 const overlayWindows = new Map();
 /** @type {Tray | null} */
 let tray = null;
+
+// ── Main-process log ring buffer ──
+const LOG_RING_MAX = 500;
+/** @type {{ ts: string, level: string, text: string }[]} */
+const logRing = [];
+
+function pushLog(level, text) {
+  const ts = new Date().toISOString();
+  logRing.push({ ts, level, text });
+  if (logRing.length > LOG_RING_MAX) logRing.shift();
+}
+
+// Intercept main-process console so entries land in the ring buffer.
+const _origLog = console.log.bind(console);
+const _origWarn = console.warn.bind(console);
+const _origError = console.error.bind(console);
+
+console.log = (...args) => {
+  _origLog(...args);
+  pushLog("OUT", args.join(" "));
+};
+console.warn = (...args) => {
+  _origWarn(...args);
+  pushLog("WARN", args.join(" "));
+};
+console.error = (...args) => {
+  _origError(...args);
+  pushLog("ERR", args.join(" "));
+};
 let isQuitting = false;
 
 function createWindow() {
@@ -157,7 +186,8 @@ app.whenReady().then(async () => {
         .showMessageBox({
           type: "info",
           title: "Permission recommandée",
-          message: "NutsIQ HUD fonctionne mieux avec la permission Accessibilité",
+          message:
+            "NutsIQ HUD fonctionne mieux avec la permission Accessibilité",
           detail:
             "Sans cette permission, les overlays peuvent ne pas distinguer vos tables.\n\n" +
             "Activez NutsIQ HUD dans :\nRéglages Système → Confidentialité → Accessibilité\n\n" +
@@ -243,7 +273,9 @@ app.on("window-all-closed", () => {
   // On non-macOS without tray, quit.
   if (process.platform !== "darwin" && !tray) {
     isQuitting = true;
-    stopSidecar().catch(() => {}).then(() => app.quit());
+    stopSidecar()
+      .catch(() => {})
+      .then(() => app.quit());
   }
 });
 
@@ -374,7 +406,11 @@ function closeAllOverlays() {
 
 ipcMain.handle("overlay-toggle", () => {
   if (overlayWindows.size > 0) {
-    console.log("[overlay] Toggle OFF — closing", overlayWindows.size, "overlay(s).");
+    console.log(
+      "[overlay] Toggle OFF — closing",
+      overlayWindows.size,
+      "overlay(s).",
+    );
     closeAllOverlays();
     stopTracking();
     return { active: false, count: 0 };
@@ -472,7 +508,10 @@ function ensureDetectBinary(cb) {
         cb(false);
         return;
       }
-      console.log("[tracking] Using swift interpreter (fallback). Test:", stdout.trim().slice(0, 120));
+      console.log(
+        "[tracking] Using swift interpreter (fallback). Test:",
+        stdout.trim().slice(0, 120),
+      );
       detectMethod = { mode: "interpreter", cmd: "swift", args: [swiftSrc] };
       cb(true);
     });
@@ -506,7 +545,10 @@ function ensureDetectBinary(cb) {
       { timeout: 60000 },
       (err) => {
         if (err) {
-          console.warn("[tracking] Compilation failed, falling back to interpreter:", err.message);
+          console.warn(
+            "[tracking] Compilation failed, falling back to interpreter:",
+            err.message,
+          );
           fallbackToInterpreter();
           return;
         }
@@ -520,17 +562,27 @@ function ensureDetectBinary(cb) {
 
   // ── Packaged mode: try bundled binary, fallback to interpreter ──
   if (bundledBin && fs.existsSync(bundledBin)) {
-    try { fs.chmodSync(bundledBin, 0o755); } catch { /* ignore */ }
+    try {
+      fs.chmodSync(bundledBin, 0o755);
+    } catch {
+      /* ignore */
+    }
     try {
       require("child_process").execSync(
         `xattr -rd com.apple.quarantine "${bundledBin}"`,
         { stdio: "ignore" },
       );
-    } catch { /* OK */ }
+    } catch {
+      /* OK */
+    }
     // Verify execution.
     execFile(bundledBin, [], { timeout: 5000 }, (err) => {
       if (err) {
-        console.warn("[tracking] Compiled binary blocked:", err.message, "— falling back to swift interpreter.");
+        console.warn(
+          "[tracking] Compiled binary blocked:",
+          err.message,
+          "— falling back to swift interpreter.",
+        );
         fallbackToInterpreter();
         return;
       }
@@ -673,14 +725,21 @@ function detectWinamaxWindowsMac(cb) {
   const timeout = detectMethod.mode === "interpreter" ? 10000 : 3000;
   execFile(detectMethod.cmd, detectMethod.args, { timeout }, (err, stdout) => {
     if (err) {
-      console.error(`[tracking] detect (${detectMethod.mode}) error:`, err.message);
+      console.error(
+        `[tracking] detect (${detectMethod.mode}) error:`,
+        err.message,
+      );
       cb([]);
       return;
     }
     try {
       /** @type {{ title: string, x: number, y: number, w: number, h: number }[]} */
       const wins = JSON.parse(stdout.trim());
-      if (wins.length > 0) console.log(`[tracking] Detected ${wins.length} window(s):`, wins.map(w => w.title).join(", "));
+      if (wins.length > 0)
+        console.log(
+          `[tracking] Detected ${wins.length} window(s):`,
+          wins.map((w) => w.title).join(", "),
+        );
       cb(wins);
     } catch {
       cb([]);
@@ -952,4 +1011,59 @@ ipcMain.handle("config-save", (_event, config) => {
     console.error("[config] Failed to save:", e.message);
     return false;
   }
+});
+
+// --- Admin logs ---
+const SIDECAR_LOG_PATH = path.join(
+  app.getPath("appData"),
+  "NutsIQ",
+  "logs",
+  "sidecar.log",
+);
+
+ipcMain.handle("read-logs", (_event, { maxLines = 300 } = {}) => {
+  /** @type {{ source: string, ts: string, level: string, text: string }[]} */
+  const entries = [];
+
+  // 1. Sidecar log file (tail).
+  try {
+    if (fs.existsSync(SIDECAR_LOG_PATH)) {
+      const raw = fs.readFileSync(SIDECAR_LOG_PATH, "utf-8");
+      const lines = raw.split("\n").filter(Boolean).slice(-maxLines);
+      for (const line of lines) {
+        // Format: 2026-11-10T12:34:56.789Z [LEVEL] text
+        const m = line.match(/^(\S+)\s+\[(\w+)]\s+(.*)$/);
+        if (m) {
+          entries.push({
+            source: "sidecar",
+            ts: m[1],
+            level: m[2],
+            text: m[3],
+          });
+        } else {
+          entries.push({ source: "sidecar", ts: "", level: "OUT", text: line });
+        }
+      }
+    }
+  } catch (e) {
+    entries.push({
+      source: "sidecar",
+      ts: new Date().toISOString(),
+      level: "ERR",
+      text: `Failed to read sidecar log: ${e.message}`,
+    });
+  }
+
+  // 2. Main-process ring buffer.
+  for (const entry of logRing.slice(-maxLines)) {
+    entries.push({ source: "app", ...entry });
+  }
+
+  // Sort chronologically.
+  entries.sort((a, b) => (a.ts || "").localeCompare(b.ts || ""));
+
+  return {
+    entries: entries.slice(-maxLines),
+    sidecarLogPath: SIDECAR_LOG_PATH,
+  };
 });

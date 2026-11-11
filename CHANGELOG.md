@@ -1,10 +1,20 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.11-9db17b4] — 2026-11-11
+
+### Maintenance
+
+- **web**: Update hud-latest.json to v0.10.6
+
+## [hud-v0.10.6] — 2026-11-11
 
 ### Fonctionnalités
 
 - **hud**: Resilient window detection and non-blocking permission flow
+
+### Maintenance
+
+- **hud**: Bump version to 0.10.6
 
 ## [2026.11.11-7741f8d] — 2026-11-11
 

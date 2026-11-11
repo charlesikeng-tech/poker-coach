@@ -52,4 +52,6 @@ contextBridge.exposeInMainWorld("nutsiq", {
     );
   },
   installUpdate: () => ipcRenderer.invoke("install-update"),
+  readLogs: (/** @type {{ maxLines?: number }} */ opts) =>
+    ipcRenderer.invoke("read-logs", opts),
 });

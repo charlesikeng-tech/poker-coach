@@ -4431,6 +4431,181 @@ initQrGrid();
 qrRefresh();
 
 // ────────────────────────────────────────────
+// Admin — Log viewer
+// ────────────────────────────────────────────
+const logsViewer = /** @type {HTMLElement} */ (
+  document.getElementById("logsViewer")
+);
+const logsPath = /** @type {HTMLElement} */ (
+  document.getElementById("logsPath")
+);
+const logsStatus = /** @type {HTMLElement} */ (
+  document.getElementById("logsStatus")
+);
+const logsSearch = /** @type {HTMLInputElement} */ (
+  document.getElementById("logsSearch")
+);
+const logsCopyBtn = /** @type {HTMLElement} */ (
+  document.getElementById("logsCopyBtn")
+);
+const logsRefreshBtn = /** @type {HTMLElement} */ (
+  document.getElementById("logsRefreshBtn")
+);
+const logsAutoRefresh = /** @type {HTMLInputElement} */ (
+  document.getElementById("logsAutoRefresh")
+);
+
+/** @type {{ source: string, ts: string, level: string, text: string }[]} */
+let logsEntries = [];
+let logsSourceFilter = "all";
+let logsLevelFilter = "all";
+/** @type {ReturnType<typeof setInterval>|null} */
+let logsAutoTimer = null;
+
+async function fetchLogs() {
+  try {
+    // @ts-ignore
+    const result = await window.nutsiq.readLogs({ maxLines: 400 });
+    logsEntries = result.entries;
+    if (result.sidecarLogPath) {
+      logsPath.textContent = result.sidecarLogPath;
+    }
+    renderLogs();
+  } catch (e) {
+    logsViewer.innerHTML = `<div class="logs-empty">Erreur : ${esc(e.message)}</div>`;
+  }
+}
+
+function renderLogs() {
+  const query = logsSearch.value.trim().toLowerCase();
+  const filtered = logsEntries.filter((e) => {
+    if (logsSourceFilter !== "all" && e.source !== logsSourceFilter)
+      return false;
+    if (logsLevelFilter !== "all" && e.level !== logsLevelFilter) return false;
+    if (
+      query &&
+      !e.text.toLowerCase().includes(query) &&
+      !e.level.toLowerCase().includes(query)
+    )
+      return false;
+    return true;
+  });
+
+  if (filtered.length === 0) {
+    logsViewer.innerHTML =
+      '<div class="logs-empty">Aucun log correspondant</div>';
+    logsStatus.textContent = `${logsEntries.length} entrées totales — 0 affichées`;
+    return;
+  }
+
+  const html = filtered
+    .map((e) => {
+      const ts = e.ts ? e.ts.replace("T", " ").replace(/\.\d+Z$/, "") : "";
+      const errClass = e.level === "ERR" ? " log-line--err" : "";
+      return `<div class="log-line${errClass}"><span class="log-ts">${esc(ts)}</span><span class="log-source" data-source="${e.source}">${e.source}</span><span class="log-level" data-level="${e.level}">${e.level}</span><span class="log-text">${esc(e.text)}</span></div>`;
+    })
+    .join("");
+  logsViewer.innerHTML = html;
+  logsStatus.textContent = `${filtered.length} / ${logsEntries.length} entrées`;
+
+  // Auto-scroll to bottom.
+  logsViewer.scrollTop = logsViewer.scrollHeight;
+}
+
+// Source filter buttons.
+document.querySelector(".logs-filters")?.addEventListener("click", (e) => {
+  const btn = /** @type {HTMLElement} */ (e.target).closest(".logs-filter-btn");
+  if (!btn) return;
+  logsSourceFilter = btn.dataset.logSource || "all";
+  document
+    .querySelectorAll(".logs-filter-btn")
+    .forEach((b) =>
+      b.classList.toggle(
+        "active",
+        b.getAttribute("data-log-source") === logsSourceFilter,
+      ),
+    );
+  renderLogs();
+});
+
+// Level filter buttons.
+document
+  .querySelector(".logs-level-filters")
+  ?.addEventListener("click", (e) => {
+    const btn = /** @type {HTMLElement} */ (e.target).closest(
+      ".logs-level-btn",
+    );
+    if (!btn) return;
+    logsLevelFilter = btn.dataset.logLevel || "all";
+    document
+      .querySelectorAll(".logs-level-btn")
+      .forEach((b) =>
+        b.classList.toggle(
+          "active",
+          b.getAttribute("data-log-level") === logsLevelFilter,
+        ),
+      );
+    renderLogs();
+  });
+
+// Search.
+logsSearch.addEventListener("input", () => renderLogs());
+
+// Copy to clipboard.
+logsCopyBtn.addEventListener("click", () => {
+  const text = logsEntries
+    .map((e) => `${e.ts} [${e.source}] [${e.level}] ${e.text}`)
+    .join("\n");
+  navigator.clipboard.writeText(text).then(() => {
+    logsCopyBtn.textContent = "✅";
+    setTimeout(() => {
+      logsCopyBtn.textContent = "📋";
+    }, 1500);
+  });
+});
+
+// Manual refresh.
+logsRefreshBtn.addEventListener("click", () => fetchLogs());
+
+// Auto-refresh management.
+function startLogsAutoRefresh() {
+  if (logsAutoTimer) return;
+  logsAutoTimer = setInterval(fetchLogs, 3000);
+}
+
+function stopLogsAutoRefresh() {
+  if (logsAutoTimer) {
+    clearInterval(logsAutoTimer);
+    logsAutoTimer = null;
+  }
+}
+
+logsAutoRefresh.addEventListener("change", () => {
+  if (logsAutoRefresh.checked) startLogsAutoRefresh();
+  else stopLogsAutoRefresh();
+});
+
+// Start/stop log auto-refresh when navigating settings pages.
+// The existing nav listener calls switchSettingsPage which handles tab switching;
+// this secondary listener manages log-specific lifecycle.
+settingsNav.addEventListener("click", (e) => {
+  const btn = /** @type {HTMLElement} */ (e.target).closest(
+    ".settings-nav-btn",
+  );
+  if (!btn) return;
+  const page = btn.getAttribute("data-page");
+  if (page === "logs") {
+    fetchLogs();
+    if (logsAutoRefresh.checked) startLogsAutoRefresh();
+  } else {
+    stopLogsAutoRefresh();
+  }
+});
+
+// Stop auto-refresh when settings panel closes.
+settingsClose.addEventListener("click", () => stopLogsAutoRefresh());
+
+// ────────────────────────────────────────────
 // Init
 // ────────────────────────────────────────────
 (async () => {
