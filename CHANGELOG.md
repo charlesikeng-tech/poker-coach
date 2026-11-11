@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **hud**: Resilient window detection and non-blocking permission flow
+
 ## [2026.11.11-7741f8d] — 2026-11-11
 
 ### Maintenance
