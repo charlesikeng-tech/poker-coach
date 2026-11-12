@@ -1,5 +1,18 @@
 # Changelog
 
+## [2026.11.12-e078b05] — 2026-11-12
+
+### Maintenance
+
+- **web**: Update hud-latest.json to v0.10.7
+- **web**: Update hud-latest.json to v0.10.8
+
+## [hud-v0.10.8] — 2026-11-11
+
+### Maintenance
+
+- **hud**: Point updater to nutsiq-hud-releases + install:local script
+
 ## [hud-v0.10.7] — 2026-11-11
 
 ### Fonctionnalités
