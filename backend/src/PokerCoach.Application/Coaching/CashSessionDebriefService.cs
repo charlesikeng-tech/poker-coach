@@ -175,7 +175,7 @@ public sealed class CashSessionDebriefService(
             : "Key moments (hands with the biggest wins or losses), sorted by impact:");
         foreach (var m in moments)
         {
-            text.AppendLine(CultureInfo.InvariantCulture, $"- {m.Ref}: {m.BigBlind / 100m:0.##}€ BB table, stack {Bb(m.StackInBigBlinds)}, result {(m.NetBigBlinds >= 0 ? "+" : string.Empty)}{Bb(m.NetBigBlinds)}{(m.Position is { } pos ? $", position {HandNarrator.Label(pos)}" : string.Empty)}{(m.HeroCards is { } cards ? $", holding {cards}" : string.Empty)}.");
+            text.AppendLine(CultureInfo.InvariantCulture, $"- {m.Ref}: {m.BigBlind / 100m:0.##}€ BB table, stack {Bb(m.StackInBigBlinds)}, result {(m.NetBigBlinds >= 0 ? "+" : string.Empty)}{Bb(m.NetBigBlinds)}{(m.Position is { } pos ? $", position {HandNarrator.Label(pos)}" : string.Empty)}{(m.HeroCards is { } cards ? $", holding {cards}{(HandClass.TryParseHoldings(cards, out var hc) ? $" ({hc})" : string.Empty)}" : string.Empty)}.");
 
             // Opening range and sizing references for non-BB positions at playable stacks.
             if (m.Position is { } mPos && mPos != PokerPosition.BigBlind && m.StackInBigBlinds >= ReferenceRanges.MinStackBigBlinds)

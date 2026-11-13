@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.12-da18ee4] — 2026-11-12
+
+### Documentation
+
+- **partners**: Add club & association partner kit page
+
 ## [2026.11.12-e078b05] — 2026-11-12
 
 ### Maintenance

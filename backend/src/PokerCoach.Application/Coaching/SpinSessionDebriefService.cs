@@ -191,7 +191,7 @@ public sealed class SpinSessionDebriefService(
             text.AppendLine(CultureInfo.InvariantCulture,
                 $"- {m.Ref}: stack {Bb(m.StackInBigBlinds)}, result {(m.NetBigBlinds >= 0 ? "+" : string.Empty)}{Bb(m.NetBigBlinds)}" +
                 $"{(m.Position is { } pos ? $", position {HandNarrator.Label(pos)}" : string.Empty)}" +
-                $"{(m.HeroCards is { } cards ? $", holding {cards}" : string.Empty)}.");
+                $"{(m.HeroCards is { } cards ? $", holding {cards}{(HandClass.TryParseHoldings(cards, out var hc) ? $" ({hc})" : string.Empty)}" : string.Empty)}.");
 
             if (m.Position is { } mPos)
             {

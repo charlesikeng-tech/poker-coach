@@ -73,7 +73,8 @@ public static class HandNarrator
         text.AppendLine(".");
         if (example.HeroCards is { Length: > 0 } cards)
         {
-            text.AppendLine(CultureInfo.InvariantCulture, $"Hero holds {cards}.");
+            var label = HandClass.TryParseHoldings(cards, out var hc) ? $"{cards} ({hc})" : cards;
+            text.AppendLine(CultureInfo.InvariantCulture, $"Hero holds {label}.");
         }
 
         foreach (var street in new[] { Street.Preflop, Street.Flop, Street.Turn, Street.River })
