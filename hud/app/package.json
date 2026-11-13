@@ -110,6 +110,9 @@
     "electron": "^42.11.16",
     "electron-builder": "^26.0.0"
   },
+  "overrides": {
+    "minimatch": "11.0.1"
+  },
   "allowScripts": {
     "electron@36.9.5": true
   }

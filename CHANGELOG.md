@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **coaching**: Add explicit suited/offsuit label to AI hand narratives
+
 ## [2026.11.12-da18ee4] — 2026-11-12
 
 ### Documentation
