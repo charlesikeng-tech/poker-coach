@@ -2,7 +2,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  min-height: calc(100dvh - var(--space-10));
 }
 
 .sr-only {
@@ -79,9 +78,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) 19rem;
   gap: var(--space-5);
-  align-items: center;
-  flex: 1;
-  min-height: 0;
+  align-items: start;
 }
 
 .table-card {
@@ -195,7 +192,6 @@
 .log {
   position: sticky;
   top: var(--space-4);
-  align-self: start;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);

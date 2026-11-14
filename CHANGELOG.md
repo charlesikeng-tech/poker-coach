@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.14-ede445d] — 2026-11-14
+
+### Correctifs
+
+- **web**: Center hand replay vertically on screen
+
 ## [2026.11.14-f0c6813] — 2026-11-14
 
 ### Correctifs
