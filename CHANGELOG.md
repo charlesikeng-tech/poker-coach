@@ -1,6 +1,10 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.14-b3b21e9] — 2026-11-14
+
+### Correctifs
+
+- **web**: Use Record type for HeatmapData to satisfy eslint
 
 ### Fonctionnalités
 

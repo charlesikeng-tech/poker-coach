@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Http.HttpResults;
 using PokerCoach.Api.Authentication;
 using PokerCoach.Api.Billing;
@@ -79,9 +80,9 @@ public static class CbetEndpoints
             spot.Hand.ToString(),
             [spot.First.ToString(), spot.Second.ToString()],
             spot.Flop.Select(c => c.ToString()).ToList(),
-            spot.Texture.ToString(),
+            Camel(spot.Texture),
             spot.IsInPosition,
-            spot.RecommendedSize.ToString()));
+            Camel(spot.RecommendedSize)));
     }
 
     private static async Task<Results<Ok<CbetResultResponse>, ProblemHttpResult, UnauthorizedHttpResult>> Answer(
@@ -128,7 +129,7 @@ public static class CbetEndpoints
             expected,
             correct,
             frequency,
-            size.ToString()));
+            Camel(size)));
     }
 
     private static async Task<Results<Ok<CbetSpotResponse>, ProblemHttpResult, UnauthorizedHttpResult>> GetRealSpotAsync(
@@ -161,9 +162,12 @@ public static class CbetEndpoints
             spot.Hand.ToString(),
             [spot.First.ToString(), spot.Second.ToString()],
             spot.Flop.Select(c => c.ToString()).ToList(),
-            spot.Texture.ToString(),
+            Camel(spot.Texture),
             spot.IsInPosition,
-            spot.RecommendedSize.ToString(),
+            Camel(spot.RecommendedSize),
             new RealCbetHandResponse(real.HandId, real.PlayedAt, real.Actual, real.Remaining)));
     }
+
+    private static string Camel<T>(T value) where T : struct, Enum =>
+        JsonNamingPolicy.CamelCase.ConvertName(value.ToString());
 }

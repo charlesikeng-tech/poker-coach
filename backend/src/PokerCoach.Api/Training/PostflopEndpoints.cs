@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Http.HttpResults;
 using PokerCoach.Api.Authentication;
 using PokerCoach.Api.Billing;
@@ -96,11 +97,11 @@ public static class PostflopEndpoints
             spot.Flop.Select(c => c.ToString()).ToList(),
             spot.Turn.ToString(),
             spot.River?.ToString(),
-            spot.FlopTexture.ToString(),
-            spot.TurnEffect.ToString(),
-            spot.RiverEffect?.ToString(),
+            Camel(spot.FlopTexture),
+            Camel(spot.TurnEffect),
+            spot.RiverEffect is { } re ? Camel(re) : null,
             spot.IsInPosition,
-            spot.RecommendedSize.ToString(),
+            Camel(spot.RecommendedSize),
             spot.ReferenceFrequency));
     }
 
@@ -222,12 +223,15 @@ public static class PostflopEndpoints
             spot.Flop.Select(c => c.ToString()).ToList(),
             spot.Turn.ToString(),
             spot.River?.ToString(),
-            spot.FlopTexture.ToString(),
-            spot.TurnEffect.ToString(),
-            spot.RiverEffect?.ToString(),
+            Camel(spot.FlopTexture),
+            Camel(spot.TurnEffect),
+            spot.RiverEffect is { } rre ? Camel(rre) : null,
             spot.IsInPosition,
-            spot.RecommendedSize.ToString(),
+            Camel(spot.RecommendedSize),
             spot.ReferenceFrequency,
             new RealBarrelHandResponse(real.HandId, real.PlayedAt, real.Actual, real.Remaining)));
     }
+
+    private static string Camel<T>(T value) where T : struct, Enum =>
+        JsonNamingPolicy.CamelCase.ConvertName(value.ToString());
 }
