@@ -1808,7 +1808,16 @@
         "callingStation": "Calling Station",
         "maniac": "Maniac",
         "shark": "Shark",
-        "hands": "{{count}} manos"
+        "hands": "{{count}} manos",
+        "badge": {
+          "nit": "NIT",
+          "tag": "TAG",
+          "lag": "LAG",
+          "callingStation": "CS",
+          "maniac": "MAN",
+          "shark": "SHK"
+        },
+        "legend": "NIT = Nit · TAG = Tight-Aggressive · LAG = Loose-Aggressive · CS = Calling Station · MAN = Maniac · SHK = Shark"
       },
       "viewProfile": "Ver perfil"
     },

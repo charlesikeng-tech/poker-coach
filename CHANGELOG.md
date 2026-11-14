@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **domain,web**: Short-stack defence ranges, cash HU sizing fix, compact badges
+
 ## [2026.11.14-cb0437c] — 2026-11-14
 
 ### Maintenance
