@@ -489,7 +489,7 @@ export class HandReplayPage {
     this.commentary.set(null);
     this.commentaryError.set(null);
     try {
-      const cached = await this.api.getCommentary(handId);
+      const cached = await this.api.getCommentary(handId, this.language.current());
       if (this.hand()?.handId === handId) {
         this.commentary.set(cached);
       }
@@ -506,7 +506,7 @@ export class HandReplayPage {
     this.commentaryLoading.set(true);
     this.commentaryError.set(null);
     try {
-      const result = await this.api.generateCommentary(hand.handId);
+      const result = await this.api.generateCommentary(hand.handId, this.language.current());
       if (this.hand()?.handId === hand.handId) {
         this.commentary.set(result);
       }

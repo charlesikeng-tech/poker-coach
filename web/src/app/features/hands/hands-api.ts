@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
@@ -82,15 +82,19 @@ export class HandsApi {
     return firstValueFrom(this.http.get<HandReplay>(`/api/hands/${encodeURIComponent(id)}`));
   }
 
-  getCommentary(id: string): Promise<HandCommentary> {
+  getCommentary(id: string, language: string): Promise<HandCommentary> {
     return firstValueFrom(
-      this.http.get<HandCommentary>(`/api/hands/${encodeURIComponent(id)}/commentary`),
+      this.http.get<HandCommentary>(`/api/hands/${encodeURIComponent(id)}/commentary`, {
+        params: new HttpParams().set('language', language),
+      }),
     );
   }
 
-  generateCommentary(id: string): Promise<HandCommentary> {
+  generateCommentary(id: string, language: string): Promise<HandCommentary> {
     return firstValueFrom(
-      this.http.post<HandCommentary>(`/api/hands/${encodeURIComponent(id)}/commentary`, {}),
+      this.http.post<HandCommentary>(`/api/hands/${encodeURIComponent(id)}/commentary`, {
+        language,
+      }),
     );
   }
 }

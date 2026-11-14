@@ -1,10 +1,11 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.14-781b99c] — 2026-11-14
 
 ### Correctifs
 
 - **web**: Restore hand replay drawer layout broken by commentary grid placement
+- **web**: Make hand replay drawer scrollable when commentary overflows
 
 ## [2026.11.14-5903945] — 2026-11-14
 
