@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **api,web**: Real spots for c-bet and barrel drills
+
 ## [2026.11.14-c641f03] — 2026-11-14
 
 ### Fonctionnalités

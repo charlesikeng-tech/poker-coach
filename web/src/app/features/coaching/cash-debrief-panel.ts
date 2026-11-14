@@ -5,6 +5,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { BillingService } from '../../core/billing/billing.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
+import { CoachingQa } from '../../shared/ui/coaching-qa/coaching-qa';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PlanLock } from '../../shared/ui/plan-lock/plan-lock';
 import { PlayingCard } from '../../shared/ui/playing-card/playing-card';
@@ -12,6 +13,11 @@ import { coachDate, coachPanelIcons, coachWrite } from './coach-panel-utils';
 import { CashDebrief, CashDebriefMoment, CoachingApi, notWrittenYet } from './coaching-api';
 
 export const MIN_CASH_DEBRIEF_HANDS = 20;
+
+const cashDebriefSuggestions = [
+  'Which hand should I have played differently?',
+  'How can I reduce my tilt impact?',
+];
 
 type PanelState =
   | { readonly kind: 'loading' }
@@ -21,7 +27,7 @@ type PanelState =
 
 @Component({
   selector: 'app-cash-debrief-panel',
-  imports: [TranslocoDirective, RouterLink, PlanLock, Button, Icon, PlayingCard],
+  imports: [TranslocoDirective, RouterLink, PlanLock, Button, Icon, PlayingCard, CoachingQa],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './cash-debrief-panel.html',
   styleUrls: ['./coach-panel.scss', './debrief-panel.scss'],
@@ -47,6 +53,18 @@ export class CashDebriefPanel {
   protected readonly comments = computed(() => {
     const state = this.state();
     return state.kind === 'ready' ? state.debrief.moments.filter((m) => m.note !== null) : [];
+  });
+
+  protected readonly reportText = computed(() => {
+    const s = this.state();
+    if (s.kind !== 'ready') return '';
+    const d = s.debrief;
+    return [d.headline, d.story, ...d.strengths, ...d.workOn].join('\n');
+  });
+
+  protected readonly qaSuggestions = computed(() => {
+    const s = this.state();
+    return s.kind === 'ready' ? cashDebriefSuggestions : [];
   });
 
   async load(): Promise<void> {

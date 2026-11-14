@@ -15,6 +15,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { BillingService } from '../../core/billing/billing.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
+import { CoachingQa } from '../../shared/ui/coaching-qa/coaching-qa';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PlanLock } from '../../shared/ui/plan-lock/plan-lock';
 import { PlayingCard } from '../../shared/ui/playing-card/playing-card';
@@ -23,6 +24,11 @@ import { CoachingApi, Debrief, DebriefMoment, notWrittenYet } from './coaching-a
 
 /** Mirrors TournamentDebriefService.MinHands: below it the button explains instead of calling. */
 export const MIN_DEBRIEF_HANDS = 20;
+
+const debriefSuggestions = [
+  'What should I have done differently in the biggest mistake?',
+  'How can I improve my ICM decisions?',
+];
 
 type PanelState =
   | { readonly kind: 'loading' }
@@ -36,7 +42,7 @@ type PanelState =
  */
 @Component({
   selector: 'app-debrief-panel',
-  imports: [TranslocoDirective, RouterLink, PlanLock, Button, Icon, PlayingCard],
+  imports: [TranslocoDirective, RouterLink, PlanLock, Button, Icon, PlayingCard, CoachingQa],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './debrief-panel.html',
   styleUrls: ['./coach-panel.scss', './debrief-panel.scss'],
@@ -67,6 +73,19 @@ export class DebriefPanel {
   protected readonly comments = computed(() => {
     const state = this.state();
     return state.kind === 'ready' ? state.debrief.moments.filter((m) => m.note !== null) : [];
+  });
+
+  /** Full report text sent as context for Q&A. */
+  protected readonly reportText = computed(() => {
+    const s = this.state();
+    if (s.kind !== 'ready') return '';
+    const d = s.debrief;
+    return [d.headline, d.story, ...d.strengths, ...d.workOn].join('\n');
+  });
+
+  protected readonly qaSuggestions = computed(() => {
+    const s = this.state();
+    return s.kind === 'ready' ? debriefSuggestions : [];
   });
 
   private request = 0;

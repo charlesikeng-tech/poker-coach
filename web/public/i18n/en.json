@@ -3908,5 +3908,22 @@
         "winamax": "Winamax Desktop installed"
       }
     }
+  },
+  "coachingQa": {
+    "title": "Ask the coach",
+    "credits": "2 credits",
+    "placeholder": "Ask a follow-up question about this report…",
+    "send": "Send question",
+    "answerLabel": "Coach",
+    "errors": {
+      "COACHING_DAILY_LIMIT": "Daily limit reached. Try again tomorrow.",
+      "COACHING_BUDGET_EXHAUSTED": "The coach is paused until next month.",
+      "COACHING_UNAVAILABLE": "The AI coach is not available right now.",
+      "COACHING_FAILED": "The coach could not answer. Try again.",
+      "PLAN_REQUIRED": "This feature requires a subscription.",
+      "PLAN_LIMIT_REACHED": "Your AI credits for this month are used up.",
+      "network": "Cannot connect. Check your network.",
+      "unknown": "An unexpected error occurred."
+    }
   }
 }

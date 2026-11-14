@@ -78,6 +78,7 @@
           }
 
           <p class="disclaimer">{{ t('disclaimer', { date: date(r.createdAt) }) }}</p>
+          <app-coaching-qa reportKind="monthly-report" [reportContext]="reportText()" />
         }
         @default {
           <p class="intro">

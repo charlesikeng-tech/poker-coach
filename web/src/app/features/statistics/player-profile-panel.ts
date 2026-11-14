@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   signal,
@@ -14,6 +15,7 @@ import { BillingService } from '../../core/billing/billing.service';
 import { GameTypeService } from '../../core/game-type/game-type.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
+import { CoachingQa } from '../../shared/ui/coaching-qa/coaching-qa';
 import { Icon } from '../../shared/ui/icon/icon';
 import { coachDate, coachPanelIcons } from '../coaching/coach-panel-utils';
 import {
@@ -42,7 +44,7 @@ const ARCHETYPE_AVATARS: Record<PlayerArchetype, string> = {
 
 @Component({
   selector: 'app-player-profile-panel',
-  imports: [TranslocoDirective, RouterLink, Button, Icon],
+  imports: [TranslocoDirective, RouterLink, Button, Icon, CoachingQa],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './player-profile-panel.html',
   styleUrl: './player-profile-panel.scss',
@@ -57,6 +59,13 @@ export class PlayerProfilePanel {
   protected readonly writing = signal(false);
   protected readonly writeError = signal<string | null>(null);
   protected readonly icons = { ...coachPanelIcons, User };
+
+  protected readonly reportText = computed(() => {
+    const s = this.state();
+    if (s.kind !== 'ready') return '';
+    const p = s.profile;
+    return [p.title, p.description, ...p.strengths, ...p.weaknesses, p.advice].join('\n');
+  });
 
   constructor() {
     effect(() => {

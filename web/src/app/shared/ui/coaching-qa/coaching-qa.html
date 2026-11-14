@@ -1,0 +1,61 @@
+<ng-container *transloco="let t; prefix: 'coachingQa'">
+  <div class="qa" [class.qa--expanded]="expanded()">
+    <button class="qa__toggle" (click)="toggle()">
+      <app-icon [icon]="icons.MessageCircle" />
+      <span>{{ t('title') }}</span>
+      <span class="qa__credits">{{ t('credits') }}</span>
+    </button>
+
+    @if (expanded()) {
+      <div class="qa__body">
+        @if (suggestions().length > 0 && !answer()) {
+          <div class="qa__suggestions">
+            @for (s of suggestions(); track $index) {
+              <button class="qa__chip" (click)="useSuggestion(s)">{{ s }}</button>
+            }
+          </div>
+        }
+
+        <div class="qa__input-row">
+          <textarea
+            class="qa__textarea"
+            [value]="question()"
+            (input)="onInput($event)"
+            [placeholder]="t('placeholder')"
+            [attr.maxlength]="maxLength"
+            rows="1"
+            [attr.aria-label]="t('placeholder')"
+          ></textarea>
+          <button
+            appButton
+            variant="primary"
+            class="qa__send"
+            [disabled]="!canAsk()"
+            (click)="ask()"
+            [attr.aria-label]="t('send')"
+          >
+            <app-icon [icon]="asking() ? icons.LoaderCircle : icons.Send" [class.spin]="asking()" />
+          </button>
+        </div>
+        @if (question().length > 0) {
+          <span class="qa__counter" [class.qa__counter--warn]="question().length > maxLength">
+            {{ question().length }}/{{ maxLength }}
+          </span>
+        }
+
+        @if (answer(); as text) {
+          <div class="qa__answer glass">
+            <span class="qa__answer-label">
+              <app-icon [icon]="icons.MessageCircle" />{{ t('answerLabel') }}
+            </span>
+            <p>{{ text }}</p>
+          </div>
+        }
+
+        @if (error(); as code) {
+          <p class="qa__error" role="alert">{{ t('errors.' + code) }}</p>
+        }
+      </div>
+    }
+  </div>
+</ng-container>

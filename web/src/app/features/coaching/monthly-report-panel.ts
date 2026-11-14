@@ -14,6 +14,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { BillingService } from '../../core/billing/billing.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
+import { CoachingQa } from '../../shared/ui/coaching-qa/coaching-qa';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PlanLock } from '../../shared/ui/plan-lock/plan-lock';
 import { coachDate, coachPanelIcons, coachWrite } from './coach-panel-utils';
@@ -34,7 +35,7 @@ export interface ReportableMonth {
 
 @Component({
   selector: 'app-monthly-report-panel',
-  imports: [TranslocoDirective, RouterLink, PlanLock, Button, Icon],
+  imports: [TranslocoDirective, RouterLink, PlanLock, Button, Icon, CoachingQa],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './monthly-report-panel.html',
   styleUrls: ['./coach-panel.scss'],
@@ -56,6 +57,13 @@ export class MonthlyReportPanel {
   protected readonly month = computed(
     () => this.months()[Math.min(this.selected(), this.months().length - 1)],
   );
+
+  protected readonly reportText = computed(() => {
+    const s = this.state();
+    if (s.kind !== 'ready') return '';
+    const r = s.report;
+    return [r.headline, r.summary, ...r.progress, ...r.weakPoints, ...r.nextMonth].join('\n');
+  });
 
   private request = 0;
 

@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   signal,
@@ -12,6 +13,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { BillingService } from '../../core/billing/billing.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
+import { CoachingQa } from '../../shared/ui/coaching-qa/coaching-qa';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PlanLock } from '../../shared/ui/plan-lock/plan-lock';
 import { coachDate, coachPanelIcons, coachWrite } from './coach-panel-utils';
@@ -25,7 +27,7 @@ type PanelState =
 
 @Component({
   selector: 'app-phase-strategy-panel',
-  imports: [TranslocoDirective, RouterLink, PlanLock, Button, Icon],
+  imports: [TranslocoDirective, RouterLink, PlanLock, Button, Icon, CoachingQa],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './phase-strategy-panel.html',
   styleUrls: ['./coach-panel.scss'],
@@ -40,6 +42,16 @@ export class PhaseStrategyPanel {
   protected readonly writeError = signal<string | null>(null);
   protected readonly icons = coachPanelIcons;
   protected readonly activePhase = signal<'early' | 'middle' | 'late'>('early');
+
+  protected readonly reportText = computed(() => {
+    const s = this.state();
+    if (s.kind !== 'ready') return '';
+    const a = s.advice;
+    const phaseTexts = a.phases.map((p) =>
+      [p.headline, ...p.instructions, p.rangeAdvice ?? ''].join('\n'),
+    );
+    return [a.title, a.summary, ...phaseTexts].join('\n');
+  });
 
   constructor() {
     effect(() => {

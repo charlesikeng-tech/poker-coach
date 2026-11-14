@@ -1084,6 +1084,8 @@ internal sealed partial class AnthropicCoachingModel(
 
     private const int HudExploitTipsMaxOutputTokens = 384;
 
+    private const int CoachingQaMaxOutputTokens = 1_500;
+
     /// <summary>Writing from given facts needs no up-front thinking; judging decisions benefits from it.</summary>
     private enum Reasoning
     {
@@ -1126,6 +1128,7 @@ internal sealed partial class AnthropicCoachingModel(
             AiTask.PhaseStrategy => PhaseStrategyMaxOutputTokens,
             AiTask.HudNote => HudNoteMaxOutputTokens,
             AiTask.HudExploitTips => HudExploitTipsMaxOutputTokens,
+            AiTask.CoachingQa => CoachingQaMaxOutputTokens,
             _ => settings.MaxOutputTokens,
         };
     }
@@ -1197,6 +1200,9 @@ internal sealed partial class AnthropicCoachingModel(
 
     public Task<ModelAnswer<HudExploitTips>> GenerateHudExploitTipsAsync(HudExploitTipsPrompt prompt, CancellationToken cancellationToken) =>
         LoggedAsync("hud-exploit-tips", () => HudExploitTipsCoreAsync(prompt, ModelFor(AiTask.HudExploitTips), cancellationToken));
+
+    public Task<ModelAnswer<CoachingQaAnswer>> AnswerQuestionAsync(CoachingQaPrompt prompt, CancellationToken cancellationToken) =>
+        LoggedAsync("coaching-qa", () => CoachingQaCoreAsync(prompt, ModelFor(AiTask.CoachingQa), cancellationToken));
 
     private static string HudNoteInstructions(string language) => $"""
         You are NutsIQ, a poker HUD assistant. You generate concise player notes from HUD statistics.
@@ -1925,5 +1931,51 @@ internal sealed partial class AnthropicCoachingModel(
         return new ModelAnswer<PhaseStrategyAdvice>(
             new PhaseStrategyAdvice(answer.Title.Trim(), phases, answer.Summary.Trim()),
             usage);
+    }
+
+    // ── Coaching Q&A ──────────────────────────────────────────────────
+
+    private static string CoachingQaInstructions(StakesLevel stakesLevel, TableFormat format) => $"""
+        You are NutsIQ, a poker coach. The player just read a coaching report you wrote and has a follow-up question.
+
+        Rules:
+        - Your answer must stay within the scope of the original report shown below. Do not introduce unrelated topics.
+        - Be specific and actionable. Cite situations, positions, stack depths when relevant.
+        - Use standard English poker terms (fold, call, raise, c-bet, 3-bet, barrel, etc.) even when writing in another language.
+        - Address the player informally ("tu"/"tú" in French/Spanish).
+        - Keep your answer concise: 3–6 sentences. No filler.
+        - Do not repeat the original report verbatim. Expand, clarify, or give a new angle.
+        - If the question is outside your expertise or the report's scope, say so briefly.
+        - The player plays {FormatLabel(format)} tables {MttStakes(stakesLevel)}.
+        """;
+
+    private static readonly JsonObject CoachingQaSchema = JsonNode.Parse("""
+        {
+            "type": "object",
+            "properties": {
+                "answer": { "type": "string", "description": "The coach's answer to the player's question." }
+            },
+            "required": ["answer"],
+            "additionalProperties": false
+        }
+        """)!.AsObject();
+
+    private sealed record CoachingQaRawAnswer(string? Answer);
+
+    private async Task<ModelAnswer<CoachingQaAnswer>> CoachingQaCoreAsync(CoachingQaPrompt prompt, string model, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(prompt);
+        var user = $"Answer language: {prompt.Language}.\n\n"
+            + $"--- Original report ({prompt.ReportKind}) ---\n{prompt.ReportContext}\n--- End of report ---\n\n"
+            + $"Player's question:\n{prompt.Question}";
+        var (answer, usage) = await CallAsync<CoachingQaRawAnswer>(
+            CoachingQaInstructions(prompt.StakesLevel, prompt.Format), CoachingQaSchema, user,
+            MaxOutputTokensFor(AiTask.CoachingQa), Reasoning.Writing, cancellationToken, model: model);
+        if (string.IsNullOrWhiteSpace(answer.Answer))
+        {
+            throw new CoachingModelException("The model answer misses the answer field.", usage);
+        }
+
+        return new ModelAnswer<CoachingQaAnswer>(new CoachingQaAnswer(answer.Answer.Trim()), usage);
     }
 }

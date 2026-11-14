@@ -243,6 +243,12 @@ export function notWrittenYet(error: unknown): boolean {
   );
 }
 
+export interface CoachingQaResponse {
+  readonly answer: string;
+  readonly model: string;
+  readonly createdAt: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CoachingApi {
   private readonly http = inject(HttpClient);
@@ -383,6 +389,25 @@ export class CoachingApi {
       this.http.post<PlayerProfile>('/api/statistics/profile', {
         language,
         ...(gameType !== 'tournament' ? { gameType } : {}),
+      }),
+    );
+  }
+
+  /** Stateless Q&A: ask a follow-up question about an existing coaching report. Costs 2 credits. */
+  askQuestion(
+    reportContext: string,
+    reportKind: string,
+    question: string,
+    language: string,
+    format?: string,
+  ): Promise<CoachingQaResponse> {
+    return firstValueFrom(
+      this.http.post<CoachingQaResponse>('/api/coaching/qa', {
+        reportContext,
+        reportKind,
+        question,
+        language,
+        ...(format ? { format } : {}),
       }),
     );
   }

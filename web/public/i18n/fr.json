@@ -3908,5 +3908,22 @@
         "winamax": "Winamax Desktop installé"
       }
     }
+  },
+  "coachingQa": {
+    "title": "Poser une question",
+    "credits": "2 crédits",
+    "placeholder": "Posez une question sur ce rapport…",
+    "send": "Envoyer",
+    "answerLabel": "Coach",
+    "errors": {
+      "COACHING_DAILY_LIMIT": "Limite quotidienne atteinte. Réessayez demain.",
+      "COACHING_BUDGET_EXHAUSTED": "Le coach est en pause jusqu'au mois prochain.",
+      "COACHING_UNAVAILABLE": "Le coach IA n'est pas disponible pour le moment.",
+      "COACHING_FAILED": "Le coach n'a pas pu répondre. Réessayez.",
+      "PLAN_REQUIRED": "Cette fonctionnalité nécessite un abonnement.",
+      "PLAN_LIMIT_REACHED": "Vos crédits IA du mois sont épuisés.",
+      "network": "Impossible de se connecter. Vérifiez votre réseau.",
+      "unknown": "Une erreur inattendue est survenue."
+    }
   }
 }

@@ -14,6 +14,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { BillingService } from '../../core/billing/billing.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
+import { CoachingQa } from '../../shared/ui/coaching-qa/coaching-qa';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PlanLock } from '../../shared/ui/plan-lock/plan-lock';
 import { GameType } from '../statistics/statistics-api';
@@ -43,7 +44,7 @@ export interface ReviewableWeek {
  */
 @Component({
   selector: 'app-week-review-panel',
-  imports: [TranslocoDirective, RouterLink, PlanLock, Button, Icon],
+  imports: [TranslocoDirective, RouterLink, PlanLock, Button, Icon, CoachingQa],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './week-review-panel.html',
   styleUrls: ['./coach-panel.scss', './week-review-panel.scss'],
@@ -69,6 +70,13 @@ export class WeekReviewPanel {
     () => this.weeks()[Math.min(this.selected(), this.weeks().length - 1)],
   );
   protected readonly tooFewHands = computed(() => (this.week()?.hands ?? 0) < MIN_REVIEW_HANDS);
+
+  protected readonly reportText = computed(() => {
+    const s = this.state();
+    if (s.kind !== 'ready') return '';
+    const r = s.review;
+    return [r.headline, r.summary, ...r.nextSteps].join('\n');
+  });
 
   private request = 0;
 

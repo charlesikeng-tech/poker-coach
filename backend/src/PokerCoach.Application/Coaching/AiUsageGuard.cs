@@ -21,6 +21,7 @@ public enum AiTask
     HudNote,
     HudExploitTips,
     SpinSessionDebrief,
+    CoachingQa,
 }
 
 public static class AiTasks
@@ -42,6 +43,7 @@ public static class AiTasks
         AiTask.HudNote => "hud-note",
         AiTask.HudExploitTips => "hud-exploit-tips",
         AiTask.SpinSessionDebrief => "spin-session-debrief",
+        AiTask.CoachingQa => "coaching-qa",
         _ => "leak-explanation",
     };
 
@@ -62,6 +64,7 @@ public static class AiTasks
         AiTask.HudNote => 1,
         AiTask.HudExploitTips => 1,
         AiTask.SpinSessionDebrief => 5,
+        AiTask.CoachingQa => 2,
         _ => 1,
     };
 

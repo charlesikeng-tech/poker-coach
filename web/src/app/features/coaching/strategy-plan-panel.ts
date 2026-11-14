@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   effect,
   inject,
   signal,
@@ -13,6 +14,7 @@ import { BillingService } from '../../core/billing/billing.service';
 import { GameTypeService } from '../../core/game-type/game-type.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
+import { CoachingQa } from '../../shared/ui/coaching-qa/coaching-qa';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PlanLock } from '../../shared/ui/plan-lock/plan-lock';
 import { coachDate, coachPanelIcons, coachWrite } from './coach-panel-utils';
@@ -26,7 +28,7 @@ type PanelState =
 
 @Component({
   selector: 'app-strategy-plan-panel',
-  imports: [TranslocoDirective, RouterLink, PlanLock, Button, Icon],
+  imports: [TranslocoDirective, RouterLink, PlanLock, Button, Icon, CoachingQa],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './strategy-plan-panel.html',
   styleUrls: ['./coach-panel.scss'],
@@ -41,6 +43,13 @@ export class StrategyPlanPanel {
   protected readonly writing = signal(false);
   protected readonly writeError = signal<string | null>(null);
   protected readonly icons = coachPanelIcons;
+
+  protected readonly reportText = computed(() => {
+    const s = this.state();
+    if (s.kind !== 'ready') return '';
+    const a = s.advice;
+    return [a.headline, a.overview, a.progression, ...a.keyFocus].join('\n');
+  });
 
   constructor() {
     effect(() => {

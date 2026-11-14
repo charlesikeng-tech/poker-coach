@@ -162,6 +162,15 @@ public sealed record PhaseAdvice(string Phase, string StackContext, string Headl
 /// <summary>The model's phase strategy: one advice block per tournament phase, plus a cross-phase synthesis.</summary>
 public sealed record PhaseStrategyAdvice(string Title, IReadOnlyList<PhaseAdvice> Phases, string Summary);
 
+/// <summary>What the model is asked for a follow-up Q&amp;A on an existing coaching report. No player name or id.</summary>
+/// <param name="ReportContext">The original report's text, as written by the model.</param>
+/// <param name="ReportKind">What was generated: "tournament-debrief", "week-review", "leak-explanation", etc.</param>
+/// <param name="Question">The player's follow-up question.</param>
+public sealed record CoachingQaPrompt(string Language, string ReportContext, string ReportKind, string Question, StakesLevel StakesLevel = StakesLevel.Low, TableFormat Format = TableFormat.SixMax);
+
+/// <summary>The model's answer to a follow-up question about a coaching report.</summary>
+public sealed record CoachingQaAnswer(string Answer);
+
 /// <summary>Port to the language model (Infrastructure adapter per provider).</summary>
 public interface ICoachingModel
 {
@@ -220,6 +229,10 @@ public interface ICoachingModel
     /// <summary>Generates actionable exploit tips from HUD stats. Uses a fast/cheap model (Haiku).</summary>
     /// <exception cref="CoachingModelException">The provider failed.</exception>
     Task<ModelAnswer<HudExploitTips>> GenerateHudExploitTipsAsync(HudExploitTipsPrompt prompt, CancellationToken cancellationToken);
+
+    /// <summary>Answers a follow-up question about an existing coaching report.</summary>
+    /// <exception cref="CoachingModelException">The provider failed or answered outside the schema.</exception>
+    Task<ModelAnswer<CoachingQaAnswer>> AnswerQuestionAsync(CoachingQaPrompt prompt, CancellationToken cancellationToken);
 }
 
 /// <summary>The provider failed or answered outside the schema.</summary>
