@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.14-8d6c64c] — 2026-11-14
+
+### Correctifs
+
+- **web**: Fix drawer position:fixed broken by page-enter animation
+
 ## [2026.11.14-11a8922] — 2026-11-14
 
 ### Correctifs

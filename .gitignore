@@ -10,7 +10,12 @@ TestResults/
 
 # IDEs / OS
 .idea/
-.claude/
+# Claude Code: ignore local settings and worktrees, keep shared config
+.claude/*
+!.claude/agents/
+!.claude/commands/
+!.claude/rules/
+!.claude/settings.json
 .DS_Store
 Thumbs.db
 
