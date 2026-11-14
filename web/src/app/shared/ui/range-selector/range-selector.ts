@@ -91,9 +91,7 @@ function rectIndices(start: number, end: number): number[] {
 }
 
 /** Equity value per hand-class index. Only cells with a defined value are coloured. */
-export interface HeatmapData {
-  readonly [index: number]: number | undefined;
-}
+export type HeatmapData = Readonly<Record<number, number | undefined>>;
 
 @Component({
   selector: 'app-range-selector',

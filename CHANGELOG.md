@@ -7,6 +7,7 @@
 - **api,web**: Real spots for c-bet and barrel drills
 - **api,web**: Interactive coaching Q&A on all report panels
 - **api,web**: Anonymous training leaderboard with composite scoring
+- **api,web**: Range vs range equity heatmap visualizer
 
 ## [2026.11.14-c641f03] — 2026-11-14
 
