@@ -1,12 +1,13 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.14-9810f45] — 2026-11-14
 
 ### Correctifs
 
 - **ci**: Sync deploy scripts to server before deploying
 - **ci**: Replace scp-action with native scp/ssh for deploy sync
 - **web**: Make hand replay responsive on small screens
+- **ci**: Use ssh-action with base64-encoded scripts instead of scp
 
 ## [2026.11.14-3f3d508] — 2026-11-14
 

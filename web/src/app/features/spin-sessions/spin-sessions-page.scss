@@ -274,12 +274,11 @@
     gap: var(--space-4);
 
     ::ng-deep .replay {
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr) 16rem;
     }
 
     ::ng-deep .log {
-      position: static;
-      max-height: none;
+      max-height: calc(100dvh - var(--space-8));
     }
   }
 }
@@ -320,5 +319,14 @@
   .hand-drawer-panel {
     width: 100vw;
     border-left: none;
+
+    app-hand-replay-page ::ng-deep .replay {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    app-hand-replay-page ::ng-deep .log {
+      position: static;
+      max-height: none;
+    }
   }
 }
