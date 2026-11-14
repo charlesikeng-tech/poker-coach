@@ -83,6 +83,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<ITrainingStore, TrainingStore>();
         services.AddScoped<ISizingTrainingStore, SizingTrainingStore>();
         services.AddScoped<ICbetTrainingStore, CbetTrainingStore>();
+        services.AddScoped<IPostflopTrainingStore, PostflopTrainingStore>();
         services.AddScoped<IBankrollStore, BankrollStore>();
         services.AddScoped<IWeeklyPlanStore, WeeklyPlanStore>();
         services.AddScoped<IWeeklyNotificationStore, WeeklyNotificationStore>();

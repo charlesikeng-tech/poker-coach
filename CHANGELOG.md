@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.14-52999e2] — 2026-11-14
+
+### Fonctionnalités
+
+- **api,web**: Postflop sizing leak detection for c-bet sizing
+
 ## [2026.11.14-4fc5395] — 2026-11-14
 
 ### Fonctionnalités

@@ -172,6 +172,12 @@ export const routes: Routes = [
           import('./features/training/cbet-drill-page').then((m) => m.CbetDrillPage),
       },
       {
+        path: 'training/postflop',
+        title: 'nav.postflopDrill',
+        loadComponent: () =>
+          import('./features/training/postflop-drill-page').then((m) => m.PostflopDrillPage),
+      },
+      {
         path: 'leaks',
         title: 'nav.leaks',
         loadComponent: () => import('./features/leaks/leaks-page').then((m) => m.LeaksPage),

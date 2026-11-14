@@ -36,7 +36,8 @@
     "cbetDrill": "C-bet Drill",
     "coach": "My students",
     "opponents": "Opponents",
-    "hud": "HUD Desktop"
+    "hud": "HUD Desktop",
+    "postflopDrill": "Barrel Drill"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -3500,6 +3501,87 @@
         "revert": "Undo change",
         "reset": "Reset to default"
       }
+    },
+    "postflopDrill": {
+      "title": "Postflop Barrel Drill",
+      "description": "You raised preflop and c-bet the flop. Should you barrel the turn or river?",
+      "loading": "Loading…",
+      "error": {
+        "title": "Failed to load spot",
+        "description": "Something went wrong. Please try again.",
+        "retry": "Retry"
+      },
+      "streets": {
+        "any": "Any",
+        "turn": "Turn",
+        "river": "River"
+      },
+      "session": {
+        "answered": "{{count}} played",
+        "correct": "{{count}} correct"
+      },
+      "progress": {
+        "label": "Overall",
+        "hands": "hands"
+      },
+      "street": {
+        "turn": "Turn",
+        "river": "River"
+      },
+      "position": {
+        "utg": "UTG",
+        "utg1": "UTG+1",
+        "utg2": "UTG+2",
+        "lojack": "LJ",
+        "hijack": "HJ",
+        "cutoff": "CO",
+        "button": "BTN",
+        "smallBlind": "SB",
+        "bigBlind": "BB"
+      },
+      "texture": {
+        "dry": "Dry",
+        "semiWet": "Semi-wet",
+        "wet": "Wet",
+        "paired": "Paired",
+        "trips": "Trips"
+      },
+      "effect": {
+        "blank": "Blank",
+        "overcard": "Overcard",
+        "drawCompletes": "Draw completes",
+        "pairsBoard": "Pairs board",
+        "bringsDraws": "Brings draws"
+      },
+      "ip": "In position",
+      "oop": "Out of position",
+      "yourHand": "Your hand",
+      "board": "Board",
+      "scenario": {
+        "turn": "You c-bet the flop and got called. Do you barrel the turn?",
+        "river": "You barrelled flop and turn. Do you fire the river?"
+      },
+      "actions": {
+        "bet": "Bet",
+        "check": "Check"
+      },
+      "sizing": {
+        "prompt": "What sizing?",
+        "Small": "Small",
+        "Medium": "Medium",
+        "Large": "Large",
+        "correct": "Sizing correct!",
+        "wrong": "You chose {{answer}}, reference is {{expected}}"
+      },
+      "result": {
+        "correct": "Correct!",
+        "wrong": "Incorrect",
+        "expected": "Reference",
+        "frequency": "Barrel freq.",
+        "sizing": "Sizing"
+      },
+      "next": "Next hand",
+      "keyboardHint": "B to bet, C to check, 1–3 for sizing, Enter for next"
     }
   },
   "rangeSelector": {

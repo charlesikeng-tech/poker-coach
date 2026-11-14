@@ -1,0 +1,241 @@
+<ng-container *transloco="let t; prefix: 'pages.postflopDrill'">
+  <app-page-header [heading]="t('title')" [description]="t('description')" />
+
+  @if (state() === 'error') {
+    <app-empty-state
+      [icon]="icons.CircleAlert"
+      [heading]="t('error.title')"
+      [description]="t('error.description')"
+    >
+      <button appButton variant="secondary" (click)="nextHand()">{{ t('error.retry') }}</button>
+    </app-empty-state>
+  } @else if (spot(); as s) {
+    <div class="drill-layout">
+      <!-- Format + street toggle -->
+      <div class="format-row">
+        <app-format-toggle [value]="format()" (changed)="changeFormat($event)" />
+      </div>
+
+      <div class="street-row">
+        @for (sf of streetFilters; track sf) {
+          <button
+            type="button"
+            class="street-chip"
+            [class.street-chip--active]="streetFilter() === sf"
+            (click)="setStreetFilter(sf)"
+          >
+            {{ t('streets.' + sf) }}
+          </button>
+        }
+      </div>
+
+      <!-- Session stats -->
+      <div class="session-bar glass">
+        <span class="session-stat">
+          {{ t('session.answered', { count: session().answered }) }}
+        </span>
+        <span class="session-stat">
+          {{ t('session.correct', { count: session().correct }) }}
+        </span>
+        @if (accuracy(); as acc) {
+          <span class="session-stat numeric">{{ percent(acc) }}</span>
+        }
+        @if (streak() > 0) {
+          <span class="streak-counter" [class.streak-counter--hot]="streak() >= 3">
+            <app-icon [icon]="icons.Flame" />{{ streak() }}
+          </span>
+        }
+      </div>
+
+      <!-- Progress from all sessions -->
+      @if (progressAccuracy(); as pAcc) {
+        <div class="progress-bar glass">
+          <span class="progress-label">{{ t('progress.label') }}</span>
+          <span class="progress-value numeric">{{ percent(pAcc) }}</span>
+          <span class="progress-detail">{{ progress()?.attempts }} {{ t('progress.hands') }}</span>
+          @if (progress()?.streak; as pk) {
+            @if (pk >= 3) {
+              <span class="streak-counter"> <app-icon [icon]="icons.Flame" />{{ pk }} </span>
+            }
+          }
+        </div>
+      }
+
+      <!-- Spot on felt background -->
+      <section class="spot">
+        <div class="spot-info">
+          <span class="spot-tag spot-tag--street" [attr.data-street]="s.street">
+            {{ t('street.' + s.street) }}
+          </span>
+          <span class="spot-tag">{{ t('position.' + s.heroPosition) }}</span>
+          <span class="spot-tag">vs {{ t('position.' + s.callerPosition) }}</span>
+          <span class="spot-tag" [attr.data-texture]="s.flopTexture">
+            {{ t('texture.' + s.flopTexture) }}
+          </span>
+          <span
+            class="spot-tag"
+            [attr.data-effect]="s.street === 'turn' ? s.turnEffect : s.riverEffect"
+          >
+            {{
+              t('effect.' + (s.street === 'turn' ? s.turnEffect : (s.riverEffect ?? s.turnEffect)))
+            }}
+          </span>
+          <span class="spot-tag">{{ s.isInPosition ? t('ip') : t('oop') }}</span>
+        </div>
+
+        <!-- Cards with stagger deal animation -->
+        <div class="cards-area">
+          <div class="hero-cards">
+            <span class="cards-label">{{ t('yourHand') }}</span>
+            <div class="card-row">
+              @for (card of s.cards; track card; let i = $index) {
+                <app-playing-card [card]="card" [class]="'deal-' + i" />
+              }
+            </div>
+          </div>
+
+          <div class="board-cards">
+            <span class="cards-label">{{ t('board') }}</span>
+            <div class="card-row">
+              @for (card of s.flop; track card; let i = $index) {
+                <app-playing-card [card]="card" [class]="'deal-' + (i + 2)" />
+              }
+              <app-playing-card [card]="s.turn" class="deal-5 turn-card" />
+              @if (s.river) {
+                <app-playing-card [card]="s.river" class="deal-6 river-card" />
+              }
+            </div>
+          </div>
+        </div>
+
+        <!-- Scenario context -->
+        <p class="scenario">{{ t('scenario.' + s.street) }}</p>
+
+        <!-- Action buttons -->
+        @if (answer() === null) {
+          <div class="actions">
+            <button
+              type="button"
+              class="action-btn action-btn--bet"
+              (click)="choose('bet')"
+              [disabled]="busy()"
+            >
+              {{ t('actions.bet') }}
+              <kbd>B</kbd>
+            </button>
+            <button
+              type="button"
+              class="action-btn action-btn--check"
+              (click)="choose('check')"
+              [disabled]="busy()"
+            >
+              {{ t('actions.check') }}
+              <kbd>C</kbd>
+            </button>
+          </div>
+        }
+
+        <!-- Sizing step: shown after choosing "bet" -->
+        @if (state() === 'sizing') {
+          <div class="sizing-step" aria-live="polite">
+            <p class="sizing-prompt">{{ t('sizing.prompt') }}</p>
+            <div class="sizing-actions">
+              <button
+                type="button"
+                class="action-btn action-btn--sizing"
+                (click)="chooseSizing('Small')"
+              >
+                {{ t('sizing.Small') }}
+                <small>25–33 %</small>
+                <kbd>1</kbd>
+              </button>
+              <button
+                type="button"
+                class="action-btn action-btn--sizing"
+                (click)="chooseSizing('Medium')"
+              >
+                {{ t('sizing.Medium') }}
+                <small>50–66 %</small>
+                <kbd>2</kbd>
+              </button>
+              <button
+                type="button"
+                class="action-btn action-btn--sizing"
+                (click)="chooseSizing('Large')"
+              >
+                {{ t('sizing.Large') }}
+                <small>75–100 %</small>
+                <kbd>3</kbd>
+              </button>
+            </div>
+          </div>
+        }
+
+        <!-- Result feedback -->
+        @if (state() === 'answered' && result(); as r) {
+          <div
+            class="result"
+            [class.result--correct]="r.correct"
+            [class.result--wrong]="!r.correct"
+            aria-live="polite"
+          >
+            <div class="result-verdict">
+              @if (r.correct) {
+                <app-icon [icon]="icons.Check" class="result-icon" />
+                <span>{{ t('result.correct') }}</span>
+              } @else {
+                <app-icon [icon]="icons.X" class="result-icon" />
+                <span>{{ t('result.wrong') }}</span>
+              }
+            </div>
+            @if (sizingAnswer(); as sa) {
+              <div
+                class="sizing-verdict"
+                [class.sizing-verdict--correct]="sizingCorrect()"
+                [class.sizing-verdict--wrong]="sizingCorrect() === false"
+              >
+                @if (sizingCorrect()) {
+                  <app-icon [icon]="icons.Check" class="result-icon" />
+                  {{ t('sizing.correct') }}
+                } @else {
+                  <app-icon [icon]="icons.X" class="result-icon" />
+                  {{
+                    t('sizing.wrong', {
+                      answer: t('sizing.' + sa),
+                      expected: t('sizing.' + r.recommendedSize),
+                    })
+                  }}
+                }
+              </div>
+            }
+            <dl class="result-details">
+              <div>
+                <dt>{{ t('result.expected') }}</dt>
+                <dd>{{ t('actions.' + r.expected) }}</dd>
+              </div>
+              <div>
+                <dt>{{ t('result.frequency') }}</dt>
+                <dd class="numeric">{{ percent(r.referenceFrequency) }}</dd>
+              </div>
+              <div>
+                <dt>{{ t('result.sizing') }}</dt>
+                <dd>{{ t('sizing.' + r.recommendedSize) }}</dd>
+              </div>
+            </dl>
+            <button appButton type="button" variant="primary" class="next-btn" (click)="nextHand()">
+              {{ t('next') }}
+              <kbd>⏎</kbd>
+            </button>
+          </div>
+        }
+      </section>
+
+      <!-- Keyboard hints -->
+      <p class="hint">{{ t('keyboardHint') }}</p>
+    </div>
+  } @else {
+    <div class="loading" role="status" [attr.aria-label]="t('loading')">
+      <span class="skeleton"></span>
+    </div>
+  }
+</ng-container>

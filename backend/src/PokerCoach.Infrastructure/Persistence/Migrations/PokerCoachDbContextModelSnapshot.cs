@@ -2402,6 +2402,57 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                     b.ToTable("opening_attempts", "training");
                 });
 
+            modelBuilder.Entity("PokerCoach.Infrastructure.Training.PostflopAttemptRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Answer")
+                        .HasColumnType("integer")
+                        .HasColumnName("answer");
+
+                    b.Property<bool>("Correct")
+                        .HasColumnType("boolean")
+                        .HasColumnName("correct");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<int>("FlopTexture")
+                        .HasColumnType("integer")
+                        .HasColumnName("flop_texture");
+
+                    b.Property<int>("Format")
+                        .HasColumnType("integer")
+                        .HasColumnName("format");
+
+                    b.Property<bool>("IsInPosition")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_in_position");
+
+                    b.Property<int>("Street")
+                        .HasColumnType("integer")
+                        .HasColumnName("street");
+
+                    b.Property<int>("TurnEffect")
+                        .HasColumnType("integer")
+                        .HasColumnName("turn_effect");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_postflop_attempts");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_postflop_attempts_user_id_created_at");
+
+                    b.ToTable("postflop_attempts", "training");
+                });
+
             modelBuilder.Entity("PokerCoach.Infrastructure.Training.SizingAttemptRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2837,6 +2888,16 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_opening_attempts_users_user_id");
+                });
+
+            modelBuilder.Entity("PokerCoach.Infrastructure.Training.PostflopAttemptRecord", b =>
+                {
+                    b.HasOne("PokerCoach.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_postflop_attempts_users_user_id");
                 });
 
             modelBuilder.Entity("PokerCoach.Infrastructure.Training.SizingAttemptRecord", b =>

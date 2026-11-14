@@ -291,6 +291,7 @@ app.MapBubbleFactorEndpoints();
 app.MapEquityEndpoints();
 app.MapVarianceEndpoints();
 app.MapCbetEndpoints();
+app.MapPostflopEndpoints();
 if (servesWebApp)
 {
     app.MapWebAppFallback();

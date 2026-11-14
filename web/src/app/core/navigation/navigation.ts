@@ -135,6 +135,7 @@ export const PRIMARY_NAVIGATION: readonly NavigationSection[] = [
       { path: '/progress', labelKey: 'nav.progress', icon: Target },
       { path: '/training', labelKey: 'nav.training', icon: Dumbbell },
       { path: '/training/cbet', labelKey: 'nav.cbetDrill', icon: Sparkles },
+      { path: '/training/postflop', labelKey: 'nav.postflopDrill', icon: Layers },
     ],
   },
 ];

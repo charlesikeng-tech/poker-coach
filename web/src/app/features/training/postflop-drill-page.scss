@@ -1,0 +1,156 @@
+// Extends cbet-drill-page.scss (shared via styleUrls). Only postflop-specific additions here.
+
+// ── Street filter chips ─────────────────────────────────────────────
+
+.street-row {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.street-chip {
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition:
+    background var(--motion-fast) var(--easing-standard),
+    color var(--motion-fast) var(--easing-standard),
+    border-color var(--motion-fast) var(--easing-standard);
+
+  &:hover {
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+  }
+
+  &--active {
+    background: color-mix(in srgb, var(--accent-primary) 15%, transparent);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+// ── Board cards (flop + turn + river) ──────────────────────────────
+
+.board-cards {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.turn-card {
+  margin-left: var(--space-2);
+  border-left: 2px solid color-mix(in srgb, var(--accent-primary) 40%, transparent);
+  border-radius: var(--radius-md);
+}
+
+.river-card {
+  margin-left: var(--space-2);
+  border-left: 2px solid color-mix(in srgb, var(--warning) 40%, transparent);
+  border-radius: var(--radius-md);
+}
+
+.deal-5 {
+  animation: card-deal 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.65s both;
+}
+
+.deal-6 {
+  animation: card-deal 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) 0.75s both;
+}
+
+// ── Scenario text ──────────────────────────────────────────────────
+
+.scenario {
+  margin-bottom: var(--space-4);
+  font-size: var(--font-size-sm);
+  font-style: italic;
+  color: rgb(255 255 255 / 0.6);
+  animation: stagger-in 0.4s var(--easing-emphasized) 0.3s both;
+}
+
+// ── Spot tag variants for street + turn effect ─────────────────────
+
+.spot-tag--street {
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+
+  &[data-street='turn'] {
+    background: color-mix(in srgb, var(--accent-primary) 20%, transparent);
+    color: var(--accent-primary);
+    border-color: color-mix(in srgb, var(--accent-primary) 30%, transparent);
+  }
+
+  &[data-street='river'] {
+    background: color-mix(in srgb, var(--warning) 20%, transparent);
+    color: var(--warning);
+    border-color: color-mix(in srgb, var(--warning) 30%, transparent);
+  }
+}
+
+.spot-tag[data-effect='blank'] {
+  background: color-mix(in srgb, var(--success) 15%, transparent);
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 20%, transparent);
+}
+
+.spot-tag[data-effect='overcard'],
+.spot-tag[data-effect='bringsDraws'] {
+  background: color-mix(in srgb, var(--warning) 15%, transparent);
+  color: var(--warning);
+  border-color: color-mix(in srgb, var(--warning) 20%, transparent);
+}
+
+.spot-tag[data-effect='drawCompletes'] {
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 20%, transparent);
+}
+
+.spot-tag[data-effect='pairsBoard'] {
+  background: color-mix(in srgb, var(--accent-primary) 15%, transparent);
+  color: var(--accent-primary);
+  border-color: color-mix(in srgb, var(--accent-primary) 20%, transparent);
+}
+
+// ── Progress bar ───────────────────────────────────────────────────
+
+.progress-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-lg);
+  animation: bar-in 0.5s var(--easing-emphasized) 0.1s both;
+}
+
+.progress-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.progress-value {
+  font-weight: var(--font-weight-semibold);
+  color: var(--accent-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-detail {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deal-5,
+  .deal-6 {
+    animation: none;
+  }
+}
