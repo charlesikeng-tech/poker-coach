@@ -368,13 +368,60 @@
 // Narrow screens -------------------------------------------------------------------------------------
 
 @media (max-width: 1023px) {
+  :host {
+    gap: var(--space-3);
+  }
+
   .replay {
     grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .table-card {
+    gap: var(--space-2);
+    padding: var(--space-3);
+
+    // Constrain the table height so the action log stays visible without scrolling.
+    app-poker-table {
+      max-height: min(50dvh, 22rem);
+
+      ::ng-deep .felt {
+        min-height: 0;
+        height: 100%;
+      }
+    }
+  }
+
+  .controls {
+    gap: var(--space-2);
+  }
+
+  .keys {
+    display: none;
   }
 
   .log {
     position: static;
     max-height: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .table-card app-poker-table {
+    max-height: min(40dvh, 16rem);
+  }
+
+  .head__row {
+    gap: var(--space-2);
+    margin-top: 0;
+
+    h1 {
+      font-size: var(--font-size-lg);
+    }
+  }
+
+  .speed {
+    display: none;
   }
 }
 

@@ -5,6 +5,7 @@
 ### Correctifs
 
 - **ci**: Sync deploy scripts to server before deploying
+- **ci**: Replace scp-action with native scp/ssh for deploy sync
 
 ## [2026.11.14-3f3d508] — 2026-11-14
 
