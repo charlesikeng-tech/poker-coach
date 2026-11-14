@@ -6,6 +6,7 @@
 
 - **ci**: Sync deploy scripts to server before deploying
 - **ci**: Replace scp-action with native scp/ssh for deploy sync
+- **web**: Make hand replay responsive on small screens
 
 ## [2026.11.14-3f3d508] — 2026-11-14
 
