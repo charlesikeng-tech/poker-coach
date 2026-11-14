@@ -616,9 +616,19 @@ const handReplay7max = {
 };
 
 const commentary7max = {
-  verdict: 'well_played',
-  analysis: 'Excellent 3-bet with pocket aces from the small blind.',
-  suggestion: null,
+  verdict: 'mistake',
+  analysis:
+    'Losing a 97 BB pot to a runner-runner full house hurts, but the real issue comes from ' +
+    'the flop. Preflop, the 3-bet to 7.8 BB with AKo in the BB against limps and a squeeze ' +
+    'is perfectly fine. On Kc 6h 3d, you have top pair top kicker, you check then you ' +
+    'check-raise all-in for 89.3 BB into a pot of about 20 BB. This is a massive overbet ' +
+    'that only gets called by hands that beat you or have strong equity against you. A ' +
+    'standard c-bet of 33-50% pot would extract value from worse pairs and draws while ' +
+    'keeping the pot manageable. The check-raise all-in turns your hand into a bluff against ' +
+    'the range that actually calls.',
+  suggestion:
+    'On dry flops where you have top pair top kicker, prefer a standard bet size rather ' +
+    'than a check-raise all-in. You want to build the pot gradually and keep worse hands in.',
   model: 'claude-sonnet-5-5',
   createdAt: '2026-11-10T21:00:00Z',
 };
@@ -747,7 +757,24 @@ test.describe('7-max table with AI commentary', () => {
 
     const analysis = panel.locator('.commentary__analysis');
     await expect(analysis).toBeVisible({ timeout: 3000 });
-    await expect(analysis).toContainText('Excellent 3-bet');
+    await expect(analysis).toContainText('the real issue comes from');
+  });
+
+  test('long commentary is scrollable in the drawer', async ({ page }) => {
+    const panel = page.locator('.hand-drawer-panel');
+    const replay = panel.locator('.replay');
+    await expect(replay).toBeVisible({ timeout: 3000 });
+
+    // The suggestion should exist in the DOM
+    const suggestion = panel.locator('.commentary__suggestion');
+    await expect(suggestion).toBeAttached({ timeout: 3000 });
+
+    // Scroll the replay grid to the bottom
+    await replay.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+    await page.waitForTimeout(300);
+
+    // After scrolling, the suggestion should be visible
+    await expect(suggestion).toBeVisible();
   });
 
   test('layout: log stays right of table with commentary below', async ({ page }) => {

@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **web**: Restore hand replay drawer layout broken by commentary grid placement
+
 ## [2026.11.14-5903945] — 2026-11-14
 
 ### Correctifs

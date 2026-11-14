@@ -487,6 +487,7 @@
     ::ng-deep .replay {
       flex: 1;
       min-height: 0;
+      overflow-y: auto;
       grid-template-columns: minmax(0, 1fr) 16rem;
       align-items: center;
     }
