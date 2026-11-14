@@ -3163,7 +3163,12 @@
       "insightHead": "En pratique",
       "insight1": "Compare ta range de 3-bet face à la range d'appel adverse : tu visualises immédiatement si ton aggression préflop est justifiée ou surévaluée.",
       "insight2": "Ajoute un board pour voir comment l'équité se redistribue sur différentes textures — sec, coordiné ou monotone.",
-      "insight3": "Teste ta défense BB : ta range d'appel face à un open UTG doit conserver assez d'équité pour que les c-bets automatiques ne soient pas profitables."
+      "insight3": "Teste ta défense BB : ta range d'appel face à un open UTG doit conserver assez d'équité pour que les c-bets automatiques ne soient pas profitables.",
+      "heatmap": {
+        "show": "Afficher la heatmap d'équité",
+        "loading": "Calcul de la heatmap…",
+        "clear": "Effacer"
+      }
     },
     "ev": {
       "title": "Calculateur d'EV",

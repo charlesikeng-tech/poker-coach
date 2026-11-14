@@ -43,8 +43,23 @@
       </div>
 
       <div class="range-wrap glass">
-        <app-range-selector [selected]="currentRange()" (selectedChange)="onRangeChange($event)" />
+        <app-range-selector
+          [selected]="currentRange()"
+          [heatmap]="heatmapData()"
+          (selectedChange)="onRangeChange($event)"
+        />
       </div>
+
+      @if (heatmapData()) {
+        <div class="heatmap-legend">
+          <span class="legend-label">0%</span>
+          <div class="legend-gradient"></div>
+          <span class="legend-label">100%</span>
+          <button appButton type="button" variant="ghost" (click)="clearHeatmap()">
+            {{ t('heatmap.clear') }}
+          </button>
+        </div>
+      }
     </div>
 
     <div class="side-col">
@@ -100,6 +115,21 @@
             }
           </div>
           <p class="simulation-note">{{ t('simulationNote') }}</p>
+
+          <button
+            appButton
+            type="button"
+            variant="secondary"
+            class="heatmap-btn"
+            [disabled]="heatmapLoading()"
+            (click)="calculateHeatmap()"
+          >
+            @if (heatmapLoading()) {
+              {{ t('heatmap.loading') }}
+            } @else {
+              {{ t('heatmap.show') }}
+            }
+          </button>
         </section>
       }
     </div>

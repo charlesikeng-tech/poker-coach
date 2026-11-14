@@ -22,7 +22,7 @@
     </div>
   </div>
 
-  <div class="grid" [class.grid--dragging]="isDragging()">
+  <div class="grid" [class.grid--dragging]="isDragging()" [class.grid--heatmap]="hasHeatmap()">
     @for (cell of cells; track cell.index) {
       <button
         type="button"
@@ -30,6 +30,9 @@
         [class.cell--on]="cellActive()[cell.index]"
         [class.cell--pair]="cell.isPair"
         [class.cell--in-drag]="dragRect().has(cell.index)"
+        [class.cell--heat]="cellHeatColor()[cell.index]"
+        [style.--heat-color]="cellHeatColor()[cell.index]"
+        [attr.title]="cellHeatTip()[cell.index] || null"
         (mousedown)="onCellMouseDown(cell.index, $event)"
         (mouseenter)="onCellMouseEnter(cell.index)"
         tabindex="-1"

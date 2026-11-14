@@ -29,6 +29,19 @@ public sealed record EquityPlayerResult(double Equity);
 
 public sealed record EquityResponse(IReadOnlyList<EquityPlayerResult> Players);
 
+/// <param name="HeroPlayer">0-based index of the player whose per-class equity to compute.</param>
+public sealed record HeatmapEquityRequest(
+    IReadOnlyList<RangeEquityPlayerRequest> Players,
+    IReadOnlyList<string>? Board,
+    int HeroPlayer,
+    int? Iterations);
+
+public sealed record HeatmapCellResult(int Index, double Equity, int Combos);
+
+public sealed record HeatmapEquityResponse(
+    IReadOnlyList<HeatmapCellResult> Cells,
+    double Overall);
+
 public static class EquityEndpoints
 {
     public static IEndpointRouteBuilder MapEquityEndpoints(this IEndpointRouteBuilder app)
@@ -38,6 +51,10 @@ public static class EquityEndpoints
             .WithTags("Tools");
 
         app.MapPost("/api/tools/equity/range", CalculateRange)
+            .AllowAnonymous()
+            .WithTags("Tools");
+
+        app.MapPost("/api/tools/equity/range/heatmap", CalculateHeatmap)
             .AllowAnonymous()
             .WithTags("Tools");
 
@@ -177,5 +194,77 @@ public static class EquityEndpoints
             .ToList();
 
         return TypedResults.Ok(new EquityResponse(players));
+    }
+
+    private static Results<Ok<HeatmapEquityResponse>, ProblemHttpResult> CalculateHeatmap(HeatmapEquityRequest request)
+    {
+        var n = request.Players.Count;
+        if (n < 2 || n > 6)
+        {
+            return TypedResults.Problem(
+                title: "Invalid player count",
+                detail: "Between 2 and 6 players are required.",
+                statusCode: StatusCodes.Status422UnprocessableEntity);
+        }
+
+        if (request.HeroPlayer < 0 || request.HeroPlayer >= n)
+        {
+            return TypedResults.Problem(
+                title: "Invalid hero player",
+                detail: $"Hero player must be between 0 and {n - 1}.",
+                statusCode: StatusCodes.Status422UnprocessableEntity);
+        }
+
+        if (request.Players.Any(p => p.Range.Count == 0))
+        {
+            return TypedResults.Problem(
+                title: "Empty range",
+                detail: "Every player must have at least one hand class selected.",
+                statusCode: StatusCodes.Status422UnprocessableEntity);
+        }
+
+        if (request.Players.Any(p => p.Range.Any(i => i < 0 || i > 168)))
+        {
+            return TypedResults.Problem(
+                title: "Invalid hand class",
+                detail: "Hand class indices must be between 0 and 168.",
+                statusCode: StatusCodes.Status422UnprocessableEntity);
+        }
+
+        var boardStrings = request.Board ?? [];
+        if (boardStrings.Count > 5)
+        {
+            return TypedResults.Problem(
+                title: "Invalid board",
+                detail: "The board has at most 5 cards.",
+                statusCode: StatusCodes.Status422UnprocessableEntity);
+        }
+
+        var boardCards = new List<int>(5);
+        foreach (var s in boardStrings)
+        {
+            if (!Card.TryParse(s, out var card))
+            {
+                return TypedResults.Problem(
+                    title: "Invalid board card",
+                    detail: $"Invalid card: {s}",
+                    statusCode: StatusCodes.Status422UnprocessableEntity);
+            }
+            boardCards.Add(HandEvaluator.Index(card));
+        }
+
+        var iterations = Math.Clamp(request.Iterations ?? 50_000, 5_000, 100_000);
+        var ranges = request.Players.Select(p => p.Range).ToList();
+
+        var perClass = RangeEquity.ComputePerClass(ranges, boardCards, request.HeroPlayer, iterations, Random.Shared);
+        var overall = RangeEquity.Compute(ranges, boardCards, Math.Min(iterations, 20_000), Random.Shared);
+
+        var heroRange = request.Players[request.HeroPlayer].Range;
+        var cells = heroRange
+            .Where(cls => !double.IsNaN(perClass[cls]))
+            .Select(cls => new HeatmapCellResult(cls, Math.Round(perClass[cls], 4), RangeEquity.ClassComboCount(cls)))
+            .ToList();
+
+        return TypedResults.Ok(new HeatmapEquityResponse(cells, Math.Round(overall[request.HeroPlayer], 4)));
     }
 }

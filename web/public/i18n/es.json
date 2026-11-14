@@ -3163,7 +3163,12 @@
       "insightHead": "En la práctica",
       "insight1": "Compara tu rango de 3-bet con el rango de call del rival: verás de inmediato si tu agresión preflop está justificada o sobreextendida.",
       "insight2": "Añade un board para ver cómo cambia la equidad según la textura: seco, coordinado o monocoloreado cambia todo.",
-      "insight3": "Prueba tu defensa BB: tu rango de call ante un open UTG necesita suficiente equidad para que los c-bets automáticos no sean rentables."
+      "insight3": "Prueba tu defensa BB: tu rango de call ante un open UTG necesita suficiente equidad para que los c-bets automáticos no sean rentables.",
+      "heatmap": {
+        "show": "Mostrar mapa de equidad",
+        "loading": "Calculando mapa…",
+        "clear": "Borrar"
+      }
     },
     "ev": {
       "title": "Calculadora de EV",

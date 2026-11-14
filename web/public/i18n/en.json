@@ -3163,7 +3163,12 @@
       "insightHead": "In practice",
       "insight1": "Compare your 3-bet range against your opponent's calling range — you immediately see whether your preflop aggression is justified or overextended.",
       "insight2": "Add a board to see how equity shifts across different textures: dry, connected, or monotone boards change everything.",
-      "insight3": "Test your BB defence: your calling range facing a UTG open needs enough equity so that automatic c-bets are not profitable for the opener."
+      "insight3": "Test your BB defence: your calling range facing a UTG open needs enough equity so that automatic c-bets are not profitable for the opener.",
+      "heatmap": {
+        "show": "Show equity heatmap",
+        "loading": "Computing heatmap…",
+        "clear": "Clear"
+      }
     },
     "ev": {
       "title": "EV Calculator",

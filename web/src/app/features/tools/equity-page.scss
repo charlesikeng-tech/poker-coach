@@ -195,6 +195,41 @@ input[type='text'] {
   font-size: var(--font-size-xs);
 }
 
+.heatmap-btn {
+  margin-top: var(--space-3);
+  width: 100%;
+}
+
+// Heatmap legend
+
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  animation: fade-in 0.3s ease both;
+}
+
+.legend-gradient {
+  flex: 1;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, hsl(0 70% 45%), hsl(60 70% 45%), hsl(120 70% 45%));
+}
+
+.legend-label {
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
 @media (max-width: 1023px) {
   .layout {
     grid-template-columns: 1fr;

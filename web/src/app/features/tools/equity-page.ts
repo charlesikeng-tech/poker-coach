@@ -4,8 +4,8 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
-import { RangeSelector } from '../../shared/ui/range-selector/range-selector';
-import { EquityApi, EquityPlayerResult } from './equity-api';
+import { HeatmapData, RangeSelector } from '../../shared/ui/range-selector/range-selector';
+import { EquityApi, EquityPlayerResult, HeatmapCellResult } from './equity-api';
 
 type LoadState = 'idle' | 'loading' | 'ready' | 'error-empty' | 'error-board' | 'error-server';
 
@@ -48,6 +48,9 @@ export class EquityPage {
   protected readonly boardInput = signal('');
   protected readonly state = signal<LoadState>('idle');
   protected readonly results = signal<readonly EquityPlayerResult[] | null>(null);
+  protected readonly heatmapCells = signal<readonly HeatmapCellResult[] | null>(null);
+  protected readonly heatmapLoading = signal(false);
+  protected readonly heatmapOverall = signal<number | null>(null);
 
   protected readonly playerCount = computed(() => this.playerRanges().length);
   protected readonly canAddPlayer = computed(() => this.playerCount() < 6);
@@ -60,6 +63,17 @@ export class EquityPage {
   protected readonly playerIndices = computed(() =>
     Array.from({ length: this.playerCount() }, (_, i) => i),
   );
+
+  /** Heatmap data for the range-selector overlay. */
+  protected readonly heatmapData = computed<HeatmapData | null>(() => {
+    const cells = this.heatmapCells();
+    if (!cells) return null;
+    const data: Record<number, number> = {};
+    for (const c of cells) {
+      data[c.index] = c.equity;
+    }
+    return data;
+  });
 
   protected addPlayer(): void {
     this.playerRanges.update((r) => [...r, new Set()]);
@@ -118,6 +132,34 @@ export class EquityPage {
     }
   }
 
+  protected async calculateHeatmap(): Promise<void> {
+    const ranges = this.playerRanges();
+    if (ranges.some((r) => r.size === 0)) return;
+
+    const board = parseBoard(this.boardInput());
+    if (board === null) return;
+
+    this.heatmapLoading.set(true);
+    try {
+      const response = await this.api.calculateHeatmap({
+        players: ranges.map((r) => ({ range: Array.from(r) })),
+        board: board.length > 0 ? board : undefined,
+        heroPlayer: this.activePlayer(),
+      });
+      this.heatmapCells.set(response.cells);
+      this.heatmapOverall.set(response.overall);
+    } catch {
+      // Silent — heatmap is secondary to the main calculation.
+    } finally {
+      this.heatmapLoading.set(false);
+    }
+  }
+
+  protected clearHeatmap(): void {
+    this.heatmapCells.set(null);
+    this.heatmapOverall.set(null);
+  }
+
   protected fmtPct(value: number): string {
     return new Intl.NumberFormat(this.locale(), {
       style: 'percent',
@@ -128,6 +170,8 @@ export class EquityPage {
 
   private reset(): void {
     this.results.set(null);
+    this.heatmapCells.set(null);
+    this.heatmapOverall.set(null);
     this.state.set('idle');
   }
 }

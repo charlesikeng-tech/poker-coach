@@ -31,6 +31,24 @@ export interface EquityResponse {
   readonly players: readonly EquityPlayerResult[];
 }
 
+export interface HeatmapEquityRequest {
+  readonly players: readonly RangeEquityPlayerRequest[];
+  readonly board?: readonly string[];
+  readonly heroPlayer: number;
+  readonly iterations?: number;
+}
+
+export interface HeatmapCellResult {
+  readonly index: number;
+  readonly equity: number;
+  readonly combos: number;
+}
+
+export interface HeatmapEquityResponse {
+  readonly cells: readonly HeatmapCellResult[];
+  readonly overall: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class EquityApi {
   private readonly http = inject(HttpClient);
@@ -41,5 +59,11 @@ export class EquityApi {
 
   calculateRange(request: RangeEquityRequest): Promise<EquityResponse> {
     return firstValueFrom(this.http.post<EquityResponse>('/api/tools/equity/range', request));
+  }
+
+  calculateHeatmap(request: HeatmapEquityRequest): Promise<HeatmapEquityResponse> {
+    return firstValueFrom(
+      this.http.post<HeatmapEquityResponse>('/api/tools/equity/range/heatmap', request),
+    );
   }
 }

@@ -90,6 +90,11 @@ function rectIndices(start: number, end: number): number[] {
   return indices;
 }
 
+/** Equity value per hand-class index. Only cells with a defined value are coloured. */
+export interface HeatmapData {
+  readonly [index: number]: number | undefined;
+}
+
 @Component({
   selector: 'app-range-selector',
   templateUrl: './range-selector.html',
@@ -101,6 +106,9 @@ function rectIndices(start: number, end: number): number[] {
 export class RangeSelector {
   readonly selected = input<Set<number>>(new Set<number>());
   readonly selectedChange = output<Set<number>>();
+
+  /** When set, overlays equity colours on selected cells. Values are 0–1. */
+  readonly heatmap = input<HeatmapData | null>(null);
 
   protected readonly cells = CELLS;
 
@@ -140,6 +148,33 @@ export class RangeSelector {
   );
 
   protected readonly isDragging = computed(() => this.dragging());
+
+  /** Whether the heatmap overlay is active. */
+  protected readonly hasHeatmap = computed(() => this.heatmap() !== null);
+
+  /** Background colour for each cell when heatmap is active. Empty string = no override. */
+  protected readonly cellHeatColor = computed<readonly string[]>(() => {
+    const data = this.heatmap();
+    if (!data) return Array.from({ length: 169 }, () => '');
+    return Array.from({ length: 169 }, (_, i) => {
+      const v = data[i];
+      if (v === undefined) return '';
+      // Red (0%) → Yellow (50%) → Green (100%) via HSL: 0° → 60° → 120°
+      const hue = Math.round(v * 120);
+      return `hsla(${hue}, 70%, 45%, 0.55)`;
+    });
+  });
+
+  /** Tooltip text per cell when heatmap is active. */
+  protected readonly cellHeatTip = computed<readonly string[]>(() => {
+    const data = this.heatmap();
+    if (!data) return Array.from({ length: 169 }, () => '');
+    return Array.from({ length: 169 }, (_, i) => {
+      const v = data[i];
+      if (v === undefined) return '';
+      return `${HAND_NAMES[i]}: ${(v * 100).toFixed(1)}%`;
+    });
+  });
 
   protected onCellMouseDown(index: number, event: MouseEvent): void {
     event.preventDefault();

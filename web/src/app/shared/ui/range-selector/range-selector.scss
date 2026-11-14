@@ -137,6 +137,26 @@
   pointer-events: none;
 }
 
+// Heatmap overlay — equity-coloured cells
+
+.cell--heat {
+  background: var(--heat-color) !important;
+  border-color: color-mix(in srgb, var(--heat-color) 70%, transparent) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--heat-color) 40%, transparent) !important;
+
+  .cell__hand {
+    color: #fff !important;
+    text-shadow:
+      0 1px 3px rgb(0 0 0 / 0.7),
+      0 0 2px rgb(0 0 0 / 0.4) !important;
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.grid--heatmap .cell:not(.cell--on) {
+  opacity: 0.3;
+}
+
 @media (max-width: 599px) {
   .grid {
     gap: 2px;
