@@ -1,6 +1,10 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.14-da924ce] — 2026-11-14
+
+### Correctifs
+
+- **web**: Add badge and legend i18n keys to es.json
 
 ### Fonctionnalités
 

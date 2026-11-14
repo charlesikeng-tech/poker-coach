@@ -1,9 +1,14 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using PokerCoach.Api.Authentication;
+using PokerCoach.Api.Billing;
+using PokerCoach.Api.Coaching;
 using PokerCoach.Api.Errors;
+using PokerCoach.Application.Coaching;
 using PokerCoach.Application.Hands;
+using PokerCoach.Application.Identity;
 using PokerCoach.Domain.Poker;
 using PokerCoach.Domain.Poker.Analysis;
+using PokerCoach.Domain.Subscriptions;
 
 namespace PokerCoach.Api.Hands;
 
@@ -49,11 +54,21 @@ public sealed record HandReplayResponse(
     Guid? PreviousHandId,
     Guid? NextHandId);
 
+public sealed record HandCommentaryRequest(string? Language);
+
+public sealed record StandaloneCommentaryResponse(string Verdict, string Analysis, string? Suggestion, string Model, DateTimeOffset CreatedAt);
+
 public static class HandEndpoints
 {
     public static IEndpointRouteBuilder MapHandEndpoints(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapGet("/api/hands/{id:guid}", GetAsync).WithTags("Hands");
+        endpoints.MapGet("/api/hands/{id:guid}/commentary", GetCommentaryAsync).WithTags("Hands");
+        endpoints.MapPost("/api/hands/{id:guid}/commentary", GenerateCommentaryAsync)
+            .RequiresFeature(Feature.HandCommentary)
+            .AddEndpointFilter<AntiforgeryValidationFilter>()
+            .RequireRateLimiting(CoachingEndpoints.AiRateLimitPolicy)
+            .WithTags("Hands");
         return endpoints;
     }
 
@@ -101,5 +116,43 @@ public static class HandEndpoints
             replay.HandCount,
             replay.PreviousHandId,
             replay.NextHandId));
+    }
+
+    /// <summary>Cached commentary for one hand; 404 when none exists yet.</summary>
+    private static async Task<Results<Ok<StandaloneCommentaryResponse>, ProblemHttpResult, UnauthorizedHttpResult>> GetCommentaryAsync(
+        Guid id,
+        string? language,
+        HttpContext context,
+        HandCommentaryService commentary,
+        UserProfileService profiles,
+        CancellationToken cancellationToken)
+    {
+        var (user, validationError) = await CoachingEndpoints.ResolveUserAsync(language, context, profiles, cancellationToken);
+        if (validationError is not null) return validationError;
+        if (user is not { } u) return TypedResults.Unauthorized();
+
+        var view = await commentary.GetAsync(u.UserId, id, u.Language, cancellationToken);
+        return view is not null
+            ? TypedResults.Ok(new StandaloneCommentaryResponse(view.Report.Verdict, view.Report.Analysis, view.Report.Suggestion, view.Model, view.CreatedAt))
+            : ApiProblems.WithCode(StatusCodes.Status404NotFound, "COMMENTARY_NOT_FOUND", "No commentary for this hand yet.");
+    }
+
+    /// <summary>Generates AI commentary for one hand (3 credits). Returns the cached report when one exists (free).</summary>
+    private static async Task<Results<Ok<StandaloneCommentaryResponse>, ProblemHttpResult, UnauthorizedHttpResult>> GenerateCommentaryAsync(
+        Guid id,
+        HandCommentaryRequest? request,
+        HttpContext context,
+        HandCommentaryService commentary,
+        UserProfileService profiles,
+        CancellationToken cancellationToken)
+    {
+        var (user, validationError) = await CoachingEndpoints.ResolveUserAsync(request?.Language, context, profiles, cancellationToken);
+        if (validationError is not null) return validationError;
+        if (user is not { } u) return TypedResults.Unauthorized();
+
+        var outcome = await commentary.GenerateAsync(u.UserId, id, u.Language, u.StakesLevel, cancellationToken);
+        return outcome.View is { } view
+            ? TypedResults.Ok(new StandaloneCommentaryResponse(view.Report.Verdict, view.Report.Analysis, view.Report.Suggestion, view.Model, view.CreatedAt))
+            : CoachingEndpoints.Problem(outcome.Failure!.Value, "COMMENTARY_NOT_AVAILABLE");
     }
 }

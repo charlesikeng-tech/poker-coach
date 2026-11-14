@@ -14,11 +14,13 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   ArrowLeft,
+  BotMessageSquare,
   ChevronFirst,
   ChevronLast,
   ChevronLeft,
   ChevronRight,
   CircleAlert,
+  Loader,
   Pause,
   Play,
   StepBack,
@@ -34,7 +36,15 @@ import { Icon } from '../../shared/ui/icon/icon';
 import { PokerTable, TableSeat, TableView } from '../../shared/ui/poker-table/poker-table';
 import { PokerPosition } from '../statistics/statistics-api';
 import { TournamentsApi } from '../tournaments/tournaments-api';
-import { HandReplay, HandsApi, ReplayAction, ReplaySeat, Street } from './hands-api';
+import {
+  CommentaryVerdict,
+  HandCommentary,
+  HandReplay,
+  HandsApi,
+  ReplayAction,
+  ReplaySeat,
+  Street,
+} from './hands-api';
 import { Frame, SeatState, buildFrames, isPost, streetTotal, tableAt } from './replay';
 
 type LoadState = 'loading' | 'ready' | 'notFound' | 'error';
@@ -97,13 +107,20 @@ export class HandReplayPage {
   private keyMomentsTournament: string | null = null;
 
   protected readonly streetButtons = STREET_BUTTONS;
+  /** AI hand commentary state. */
+  protected readonly commentary = signal<HandCommentary | null>(null);
+  protected readonly commentaryLoading = signal(false);
+  protected readonly commentaryError = signal<string | null>(null);
+
   protected readonly icons = {
     ArrowLeft,
+    BotMessageSquare,
     ChevronFirst,
     ChevronLast,
     ChevronLeft,
     ChevronRight,
     CircleAlert,
+    Loader,
     Pause,
     Play,
     StepBack,
@@ -432,6 +449,7 @@ export class HandReplayPage {
       this.hand.set(hand);
       this.frameIndex.set(0);
       this.state.set('ready');
+      void this.loadCommentary(hand.handId);
       if (hand.tournamentId) {
         void this.loadKeyMoments(hand.tournamentId);
       }
@@ -464,5 +482,55 @@ export class HandReplayPage {
 
   protected retry(): void {
     void this.load(this.id());
+  }
+
+  /** Loads cached commentary (free). Called after the hand loads. */
+  private async loadCommentary(handId: string): Promise<void> {
+    this.commentary.set(null);
+    this.commentaryError.set(null);
+    try {
+      const cached = await this.api.getCommentary(handId);
+      if (this.hand()?.handId === handId) {
+        this.commentary.set(cached);
+      }
+    } catch {
+      // 404 = no commentary yet, that's normal.
+    }
+  }
+
+  /** Generates AI commentary (costs credits). */
+  protected async generateCommentary(): Promise<void> {
+    const hand = this.hand();
+    if (!hand || this.commentaryLoading()) return;
+
+    this.commentaryLoading.set(true);
+    this.commentaryError.set(null);
+    try {
+      const result = await this.api.generateCommentary(hand.handId);
+      if (this.hand()?.handId === hand.handId) {
+        this.commentary.set(result);
+      }
+    } catch (error) {
+      if (this.hand()?.handId === hand.handId) {
+        if (error instanceof HttpErrorResponse) {
+          const code = error.error?.code;
+          this.commentaryError.set(
+            code === 'PLAN_REQUIRED'
+              ? 'proRequired'
+              : code === 'PLAN_LIMIT_REACHED' || code === 'COACHING_DAILY_LIMIT'
+                ? 'limitReached'
+                : 'error',
+          );
+        } else {
+          this.commentaryError.set('error');
+        }
+      }
+    } finally {
+      this.commentaryLoading.set(false);
+    }
+  }
+
+  protected verdictClass(verdict: CommentaryVerdict): string {
+    return verdict === 'well_played' ? 'positive' : verdict === 'mistake' ? 'negative' : 'neutral';
   }
 }

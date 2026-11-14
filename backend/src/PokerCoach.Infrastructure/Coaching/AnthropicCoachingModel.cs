@@ -898,17 +898,20 @@ internal sealed partial class AnthropicCoachingModel(
 
     private const int PlayerProfileMaxOutputTokens = 1_000;
 
-    private static string HandCommentaryInstructions(StakesLevel stakes, TableFormat format = TableFormat.SixMax, TournamentSubFormat? subFormat = null)
+    private static string HandCommentaryInstructions(StakesLevel stakes, TableFormat format = TableFormat.SixMax, TournamentSubFormat? subFormat = null, GameType gameType = GameType.Tournament)
     {
-        var context = subFormat switch
-        {
-            TournamentSubFormat.Spin => SpinContext(stakes, format),
-            TournamentSubFormat.Sng => SngContext(stakes, format),
-            TournamentSubFormat.RebuyMtt => RebuyMttContext(stakes, format),
-            _ => MttContext(stakes, format),
-        };
-        return context + """
-        You receive one or more hands from a tournament the player played, told as short anonymous stories
+        var context = gameType == GameType.CashGame
+            ? CashContext(stakes, format)
+            : subFormat switch
+            {
+                TournamentSubFormat.Spin => SpinContext(stakes, format),
+                TournamentSubFormat.Sng => SngContext(stakes, format),
+                TournamentSubFormat.RebuyMtt => RebuyMttContext(stakes, format),
+                _ => MttContext(stakes, format),
+            };
+        var gameLabel = gameType == GameType.CashGame ? "a cash game session" : "a tournament";
+        return context + $"""
+        You receive one or more hands from {gameLabel} the player played, told as short anonymous stories
         by the software. Your task is to comment each hand: what happened, whether the hero played well,
         and what to do differently if applicable.
 
@@ -1847,10 +1850,10 @@ internal sealed partial class AnthropicCoachingModel(
     private async Task<ModelAnswer<HandCommentaryBatch>> HandCommentaryCoreAsync(HandCommentaryPrompt prompt, string model, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(prompt);
-        var user = $"Answer language: {prompt.Language}.\n\n{prompt.TournamentFacts}\n\n"
+        var user = $"Answer language: {prompt.Language}.\n\n{prompt.ContextFacts}\n\n"
             + string.Join("\n\n", prompt.Hands.Select(h => $"Hand {h.Ref}:\n{h.Story}"));
         var (answer, usage) = await CallAsync<HandCommentaryAnswer>(
-            HandCommentaryInstructions(prompt.StakesLevel, prompt.Format, prompt.SubFormat), HandCommentarySchema, user,
+            HandCommentaryInstructions(prompt.StakesLevel, prompt.Format, prompt.SubFormat, prompt.GameType), HandCommentarySchema, user,
             MaxOutputTokensFor(AiTask.HandCommentary), Reasoning.Judging, cancellationToken, model: model);
 
         var notes = (answer.Hands ?? [])

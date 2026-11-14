@@ -206,6 +206,7 @@ builder.Services.AddScoped<PhaseStrategyService>();
 builder.Services.AddScoped<PlayerProfileService>();
 builder.Services.AddScoped<OpponentCoachService>();
 builder.Services.AddScoped<TournamentReviewService>();
+builder.Services.AddScoped<HandCommentaryService>();
 builder.Services.AddSingleton<FeatureUsageTracker>();
 
 // Behind the platform's TLS-terminating proxy, ASPNETCORE_FORWARDEDHEADERS_ENABLED=true makes the app see

@@ -64,11 +64,33 @@ export interface HandReplay {
   readonly nextHandId: string | null;
 }
 
+export type CommentaryVerdict = 'well_played' | 'mistake' | 'variance' | 'standard' | 'routine';
+
+export interface HandCommentary {
+  readonly verdict: CommentaryVerdict;
+  readonly analysis: string;
+  readonly suggestion: string | null;
+  readonly model: string;
+  readonly createdAt: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class HandsApi {
   private readonly http = inject(HttpClient);
 
   get(id: string): Promise<HandReplay> {
     return firstValueFrom(this.http.get<HandReplay>(`/api/hands/${encodeURIComponent(id)}`));
+  }
+
+  getCommentary(id: string): Promise<HandCommentary> {
+    return firstValueFrom(
+      this.http.get<HandCommentary>(`/api/hands/${encodeURIComponent(id)}/commentary`),
+    );
+  }
+
+  generateCommentary(id: string): Promise<HandCommentary> {
+    return firstValueFrom(
+      this.http.post<HandCommentary>(`/api/hands/${encodeURIComponent(id)}/commentary`, {}),
+    );
   }
 }

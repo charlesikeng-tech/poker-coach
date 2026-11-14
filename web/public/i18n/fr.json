@@ -1819,7 +1819,23 @@
         },
         "legend": "NIT = Nit · TAG = Tight-Agressif · LAG = Loose-Agressif · CS = Calling Station · MAN = Maniac · SHK = Shark"
       },
-      "viewProfile": "Voir le profil"
+      "viewProfile": "Voir le profil",
+      "commentary": {
+        "title": "Analyse IA",
+        "generate": "Analyser cette main",
+        "generating": "Analyse en cours…",
+        "credits": "3 crédits",
+        "proRequired": "Abonnement Pro requis",
+        "limitReached": "Limite quotidienne atteinte. Réessayez demain.",
+        "error": "Le coach n'a pas pu répondre. Réessayez.",
+        "verdict": {
+          "well_played": "Bien joué",
+          "mistake": "Erreur",
+          "variance": "Variance",
+          "standard": "Standard",
+          "routine": "Routine"
+        }
+      }
     },
     "ranges": {
       "title": "Ranges",
