@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.14-f0c6813] — 2026-11-14
+
+### Correctifs
+
+- **web**: Keep two-column layout in replay drawer (log on right)
+
 ## [2026.11.14-9810f45] — 2026-11-14
 
 ### Correctifs
