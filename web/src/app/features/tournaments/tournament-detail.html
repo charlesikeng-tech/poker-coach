@@ -194,7 +194,8 @@
                   <a
                     class="moment"
                     [attr.data-sign]="sign(k.netChips)"
-                    [routerLink]="['/hands', k.handId]"
+                    [href]="'/hands/' + k.handId"
+                    (click)="openHand(k.handId, $event)"
                   >
                     <span class="moment__number">{{ m.number }}</span>
                     <div class="moment__body">
@@ -243,6 +244,7 @@
           [tournamentId]="d.tournament.id"
           [handsDealt]="d.stack.length"
           [pendingHands]="d.pendingHands"
+          (handClick)="openHand($event.handId, $event.event)"
         />
 
         <!-- Session stats -->
@@ -280,4 +282,31 @@
       }
     }
   }
+
+  <!-- Hand replay drawer -->
+  <div
+    class="hand-drawer-backdrop"
+    [class.hand-drawer-backdrop--visible]="drawerOpen()"
+    (click)="closeDrawer()"
+    aria-hidden="true"
+  ></div>
+  <aside
+    class="hand-drawer-panel"
+    [class.hand-drawer-panel--open]="drawerOpen()"
+    [attr.aria-hidden]="!drawerOpen()"
+    role="dialog"
+    (transitionend)="onDrawerTransitionEnd($event)"
+  >
+    <button
+      type="button"
+      class="hand-drawer__close"
+      [attr.aria-label]="t('close')"
+      (click)="closeDrawer()"
+    >
+      <app-icon [icon]="icons.X" />
+    </button>
+    @if (drawerHandId(); as hid) {
+      <app-hand-replay-page [id]="hid" mode="drawer" />
+    }
+  </aside>
 </ng-container>

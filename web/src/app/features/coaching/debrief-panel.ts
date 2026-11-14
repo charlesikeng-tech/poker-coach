@@ -5,6 +5,7 @@ import {
   effect,
   inject,
   input,
+  output,
   signal,
   untracked,
 } from '@angular/core';
@@ -49,6 +50,7 @@ export class DebriefPanel {
   /** Hands the hero was dealt (the stack curve's length). */
   readonly handsDealt = input.required<number>();
   readonly pendingHands = input.required<number>();
+  readonly handClick = output<{ handId: string; event: MouseEvent }>();
 
   protected readonly state = signal<PanelState>({ kind: 'loading' });
   protected readonly writing = signal(false);
@@ -83,6 +85,13 @@ export class DebriefPanel {
       const debrief = await this.api.writeDebrief(this.tournamentId(), this.language.current());
       this.state.set({ kind: 'ready', debrief });
     });
+  }
+
+  /** Emit to parent drawer; Ctrl/Cmd+click falls through to browser navigation. */
+  protected openHand(handId: string, event: MouseEvent): void {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    this.handClick.emit({ handId, event });
   }
 
   /** "M3" → 3: the same number as on the stack chart and in the key-moment list. */

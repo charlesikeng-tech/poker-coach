@@ -31,7 +31,11 @@
           <ol class="moment-notes">
             @for (m of comments(); track m.ref) {
               <li [attr.data-verdict]="m.verdict">
-                <a class="moment-note" [routerLink]="['/hands', m.handId]">
+                <a
+                  class="moment-note"
+                  [href]="'/hands/' + m.handId"
+                  (click)="openHand(m.handId, $event)"
+                >
                   <span class="moment-number numeric">{{ number(m) }}</span>
                   <span class="moment-cards">
                     @for (card of cards(m.heroCards); track $index) {

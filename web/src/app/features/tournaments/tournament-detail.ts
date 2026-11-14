@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { ArrowLeft, CircleAlert, LoaderCircle, Play, Radar } from 'lucide';
+import { ArrowLeft, CircleAlert, LoaderCircle, Play, Radar, X } from 'lucide';
 
 import { LanguageService } from '../../core/i18n/language.service';
 import { roomLogo, roomName } from '../../core/poker/rooms';
@@ -29,6 +29,7 @@ import { Icon } from '../../shared/ui/icon/icon';
 import { ChartMarker, LineChart, LinePoint } from '../../shared/ui/line-chart/line-chart';
 import { PlayingCard } from '../../shared/ui/playing-card/playing-card';
 import { DebriefPanel } from '../coaching/debrief-panel';
+import { HandReplayPage } from '../hands/hand-replay-page';
 import { StatRate } from '../statistics/statistics-api';
 import { KeyMoment, TournamentDetail, TournamentsApi } from './tournaments-api';
 
@@ -52,9 +53,10 @@ const SESSION_STATS = ['vpip', 'pfr', 'threeBet', 'steal', 'cbetFlop', 'wentToSh
     Spotlight,
     DebriefPanel,
     PlayingCard,
+    HandReplayPage,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'page-enter' },
+  host: { class: 'page-enter', '(window:keydown)': 'onEscape($event)' },
   templateUrl: './tournament-detail.html',
   styleUrl: './tournament-detail.scss',
 })
@@ -69,8 +71,12 @@ export class TournamentDetailPage {
   protected readonly state = signal<LoadState>('loading');
   protected readonly detail = signal<TournamentDetail | null>(null);
   protected readonly unit = signal<StackUnit>('bigBlinds');
-  protected readonly icons = { ArrowLeft, CircleAlert, LoaderCircle, Play, Radar };
+  protected readonly icons = { ArrowLeft, CircleAlert, LoaderCircle, Play, Radar, X };
   protected readonly sessionStats = SESSION_STATS;
+
+  // Hand replay drawer
+  protected readonly drawerHandId = signal<string | null>(null);
+  protected readonly drawerOpen = signal(false);
 
   private readonly locale = computed(() => this.language.current());
   private readonly currency = computed(() => this.detail()?.tournament.currency ?? 'EUR');
@@ -239,6 +245,34 @@ export class TournamentDetailPage {
 
   protected readonly roomLogo = roomLogo;
   protected readonly roomName = roomName;
+
+  /** Open the replay drawer; Ctrl/Cmd+click falls through to browser navigation. */
+  protected openHand(handId: string, event: MouseEvent): void {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    this.drawerHandId.set(handId);
+    this.drawerOpen.set(true);
+    document.documentElement.style.overflow = 'hidden';
+  }
+
+  protected closeDrawer(): void {
+    if (!this.drawerOpen()) return;
+    this.drawerOpen.set(false);
+    document.documentElement.style.overflow = '';
+  }
+
+  protected onDrawerTransitionEnd(event: TransitionEvent): void {
+    if (event.propertyName !== 'transform') return;
+    if (!this.drawerOpen()) {
+      this.drawerHandId.set(null);
+    }
+  }
+
+  protected onEscape(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.drawerOpen()) {
+      this.closeDrawer();
+    }
+  }
 
   protected sign(value: number | null): 'positive' | 'negative' | 'neutral' {
     return value === null || value === 0 ? 'neutral' : value > 0 ? 'positive' : 'negative';
