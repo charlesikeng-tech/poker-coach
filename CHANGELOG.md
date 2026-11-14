@@ -2,6 +2,12 @@
 
 ## [Non publié]
 
+### Correctifs
+
+- **ci**: Sync deploy scripts to server before deploying
+
+## [2026.11.14-3f3d508] — 2026-11-14
+
 ### Fonctionnalités
 
 - **web**: Open hand replay in a slide-in drawer on tournament detail
