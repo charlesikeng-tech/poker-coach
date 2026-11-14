@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.14-c23ec90] — 2026-11-14
+
+### Fonctionnalités
+
+- **api,web**: On-demand AI hand commentary for any hand
+
 ## [2026.11.14-da924ce] — 2026-11-14
 
 ### Correctifs

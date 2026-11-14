@@ -24,7 +24,14 @@ import { Icon } from '../../shared/ui/icon/icon';
 import { ChartMarker, LineChart, LinePoint } from '../../shared/ui/line-chart/line-chart';
 import { PlayingCard } from '../../shared/ui/playing-card/playing-card';
 import { StatRate } from '../statistics/statistics-api';
-import { CashSessionDetail, CashSessionKeyMoment, CashSessionsApi } from './cash-sessions-api';
+import { TiltHeatmapComponent } from '../../shared/ui/tilt-heatmap/tilt-heatmap';
+import {
+  CashSessionDetail,
+  CashSessionKeyMoment,
+  CashSessionsApi,
+  TiltAnalysis,
+  TiltZone,
+} from './cash-sessions-api';
 
 type LoadState = 'loading' | 'ready' | 'notFound' | 'error';
 
@@ -43,6 +50,7 @@ const SESSION_STATS = ['vpip', 'pfr', 'threeBet', 'steal', 'cbetFlop', 'wentToSh
     LineChart,
     Spotlight,
     PlayingCard,
+    TiltHeatmapComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-enter' },
@@ -58,6 +66,7 @@ export class CashSessionDetailPage {
 
   protected readonly state = signal<LoadState>('loading');
   protected readonly detail = signal<CashSessionDetail | null>(null);
+  protected readonly tilt = signal<TiltAnalysis | null>(null);
   protected readonly icons = { ArrowLeft, CircleAlert, LoaderCircle, Radar };
   protected readonly sessionStats = SESSION_STATS;
 
@@ -89,6 +98,18 @@ export class CashSessionDetailPage {
         tone: moment.netBigBlinds >= 0 ? 'positive' : 'negative',
       }));
     return { points, markers };
+  });
+
+  protected readonly tiltZonePercents = computed(() => {
+    const t = this.tilt();
+    if (!t) return null;
+    const total = t.snapshots.length;
+    if (total === 0) return null;
+    const zones: TiltZone[] = ['aGame', 'alert', 'tilting', 'redZone', 'steam'];
+    return zones.map((zone) => ({
+      zone,
+      percent: Math.round(((t.summary.handsByZone[zone] ?? 0) / total) * 100),
+    }));
   });
 
   protected readonly formats = computed(() => {
@@ -157,6 +178,10 @@ export class CashSessionDetailPage {
     return value === null || value === 0 ? 'neutral' : value > 0 ? 'positive' : 'negative';
   }
 
+  protected tiltZoneClass(zone: TiltZone): string {
+    return `tilt-zone--${zone.toLowerCase()}`;
+  }
+
   protected parseCards(heroCards: string): string[] {
     const cards: string[] = [];
     for (let i = 0; i + 1 < heroCards.length; i += 2) {
@@ -178,12 +203,17 @@ export class CashSessionDetailPage {
     const request = ++this.request;
     if (this.detail()?.summary.id !== id) {
       this.detail.set(null);
+      this.tilt.set(null);
       this.state.set('loading');
     }
     try {
-      const detail = await this.api.get(id);
+      const [detail, tiltResult] = await Promise.all([
+        this.api.get(id),
+        this.api.getTilt(id).catch(() => null),
+      ]);
       if (request !== this.request) return;
       this.detail.set(detail);
+      this.tilt.set(tiltResult);
       this.state.set('ready');
       if (detail.pendingHands > 0) {
         this.refreshTimer = setTimeout(() => void this.load(id), PENDING_REFRESH_MS);

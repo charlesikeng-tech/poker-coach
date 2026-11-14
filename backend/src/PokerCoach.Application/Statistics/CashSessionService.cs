@@ -53,6 +53,13 @@ public interface ICashSessionReadStore
         Guid userId, DateTimeOffset from, DateTimeOffset to, int factsVersion, CancellationToken cancellationToken);
 
     Task<int> CountPendingCashAsync(Guid userId, int factsVersion, CancellationToken cancellationToken);
+
+    /// <summary>All hero facts for cash hands in the given range, chronologically ordered. Used by tilt analysis.</summary>
+    Task<IReadOnlyList<HeroHandFacts>> GetSessionFactsAsync(
+        Guid userId, DateTimeOffset from, DateTimeOffset to, int factsVersion, CancellationToken cancellationToken);
+
+    /// <summary>Aggregated stats for all cash hands (no date filter). Used as the player's baseline.</summary>
+    Task<HeroStatCounts> GetOverallCashStatsAsync(Guid userId, int factsVersion, CancellationToken cancellationToken);
 }
 
 public sealed class CashSessionService(ICashSessionReadStore store)

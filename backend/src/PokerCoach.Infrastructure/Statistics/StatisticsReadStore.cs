@@ -958,6 +958,105 @@ internal sealed class StatisticsReadStore(IDbContextFactory<PokerCoachDbContext>
         return result;
     }
 
+    public async Task<IReadOnlyList<HeroHandFacts>> GetSessionFactsAsync(
+        Guid userId, DateTimeOffset from, DateTimeOffset to, int factsVersion, CancellationToken cancellationToken)
+    {
+        await using var db = dbFactory.CreateDbContext();
+        var filter = new StatisticsFilter(from, to, null, null, GameType: GameType.CashGame);
+        var records = await Filtered(db, userId, filter, factsVersion)
+            .OrderBy(x => x.StartedAt)
+            .Select(x => x.F)
+            .ToListAsync(cancellationToken);
+        return records.Select(r => r.ToDomain()).ToList();
+    }
+
+    public async Task<HeroStatCounts> GetOverallCashStatsAsync(
+        Guid userId, int factsVersion, CancellationToken cancellationToken)
+    {
+        await using var db = dbFactory.CreateDbContext();
+        var filter = new StatisticsFilter(null, null, null, null, GameType: GameType.CashGame);
+        var row = await Filtered(db, userId, filter, factsVersion)
+            .GroupBy(_ => 1)
+            .Select(g => new
+            {
+                Hands = g.Count(),
+                PreflopDecisions = g.Count(x => x.F.HadPreflopDecision),
+                Vpip = g.Count(x => x.F.Vpip),
+                Pfr = g.Count(x => x.F.Pfr),
+                RfiOpportunities = g.Count(x => x.F.RfiOpportunity),
+                Rfi = g.Count(x => x.F.Rfi),
+                Limp = g.Count(x => x.F.Limp),
+                StealOpportunities = g.Count(x => x.F.StealOpportunity),
+                Steal = g.Count(x => x.F.Steal),
+                ThreeBetOpportunities = g.Count(x => x.F.ThreeBetOpportunity),
+                ThreeBet = g.Count(x => x.F.ThreeBet),
+                FoldToThreeBetOpportunities = g.Count(x => x.F.FoldToThreeBetOpportunity),
+                FoldToThreeBet = g.Count(x => x.F.FoldToThreeBet),
+                SawFlop = g.Count(x => x.F.SawFlop),
+                CbetFlopOpportunities = g.Count(x => x.F.CbetFlopOpportunity),
+                CbetFlop = g.Count(x => x.F.CbetFlop),
+                WentToShowdown = g.Count(x => x.F.WentToShowdown),
+                WonAtShowdown = g.Count(x => x.F.WonAtShowdown),
+                NetBigBlinds = g.Sum(x => x.F.NetBigBlinds),
+                FoldToCbetFlopOpportunities = g.Count(x => x.F.FoldToCbetFlopOpportunity),
+                FoldToCbetFlop = g.Count(x => x.F.FoldToCbetFlop),
+                RaiseCbetFlop = g.Count(x => x.F.RaiseCbetFlop),
+                CbetTurnOpportunities = g.Count(x => x.F.CbetTurnOpportunity),
+                CbetTurn = g.Count(x => x.F.CbetTurn),
+                CheckRaiseFlopOpportunities = g.Count(x => x.F.CheckRaiseFlopOpportunity),
+                CheckRaiseFlop = g.Count(x => x.F.CheckRaiseFlop),
+                WonWhenSawFlop = g.Count(x => x.F.WonWhenSawFlop),
+                PostflopAggressive = g.Sum(x => x.F.PostflopAggressive),
+                PostflopDecisions = g.Sum(x => x.F.PostflopDecisions),
+                FoldToCbetTurnOpportunities = g.Count(x => x.F.FoldToCbetTurnOpportunity),
+                FoldToCbetTurn = g.Count(x => x.F.FoldToCbetTurn),
+                DonkBetFlopOpportunities = g.Count(x => x.F.DonkBetFlopOpportunity),
+                DonkBetFlop = g.Count(x => x.F.DonkBetFlop),
+                ProbeBetTurnOpportunities = g.Count(x => x.F.ProbeBetTurnOpportunity),
+                ProbeBetTurn = g.Count(x => x.F.ProbeBetTurn),
+                SqueezeOpportunities = g.Count(x => x.F.SqueezeOpportunity),
+                Squeeze = g.Count(x => x.F.Squeeze),
+                CbetFlopSizingSum = g.Sum(x => x.F.CbetFlopPotFraction ?? 0m),
+                CbetFlopSizingCount = g.Count(x => x.F.CbetFlopPotFraction != null),
+                CbetTurnSizingSum = g.Sum(x => x.F.CbetTurnPotFraction ?? 0m),
+                CbetTurnSizingCount = g.Count(x => x.F.CbetTurnPotFraction != null),
+                AllInAdjustedNetBigBlinds = g.Sum(x => x.F.AllInExpectedNetChips != null && x.F.BigBlind > 0
+                    ? (decimal)x.F.AllInExpectedNetChips.Value / x.F.BigBlind
+                    : x.F.NetBigBlinds),
+                CbetRiverOpportunities = g.Count(x => x.F.CbetRiverOpportunity),
+                CbetRiver = g.Count(x => x.F.CbetRiver),
+                FoldToCbetRiverOpportunities = g.Count(x => x.F.FoldToCbetRiverOpportunity),
+                FoldToCbetRiver = g.Count(x => x.F.FoldToCbetRiver),
+                CbetRiverSizingSum = g.Sum(x => x.F.CbetRiverPotFraction ?? 0m),
+                CbetRiverSizingCount = g.Count(x => x.F.CbetRiverPotFraction != null),
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (row is null) return HeroStatCounts.Zero;
+        return new HeroStatCounts(
+            row.Hands, row.PreflopDecisions, row.Vpip, row.Pfr,
+            row.RfiOpportunities, row.Rfi, row.Limp,
+            row.StealOpportunities, row.Steal,
+            row.ThreeBetOpportunities, row.ThreeBet,
+            row.FoldToThreeBetOpportunities, row.FoldToThreeBet,
+            row.SawFlop, row.CbetFlopOpportunities, row.CbetFlop,
+            row.WentToShowdown, row.WonAtShowdown, row.NetBigBlinds,
+            row.FoldToCbetFlopOpportunities, row.FoldToCbetFlop, row.RaiseCbetFlop,
+            row.CbetTurnOpportunities, row.CbetTurn,
+            row.CheckRaiseFlopOpportunities, row.CheckRaiseFlop,
+            row.WonWhenSawFlop, row.PostflopAggressive, row.PostflopDecisions,
+            row.FoldToCbetTurnOpportunities, row.FoldToCbetTurn,
+            row.DonkBetFlopOpportunities, row.DonkBetFlop,
+            row.ProbeBetTurnOpportunities, row.ProbeBetTurn,
+            row.SqueezeOpportunities, row.Squeeze,
+            row.CbetFlopSizingSum, row.CbetFlopSizingCount,
+            row.CbetTurnSizingSum, row.CbetTurnSizingCount,
+            row.AllInAdjustedNetBigBlinds,
+            row.CbetRiverOpportunities, row.CbetRiver,
+            row.FoldToCbetRiverOpportunities, row.FoldToCbetRiver,
+            row.CbetRiverSizingSum, row.CbetRiverSizingCount);
+    }
+
     public async Task<int> CountPendingAsync(Guid userId, int factsVersion, CancellationToken cancellationToken)
     {
         SharedCache ??= cache;

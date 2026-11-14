@@ -2863,6 +2863,21 @@
           "smallBlind": "Small blind",
           "bigBlind": "Big blind",
           "unknown": "Desconocida"
+        },
+        "tilt": {
+          "title": "Tilt Tracker",
+          "heatmapLabel": "Tilt",
+          "disclaimer": "Puntuación estimada basada en tus acciones y resultados — no mide tu estado emocional real.",
+          "average": "Promedio",
+          "peak": "Pico",
+          "cost": "Coste tilt estimado",
+          "zones": {
+            "aGame": "A-Game",
+            "alert": "Alerta",
+            "tilting": "Tilt",
+            "redZone": "Zona roja",
+            "steam": "Steam"
+          }
         }
       }
     },

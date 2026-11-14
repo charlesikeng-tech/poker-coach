@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Http.HttpResults;
 using PokerCoach.Api.Authentication;
 using PokerCoach.Api.Errors;
@@ -47,6 +48,28 @@ public sealed record CashSessionPageResponse(
     int PageSize,
     int TotalCount);
 
+// ── Tilt analysis response DTOs ──────────────────────────────────────────
+
+public sealed record TiltSnapshotResponse(
+    int HandIndex,
+    decimal PressureScore,
+    decimal BehaviorScore,
+    decimal TotalScore,
+    TiltZone Zone,
+    IReadOnlyList<TiltTriggerKind> Triggers);
+
+public sealed record TiltSummaryResponse(
+    decimal AverageScore,
+    decimal PeakScore,
+    int PeakHandIndex,
+    TiltTriggerKind? PeakTrigger,
+    IReadOnlyDictionary<TiltZone, int> HandsByZone,
+    decimal EstimatedTiltCostBb);
+
+public sealed record TiltAnalysisResponse(
+    IReadOnlyList<TiltSnapshotResponse> Snapshots,
+    TiltSummaryResponse Summary);
+
 public static class CashSessionEndpoints
 {
     private const int MaxPageSize = 100;
@@ -56,6 +79,7 @@ public static class CashSessionEndpoints
         var sessions = endpoints.MapGroup("/api/cash-sessions").WithTags("CashSessions");
         sessions.MapGet("/", ListAsync);
         sessions.MapGet("/{id:guid}", GetAsync);
+        sessions.MapGet("/{id:guid}/tilt", GetTiltAsync);
         return endpoints;
     }
 
@@ -117,6 +141,44 @@ public static class CashSessionEndpoints
             StatLineResponse.From(detail.Stats),
             detail.PendingHands));
     }
+
+    private static async Task<Results<Ok<TiltAnalysisResponse>, ProblemHttpResult, UnauthorizedHttpResult>> GetTiltAsync(
+        Guid id,
+        HttpContext context,
+        TiltAnalysisService tiltService,
+        CancellationToken cancellationToken)
+    {
+        if (!context.User.TryGetUserId(out var userId))
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        var analysis = await tiltService.AnalyzeCashSessionAsync(userId, id, cancellationToken);
+        if (analysis is null)
+        {
+            return ApiProblems.WithCode(StatusCodes.Status404NotFound, "TILT_NOT_AVAILABLE",
+                "Session not found or too few hands for tilt analysis.");
+        }
+
+        return TypedResults.Ok(ToTiltResponse(analysis));
+    }
+
+    private static TiltAnalysisResponse ToTiltResponse(TiltAnalysis analysis) =>
+        new(
+            analysis.Snapshots.Select(s => new TiltSnapshotResponse(
+                s.HandIndex,
+                s.PressureScore,
+                s.BehaviorScore,
+                s.TotalScore,
+                s.Zone,
+                s.Triggers.Select(t => t.Kind).ToList())).ToList(),
+            new TiltSummaryResponse(
+                analysis.Summary.AverageScore,
+                analysis.Summary.PeakScore,
+                analysis.Summary.PeakHandIndex,
+                analysis.Summary.PeakTrigger,
+                analysis.Summary.HandsByZone,
+                analysis.Summary.EstimatedTiltCostBb));
 
     private static CashSessionSummaryResponse ToResponse(CashSessionSummary s) =>
         new(s.Id, s.StartedAt, s.EndedAt, s.DurationMinutes, s.Hands, s.Stakes, s.BigBlind, s.NetBigBlinds, s.BigBlindsPer100, s.NetMoney, s.AllInAdjBigBlindsPer100, s.Room);

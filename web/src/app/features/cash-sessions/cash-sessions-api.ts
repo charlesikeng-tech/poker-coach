@@ -50,6 +50,44 @@ export interface CashSessionPage {
   readonly totalCount: number;
 }
 
+// ── Tilt analysis ─────────────────────────────────────────────────────
+
+export type TiltZone = 'aGame' | 'alert' | 'tilting' | 'redZone' | 'steam';
+
+export type TiltTriggerKind =
+  | 'moderateLoss'
+  | 'bigLoss'
+  | 'massiveLoss'
+  | 'badBeat'
+  | 'severeBadBeat'
+  | 'bleeding'
+  | 'extendedBleeding'
+  | 'drawdown'
+  | 'severeDrawdown';
+
+export interface TiltSnapshot {
+  readonly handIndex: number;
+  readonly pressureScore: number;
+  readonly behaviorScore: number;
+  readonly totalScore: number;
+  readonly zone: TiltZone;
+  readonly triggers: readonly TiltTriggerKind[];
+}
+
+export interface TiltSummary {
+  readonly averageScore: number;
+  readonly peakScore: number;
+  readonly peakHandIndex: number;
+  readonly peakTrigger: TiltTriggerKind | null;
+  readonly handsByZone: Record<TiltZone, number>;
+  readonly estimatedTiltCostBb: number;
+}
+
+export interface TiltAnalysis {
+  readonly snapshots: readonly TiltSnapshot[];
+  readonly summary: TiltSummary;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CashSessionsApi {
   private readonly http = inject(HttpClient);
@@ -65,6 +103,12 @@ export class CashSessionsApi {
   get(id: string): Promise<CashSessionDetail> {
     return firstValueFrom(
       this.http.get<CashSessionDetail>(`/api/cash-sessions/${encodeURIComponent(id)}`),
+    );
+  }
+
+  getTilt(id: string): Promise<TiltAnalysis> {
+    return firstValueFrom(
+      this.http.get<TiltAnalysis>(`/api/cash-sessions/${encodeURIComponent(id)}/tilt`),
     );
   }
 }

@@ -241,6 +241,132 @@
   }
 }
 
+// ── Tilt ──────────────────────────────────────────────────────────────
+
+.tilt-heatmap-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+
+  app-tilt-heatmap {
+    flex: 1;
+  }
+}
+
+.tilt-heatmap-label {
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tilt-card {
+  .card__hint {
+    font-style: italic;
+    opacity: 0.8;
+  }
+}
+
+.tilt-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.5rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-pill);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-lg);
+  margin: 0;
+}
+
+.tilt-zone {
+  &--agame {
+    background-color: color-mix(in srgb, #22c55e 15%, transparent);
+    color: #22c55e;
+  }
+  &--alert {
+    background-color: color-mix(in srgb, #eab308 15%, transparent);
+    color: #eab308;
+  }
+  &--tilting {
+    background-color: color-mix(in srgb, #f97316 15%, transparent);
+    color: #f97316;
+  }
+  &--redzone {
+    background-color: color-mix(in srgb, #ef4444 15%, transparent);
+    color: #ef4444;
+  }
+  &--steam {
+    background-color: color-mix(in srgb, #991b1b 15%, transparent);
+    color: #991b1b;
+  }
+}
+
+.tilt-bar {
+  display: flex;
+  height: 8px;
+  border-radius: 4px;
+  overflow: hidden;
+  margin-top: var(--space-4);
+
+  &__segment {
+    &.tilt-zone--agame {
+      background: #22c55e;
+    }
+    &.tilt-zone--alert {
+      background: #eab308;
+    }
+    &.tilt-zone--tilting {
+      background: #f97316;
+    }
+    &.tilt-zone--redzone {
+      background: #ef4444;
+    }
+    &.tilt-zone--steam {
+      background: #991b1b;
+    }
+  }
+}
+
+.tilt-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+
+  &__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  &__dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+
+    &.tilt-zone--agame {
+      background: #22c55e;
+    }
+    &.tilt-zone--alert {
+      background: #eab308;
+    }
+    &.tilt-zone--tilting {
+      background: #f97316;
+    }
+    &.tilt-zone--redzone {
+      background: #ef4444;
+    }
+    &.tilt-zone--steam {
+      background: #991b1b;
+    }
+  }
+}
+
 .sample {
   --icon-size: 1rem;
   display: flex;
