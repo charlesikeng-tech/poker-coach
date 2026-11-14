@@ -28,6 +28,9 @@ internal sealed class CbetAttemptRecord
     public bool Correct { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
+
+    /// <summary>Quiz on real hands: the hand this attempt judges; null for random drill spots.</summary>
+    public Guid? SourceHandId { get; set; }
 }
 
 internal sealed class CbetAttemptConfiguration : IEntityTypeConfiguration<CbetAttemptRecord>
@@ -60,8 +63,19 @@ internal sealed class CbetTrainingStore(PokerCoachDbContext db) : ICbetTrainingS
             Answer = attempt.Answer,
             Correct = attempt.Correct,
             CreatedAt = attempt.AnsweredAt,
+            SourceHandId = attempt.SourceHandId,
         });
         await db.SaveChangesAsync(cancellationToken);
         db.ChangeTracker.Clear();
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, bool>> RealHandOutcomesAsync(Guid userId, TableFormat format, CancellationToken cancellationToken)
+    {
+        // Latest attempt per source hand: right means the player fixed it.
+        return await db.Set<CbetAttemptRecord>()
+            .Where(a => a.UserId == userId && a.Format == format && a.SourceHandId != null)
+            .GroupBy(a => a.SourceHandId!.Value)
+            .Select(g => new { HandId = g.Key, Correct = g.OrderByDescending(a => a.CreatedAt).First().Correct })
+            .ToDictionaryAsync(x => x.HandId, x => x.Correct, cancellationToken);
     }
 }

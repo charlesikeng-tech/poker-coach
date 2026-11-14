@@ -16,10 +16,16 @@ public sealed record DrillCardStats(int DueCards, int LearnedCards, int TotalCar
 /// <param name="SourceHandId">Quiz on real hands: the hand the spot comes from; null for dealt spots.</param>
 public sealed record DrillAttempt(DrillItem Item, DrillAnswer Answer, bool Correct, DateTimeOffset AnsweredAt, Guid? SourceHandId = null);
 
-/// <summary>The hero's real raise-first-in spots (current facts), for the quiz on his own hands.</summary>
+/// <summary>The hero's real spots (current facts), for the quiz on his own hands.</summary>
 public interface IRealSpotStore
 {
     Task<IReadOnlyList<RealOpeningRow>> ListOpeningSpotsAsync(Guid userId, TableFormat format, DateTimeOffset since, int factsVersion, CancellationToken cancellationToken);
+
+    /// <summary>Real c-bet spots: hero was the preflop raiser in a heads-up pot on the flop, with board context.</summary>
+    Task<IReadOnlyList<RealCbetRow>> ListCbetSpotsAsync(Guid userId, TableFormat format, DateTimeOffset since, int factsVersion, CancellationToken cancellationToken);
+
+    /// <summary>Real barrel spots: hero c-bet the flop and had a turn/river barrel opportunity, with board context.</summary>
+    Task<IReadOnlyList<RealBarrelRow>> ListBarrelSpotsAsync(Guid userId, TableFormat format, DateTimeOffset since, int factsVersion, CancellationToken cancellationToken);
 }
 
 /// <param name="Actual">What the hero did that day.</param>

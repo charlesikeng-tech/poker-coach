@@ -2,6 +2,89 @@
   display: block;
 }
 
+// ── Mode toggle ─────────────────────────────────────────────────────
+
+.mode-row {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  max-width: 42rem;
+  margin-inline: auto;
+}
+
+.mode-chip {
+  --icon-size: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-pill);
+  background: var(--surface-secondary);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
+  transition:
+    background var(--motion-fast),
+    border-color var(--motion-fast),
+    color var(--motion-fast);
+
+  &:hover {
+    border-color: var(--border-hover);
+    color: var(--text-primary);
+  }
+
+  &--active {
+    background: color-mix(in srgb, var(--accent-primary) 18%, transparent);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+  }
+}
+
+// ── Real hand context ──────────────────────────────────────────────
+
+.real-tag {
+  --icon-size: 0.875rem;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent-secondary, var(--accent-primary)) 15%, transparent);
+  color: var(--accent-secondary, var(--accent-primary));
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  backdrop-filter: blur(4px);
+  border: 1px solid
+    color-mix(in srgb, var(--accent-secondary, var(--accent-primary)) 25%, transparent);
+}
+
+.real-remaining {
+  font-size: var(--font-size-xs);
+  color: rgb(255 255 255 / 0.5);
+  font-variant-numeric: tabular-nums;
+}
+
+.real-then {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-sm);
+  color: rgb(255 255 255 / 0.7);
+  text-align: center;
+  animation: stagger-in 0.4s var(--easing-emphasized) 0.35s both;
+
+  a {
+    color: var(--accent-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+      color: var(--text-primary);
+    }
+  }
+}
+
 // ── Layout ────────────────────────────────────────────────────────────
 
 .drill-layout {

@@ -11,6 +11,15 @@ export type BoardTexture = 'dry' | 'semiWet' | 'wet' | 'paired' | 'trips';
 export type CbetDecision = 'bet' | 'check';
 export type CbetSizing = 'small' | 'medium' | 'large';
 
+/** Quiz on real c-bet hands: where the spot comes from and what the hero did. */
+export interface RealCbetHand {
+  readonly handId: string;
+  readonly playedAt: string;
+  readonly actual: 'check' | 'bet';
+  /** Missed real c-bet spots left to fix, this one included. */
+  readonly remaining: number;
+}
+
 export interface CbetSpot {
   readonly format: TableFormat;
   readonly heroPosition: PokerPosition;
@@ -21,6 +30,7 @@ export interface CbetSpot {
   readonly texture: string;
   readonly isInPosition: boolean;
   readonly recommendedSize: string;
+  readonly real?: RealCbetHand | null;
 }
 
 export interface CbetResult {
@@ -39,6 +49,11 @@ export class CbetApi {
     return firstValueFrom(this.http.get<CbetSpot>('/api/training/cbet/spot', { params }));
   }
 
+  realSpot(format: TableFormat = 'sixMax'): Promise<CbetSpot> {
+    const params = new HttpParams().set('format', format);
+    return firstValueFrom(this.http.get<CbetSpot>('/api/training/cbet/real', { params }));
+  }
+
   answer(spot: CbetSpot, answer: CbetDecision): Promise<CbetResult> {
     return firstValueFrom(
       this.http.post<CbetResult>('/api/training/cbet/answers', {
@@ -48,6 +63,7 @@ export class CbetApi {
         texture: spot.texture,
         isInPosition: spot.isInPosition,
         answer,
+        sourceHandId: spot.real?.handId ?? null,
       }),
     );
   }

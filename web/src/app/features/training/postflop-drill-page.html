@@ -1,13 +1,42 @@
 <ng-container *transloco="let t; prefix: 'pages.postflopDrill'">
   <app-page-header [heading]="t('title')" [description]="t('description')" />
 
-  @if (state() === 'error') {
+  <!-- Mode toggle: Drill / My hands -->
+  <div class="mode-row">
+    @for (m of postflopModes; track m) {
+      <button
+        type="button"
+        class="mode-chip"
+        [class.mode-chip--active]="mode() === m"
+        (click)="setMode(m)"
+      >
+        @if (m === 'real') {
+          <app-icon [icon]="icons.History" />
+        }
+        {{ t('modes.' + m) }}
+      </button>
+    }
+  </div>
+
+  @if (locked(); as feat) {
+    <app-plan-lock [feature]="feat" />
+  } @else if (state() === 'error') {
     <app-empty-state
       [icon]="icons.CircleAlert"
       [heading]="t('error.title')"
       [description]="t('error.description')"
     >
       <button appButton variant="secondary" (click)="nextHand()">{{ t('error.retry') }}</button>
+    </app-empty-state>
+  } @else if (state() === 'done') {
+    <app-empty-state
+      [icon]="icons.Check"
+      [heading]="t('real.doneTitle')"
+      [description]="t('real.doneDescription')"
+    >
+      <button appButton variant="secondary" (click)="setMode('drill')">
+        {{ t('real.toDrill') }}
+      </button>
     </app-empty-state>
   } @else if (spot(); as s) {
     <div class="drill-layout">
@@ -16,18 +45,20 @@
         <app-format-toggle [value]="format()" (changed)="changeFormat($event)" />
       </div>
 
-      <div class="street-row">
-        @for (sf of streetFilters; track sf) {
-          <button
-            type="button"
-            class="street-chip"
-            [class.street-chip--active]="streetFilter() === sf"
-            (click)="setStreetFilter(sf)"
-          >
-            {{ t('streets.' + sf) }}
-          </button>
-        }
-      </div>
+      @if (mode() === 'drill') {
+        <div class="street-row">
+          @for (sf of streetFilters; track sf) {
+            <button
+              type="button"
+              class="street-chip"
+              [class.street-chip--active]="streetFilter() === sf"
+              (click)="setStreetFilter(sf)"
+            >
+              {{ t('streets.' + sf) }}
+            </button>
+          }
+        </div>
+      }
 
       <!-- Session stats -->
       <div class="session-bar glass">
@@ -64,6 +95,13 @@
       <!-- Spot on felt background -->
       <section class="spot">
         <div class="spot-info">
+          @if (s.real; as real) {
+            <span class="real-tag"
+              ><app-icon [icon]="icons.History" />{{
+                t('real.tag', { date: playedOn(real.playedAt) })
+              }}</span
+            >
+          }
           <span class="spot-tag spot-tag--street" [attr.data-street]="s.street">
             {{ t('street.' + s.street) }}
           </span>
@@ -81,6 +119,9 @@
             }}
           </span>
           <span class="spot-tag">{{ s.isInPosition ? t('ip') : t('oop') }}</span>
+          @if (s.real; as real) {
+            <span class="real-remaining">{{ t('real.remaining', { count: real.remaining }) }}</span>
+          }
         </div>
 
         <!-- Cards with stagger deal animation -->
@@ -222,6 +263,12 @@
                 <dd>{{ t('sizing.' + r.recommendedSize) }}</dd>
               </div>
             </dl>
+            @if (s.real; as real) {
+              <p class="real-then">
+                {{ t('real.then.' + real.actual) }}
+                <a [routerLink]="['/hands', real.handId]">{{ t('real.replay') }}</a>
+              </p>
+            }
             <button appButton type="button" variant="primary" class="next-btn" (click)="nextHand()">
               {{ t('next') }}
               <kbd>⏎</kbd>

@@ -1,31 +1,49 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Check, CircleAlert, Flame, X } from 'lucide';
+import { Check, CircleAlert, Flame, History, X } from 'lucide';
 
+import { BillingService, Feature } from '../../core/billing/billing.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { FormatToggle, TableFormat } from '../../shared/ui/format-toggle/format-toggle';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
+import { PlanLock } from '../../shared/ui/plan-lock/plan-lock';
 import { PlayingCard } from '../../shared/ui/playing-card/playing-card';
 import { CbetApi, CbetDecision, CbetResult, CbetSpot } from './cbet-api';
 
-type LoadState = 'loading' | 'ready' | 'sizing' | 'answered' | 'error';
+type CbetMode = 'drill' | 'real';
+type LoadState = 'loading' | 'ready' | 'sizing' | 'answered' | 'error' | 'done';
 
 @Component({
   selector: 'app-cbet-drill-page',
   templateUrl: './cbet-drill-page.html',
   styleUrl: './cbet-drill-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, PageHeader, EmptyState, Button, Icon, PlayingCard, FormatToggle],
+  imports: [
+    TranslocoDirective,
+    RouterLink,
+    PageHeader,
+    EmptyState,
+    Button,
+    Icon,
+    PlayingCard,
+    FormatToggle,
+    PlanLock,
+  ],
   host: { class: 'page-enter', '(window:keydown)': 'onKey($event)' },
 })
 export class CbetDrillPage {
   private readonly api = inject(CbetApi);
+  protected readonly billing = inject(BillingService);
   private readonly language = inject(LanguageService);
   private readonly locale = computed(() => this.language.current());
 
+  protected readonly modes: readonly CbetMode[] = ['drill', 'real'];
+  protected readonly mode = signal<CbetMode>('drill');
   protected readonly format = signal<TableFormat>('sixMax');
   protected readonly state = signal<LoadState>('loading');
   protected readonly spot = signal<CbetSpot | null>(null);
@@ -36,7 +54,14 @@ export class CbetDrillPage {
   protected readonly streak = signal(0);
   protected readonly sizingAnswer = signal<string | null>(null);
   protected readonly sizingCorrect = signal<boolean | null>(null);
-  protected readonly icons = { Check, CircleAlert, Flame, X };
+  protected readonly icons = { Check, CircleAlert, Flame, History, X };
+  protected readonly locked = computed<Feature | null>(() =>
+    !this.billing.allows('trainingDrills')
+      ? 'trainingDrills'
+      : this.mode() === 'real' && !this.billing.allows('trainingOwnHands')
+        ? 'trainingOwnHands'
+        : null,
+  );
 
   protected readonly accuracy = computed(() => {
     const s = this.session();
@@ -95,11 +120,24 @@ export class CbetDrillPage {
     this.state.set('answered');
   }
 
+  protected setMode(value: CbetMode): void {
+    this.session.set({ answered: 0, correct: 0 });
+    this.streak.set(0);
+    this.mode.set(value);
+    void this.nextSpot();
+  }
+
   protected changeFormat(format: TableFormat): void {
     this.format.set(format);
     this.session.set({ answered: 0, correct: 0 });
     this.streak.set(0);
     void this.nextSpot();
+  }
+
+  protected playedOn(iso: string): string {
+    return new Intl.DateTimeFormat(this.locale(), { day: 'numeric', month: 'long' }).format(
+      new Date(iso),
+    );
   }
 
   protected nextHand(): void {
@@ -140,17 +178,28 @@ export class CbetDrillPage {
   }
 
   private async nextSpot(): Promise<void> {
+    await this.billing.load();
+    if (this.locked() !== null) {
+      return;
+    }
     this.state.set('loading');
     this.answer.set(null);
     this.result.set(null);
     this.sizingAnswer.set(null);
     this.sizingCorrect.set(null);
     try {
-      const spot = await this.api.spot(this.format());
+      const spot =
+        this.mode() === 'real'
+          ? await this.api.realSpot(this.format())
+          : await this.api.spot(this.format());
       this.spot.set(spot);
       this.state.set('ready');
-    } catch {
-      this.state.set('error');
+    } catch (error) {
+      const code =
+        error instanceof HttpErrorResponse
+          ? (error.error as { code?: string } | null)?.code
+          : undefined;
+      this.state.set(code === 'NO_REAL_CBET_SPOT_LEFT' ? 'done' : 'error');
     }
   }
 }

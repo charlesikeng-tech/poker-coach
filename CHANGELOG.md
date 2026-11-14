@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.14-c641f03] — 2026-11-14
+
+### Fonctionnalités
+
+- **api,web**: Postflop barrel drill — turn and river barrel decisions
+
 ## [2026.11.14-52999e2] — 2026-11-14
 
 ### Fonctionnalités

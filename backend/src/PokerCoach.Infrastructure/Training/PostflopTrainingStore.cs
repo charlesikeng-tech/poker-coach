@@ -30,6 +30,9 @@ internal sealed class PostflopAttemptRecord
     public bool Correct { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
+
+    /// <summary>Quiz on real hands: the hand this attempt judges; null for random drill spots.</summary>
+    public Guid? SourceHandId { get; set; }
 }
 
 internal sealed class PostflopAttemptConfiguration : IEntityTypeConfiguration<PostflopAttemptRecord>
@@ -65,6 +68,7 @@ internal sealed class PostflopTrainingStore(PokerCoachDbContext db) : IPostflopT
             Answer = attempt.Answer,
             Correct = attempt.Correct,
             CreatedAt = attempt.AnsweredAt,
+            SourceHandId = attempt.SourceHandId,
         });
         await db.SaveChangesAsync(cancellationToken);
         db.ChangeTracker.Clear();
@@ -93,5 +97,14 @@ internal sealed class PostflopTrainingStore(PokerCoachDbContext db) : IPostflopT
         }
 
         return new PostflopDrillProgress(attempts.Count, correct, streak);
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, bool>> RealHandOutcomesAsync(Guid userId, TableFormat format, CancellationToken cancellationToken)
+    {
+        return await db.Set<PostflopAttemptRecord>()
+            .Where(a => a.UserId == userId && a.Format == format && a.SourceHandId != null)
+            .GroupBy(a => a.SourceHandId!.Value)
+            .Select(g => new { HandId = g.Key, Correct = g.OrderByDescending(a => a.CreatedAt).First().Correct })
+            .ToDictionaryAsync(x => x.HandId, x => x.Correct, cancellationToken);
     }
 }

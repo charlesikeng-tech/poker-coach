@@ -3383,7 +3383,23 @@
         }
       },
       "next": "Main suivante",
-      "keyboardHint": "Clavier : B = Bet · C = Check · Entrée = Main suivante"
+      "keyboardHint": "Clavier : B = Bet · C = Check · Entrée = Main suivante",
+      "modes": {
+        "drill": "Drill",
+        "real": "Mes mains"
+      },
+      "real": {
+        "tag": "Votre main du {{date}}",
+        "remaining": "{{count}} à revoir",
+        "then": {
+          "check": "Ce jour-là, vous avez checké.",
+          "bet": "Ce jour-là, vous avez misé."
+        },
+        "replay": "Rejouer la main",
+        "doneTitle": "Rien à revoir",
+        "doneDescription": "Tous vos spots de c-bet des 90 derniers jours suivent les références, ou vous les avez rejoués correctement. Importez de nouvelles mains pour en trouver d'autres.",
+        "toDrill": "Retour au drill"
+      }
     },
     "coachDashboard": {
       "title": "Mes élèves",
@@ -3581,7 +3597,23 @@
         "sizing": "Sizing"
       },
       "next": "Main suivante",
-      "keyboardHint": "B pour miser, C pour check, 1–3 pour le sizing, Entrée pour suivante"
+      "keyboardHint": "B pour miser, C pour check, 1–3 pour le sizing, Entrée pour suivante",
+      "modes": {
+        "drill": "Drill",
+        "real": "Mes mains"
+      },
+      "real": {
+        "tag": "Votre main du {{date}}",
+        "remaining": "{{count}} à revoir",
+        "then": {
+          "check": "Ce jour-là, vous avez checké.",
+          "bet": "Ce jour-là, vous avez barrel."
+        },
+        "replay": "Rejouer la main",
+        "doneTitle": "Rien à revoir",
+        "doneDescription": "Tous vos spots de barrel des 90 derniers jours suivent les références, ou vous les avez rejoués correctement. Importez de nouvelles mains pour en trouver d'autres.",
+        "toDrill": "Retour au drill"
+      }
     }
   },
   "rangeSelector": {

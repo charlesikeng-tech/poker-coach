@@ -1,10 +1,12 @@
 using Microsoft.AspNetCore.Http.HttpResults;
 using PokerCoach.Api.Authentication;
+using PokerCoach.Api.Billing;
 using PokerCoach.Api.Errors;
 using PokerCoach.Api.Statistics;
 using PokerCoach.Application.Training;
 using PokerCoach.Domain.Poker.Analysis;
 using PokerCoach.Domain.Poker.Ranges;
+using PokerCoach.Domain.Subscriptions;
 using PokerCoach.Domain.Training;
 
 namespace PokerCoach.Api.Training;
@@ -24,8 +26,14 @@ public sealed record PostflopSpotResponse(
     string? RiverEffect,
     bool IsInPosition,
     string RecommendedSize,
-    decimal ReferenceFrequency);
+    decimal ReferenceFrequency,
+    RealBarrelHandResponse? Real = null);
 
+/// <summary>Quiz on real barrel hands: where the spot comes from and what the hero did.</summary>
+/// <param name="Remaining">Missed real barrel spots left to fix, this one included.</param>
+public sealed record RealBarrelHandResponse(Guid HandId, DateTimeOffset PlayedAt, RealBarrelAction Actual, int Remaining);
+
+/// <param name="SourceHandId">Set when answering a real hand from the quiz.</param>
 public sealed record PostflopAnswerRequest(
     TableFormat? Format,
     PostflopStreet? Street,
@@ -33,7 +41,8 @@ public sealed record PostflopAnswerRequest(
     string? TurnEffect,
     string? RiverEffect,
     bool? IsInPosition,
-    string? Answer);
+    string? Answer,
+    Guid? SourceHandId = null);
 
 public sealed record PostflopResultResponse(
     BarrelDecision Expected,
@@ -49,10 +58,13 @@ public sealed record PostflopProgressResponse(int Attempts, int Correct, int Str
 /// </summary>
 public static class PostflopEndpoints
 {
+    private const string NoRealBarrelSpotLeft = "NO_REAL_BARREL_SPOT_LEFT";
+
     public static IEndpointRouteBuilder MapPostflopEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/training/postflop").WithTags("Training");
         group.MapGet("/spot", GetSpot);
+        group.MapGet("/real", GetRealSpotAsync).RequiresFeature(Feature.TrainingOwnHands);
         group.MapPost("/answers", Answer).AddEndpointFilter<AntiforgeryValidationFilter>();
         group.MapGet("/progress", GetProgress);
         return endpoints;
@@ -152,7 +164,7 @@ public static class PostflopEndpoints
         var correct = answer == expected;
 
         await store.RecordAsync(userId, new PostflopAttempt(
-            reqFormat, reqStreet, texture, turnEffect, isIp, answer, correct, time.GetUtcNow()), cancellationToken);
+            reqFormat, reqStreet, texture, turnEffect, isIp, answer, correct, time.GetUtcNow(), request.SourceHandId), cancellationToken);
 
         return TypedResults.Ok(new PostflopResultResponse(expected, correct, frequency, size.ToString()));
     }
@@ -175,5 +187,47 @@ public static class PostflopEndpoints
 
         var progress = await store.GetProgressAsync(userId, parsedFormat, cancellationToken);
         return TypedResults.Ok(new PostflopProgressResponse(progress.Attempts, progress.Correct, progress.Streak));
+    }
+
+    private static async Task<Results<Ok<PostflopSpotResponse>, ProblemHttpResult, UnauthorizedHttpResult>> GetRealSpotAsync(
+        HttpContext context,
+        PostflopBarrelTrainingService training,
+        CancellationToken cancellationToken,
+        string format = "sixMax")
+    {
+        if (!context.User.TryGetUserId(out var userId))
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        if (!TableFormatQuery.TryParse(format, out var tableFormat) || tableFormat is not { } parsedFormat)
+        {
+            return ApiProblems.Validation("format", TableFormatQuery.ValidationMessage);
+        }
+
+        var real = await training.NextRealAsync(userId, parsedFormat, cancellationToken);
+        if (real is null)
+        {
+            return ApiProblems.WithCode(StatusCodes.Status404NotFound, NoRealBarrelSpotLeft, "No missed real barrel spot left to train.");
+        }
+
+        var spot = real.Spot;
+        return TypedResults.Ok(new PostflopSpotResponse(
+            spot.Format,
+            spot.Street,
+            spot.HeroPosition,
+            spot.CallerPosition,
+            spot.Hand.ToString(),
+            [spot.HeroFirst.ToString(), spot.HeroSecond.ToString()],
+            spot.Flop.Select(c => c.ToString()).ToList(),
+            spot.Turn.ToString(),
+            spot.River?.ToString(),
+            spot.FlopTexture.ToString(),
+            spot.TurnEffect.ToString(),
+            spot.RiverEffect?.ToString(),
+            spot.IsInPosition,
+            spot.RecommendedSize.ToString(),
+            spot.ReferenceFrequency,
+            new RealBarrelHandResponse(real.HandId, real.PlayedAt, real.Actual, real.Remaining)));
     }
 }

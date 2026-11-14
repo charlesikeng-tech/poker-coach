@@ -152,6 +152,8 @@ builder.Services.AddScoped<VsThreeBetRangeService>();
 builder.Services.AddScoped<CustomRangeService>();
 builder.Services.AddScoped<OpeningTrainingService>();
 builder.Services.AddScoped<SizingTrainingService>();
+builder.Services.AddScoped<CbetTrainingService>();
+builder.Services.AddScoped<PostflopBarrelTrainingService>();
 // Thread-safe shared generator: drills only need variety, not cryptographic randomness.
 builder.Services.AddSingleton(Random.Shared);
 builder.Services.AddScoped<BankrollService>();

@@ -3383,7 +3383,23 @@
         }
       },
       "next": "Next hand",
-      "keyboardHint": "Keyboard: B = Bet · C = Check · Enter = Next hand"
+      "keyboardHint": "Keyboard: B = Bet · C = Check · Enter = Next hand",
+      "modes": {
+        "drill": "Drill",
+        "real": "My hands"
+      },
+      "real": {
+        "tag": "Your hand of {{date}}",
+        "remaining": "{{count}} to review",
+        "then": {
+          "check": "That day, you checked.",
+          "bet": "That day, you bet."
+        },
+        "replay": "Replay the hand",
+        "doneTitle": "Nothing to review",
+        "doneDescription": "All your c-bet spots of the last 90 days follow the references, or you have replayed them right. Import new hands to find more.",
+        "toDrill": "Back to drill"
+      }
     },
     "coachDashboard": {
       "title": "My students",
@@ -3581,7 +3597,23 @@
         "sizing": "Sizing"
       },
       "next": "Next hand",
-      "keyboardHint": "B to bet, C to check, 1–3 for sizing, Enter for next"
+      "keyboardHint": "B to bet, C to check, 1–3 for sizing, Enter for next",
+      "modes": {
+        "drill": "Drill",
+        "real": "My hands"
+      },
+      "real": {
+        "tag": "Your hand of {{date}}",
+        "remaining": "{{count}} to review",
+        "then": {
+          "check": "That day, you checked.",
+          "bet": "That day, you barrelled."
+        },
+        "replay": "Replay the hand",
+        "doneTitle": "Nothing to review",
+        "doneDescription": "All your barrel spots of the last 90 days follow the references, or you have replayed them right. Import new hands to find more.",
+        "toDrill": "Back to drill"
+      }
     }
   },
   "rangeSelector": {

@@ -13,6 +13,15 @@ export type CbetSizing = 'small' | 'medium' | 'large';
 export type BoardTexture = 'dry' | 'semiWet' | 'wet' | 'paired' | 'trips';
 export type TurnCardEffect = 'blank' | 'overcard' | 'drawCompletes' | 'pairsBoard' | 'bringsDraws';
 
+/** Quiz on real barrel hands: where the spot comes from and what the hero did. */
+export interface RealBarrelHand {
+  readonly handId: string;
+  readonly playedAt: string;
+  readonly actual: 'check' | 'bet';
+  /** Missed real barrel spots left to fix, this one included. */
+  readonly remaining: number;
+}
+
 export interface PostflopSpot {
   readonly format: TableFormat;
   readonly street: PostflopStreet;
@@ -29,6 +38,7 @@ export interface PostflopSpot {
   readonly isInPosition: boolean;
   readonly recommendedSize: string;
   readonly referenceFrequency: number;
+  readonly real?: RealBarrelHand | null;
 }
 
 export interface PostflopResult {
@@ -53,6 +63,11 @@ export class PostflopApi {
     return firstValueFrom(this.http.get<PostflopSpot>('/api/training/postflop/spot', { params }));
   }
 
+  realSpot(format: TableFormat = 'sixMax'): Promise<PostflopSpot> {
+    const params = new HttpParams().set('format', format);
+    return firstValueFrom(this.http.get<PostflopSpot>('/api/training/postflop/real', { params }));
+  }
+
   answer(spot: PostflopSpot, answer: BarrelDecision): Promise<PostflopResult> {
     return firstValueFrom(
       this.http.post<PostflopResult>('/api/training/postflop/answers', {
@@ -63,6 +78,7 @@ export class PostflopApi {
         riverEffect: spot.riverEffect,
         isInPosition: spot.isInPosition,
         answer,
+        sourceHandId: spot.real?.handId ?? null,
       }),
     );
   }

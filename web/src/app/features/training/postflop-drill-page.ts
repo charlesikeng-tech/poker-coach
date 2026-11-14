@@ -1,13 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Check, CircleAlert, Flame, X } from 'lucide';
+import { Check, CircleAlert, Flame, History, X } from 'lucide';
 
+import { BillingService, Feature } from '../../core/billing/billing.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { FormatToggle, TableFormat } from '../../shared/ui/format-toggle/format-toggle';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
+import { PlanLock } from '../../shared/ui/plan-lock/plan-lock';
 import { PlayingCard } from '../../shared/ui/playing-card/playing-card';
 import {
   BarrelDecision,
@@ -18,7 +22,8 @@ import {
   PostflopStreet,
 } from './postflop-api';
 
-type LoadState = 'loading' | 'ready' | 'sizing' | 'answered' | 'error';
+type PostflopMode = 'drill' | 'real';
+type LoadState = 'loading' | 'ready' | 'sizing' | 'answered' | 'error' | 'done';
 type StreetFilter = PostflopStreet | 'any';
 
 @Component({
@@ -26,14 +31,27 @@ type StreetFilter = PostflopStreet | 'any';
   templateUrl: './postflop-drill-page.html',
   styleUrls: ['./cbet-drill-page.scss', './postflop-drill-page.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, PageHeader, EmptyState, Button, Icon, PlayingCard, FormatToggle],
+  imports: [
+    TranslocoDirective,
+    RouterLink,
+    PageHeader,
+    EmptyState,
+    Button,
+    Icon,
+    PlayingCard,
+    FormatToggle,
+    PlanLock,
+  ],
   host: { class: 'page-enter', '(window:keydown)': 'onKey($event)' },
 })
 export class PostflopDrillPage {
   private readonly api = inject(PostflopApi);
+  protected readonly billing = inject(BillingService);
   private readonly language = inject(LanguageService);
   private readonly locale = computed(() => this.language.current());
 
+  protected readonly postflopModes: readonly PostflopMode[] = ['drill', 'real'];
+  protected readonly mode = signal<PostflopMode>('drill');
   protected readonly streetFilters: readonly StreetFilter[] = ['any', 'turn', 'river'];
   protected readonly format = signal<TableFormat>('sixMax');
   protected readonly streetFilter = signal<StreetFilter>('any');
@@ -47,7 +65,14 @@ export class PostflopDrillPage {
   protected readonly streak = signal(0);
   protected readonly sizingAnswer = signal<string | null>(null);
   protected readonly sizingCorrect = signal<boolean | null>(null);
-  protected readonly icons = { Check, CircleAlert, Flame, X };
+  protected readonly icons = { Check, CircleAlert, Flame, History, X };
+  protected readonly locked = computed<Feature | null>(() =>
+    !this.billing.allows('trainingDrills')
+      ? 'trainingDrills'
+      : this.mode() === 'real' && !this.billing.allows('trainingOwnHands')
+        ? 'trainingOwnHands'
+        : null,
+  );
 
   protected readonly accuracy = computed(() => {
     const s = this.session();
@@ -111,6 +136,13 @@ export class PostflopDrillPage {
     this.state.set('answered');
   }
 
+  protected setMode(value: PostflopMode): void {
+    this.session.set({ answered: 0, correct: 0 });
+    this.streak.set(0);
+    this.mode.set(value);
+    void this.nextSpot();
+  }
+
   protected changeFormat(format: TableFormat): void {
     this.format.set(format);
     this.session.set({ answered: 0, correct: 0 });
@@ -124,6 +156,12 @@ export class PostflopDrillPage {
     this.session.set({ answered: 0, correct: 0 });
     this.streak.set(0);
     void this.nextSpot();
+  }
+
+  protected playedOn(iso: string): string {
+    return new Intl.DateTimeFormat(this.locale(), { day: 'numeric', month: 'long' }).format(
+      new Date(iso),
+    );
   }
 
   protected nextHand(): void {
@@ -164,17 +202,28 @@ export class PostflopDrillPage {
   }
 
   private async nextSpot(): Promise<void> {
+    await this.billing.load();
+    if (this.locked() !== null) {
+      return;
+    }
     this.state.set('loading');
     this.answer.set(null);
     this.result.set(null);
     this.sizingAnswer.set(null);
     this.sizingCorrect.set(null);
     try {
-      const spot = await this.api.spot(this.format(), this.streetFilter());
+      const spot =
+        this.mode() === 'real'
+          ? await this.api.realSpot(this.format())
+          : await this.api.spot(this.format(), this.streetFilter());
       this.spot.set(spot);
       this.state.set('ready');
-    } catch {
-      this.state.set('error');
+    } catch (error) {
+      const code =
+        error instanceof HttpErrorResponse
+          ? (error.error as { code?: string } | null)?.code
+          : undefined;
+      this.state.set(code === 'NO_REAL_BARREL_SPOT_LEFT' ? 'done' : 'error');
     }
   }
 

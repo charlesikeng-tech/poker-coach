@@ -3383,7 +3383,23 @@
         }
       },
       "next": "Siguiente mano",
-      "keyboardHint": "Teclado: B = Bet · C = Check · Enter = Siguiente mano"
+      "keyboardHint": "Teclado: B = Bet · C = Check · Enter = Siguiente mano",
+      "modes": {
+        "drill": "Drill",
+        "real": "Mis manos"
+      },
+      "real": {
+        "tag": "Tu mano del {{date}}",
+        "remaining": "{{count}} por revisar",
+        "then": {
+          "check": "Ese día, hiciste check.",
+          "bet": "Ese día, apostaste."
+        },
+        "replay": "Repetir la mano",
+        "doneTitle": "Nada que revisar",
+        "doneDescription": "Todos tus spots de c-bet de los últimos 90 días siguen las referencias, o los has repetido correctamente. Importa nuevas manos para encontrar más.",
+        "toDrill": "Volver al drill"
+      }
     },
     "coachDashboard": {
       "title": "Mis alumnos",
@@ -3581,7 +3597,23 @@
         "sizing": "Sizing"
       },
       "next": "Siguiente mano",
-      "keyboardHint": "B para apostar, C para check, 1–3 para sizing, Enter para siguiente"
+      "keyboardHint": "B para apostar, C para check, 1–3 para sizing, Enter para siguiente",
+      "modes": {
+        "drill": "Drill",
+        "real": "Mis manos"
+      },
+      "real": {
+        "tag": "Tu mano del {{date}}",
+        "remaining": "{{count}} por revisar",
+        "then": {
+          "check": "Ese día, hiciste check.",
+          "bet": "Ese día, apostaste en barrel."
+        },
+        "replay": "Repetir la mano",
+        "doneTitle": "Nada que revisar",
+        "doneDescription": "Todos tus spots de barrel de los últimos 90 días siguen las referencias, o los has repetido correctamente. Importa nuevas manos para encontrar más.",
+        "toDrill": "Volver al drill"
+      }
     }
   },
   "rangeSelector": {

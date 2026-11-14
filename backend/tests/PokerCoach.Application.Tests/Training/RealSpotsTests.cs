@@ -81,5 +81,11 @@ public sealed class RealSpotsTests
     {
         public Task<IReadOnlyList<RealOpeningRow>> ListOpeningSpotsAsync(Guid userId, TableFormat format, DateTimeOffset since, int factsVersion, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlyList<RealOpeningRow>>(rows);
+
+        public Task<IReadOnlyList<RealCbetRow>> ListCbetSpotsAsync(Guid userId, TableFormat format, DateTimeOffset since, int factsVersion, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<RealCbetRow>>([]);
+
+        public Task<IReadOnlyList<RealBarrelRow>> ListBarrelSpotsAsync(Guid userId, TableFormat format, DateTimeOffset since, int factsVersion, CancellationToken cancellationToken) =>
+            Task.FromResult<IReadOnlyList<RealBarrelRow>>([]);
     }
 }

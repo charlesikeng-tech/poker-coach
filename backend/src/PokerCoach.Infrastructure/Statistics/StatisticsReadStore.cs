@@ -691,6 +691,171 @@ internal sealed class StatisticsReadStore(IDbContextFactory<PokerCoachDbContext>
             .ToListAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// Real c-bet spots: hero was the preflop raiser in a heads-up pot on the flop.
+    /// Reads the hand details (JSONB) to extract board cards and caller position.
+    /// </summary>
+    public async Task<IReadOnlyList<RealCbetRow>> ListCbetSpotsAsync(
+        Guid userId, TableFormat format, DateTimeOffset since, int factsVersion, CancellationToken cancellationToken)
+    {
+        await using var db = dbFactory.CreateDbContext();
+        var baseQuery = Filtered(db, userId, new StatisticsFilter(since, null, null, null, Format: format), factsVersion)
+            .Where(x => x.F.CbetFlopOpportunity && x.F.Position != null && x.HeroCards != null);
+
+        var rows = await (
+            from fh in baseQuery
+            join h in db.Set<HandRecord>().AsNoTracking() on fh.F.HandId equals h.Id
+            select new
+            {
+                fh.F.HandId,
+                fh.StartedAt,
+                fh.F.Position,
+                fh.F.StackInBigBlinds,
+                fh.HeroCards,
+                fh.F.CbetFlop,
+                h.Details,
+                h.ButtonSeat,
+                h.BigBlind,
+                fh.MaxSeats,
+            }
+        ).ToListAsync(cancellationToken);
+
+        var result = new List<RealCbetRow>();
+        foreach (var row in rows)
+        {
+            if (ExtractPostflopContext(row.Details, row.ButtonSeat, row.BigBlind, row.MaxSeats) is not var (callerPosition, board, tableFormat))
+            {
+                continue;
+            }
+
+            result.Add(new RealCbetRow(
+                row.HandId,
+                row.StartedAt,
+                tableFormat,
+                row.Position!.Value,
+                callerPosition,
+                row.StackInBigBlinds,
+                row.HeroCards!,
+                board,
+                row.CbetFlop));
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Real barrel spots: hero c-bet the flop and had a turn or river barrel opportunity.
+    /// Returns one row per barrel opportunity (turn and river are separate rows for the same hand).
+    /// </summary>
+    public async Task<IReadOnlyList<RealBarrelRow>> ListBarrelSpotsAsync(
+        Guid userId, TableFormat format, DateTimeOffset since, int factsVersion, CancellationToken cancellationToken)
+    {
+        await using var db = dbFactory.CreateDbContext();
+        var baseQuery = Filtered(db, userId, new StatisticsFilter(since, null, null, null, Format: format), factsVersion)
+            .Where(x => (x.F.CbetTurnOpportunity || x.F.CbetRiverOpportunity) && x.F.Position != null && x.HeroCards != null);
+
+        var rows = await (
+            from fh in baseQuery
+            join h in db.Set<HandRecord>().AsNoTracking() on fh.F.HandId equals h.Id
+            select new
+            {
+                fh.F.HandId,
+                fh.StartedAt,
+                fh.F.Position,
+                fh.F.StackInBigBlinds,
+                fh.HeroCards,
+                fh.F.CbetTurnOpportunity,
+                fh.F.CbetTurn,
+                fh.F.CbetRiverOpportunity,
+                fh.F.CbetRiver,
+                h.Details,
+                h.ButtonSeat,
+                h.BigBlind,
+                fh.MaxSeats,
+            }
+        ).ToListAsync(cancellationToken);
+
+        var result = new List<RealBarrelRow>();
+        foreach (var row in rows)
+        {
+            if (ExtractPostflopContext(row.Details, row.ButtonSeat, row.BigBlind, row.MaxSeats) is not var (callerPosition, board, tableFormat))
+            {
+                continue;
+            }
+
+            if (row.CbetTurnOpportunity && board.Count >= 4)
+            {
+                result.Add(new RealBarrelRow(
+                    row.HandId, row.StartedAt, tableFormat, row.Position!.Value, callerPosition,
+                    row.StackInBigBlinds, row.HeroCards!, board, PostflopStreet.Turn, row.CbetTurn));
+            }
+
+            if (row.CbetRiverOpportunity && board.Count >= 5)
+            {
+                result.Add(new RealBarrelRow(
+                    row.HandId, row.StartedAt, tableFormat, row.Position!.Value, callerPosition,
+                    row.StackInBigBlinds, row.HeroCards!, board, PostflopStreet.River, row.CbetRiver));
+            }
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Parse the hand details JSONB, find the caller in a heads-up pot on the flop, resolve their position.
+    /// Returns null when the hand is not a clean heads-up-on-flop c-bet scenario.
+    /// </summary>
+    private static (PokerPosition CallerPosition, IReadOnlyList<string> Board, TableFormat Format)? ExtractPostflopContext(
+        string details, int buttonSeat, long bigBlind, int maxSeats)
+    {
+        var document = Import.HandDetailsDocument.FromJson(details);
+        if (document is null || document.HeroName is null)
+        {
+            return null;
+        }
+
+        // Determine who saw the flop: dealt players minus preflop folds.
+        var dealt = document.Actions.Select(a => a.Player).ToHashSet(StringComparer.Ordinal);
+        var foldedPreflop = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var action in document.Actions)
+        {
+            if (action.Street != Street.Preflop)
+            {
+                break;
+            }
+
+            if (action.Type == HandHistories.ParsedActionType.Fold)
+            {
+                foldedPreflop.Add(action.Player);
+            }
+        }
+
+        var sawFlop = dealt.Where(p => !foldedPreflop.Contains(p)).ToList();
+
+        // Only heads-up on the flop: the drill reference is for single-caller scenarios.
+        if (sawFlop.Count != 2)
+        {
+            return null;
+        }
+
+        var hero = document.HeroName;
+        var caller = sawFlop.FirstOrDefault(p => !string.Equals(p, hero, StringComparison.Ordinal));
+        if (caller is null)
+        {
+            return null;
+        }
+
+        // Resolve the caller's position using the same logic as HandAnalyzer.
+        var analysis = HandFactsStore.ToAnalysis(buttonSeat, bigBlind, details);
+        var positions = PositionResolver.Resolve(analysis);
+        if (!positions.TryGetValue(caller, out var callerPosition))
+        {
+            return null;
+        }
+
+        return (callerPosition, document.Board, TableFormats.Of(maxSeats));
+    }
+
     /// <summary>Only rows with an all-in figure: a few per hundred hands, read whole.</summary>
     public async Task<IReadOnlyList<AllInHand>> ListAllInsAsync(Guid userId, StatisticsFilter filter, int factsVersion, CancellationToken cancellationToken)
     {

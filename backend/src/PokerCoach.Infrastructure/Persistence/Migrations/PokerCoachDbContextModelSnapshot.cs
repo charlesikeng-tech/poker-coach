@@ -2248,6 +2248,10 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_in_position");
 
+                    b.Property<Guid?>("SourceHandId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_hand_id");
+
                     b.Property<int>("Texture")
                         .HasColumnType("integer")
                         .HasColumnName("texture");
@@ -2431,6 +2435,10 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                     b.Property<bool>("IsInPosition")
                         .HasColumnType("boolean")
                         .HasColumnName("is_in_position");
+
+                    b.Property<Guid?>("SourceHandId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("source_hand_id");
 
                     b.Property<int>("Street")
                         .HasColumnType("integer")
