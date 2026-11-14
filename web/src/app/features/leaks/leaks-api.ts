@@ -29,7 +29,10 @@ export type LeakStat =
   | 'probeBetTurn'
   | 'squeeze'
   | 'cbetRiver'
-  | 'foldToCbetRiver';
+  | 'foldToCbetRiver'
+  | 'cbetFlopSizing'
+  | 'cbetTurnSizing'
+  | 'cbetRiverSizing';
 
 export interface Leak {
   readonly stat: LeakStat;

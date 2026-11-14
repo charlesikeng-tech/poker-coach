@@ -1417,7 +1417,10 @@
         "probeBetTurn": "Probe bet turn",
         "squeeze": "Squeeze",
         "cbetRiver": "C-bet river",
-        "foldToCbetRiver": "Fold to c-bet river"
+        "foldToCbetRiver": "Fold to c-bet river",
+        "cbetFlopSizing": "Sizing c-bet flop",
+        "cbetTurnSizing": "Sizing barrel turn",
+        "cbetRiverSizing": "Sizing barrel river"
       },
       "items": {
         "vpip": {
@@ -1682,6 +1685,42 @@
             "title": "Tu call trop les barrels river",
             "why": "Tu ne fold que {{rate}} à la river face à un triple barrel (repère {{min}}–{{max}}). Les ranges river sont polarisées : caller trop light brûle des jetons.",
             "work": "Resserre ta range de call river. Lâche les mains medium quand le sizing crie value."
+          }
+        },
+        "cbetFlopSizing": {
+          "tooLow": {
+            "title": "Votre c-bet au flop est trop petit",
+            "why": "Votre c-bet moyen au flop est de {{rate}} (référence {{min}}–{{max}}) sur {{opportunities}} c-bets. Miser trop peu donne à vos adversaires d'excellentes cotes pour continuer avec des tirages et des mains marginales.",
+            "work": "Visez 25–33 % du pot sur la plupart des flops secs. Utilisez 40–50 % pot sur les boards connectés et humides pour faire payer les tirages."
+          },
+          "tooHigh": {
+            "title": "Votre c-bet au flop est trop gros",
+            "why": "Votre c-bet moyen au flop est de {{rate}} (référence {{min}}–{{max}}) sur {{opportunities}} c-bets. Surmiser le flop risque trop de jetons quand vous êtes payé et fait coucher les mains dont vous voulez l'action.",
+            "work": "Utilisez un c-bet plus petit et standardisé de 25–33 % du pot. Réservez les grosses tailles aux textures de boards spécifiques qui favorisent votre range."
+          }
+        },
+        "cbetTurnSizing": {
+          "tooLow": {
+            "title": "Votre barrel au turn est trop petit",
+            "why": "Votre barrel moyen au turn est de {{rate}} (référence {{min}}–{{max}}) sur {{opportunities}} barrels. Miser petit au turn quand vous continuez votre agression ne construit pas le pot et donne un prix bon marché aux tirages.",
+            "work": "Misez 55–75 % du pot au turn. Un sizing plus gros met la pression sur les ranges de call adverses et construit un pot pour vos value bets ou bluffs à la river."
+          },
+          "tooHigh": {
+            "title": "Votre barrel au turn est trop gros",
+            "why": "Votre barrel moyen au turn est de {{rate}} (référence {{min}}–{{max}}) sur {{opportunities}} barrels. Surmiser systématiquement le turn surexpose vos jetons avec des mains moyennes et rend vos bluffs trop coûteux.",
+            "work": "Visez 55–75 % du pot au turn. Réservez les overbets (80 %+) aux spots polarisés où vous avez un avantage clair sur les nuts."
+          }
+        },
+        "cbetRiverSizing": {
+          "tooLow": {
+            "title": "Votre barrel à la river est trop petit",
+            "why": "Votre barrel moyen à la river est de {{rate}} (référence {{min}}–{{max}}) sur {{opportunities}} barrels. Les petites mises river n'extraient pas assez de value des mains fortes et ne mettent pas assez de pression en bluff.",
+            "work": "Misez 60–80 % du pot à la river. La river est une street polarisée : misez gros avec vos mains fortes pour la value et utilisez la même taille pour vos bluffs."
+          },
+          "tooHigh": {
+            "title": "Votre barrel à la river est trop gros",
+            "why": "Votre barrel moyen à la river est de {{rate}} (référence {{min}}–{{max}}) sur {{opportunities}} barrels. Surmiser systématiquement la river rend vos value bets trop transparents et vos bluffs trop coûteux.",
+            "work": "Visez 60–80 % du pot à la river. Utilisez les overbets de façon sélective avec le haut de votre range ou comme bluffs polarisés avec des bloqueurs."
           }
         }
       },

@@ -18,8 +18,13 @@ import { Leak, LeakStat } from './leaks-api';
 
 const THIN_MONTH = 30;
 
-/** Leak stats that map directly to a StatLine key; vpipPfrGap is derived, not stored. */
-type TrendStat = Exclude<LeakStat, 'vpipPfrGap'>;
+const SIZING_STATS = new Set<string>(['cbetFlopSizing', 'cbetTurnSizing', 'cbetRiverSizing']);
+
+/** Leak stats that map directly to a StatLine key; vpipPfrGap is derived, sizing stats are averages. */
+type TrendStat = Exclude<
+  LeakStat,
+  'vpipPfrGap' | 'cbetFlopSizing' | 'cbetTurnSizing' | 'cbetRiverSizing'
+>;
 
 /**
  * Month-by-month evolution of the player's detected leaks: one chip per leaked stat, one line per
@@ -50,7 +55,7 @@ export class LeakTrend {
     const seen = new Set<string>();
     const result: TrendStat[] = [];
     for (const leak of this.leaks()) {
-      if (leak.stat === 'vpipPfrGap') {
+      if (leak.stat === 'vpipPfrGap' || SIZING_STATS.has(leak.stat)) {
         continue;
       }
       if (!seen.has(leak.stat)) {
@@ -118,10 +123,14 @@ export class LeakTrend {
     effect(() => {
       const [leaks, format, from] = [this.leaks(), this.format(), this.from()] as const;
       untracked(() => {
-        const available = new Set(leaks.filter((l) => l.stat !== 'vpipPfrGap').map((l) => l.stat));
+        const available = new Set(
+          leaks
+            .filter((l) => l.stat !== 'vpipPfrGap' && !SIZING_STATS.has(l.stat))
+            .map((l) => l.stat),
+        );
         const current = this.selected();
         if (!current || !available.has(current)) {
-          const first = leaks.find((l) => l.stat !== 'vpipPfrGap');
+          const first = leaks.find((l) => l.stat !== 'vpipPfrGap' && !SIZING_STATS.has(l.stat));
           this.selected.set(first ? (first.stat as TrendStat) : null);
         }
         void this.load(format, from);

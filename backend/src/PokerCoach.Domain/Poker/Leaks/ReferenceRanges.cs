@@ -29,6 +29,11 @@ public enum LeakStat
     Squeeze,
     CbetRiver,
     FoldToCbetRiver,
+
+    // Sizing leaks: the measured value is a continuous average (pot fraction), not a rate.
+    CbetFlopSizing,
+    CbetTurnSizing,
+    CbetRiverSizing,
 }
 
 /// <summary>
@@ -49,7 +54,7 @@ public sealed record ReferenceRange(LeakStat Stat, PokerPosition? Position, deci
 /// </summary>
 public static class ReferenceRanges
 {
-    public const int Version = 7;
+    public const int Version = 8;
 
     /// <summary>Hands with fewer big blinds are push/fold poker: other references would apply.</summary>
     public const decimal MinStackBigBlinds = 15m;
@@ -128,6 +133,11 @@ public static class ReferenceRanges
         // Folding to the third barrel: the river is polarised, so folding too often or too rarely is exploitable.
         new(LeakStat.FoldToCbetRiver, null, 0.40m, 0.58m),
 
+        // Sizing leaks (version 8): average c-bet size as a fraction of pot. Low stakes use larger flop sizes.
+        new(LeakStat.CbetFlopSizing, null, 0.25m, 0.45m),
+        new(LeakStat.CbetTurnSizing, null, 0.50m, 0.75m),
+        new(LeakStat.CbetRiverSizing, null, 0.55m, 0.80m),
+
         // Opening ranges widen towards the button.
         new(LeakStat.Rfi, PokerPosition.Utg, 0.11m, 0.20m),
         new(LeakStat.Rfi, PokerPosition.Utg1, 0.12m, 0.21m),
@@ -169,6 +179,10 @@ public static class ReferenceRanges
         new(LeakStat.CbetRiver, null, 0.38m, 0.55m),
         new(LeakStat.FoldToCbetRiver, null, 0.38m, 0.55m),
 
+        new(LeakStat.CbetFlopSizing, null, 0.25m, 0.40m),
+        new(LeakStat.CbetTurnSizing, null, 0.55m, 0.75m),
+        new(LeakStat.CbetRiverSizing, null, 0.60m, 0.80m),
+
         // 6-max cash RFI: wider than MTT at every seat (no ICM, deeper stacks).
         new(LeakStat.Rfi, PokerPosition.Utg, 0.15m, 0.22m),
         new(LeakStat.Rfi, PokerPosition.Utg1, 0.16m, 0.23m),
@@ -209,6 +223,10 @@ public static class ReferenceRanges
         new(LeakStat.CbetRiver, null, 0.38m, 0.55m),
         new(LeakStat.FoldToCbetRiver, null, 0.38m, 0.55m),
 
+        new(LeakStat.CbetFlopSizing, null, 0.25m, 0.38m),
+        new(LeakStat.CbetTurnSizing, null, 0.55m, 0.75m),
+        new(LeakStat.CbetRiverSizing, null, 0.6m, 0.8m),
+
         new(LeakStat.Rfi, PokerPosition.Utg, 0.12m, 0.19m),
         new(LeakStat.Rfi, PokerPosition.Utg1, 0.13m, 0.20m),
         new(LeakStat.Rfi, PokerPosition.Utg2, 0.14m, 0.21m),
@@ -244,6 +262,10 @@ public static class ReferenceRanges
         new(LeakStat.Squeeze, null, 0.05m, 0.10m),
         new(LeakStat.CbetRiver, null, 0.40m, 0.56m),
         new(LeakStat.FoldToCbetRiver, null, 0.36m, 0.52m),
+
+        new(LeakStat.CbetFlopSizing, null, 0.25m, 0.35m),
+        new(LeakStat.CbetTurnSizing, null, 0.55m, 0.75m),
+        new(LeakStat.CbetRiverSizing, null, 0.6m, 0.8m),
 
         new(LeakStat.Rfi, PokerPosition.Utg, 0.16m, 0.22m),
         new(LeakStat.Rfi, PokerPosition.Utg1, 0.17m, 0.23m),
@@ -283,6 +305,10 @@ public static class ReferenceRanges
         new(LeakStat.Squeeze, null, 0.05m, 0.10m),
         new(LeakStat.CbetRiver, null, 0.40m, 0.58m),
         new(LeakStat.FoldToCbetRiver, null, 0.36m, 0.52m),
+
+        new(LeakStat.CbetFlopSizing, null, 0.25m, 0.35m),
+        new(LeakStat.CbetTurnSizing, null, 0.55m, 0.75m),
+        new(LeakStat.CbetRiverSizing, null, 0.65m, 0.85m),
 
         new(LeakStat.Rfi, PokerPosition.Utg, 0.12m, 0.18m),
         new(LeakStat.Rfi, PokerPosition.Utg1, 0.13m, 0.19m),
@@ -328,6 +354,10 @@ public static class ReferenceRanges
         new(LeakStat.CbetRiver, null, 0.35m, 0.55m),
         new(LeakStat.FoldToCbetRiver, null, 0.38m, 0.56m),
 
+        new(LeakStat.CbetFlopSizing, null, 0.25m, 0.45m),
+        new(LeakStat.CbetTurnSizing, null, 0.5m, 0.75m),
+        new(LeakStat.CbetRiverSizing, null, 0.55m, 0.8m),
+
         // Only one opening position: SB (= BTN).
         new(LeakStat.Rfi, PokerPosition.SmallBlind, 0.65m, 0.85m),
     ];
@@ -356,6 +386,10 @@ public static class ReferenceRanges
         new(LeakStat.CbetRiver, null, 0.37m, 0.56m),
         new(LeakStat.FoldToCbetRiver, null, 0.37m, 0.54m),
 
+        new(LeakStat.CbetFlopSizing, null, 0.25m, 0.38m),
+        new(LeakStat.CbetTurnSizing, null, 0.55m, 0.75m),
+        new(LeakStat.CbetRiverSizing, null, 0.6m, 0.8m),
+
         new(LeakStat.Rfi, PokerPosition.SmallBlind, 0.65m, 0.82m),
     ];
 
@@ -382,6 +416,10 @@ public static class ReferenceRanges
         new(LeakStat.ProbeBetTurn, null, 0.34m, 0.50m),
         new(LeakStat.CbetRiver, null, 0.38m, 0.56m),
         new(LeakStat.FoldToCbetRiver, null, 0.36m, 0.52m),
+
+        new(LeakStat.CbetFlopSizing, null, 0.25m, 0.35m),
+        new(LeakStat.CbetTurnSizing, null, 0.55m, 0.75m),
+        new(LeakStat.CbetRiverSizing, null, 0.65m, 0.85m),
 
         new(LeakStat.Rfi, PokerPosition.SmallBlind, 0.64m, 0.80m),
     ];
@@ -419,6 +457,10 @@ public static class ReferenceRanges
         new(LeakStat.CbetRiver, null, 0.36m, 0.55m),
         new(LeakStat.FoldToCbetRiver, null, 0.38m, 0.55m),
 
+        new(LeakStat.CbetFlopSizing, null, 0.25m, 0.45m),
+        new(LeakStat.CbetTurnSizing, null, 0.5m, 0.75m),
+        new(LeakStat.CbetRiverSizing, null, 0.55m, 0.8m),
+
         // BTN opens very wide; SB opens wide when BTN folds.
         new(LeakStat.Rfi, PokerPosition.Button, 0.50m, 0.72m),
         new(LeakStat.Rfi, PokerPosition.SmallBlind, 0.35m, 0.58m),
@@ -452,6 +494,10 @@ public static class ReferenceRanges
         new(LeakStat.Squeeze, null, 0.05m, 0.13m),
         new(LeakStat.CbetRiver, null, 0.38m, 0.55m),
         new(LeakStat.FoldToCbetRiver, null, 0.37m, 0.53m),
+
+        new(LeakStat.CbetFlopSizing, null, 0.25m, 0.38m),
+        new(LeakStat.CbetTurnSizing, null, 0.55m, 0.75m),
+        new(LeakStat.CbetRiverSizing, null, 0.6m, 0.8m),
 
         new(LeakStat.Rfi, PokerPosition.Button, 0.52m, 0.70m),
         new(LeakStat.Rfi, PokerPosition.SmallBlind, 0.38m, 0.56m),
@@ -487,6 +533,10 @@ public static class ReferenceRanges
         new(LeakStat.CbetRiver, null, 0.40m, 0.56m),
         new(LeakStat.FoldToCbetRiver, null, 0.36m, 0.52m),
 
+        new(LeakStat.CbetFlopSizing, null, 0.25m, 0.35m),
+        new(LeakStat.CbetTurnSizing, null, 0.55m, 0.75m),
+        new(LeakStat.CbetRiverSizing, null, 0.65m, 0.85m),
+
         new(LeakStat.Rfi, PokerPosition.Button, 0.54m, 0.68m),
         new(LeakStat.Rfi, PokerPosition.SmallBlind, 0.40m, 0.55m),
     ];
@@ -516,6 +566,10 @@ public static class ReferenceRanges
         new(LeakStat.Squeeze, null, 0.06m, 0.11m),
         new(LeakStat.CbetRiver, null, 0.42m, 0.58m),
         new(LeakStat.FoldToCbetRiver, null, 0.34m, 0.50m),
+
+        new(LeakStat.CbetFlopSizing, null, 0.25m, 0.33m),
+        new(LeakStat.CbetTurnSizing, null, 0.6m, 0.75m),
+        new(LeakStat.CbetRiverSizing, null, 0.65m, 0.85m),
 
         new(LeakStat.Rfi, PokerPosition.Utg, 0.17m, 0.23m),
         new(LeakStat.Rfi, PokerPosition.Utg1, 0.18m, 0.24m),
@@ -564,6 +618,10 @@ public static class ReferenceRanges
         new(LeakStat.CbetRiver, null, 0.35m, 0.55m),
         new(LeakStat.FoldToCbetRiver, null, 0.40m, 0.58m),
 
+        new(LeakStat.CbetFlopSizing, null, 0.25m, 0.45m),
+        new(LeakStat.CbetTurnSizing, null, 0.5m, 0.75m),
+        new(LeakStat.CbetRiverSizing, null, 0.55m, 0.8m),
+
         new(LeakStat.Rfi, PokerPosition.Utg, 0.11m, 0.20m),
         new(LeakStat.Rfi, PokerPosition.Utg1, 0.12m, 0.21m),
         new(LeakStat.Rfi, PokerPosition.Utg2, 0.13m, 0.22m),
@@ -599,6 +657,10 @@ public static class ReferenceRanges
         new(LeakStat.Squeeze, null, 0.03m, 0.08m),
         new(LeakStat.CbetRiver, null, 0.38m, 0.55m),
         new(LeakStat.FoldToCbetRiver, null, 0.38m, 0.55m),
+
+        new(LeakStat.CbetFlopSizing, null, 0.25m, 0.4m),
+        new(LeakStat.CbetTurnSizing, null, 0.55m, 0.75m),
+        new(LeakStat.CbetRiverSizing, null, 0.6m, 0.8m),
 
         new(LeakStat.Rfi, PokerPosition.Utg, 0.15m, 0.22m),
         new(LeakStat.Rfi, PokerPosition.Utg1, 0.16m, 0.23m),
@@ -636,6 +698,10 @@ public static class ReferenceRanges
         new(LeakStat.CbetRiver, null, 0.38m, 0.55m),
         new(LeakStat.FoldToCbetRiver, null, 0.38m, 0.55m),
 
+        new(LeakStat.CbetFlopSizing, null, 0.25m, 0.38m),
+        new(LeakStat.CbetTurnSizing, null, 0.55m, 0.75m),
+        new(LeakStat.CbetRiverSizing, null, 0.6m, 0.8m),
+
         new(LeakStat.Rfi, PokerPosition.Utg, 0.12m, 0.19m),
         new(LeakStat.Rfi, PokerPosition.Utg1, 0.13m, 0.20m),
         new(LeakStat.Rfi, PokerPosition.Utg2, 0.14m, 0.21m),
@@ -671,6 +737,10 @@ public static class ReferenceRanges
         new(LeakStat.Squeeze, null, 0.04m, 0.09m),
         new(LeakStat.CbetRiver, null, 0.40m, 0.56m),
         new(LeakStat.FoldToCbetRiver, null, 0.36m, 0.52m),
+
+        new(LeakStat.CbetFlopSizing, null, 0.25m, 0.35m),
+        new(LeakStat.CbetTurnSizing, null, 0.55m, 0.75m),
+        new(LeakStat.CbetRiverSizing, null, 0.6m, 0.8m),
 
         new(LeakStat.Rfi, PokerPosition.Utg, 0.16m, 0.22m),
         new(LeakStat.Rfi, PokerPosition.Utg1, 0.17m, 0.23m),
@@ -708,6 +778,10 @@ public static class ReferenceRanges
         new(LeakStat.CbetRiver, null, 0.40m, 0.58m),
         new(LeakStat.FoldToCbetRiver, null, 0.36m, 0.52m),
 
+        new(LeakStat.CbetFlopSizing, null, 0.25m, 0.35m),
+        new(LeakStat.CbetTurnSizing, null, 0.55m, 0.75m),
+        new(LeakStat.CbetRiverSizing, null, 0.65m, 0.85m),
+
         new(LeakStat.Rfi, PokerPosition.Utg, 0.12m, 0.18m),
         new(LeakStat.Rfi, PokerPosition.Utg1, 0.13m, 0.19m),
         new(LeakStat.Rfi, PokerPosition.Utg2, 0.14m, 0.20m),
@@ -744,6 +818,10 @@ public static class ReferenceRanges
         new(LeakStat.CbetRiver, null, 0.42m, 0.58m),
         new(LeakStat.FoldToCbetRiver, null, 0.34m, 0.50m),
 
+        new(LeakStat.CbetFlopSizing, null, 0.25m, 0.33m),
+        new(LeakStat.CbetTurnSizing, null, 0.6m, 0.75m),
+        new(LeakStat.CbetRiverSizing, null, 0.65m, 0.85m),
+
         new(LeakStat.Rfi, PokerPosition.Utg, 0.17m, 0.23m),
         new(LeakStat.Rfi, PokerPosition.Utg1, 0.18m, 0.24m),
         new(LeakStat.Rfi, PokerPosition.Utg2, 0.19m, 0.25m),
@@ -770,5 +848,13 @@ public static class LeakStats
         or LeakStat.DonkBetFlop
         or LeakStat.ProbeBetTurn
         or LeakStat.CbetRiver
-        or LeakStat.FoldToCbetRiver;
+        or LeakStat.FoldToCbetRiver
+        or LeakStat.CbetFlopSizing
+        or LeakStat.CbetTurnSizing
+        or LeakStat.CbetRiverSizing;
+
+    /// <summary>Sizing leaks measure a continuous average (pot fraction) rather than a made/opportunities rate.</summary>
+    public static bool IsSizing(this LeakStat stat) => stat is LeakStat.CbetFlopSizing
+        or LeakStat.CbetTurnSizing
+        or LeakStat.CbetRiverSizing;
 }

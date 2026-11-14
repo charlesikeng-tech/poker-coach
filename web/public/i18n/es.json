@@ -1417,7 +1417,10 @@
         "probeBetTurn": "Probe bet turn",
         "squeeze": "Squeeze",
         "cbetRiver": "C-bet river",
-        "foldToCbetRiver": "Fold al c-bet del river"
+        "foldToCbetRiver": "Fold al c-bet del river",
+        "cbetFlopSizing": "Sizing c-bet flop",
+        "cbetTurnSizing": "Sizing barrel turn",
+        "cbetRiverSizing": "Sizing barrel river"
       },
       "items": {
         "vpip": {
@@ -1682,6 +1685,42 @@
             "title": "Pagas demasiado los barrels en la river",
             "why": "Solo foldeas el {{rate}} en la river ante un triple barrel (referencia {{min}}–{{max}}). Los rangos river están polarizados: pagar demasiado light quema fichas.",
             "work": "Ajusta tu rango de call en la river. Suelta las manos medianas cuando el sizing indica valor."
+          }
+        },
+        "cbetFlopSizing": {
+          "tooLow": {
+            "title": "Tu c-bet en el flop es demasiado pequeña",
+            "why": "Tu c-bet medio en el flop es de {{rate}} (referencia {{min}}–{{max}}) sobre {{opportunities}} c-bets. Apostar demasiado poco da a tus oponentes excelentes odds para continuar con proyectos y manos marginales.",
+            "work": "Apunta a 25–33% del bote en la mayoría de flops secos. Usa 40–50% del bote en boards conectados y húmedos para cobrar a los proyectos."
+          },
+          "tooHigh": {
+            "title": "Tu c-bet en el flop es demasiado grande",
+            "why": "Tu c-bet medio en el flop es de {{rate}} (referencia {{min}}–{{max}}) sobre {{opportunities}} c-bets. Sobroapostar el flop arriesga demasiadas fichas cuando te pagan y hace fold a las manos de las que quieres acción.",
+            "work": "Usa un c-bet de flop más pequeño y estandarizado de 25–33% del bote. Reserva los tamaños grandes para texturas de board específicas que favorezcan tu rango."
+          }
+        },
+        "cbetTurnSizing": {
+          "tooLow": {
+            "title": "Tu barrel en el turn es demasiado pequeño",
+            "why": "Tu barrel medio en el turn es de {{rate}} (referencia {{min}}–{{max}}) sobre {{opportunities}} barrels. Apostar poco en el turn cuando continúas tu historia de agresión no construye el bote y da un precio barato a los proyectos.",
+            "work": "Mide tus barrels del turn al 55–75% del bote. Un sizing mayor presiona los rangos de call de tus oponentes y construye un bote para value bets o bluffs en el river."
+          },
+          "tooHigh": {
+            "title": "Tu barrel en el turn es demasiado grande",
+            "why": "Tu barrel medio en el turn es de {{rate}} (referencia {{min}}–{{max}}) sobre {{opportunities}} barrels. Sobroapostar sistemáticamente el turn compromete demasiadas fichas con manos medias y hace que tus bluffs sean demasiado caros.",
+            "work": "Apunta al 55–75% del bote en el turn. Reserva los overbets (80%+) para spots polarizados donde tengas una ventaja clara en nuts."
+          }
+        },
+        "cbetRiverSizing": {
+          "tooLow": {
+            "title": "Tu barrel en el river es demasiado pequeño",
+            "why": "Tu barrel medio en el river es de {{rate}} (referencia {{min}}–{{max}}) sobre {{opportunities}} barrels. Las apuestas pequeñas en el river no extraen suficiente valor de manos fuertes y no aplican suficiente presión como bluffs.",
+            "work": "Mide las apuestas del river al 60–80% del bote. El river es una calle polarizada: apuesta grande con tus manos fuertes por valor y usa el mismo tamaño para tus bluffs."
+          },
+          "tooHigh": {
+            "title": "Tu barrel en el river es demasiado grande",
+            "why": "Tu barrel medio en el river es de {{rate}} (referencia {{min}}–{{max}}) sobre {{opportunities}} barrels. Sobroapostar sistemáticamente el river hace que tus value bets sean demasiado transparentes y tus bluffs demasiado caros.",
+            "work": "Apunta al 60–80% del bote en el river. Usa overbets selectivamente con el top de tu rango o como bluffs polarizados con blockers."
           }
         }
       },

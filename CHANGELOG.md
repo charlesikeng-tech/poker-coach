@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.14-4fc5395] — 2026-11-14
+
+### Fonctionnalités
+
+- **api,web**: Session tilt tracker for cash game sessions
+
 ## [2026.11.14-c23ec90] — 2026-11-14
 
 ### Fonctionnalités

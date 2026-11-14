@@ -98,7 +98,17 @@ public sealed class LeakService(IStatisticsReadStore store, ReferenceService ref
         var relevantRanges = merged.Ranges
             .Where(r => r.Position is null || byPosition.ContainsKey(r.Position.Value))
             .ToList();
-        var report = LeakDetector.Detect(overall, byPosition, relevantRanges);
+
+        // Split ranges: rate-based (Wilson CI) vs sizing (continuous average).
+        var rateRanges = relevantRanges.Where(r => !r.Stat.IsSizing()).ToList();
+        var sizingRanges = relevantRanges.Where(r => r.Stat.IsSizing()).ToList();
+        var rateReport = LeakDetector.Detect(overall, byPosition, rateRanges);
+        var sizingReport = LeakDetector.DetectSizing(overall, sizingRanges);
+
+        // Merge: rate-based first, then sizing.
+        var report = new LeakReport(
+            [.. rateReport.Leaks, .. sizingReport.Leaks],
+            [.. rateReport.UnderSampled, .. sizingReport.UnderSampled]);
 
         // ICM context for short-handed tournament formats.
         var icm = IcmContext.Resolve(shown, effectiveGameType, subFormat);

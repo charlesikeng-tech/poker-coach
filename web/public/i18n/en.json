@@ -1417,7 +1417,10 @@
         "probeBetTurn": "Probe bet turn",
         "squeeze": "Squeeze",
         "cbetRiver": "River c-bet",
-        "foldToCbetRiver": "Fold to river c-bet"
+        "foldToCbetRiver": "Fold to river c-bet",
+        "cbetFlopSizing": "Flop c-bet sizing",
+        "cbetTurnSizing": "Turn barrel sizing",
+        "cbetRiverSizing": "River barrel sizing"
       },
       "items": {
         "vpip": {
@@ -1682,6 +1685,42 @@
             "title": "You call river barrels too often",
             "why": "You only fold {{rate}} on the river facing a triple barrel (reference {{min}}–{{max}}). River ranges are polarised: calling too light burns chips.",
             "work": "Tighten your river calling range. Let go of medium-strength hands when the sizing screams value."
+          }
+        },
+        "cbetFlopSizing": {
+          "tooLow": {
+            "title": "Your flop c-bet is too small",
+            "why": "Your average flop c-bet is {{rate}} (reference {{min}}–{{max}}) over {{opportunities}} c-bets. Betting too small gives opponents excellent pot odds to continue with draws and marginal hands.",
+            "work": "Aim for 25–33% pot on most dry flops. Use 40–50% pot on wet, connected boards where you want to charge draws."
+          },
+          "tooHigh": {
+            "title": "Your flop c-bet is too large",
+            "why": "Your average flop c-bet is {{rate}} (reference {{min}}–{{max}}) over {{opportunities}} c-bets. Overbetting the flop risks too many chips when called and folds out hands you want action from.",
+            "work": "Use a smaller, more standardised flop c-bet of 25–33% pot. Save larger sizes for specific board textures that favour your range."
+          }
+        },
+        "cbetTurnSizing": {
+          "tooLow": {
+            "title": "Your turn barrel is too small",
+            "why": "Your average turn barrel is {{rate}} (reference {{min}}–{{max}}) over {{opportunities}} barrels. Betting small on the turn when you continue your aggression story fails to build the pot and gives draws a cheap price.",
+            "work": "Size your turn barrels at 55–75% pot. Larger sizing puts pressure on opponents' calling ranges and builds a pot for river value bets or bluffs."
+          },
+          "tooHigh": {
+            "title": "Your turn barrel is too large",
+            "why": "Your average turn barrel is {{rate}} (reference {{min}}–{{max}}) over {{opportunities}} barrels. Consistently overbetting the turn over-commits chips with medium-strength hands and can make your bluffs too expensive.",
+            "work": "Aim for 55–75% pot on the turn. Reserve overbet sizes (80%+) for polarised spots where you have a clear nut advantage."
+          }
+        },
+        "cbetRiverSizing": {
+          "tooLow": {
+            "title": "Your river barrel is too small",
+            "why": "Your average river barrel is {{rate}} (reference {{min}}–{{max}}) over {{opportunities}} barrels. Small river bets fail to extract value from strong hands and do not apply enough pressure as bluffs.",
+            "work": "Size river bets at 60–80% pot. The river is a polarised street: bet big with your strong hands for value and use the same size for your bluffs."
+          },
+          "tooHigh": {
+            "title": "Your river barrel is too large",
+            "why": "Your average river barrel is {{rate}} (reference {{min}}–{{max}}) over {{opportunities}} barrels. Consistently overbetting the river with your whole range makes your value bets too transparent and your bluffs too costly.",
+            "work": "Aim for 60–80% pot on the river. Use overbets selectively with the top of your range or as polarised bluffs with blockers."
           }
         }
       },

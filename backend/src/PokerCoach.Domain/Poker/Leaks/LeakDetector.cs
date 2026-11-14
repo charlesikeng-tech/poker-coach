@@ -137,6 +137,75 @@ public static class LeakDetector
         _ => throw new ArgumentOutOfRangeException(nameof(stat), stat, null),
     };
 
+    // ── Sizing detection ──────────────────────────────────────────────────
+
+    /// <summary>Minimum c-bets to judge a sizing average.</summary>
+    public const int MinSizingSamples = 20;
+
+    /// <summary>At this many samples, a deviation from the range is called confirmed (no variance data available).</summary>
+    internal const int ConfirmedSizingSamples = 50;
+
+    /// <summary>
+    /// Detects sizing leaks: compares the hero's average c-bet size (pot fraction) against reference ranges.
+    /// Sizing leaks are always overall (no per-position breakdown). Confidence relies on sample count thresholds
+    /// because <see cref="HeroStatCounts"/> stores only sum and count, not sum-of-squares.
+    /// </summary>
+    public static LeakReport DetectSizing(HeroStatCounts overall, IReadOnlyList<ReferenceRange> sizingRanges)
+    {
+        ArgumentNullException.ThrowIfNull(overall);
+        ArgumentNullException.ThrowIfNull(sizingRanges);
+
+        var leaks = new List<Leak>();
+        var underSampled = new List<UnderSampled>();
+
+        foreach (var range in sizingRanges)
+        {
+            var (sum, count) = SizingSample(range.Stat, overall);
+            if (count < MinSizingSamples)
+            {
+                underSampled.Add(new UnderSampled(range.Stat, null, count, MinSizingSamples));
+                continue;
+            }
+
+            var average = sum / count;
+            if (average >= range.Min && average <= range.Max)
+                continue;
+
+            var direction = average < range.Min ? LeakDirection.TooLow : LeakDirection.TooHigh;
+            var confidence = count >= ConfirmedSizingSamples ? LeakConfidence.Confirmed : LeakConfidence.Possible;
+            var rounded = Math.Round(average, 4);
+
+            leaks.Add(new Leak(
+                range.Stat,
+                null,
+                direction,
+                confidence,
+                rounded,
+                count,           // Made = sample count (for display "over N c-bets")
+                count,           // Opportunities = same (sizing has no distinct "opportunity" concept)
+                rounded,         // IntervalLow = average (no variance data to compute CI)
+                rounded,         // IntervalHigh = average
+                range));
+        }
+
+        var ordered = leaks
+            .OrderBy(l => l.Confidence)
+            .ThenByDescending(l => Distance(l))
+            .ToList();
+        return new LeakReport(ordered, underSampled);
+    }
+
+    /// <summary>Extracts the sizing sum and count for a sizing <see cref="LeakStat"/>.</summary>
+    internal static (decimal Sum, int Count) SizingSample(LeakStat stat, HeroStatCounts c) => stat switch
+    {
+        LeakStat.CbetFlopSizing => (c.CbetFlopSizingSum, c.CbetFlopSizingCount),
+        LeakStat.CbetTurnSizing => (c.CbetTurnSizingSum, c.CbetTurnSizingCount),
+        LeakStat.CbetRiverSizing => (c.CbetRiverSizingSum, c.CbetRiverSizingCount),
+        _ => throw new ArgumentOutOfRangeException(nameof(stat), stat, null),
+    };
+
+    // ── Rate-based helpers ───────────────────────────────────────────────
+
     /// <summary>95 % Wilson score interval: honest at small samples and near 0 % or 100 %.</summary>
     internal static (decimal Low, decimal High) Wilson(int made, int n)
     {

@@ -26,7 +26,7 @@ import { GameType, TournamentSubFormat } from '../statistics/statistics-api';
 import { GameTypeService } from '../../core/game-type/game-type.service';
 import { HandReplayPage } from '../hands/hand-replay-page';
 import { LeakCoachCache } from './leak-coach-cache';
-import { ExampleHand, Leak, LeakAnalysis, LeakExplanation, LeaksApi } from './leaks-api';
+import { ExampleHand, Leak, LeakAnalysis, LeakExplanation, LeakStat, LeaksApi } from './leaks-api';
 import { LeakTrend } from './leak-trend';
 import { RangeGauge } from './range-gauge';
 
@@ -107,6 +107,11 @@ export class LeaksPage {
     return {
       share: (value: number) =>
         new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 }).format(value),
+      /** Pot fraction: 0.35 → "35% pot". */
+      potFraction: (value: number) =>
+        new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(
+          value,
+        ) + ' pot',
       integer: (value: number) => formatInteger(value, locale),
     };
   });
@@ -236,11 +241,13 @@ export class LeaksPage {
   protected params(leak: Leak, t: (key: string) => string): Record<string, string> {
     const f = this.formats();
     const fmt = this.analysis()?.format ?? 'sixMax';
+    const isSizing = isSizingLeak(leak.stat);
+    const formatValue = isSizing ? f.potFraction : f.share;
     return {
       position: leak.position ? t('positions.' + leak.position) : '',
-      rate: f.share(leak.rate),
-      min: f.share(leak.range.min),
-      max: f.share(leak.range.max),
+      rate: formatValue(leak.rate),
+      min: formatValue(leak.range.min),
+      max: formatValue(leak.range.max),
       made: f.integer(leak.made),
       opportunities: f.integer(leak.opportunities),
       stealPositions: t('stealPositions.' + fmt),
@@ -302,6 +309,12 @@ export class LeaksPage {
       }
     }
   }
+}
+
+const SIZING_STATS = new Set<LeakStat>(['cbetFlopSizing', 'cbetTurnSizing', 'cbetRiverSizing']);
+
+function isSizingLeak(stat: LeakStat): boolean {
+  return SIZING_STATS.has(stat);
 }
 
 const COACH_ERRORS = new Set([

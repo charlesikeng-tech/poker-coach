@@ -91,7 +91,7 @@ public sealed class LeakCoachService(
         }
 
         IReadOnlyDictionary<PokerPosition, (int Made, int Opportunities)>? positionRates = null;
-        if (leak.Position is null)
+        if (leak.Position is null && !leak.Stat.IsSizing())
         {
             var counts = await leaks.CountAsync(userId, analysis.Format, from, null, cancellationToken, gameType);
             positionRates = counts.ByPosition
@@ -150,7 +150,7 @@ public sealed class LeakCoachService(
     internal static string Facts(Leak leak, TableFormat format, IReadOnlyDictionary<PokerPosition, (int Made, int Opportunities)>? byPosition = null)
     {
         string Pct(decimal ratio) => (ratio * 100m).ToString("0.#", CultureInfo.InvariantCulture) + " %";
-        var where = leak.Position is { } p ? $" from {HandNarrator.Label(p)}" : string.Empty;
+        string PotFraction(decimal ratio) => (ratio * 100m).ToString("0.#", CultureInfo.InvariantCulture) + " % pot";
         var formatLabel = format switch
         {
             TableFormat.HeadsUp => "heads-up",
@@ -158,6 +158,26 @@ public sealed class LeakCoachService(
             TableFormat.FullRing => "full-ring",
             _ => "6-max",
         };
+
+        // Sizing leaks measure a continuous average (pot fraction), not a frequency rate.
+        if (leak.Stat.IsSizing())
+        {
+            var streetLabel = leak.Stat switch
+            {
+                LeakStat.CbetFlopSizing => "flop c-bet",
+                LeakStat.CbetTurnSizing => "turn barrel",
+                LeakStat.CbetRiverSizing => "river barrel",
+                _ => leak.Stat.ToString(),
+            };
+            return $"Statistic: {streetLabel} sizing, {formatLabel} tables. "
+                + $"Player's average size: {PotFraction(leak.Rate)} over {leak.Opportunities} c-bets. "
+                + $"Reference for solid regulars at these stakes: {PotFraction(leak.Range.Min)}–{PotFraction(leak.Range.Max)}. "
+                + $"Direction: {(leak.Direction == LeakDirection.TooHigh ? "sizing too large" : "sizing too small")}; "
+                + $"confidence: {(leak.Confidence == LeakConfidence.Confirmed ? "confirmed" : "possible, sample still small")}. "
+                + "Only hands with 15+ big blinds are counted.";
+        }
+
+        var where = leak.Position is { } p ? $" from {HandNarrator.Label(p)}" : string.Empty;
         var result = $"Statistic: {leak.Stat}{where}, {formatLabel} tables. "
             + $"Player's rate: {Pct(leak.Rate)} over {leak.Opportunities} situations "
             + $"(95 % interval {Pct(leak.IntervalLow)}–{Pct(leak.IntervalHigh)}). "
@@ -186,8 +206,9 @@ public sealed class LeakCoachService(
     /// terms ("leak" never translated). 3: accents checked (mojibake repaired or rejected, ModelText).
     /// 4: structured actions (spot/advice/why), next_session_focus, raises narrated with total amount.
     /// 5: format-aware context (Spin/SNG for HU/3-max instead of MTT), correct format label in facts.
+    /// 6: sizing leak support (average pot fraction instead of frequency rate).
     /// </summary>
-    internal const int ExplanationVersion = 5;
+    internal const int ExplanationVersion = 6;
 
     /// <summary>
     /// What makes an explanation still valid: the leak, its confidence and its rate to the percent. A few
