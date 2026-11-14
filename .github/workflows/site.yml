@@ -63,10 +63,23 @@ jobs:
       group: deploy
       cancel-in-progress: false
     steps:
+      - uses: actions/checkout@v5
+        with:
+          sparse-checkout: deploy/scaleway
+      - name: Sync deploy scripts
+        uses: appleboy/scp-action@v1
+        with:
+          host: ${{ secrets.DEPLOY_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          source: "deploy/scaleway/deploy.sh,deploy/scaleway/compose.yml"
+          target: /opt/nutsiq/deploy/scaleway
+          strip_components: 2
+          overwrite: true
       - name: Deploy edge to Scaleway
         uses: appleboy/ssh-action@v1
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
-          script: cd /opt/nutsiq/deploy/scaleway && ./deploy.sh --edge-only ${{ github.sha }}
+          script: cd /opt/nutsiq/deploy/scaleway && chmod +x deploy.sh && ./deploy.sh --edge-only ${{ github.sha }}

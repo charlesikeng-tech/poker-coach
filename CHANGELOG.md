@@ -2,14 +2,25 @@
 
 ## [Non publié]
 
-### Correctifs
-
-- **coaching**: Add explicit suited/offsuit label to AI hand narratives
-- **deps**: Override minimatch to 11.0.1 to resolve CVE (GHSA-g3hv-75wg-m249)
-
 ### Fonctionnalités
 
 - **web**: Open hand replay in a slide-in drawer on tournament detail
+
+### Maintenance
+
+- **web**: Raise anyComponentStyle budget to 12kB warning / 16kB error
+
+## [2026.11.13-6cb00fb] — 2026-11-13
+
+### Correctifs
+
+- **deps**: Override minimatch to 11.0.1 to resolve CVE (GHSA-g3hv-75wg-m249)
+
+## [2026.11.13-5cba2a4] — 2026-11-13
+
+### Correctifs
+
+- **coaching**: Add explicit suited/offsuit label to AI hand narratives
 
 ## [2026.11.12-da18ee4] — 2026-11-12
 
