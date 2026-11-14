@@ -7,6 +7,10 @@
 - **coaching**: Add explicit suited/offsuit label to AI hand narratives
 - **deps**: Override minimatch to 11.0.1 to resolve CVE (GHSA-g3hv-75wg-m249)
 
+### Fonctionnalités
+
+- **web**: Open hand replay in a slide-in drawer on tournament detail
+
 ## [2026.11.12-da18ee4] — 2026-11-12
 
 ### Documentation
