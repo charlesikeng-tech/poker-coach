@@ -148,6 +148,9 @@ async function setupMocks(page: import('@playwright/test').Page) {
     }),
   );
 
+  // Commentary not generated yet (register before the hand route — LIFO)
+  await page.route(`**/api/hands/${HAND_ID}/commentary`, (route) => route.fulfill({ status: 404 }));
+
   // Hand replay
   await page.route(`**/api/hands/${HAND_ID}`, (route) =>
     route.fulfill({

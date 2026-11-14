@@ -1,7 +1,7 @@
 /**
  * E2E tests for the hand replay drawer on the tournament detail page.
- * Verifies that the poker table is vertically centered inside the drawer
- * and the action log sits on the right side.
+ * Verifies layout (table + log side by side, commentary below), frame navigation,
+ * hero card display, action log interaction, and AI commentary rendering.
  */
 import { test, expect } from '@playwright/test';
 import { mockAuthenticated, stubApiCalls } from './fixtures';
@@ -236,6 +236,9 @@ async function setupMocks(page: import('@playwright/test').Page) {
     }),
   );
 
+  // Commentary not generated yet (must be registered before the hand route — LIFO)
+  await page.route(`**/api/hands/${HAND_ID}/commentary`, (route) => route.fulfill({ status: 404 }));
+
   await page.route(`**/api/hands/${HAND_ID}`, (route) =>
     route.fulfill({
       status: 200,
@@ -332,6 +335,445 @@ test.describe('Tournament detail drawer', () => {
     await page.keyboard.press('Escape');
     await expect(page.locator('.hand-drawer-panel')).not.toHaveClass(/hand-drawer-panel--open/, {
       timeout: 2000,
+    });
+  });
+
+  test('hero cards are visible at preflop', async ({ page }) => {
+    await page.locator('.moment').first().click();
+    const panel = page.locator('.hand-drawer-panel');
+    await expect(panel).toHaveClass(/hand-drawer-panel--open/, { timeout: 2000 });
+    await expect(panel.locator('.table-card')).toBeVisible({ timeout: 3000 });
+
+    // Wait for the deal animation to complete
+    await page.waitForTimeout(600);
+
+    // Hero seat should have 2 face-up cards (Ah, Kd)
+    const heroSeat = panel.locator('.seat--hero');
+    await expect(heroSeat).toBeVisible();
+
+    const cards = heroSeat.locator('app-playing-card');
+    await expect(cards).toHaveCount(2);
+
+    // Both cards should show their face (rank visible)
+    await expect(cards.nth(0).locator('.rank')).toBeVisible();
+    await expect(cards.nth(1).locator('.rank')).toBeVisible();
+  });
+
+  test('opponents have face-down cards at preflop', async ({ page }) => {
+    await page.locator('.moment').first().click();
+    const panel = page.locator('.hand-drawer-panel');
+    await expect(panel).toHaveClass(/hand-drawer-panel--open/, { timeout: 2000 });
+    await expect(panel.locator('.table-card')).toBeVisible({ timeout: 3000 });
+    await page.waitForTimeout(600);
+
+    // Non-hero dealt seats should have face-down cards (.back)
+    const opponentCards = panel.locator('.seat:not(.seat--hero):not(.seat--out) .back');
+    expect(await opponentCards.count()).toBeGreaterThanOrEqual(2);
+  });
+
+  test('frame counter updates on arrow key', async ({ page }) => {
+    await page.locator('.moment').first().click();
+    const panel = page.locator('.hand-drawer-panel');
+    await expect(panel).toHaveClass(/hand-drawer-panel--open/, { timeout: 2000 });
+    await expect(panel.locator('.table-card')).toBeVisible({ timeout: 3000 });
+
+    const counter = panel.locator('.steps__count');
+    await expect(counter).toHaveText('1 / 10');
+
+    await page.keyboard.press('ArrowRight');
+    await expect(counter).toHaveText('2 / 10');
+
+    await page.keyboard.press('ArrowRight');
+    await expect(counter).toHaveText('3 / 10');
+
+    // Back
+    await page.keyboard.press('ArrowLeft');
+    await expect(counter).toHaveText('2 / 10');
+  });
+
+  test('Home and End keys jump to first and last frame', async ({ page }) => {
+    await page.locator('.moment').first().click();
+    const panel = page.locator('.hand-drawer-panel');
+    await expect(panel).toHaveClass(/hand-drawer-panel--open/, { timeout: 2000 });
+    await expect(panel.locator('.table-card')).toBeVisible({ timeout: 3000 });
+
+    const counter = panel.locator('.steps__count');
+
+    await page.keyboard.press('End');
+    await expect(counter).toHaveText('10 / 10');
+
+    await page.keyboard.press('Home');
+    await expect(counter).toHaveText('1 / 10');
+  });
+
+  test('street buttons jump to the correct frame', async ({ page }) => {
+    await page.locator('.moment').first().click();
+    const panel = page.locator('.hand-drawer-panel');
+    await expect(panel).toHaveClass(/hand-drawer-panel--open/, { timeout: 2000 });
+    await expect(panel.locator('.table-card')).toBeVisible({ timeout: 3000 });
+
+    const counter = panel.locator('.steps__count');
+    const streets = panel.locator('.streets');
+
+    // Jump to Flop (frame 6 of 10 in this hand)
+    await streets.getByRole('button', { name: 'Flop', exact: true }).click();
+    await expect(counter).not.toHaveText('1 / 10', { timeout: 2000 });
+    await expect(counter).toHaveText(/\d+ \/ 10/);
+
+    // Jump back to Preflop
+    await streets.getByRole('button', { name: 'Preflop' }).click();
+    await expect(counter).toHaveText('1 / 10');
+  });
+
+  test('BB / Chips toggle changes stack display', async ({ page }) => {
+    await page.locator('.moment').first().click();
+    const panel = page.locator('.hand-drawer-panel');
+    await expect(panel).toHaveClass(/hand-drawer-panel--open/, { timeout: 2000 });
+    await expect(panel.locator('.table-card')).toBeVisible({ timeout: 3000 });
+    await page.waitForTimeout(500);
+
+    const heroStack = panel.locator('.seat--hero .seat__stack');
+
+    // Default is BB
+    await expect(heroStack).toContainText('BB');
+
+    // Switch to Chips
+    await panel.locator('.segmented').getByText('Chips').click();
+    await page.waitForTimeout(200);
+
+    // Should no longer show BB
+    const stackText = await heroStack.textContent();
+    expect(stackText).not.toContain('BB');
+  });
+
+  test('action log highlights current action on click', async ({ page }) => {
+    await page.locator('.moment').first().click();
+    const panel = page.locator('.hand-drawer-panel');
+    await expect(panel).toHaveClass(/hand-drawer-panel--open/, { timeout: 2000 });
+    await expect(panel.locator('.table-card')).toBeVisible({ timeout: 3000 });
+
+    // Click the first action in the log
+    const firstAction = panel.locator('.log__action').first();
+    await firstAction.click();
+
+    // It should now have the --current class
+    await expect(firstAction).toHaveClass(/log__action--current/);
+  });
+
+  test('pot and bets display correct values at preflop', async ({ page }) => {
+    await page.locator('.moment').first().click();
+    const panel = page.locator('.hand-drawer-panel');
+    await expect(panel).toHaveClass(/hand-drawer-panel--open/, { timeout: 2000 });
+    await expect(panel.locator('.table-card')).toBeVisible({ timeout: 3000 });
+    await page.waitForTimeout(500);
+
+    // At preflop frame 1 (after posts): pot = 4 antes × 5 = 20 chips = 0.4 BB
+    // Bets: SB = 0.5 BB, BB = 1 BB
+    const pot = panel.locator('.pot');
+    const potText = await pot.textContent();
+    expect(potText).toContain('BB');
+
+    // At least one bet chip should be visible
+    const bets = panel.locator('.bet');
+    expect(await bets.count()).toBeGreaterThanOrEqual(1);
+  });
+});
+
+// ---------- 7-max table with AI commentary ----------
+
+const HAND_ID_7 = 'hand-e2e-7max';
+
+const handReplay7max = {
+  handId: HAND_ID_7,
+  tournamentId: TOURNAMENT_ID,
+  tournamentName: 'MTT 50€ Turbo',
+  startedAt: '2026-11-10T20:05:00Z',
+  level: 4,
+  smallBlind: 50,
+  bigBlind: 100,
+  ante: 10,
+  maxSeats: 9,
+  buttonSeat: 4,
+  seats: [
+    {
+      seatNumber: 1,
+      position: 'utg',
+      isHero: false,
+      isDealt: true,
+      stack: 6000,
+      cards: null,
+      collected: 0,
+      opponentName: 'naisbrancard',
+      opponentType: 'tag',
+      opponentHands: 90,
+      opponentId: null,
+    },
+    {
+      seatNumber: 2,
+      position: 'hijack',
+      isHero: false,
+      isDealt: true,
+      stack: 2870,
+      cards: null,
+      collected: 0,
+      opponentName: '_ETHANABK6',
+      opponentType: null,
+      opponentHands: null,
+      opponentId: null,
+    },
+    {
+      seatNumber: 3,
+      position: 'cutoff',
+      isHero: false,
+      isDealt: true,
+      stack: 5190,
+      cards: null,
+      collected: 0,
+      opponentName: 'Marianopoulo',
+      opponentType: 'lag',
+      opponentHands: 65,
+      opponentId: null,
+    },
+    {
+      seatNumber: 4,
+      position: 'button',
+      isHero: false,
+      isDealt: true,
+      stack: 3080,
+      cards: null,
+      collected: 0,
+      opponentName: 'Chamwamp',
+      opponentType: null,
+      opponentHands: null,
+      opponentId: null,
+    },
+    {
+      seatNumber: 5,
+      position: 'smallBlind',
+      isHero: true,
+      isDealt: true,
+      stack: 14450,
+      cards: ['As', 'Ah'],
+      collected: 1790,
+      opponentName: null,
+      opponentType: null,
+      opponentHands: null,
+      opponentId: null,
+    },
+    {
+      seatNumber: 6,
+      position: 'bigBlind',
+      isHero: false,
+      isDealt: true,
+      stack: 5380,
+      cards: null,
+      collected: 0,
+      opponentName: 'Babalanoush',
+      opponentType: 'callingStation',
+      opponentHands: 42,
+      opponentId: null,
+    },
+    {
+      seatNumber: 7,
+      position: 'lojack',
+      isHero: false,
+      isDealt: true,
+      stack: 4100,
+      cards: null,
+      collected: 0,
+      opponentName: 'xFishBait',
+      opponentType: 'nit',
+      opponentHands: 55,
+      opponentId: null,
+    },
+  ],
+  actions: [
+    { street: 'preflop', seatNumber: 1, kind: 'postAnte', amount: 10, isAllIn: false },
+    { street: 'preflop', seatNumber: 2, kind: 'postAnte', amount: 10, isAllIn: false },
+    { street: 'preflop', seatNumber: 3, kind: 'postAnte', amount: 10, isAllIn: false },
+    { street: 'preflop', seatNumber: 4, kind: 'postAnte', amount: 10, isAllIn: false },
+    { street: 'preflop', seatNumber: 5, kind: 'postAnte', amount: 10, isAllIn: false },
+    { street: 'preflop', seatNumber: 6, kind: 'postAnte', amount: 10, isAllIn: false },
+    { street: 'preflop', seatNumber: 7, kind: 'postAnte', amount: 10, isAllIn: false },
+    { street: 'preflop', seatNumber: 5, kind: 'postSmallBlind', amount: 50, isAllIn: false },
+    { street: 'preflop', seatNumber: 6, kind: 'postBigBlind', amount: 100, isAllIn: false },
+    { street: 'preflop', seatNumber: 7, kind: 'fold', amount: 0, isAllIn: false },
+    { street: 'preflop', seatNumber: 1, kind: 'fold', amount: 0, isAllIn: false },
+    { street: 'preflop', seatNumber: 2, kind: 'raise', amount: 250, isAllIn: false },
+    { street: 'preflop', seatNumber: 3, kind: 'fold', amount: 0, isAllIn: false },
+    { street: 'preflop', seatNumber: 4, kind: 'fold', amount: 0, isAllIn: false },
+    { street: 'preflop', seatNumber: 5, kind: 'raise', amount: 700, isAllIn: false },
+    { street: 'preflop', seatNumber: 6, kind: 'fold', amount: 0, isAllIn: false },
+    { street: 'preflop', seatNumber: 2, kind: 'call', amount: 500, isAllIn: false },
+    { street: 'flop', seatNumber: 5, kind: 'bet', amount: 400, isAllIn: false },
+    { street: 'flop', seatNumber: 2, kind: 'fold', amount: 0, isAllIn: false },
+  ],
+  board: ['Kd', '7c', '2s'],
+  index: 35,
+  handCount: 192,
+  previousHandId: null,
+  nextHandId: null,
+};
+
+const commentary7max = {
+  verdict: 'well_played',
+  analysis: 'Excellent 3-bet with pocket aces from the small blind.',
+  suggestion: null,
+  model: 'claude-sonnet-5-5',
+  createdAt: '2026-11-10T21:00:00Z',
+};
+
+async function setup7maxMocks(page: import('@playwright/test').Page) {
+  await stubApiCalls(page);
+  await mockAuthenticated(page);
+
+  await page.route('**/api/tournaments?*', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        items: [
+          {
+            id: TOURNAMENT_ID,
+            name: 'MTT 50€ Turbo',
+            startedAt: '2026-11-10T20:00:00Z',
+            currency: 'EUR',
+            buyIn: 50,
+            registeredPlayers: 200,
+            finishPosition: 15,
+            handCount: 192,
+            result: {
+              status: 'known',
+              entries: 1,
+              totalBuyIn: 50,
+              prizeWinnings: 120,
+              bountyWinnings: 0,
+              profit: 70,
+            },
+            room: 'winamax',
+            coverage: null,
+          },
+        ],
+        page: 1,
+        pageSize: 20,
+        totalCount: 1,
+        totals: {
+          profit: 70,
+          roi: 1.4,
+          buyIns: 50,
+          winnings: 120,
+          tournaments: 1,
+          tournamentsWithResult: 1,
+          entries: 1,
+          bountyWinnings: 0,
+          bountyBuyIns: 0,
+        },
+      }),
+    }),
+  );
+
+  await page.route(`**/api/tournaments/${TOURNAMENT_ID}`, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ...tournamentDetail,
+        keyMoments: [
+          {
+            ...tournamentDetail.keyMoments[0],
+            handId: HAND_ID_7,
+          },
+        ],
+      }),
+    }),
+  );
+
+  await page.route(`**/api/hands/${HAND_ID_7}/commentary`, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(commentary7max),
+    }),
+  );
+
+  await page.route(`**/api/hands/${HAND_ID_7}`, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(handReplay7max),
+    }),
+  );
+
+  await page.route(`**/api/coaching/debriefs/${TOURNAMENT_ID}*`, (route) =>
+    route.fulfill({ status: 404 }),
+  );
+}
+
+test.describe('7-max table with AI commentary', () => {
+  test.beforeEach(async ({ page }) => {
+    await setup7maxMocks(page);
+    await page.goto(`/tournaments/${TOURNAMENT_ID}`);
+    await expect(page.locator('.moment').first()).toBeVisible({ timeout: 5000 });
+    await page.locator('.moment').first().click();
+    const panel = page.locator('.hand-drawer-panel');
+    await expect(panel).toHaveClass(/hand-drawer-panel--open/, { timeout: 2000 });
+    await expect(panel.locator('.table-card')).toBeVisible({ timeout: 3000 });
+  });
+
+  test('renders all 7 seats around the table', async ({ page }) => {
+    const panel = page.locator('.hand-drawer-panel');
+    await page.waitForTimeout(600);
+
+    const seats = panel.locator('.seat');
+    await expect(seats).toHaveCount(7);
+
+    // Hero seat
+    await expect(panel.locator('.seat--hero')).toHaveCount(1);
+  });
+
+  test('commentary verdict is displayed', async ({ page }) => {
+    const panel = page.locator('.hand-drawer-panel');
+
+    const verdict = panel.locator('.commentary__verdict');
+    await expect(verdict).toBeVisible({ timeout: 3000 });
+    // Should not show raw i18n key
+    const text = await verdict.textContent();
+    expect(text?.toUpperCase()).not.toContain('UNDEFINED');
+    expect(text?.toUpperCase()).not.toContain('PAGES.');
+  });
+
+  test('commentary analysis text is rendered', async ({ page }) => {
+    const panel = page.locator('.hand-drawer-panel');
+
+    const analysis = panel.locator('.commentary__analysis');
+    await expect(analysis).toBeVisible({ timeout: 3000 });
+    await expect(analysis).toContainText('Excellent 3-bet');
+  });
+
+  test('layout: log stays right of table with commentary below', async ({ page }) => {
+    const panel = page.locator('.hand-drawer-panel');
+    await page.waitForTimeout(500);
+
+    const tableCard = panel.locator('.table-card');
+    const log = panel.locator('.log');
+    const tableBox = await tableCard.boundingBox();
+    const logBox = await log.boundingBox();
+
+    expect(tableBox).not.toBeNull();
+    expect(logBox).not.toBeNull();
+
+    // Log must be to the right of the table
+    expect(logBox!.x).toBeGreaterThan(tableBox!.x + tableBox!.width * 0.5);
+
+    // Log and table should be at similar vertical positions (same grid row)
+    expect(Math.abs(logBox!.y - tableBox!.y)).toBeLessThan(100);
+  });
+
+  test('7-max drawer screenshot', async ({ page }) => {
+    await page.waitForTimeout(600);
+    await page.screenshot({
+      path: 'e2e/screenshots/tournament-drawer-7max.png',
+      fullPage: false,
     });
   });
 });

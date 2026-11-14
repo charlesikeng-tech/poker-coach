@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.14-5903945] — 2026-11-14
+
+### Correctifs
+
+- **api**: Serialize drill enums as camelCase in spot responses
+
 ## [2026.11.14-b3b21e9] — 2026-11-14
 
 ### Correctifs
