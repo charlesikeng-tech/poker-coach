@@ -185,7 +185,7 @@ public sealed class CashSessionDebriefService(
                 if (notation is not null)
                     text.AppendLine(CultureInfo.InvariantCulture, $"    Reference open from {HandNarrator.Label(mPos)} at {Bb(m.StackInBigBlinds)}: {notation}.");
 
-                var sizing = ReferenceSizings.Open(mPos, m.StackInBigBlinds);
+                var sizing = ReferenceSizings.Open(mPos, m.StackInBigBlinds, cashFormat);
                 if (sizing.Best is { IsAllIn: false } && sizing.BestRaiseToBigBlinds is { } best)
                     text.AppendLine(CultureInfo.InvariantCulture, $"    Reference open sizing from {HandNarrator.Label(mPos)} at {Bb(m.StackInBigBlinds)}: raise to {best:0.#} BB ({sizing.Min:0.#}–{sizing.Max:0.#} BB).");
             }

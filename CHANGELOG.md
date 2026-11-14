@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.14-cb0437c] — 2026-11-14
+
+### Maintenance
+
+- Add Claude Code project structure — agents, rules, commands
+
 ## [2026.11.14-8d6c64c] — 2026-11-14
 
 ### Correctifs

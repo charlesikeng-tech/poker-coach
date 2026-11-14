@@ -36,7 +36,7 @@ public sealed record DefenceReference(
 /// </summary>
 public static class ReferenceDefenceRanges
 {
-    public const int Version = 2;
+    public const int Version = 3;
 
     private enum Defender
     {
@@ -55,6 +55,9 @@ public static class ReferenceDefenceRanges
         Button,
         SmallBlind,
     }
+
+    // ── Mid/Deep (25+ BB) — standard references ──────────────────────────────────
+    // 3-bets are non-all-in re-raises; flats are wide because SPR allows postflop play.
 
     private static readonly Dictionary<(Defender, Opener), (string Call, string ThreeBet)> Notation = new()
     {
@@ -90,13 +93,57 @@ public static class ReferenceDefenceRanges
         [(Defender.Middle, Opener.Middle)] = ("77-JJ, AJs-AQs, KQs, QJs, JTs", "QQ+, AKs, AKo, A5s"),
     };
 
+    // ── Short (15–25 BB) — reshove-or-call references ───────────────────────────
+    // At this depth a 3-bet is all-in (ReferenceSizings.ShoveThreeBetBelow = 25). The reshove carries
+    // extra fold equity, so reshove ranges widen ~1–2 pair ranks vs the mid/deep 3-bet. Call ranges
+    // shrink: low SPR punishes speculative hands, but small pairs still set-mine at ~2 BB to call.
+
+    private static readonly Dictionary<(Defender, Opener), (string Call, string ThreeBet)> ShortNotation = new()
+    {
+        [(Defender.BigBlind, Opener.Early)] = (
+            "22-TT, ATs-AQs, K9s+, QTs+, JTs, T9s, AJo-AQo, KQo",
+            "JJ+, AKs, AKo, A5s-A4s"),
+        [(Defender.BigBlind, Opener.Middle)] = (
+            "22-99, A7s-AJs, K8s+, Q9s+, J9s+, T8s+, 97s+, 86s+, ATo-AQo, KJo+, QJo",
+            "TT+, AQs+, AKo, A5s-A4s"),
+        [(Defender.BigBlind, Opener.Cutoff)] = (
+            "22-88, A6s-ATs, K5s-KJs, Q8s-QJs, J7s-JTs, T7s-T9s, 96s-98s, 85s-87s, 75s-76s, 65s, A6o-AJo, K9o-KQo, QTo-QJo, JTo",
+            "99+, AJs+, KQs, AQo+, A5s-A3s"),
+        [(Defender.BigBlind, Opener.Button)] = (
+            "22-77, A6s-A9s, K4s-KTs, Q5s-QJs, J6s-JTs, T6s-T9s, 96s-98s, 85s-87s, 74s-76s, 64s-65s, 54s, A4o-ATo, K7o-KJo, Q8o-QJo, J9o-JTo, T9o, 98o",
+            "88+, ATs+, KJs+, AJo+, KQo, A5s-A3s"),
+        [(Defender.BigBlind, Opener.SmallBlind)] = (
+            "22-66, A6s-A8s, K3s-K9s, Q4s-QTs, J5s-JTs, T6s-T9s, 95s-98s, 84s-87s, 74s-76s, 63s-65s, 53s-54s, 43s, A2o-A9o, K6o-KTo, Q8o-QJo, J8o-JTo, T8o-T9o, 97o-98o, 87o",
+            "77+, A9s+, KTs+, QJs, ATo+, KJo+, A5s-A2s"),
+
+        [(Defender.SmallBlind, Opener.Early)] = ("99-TT, AQs", "JJ+, AKs, AKo, A5s"),
+        [(Defender.SmallBlind, Opener.Middle)] = ("88-99, AJs", "TT+, AQs+, AKo, KQs, A5s-A4s"),
+        [(Defender.SmallBlind, Opener.Cutoff)] = ("66-88, A9s, KTs, QTs, JTs", "99+, ATs+, KJs+, QJs, AJo+, KQo, A5s-A3s"),
+        [(Defender.SmallBlind, Opener.Button)] = ("22-66, A6s-A7s, K8s, Q9s, J9s, T9s, 98s, 87s", "77+, A8s+, K9s+, QTs+, JTs, ATo+, KJo+, A5s-A2s"),
+
+        [(Defender.Button, Opener.Early)] = ("22-TT, ATs-AQs, KTs+, QTs+, JTs, T9s, 98s, 87s, AQo", "JJ+, AKs, AKo, A5s"),
+        [(Defender.Button, Opener.Middle)] = ("22-99, A9s-AJs, KTs+, QTs+, JTs, T9s, 98s, 87s, 76s, AJo-AQo, KQo", "TT+, AQs+, AKo, A5s-A4s"),
+        [(Defender.Button, Opener.Cutoff)] = ("22-88, A7s-ATs, KTs-KJs, QTs+, JTs, T9s, 98s, 87s, 76s, ATo-AJo, KJo+", "99+, AJs+, KQs, AQo+, A5s-A3s"),
+
+        [(Defender.Cutoff, Opener.Early)] = ("88-TT, AQs, KQs", "JJ+, AKs, AKo"),
+        [(Defender.Cutoff, Opener.Middle)] = ("66-99, AJs, KQs, QJs", "TT+, AQs+, AKo, A5s"),
+
+        [(Defender.Middle, Opener.Early)] = ("99-TT, AQs", "JJ+, AKs, AKo"),
+        [(Defender.Middle, Opener.Middle)] = ("88-TT, AQs, KQs", "JJ+, AKs, AKo, A5s"),
+    };
+
     private static readonly Dictionary<(Defender, Opener), DefenceReference> Parsed = Notation.ToDictionary(
+        e => e.Key,
+        e => new DefenceReference(RangeNotation.Parse(e.Value.Call), RangeNotation.Parse(e.Value.ThreeBet), e.Value.Call, e.Value.ThreeBet));
+
+    private static readonly Dictionary<(Defender, Opener), DefenceReference> ShortParsed = ShortNotation.ToDictionary(
         e => e.Key,
         e => new DefenceReference(RangeNotation.Parse(e.Value.Call), RangeNotation.Parse(e.Value.ThreeBet), e.Value.Call, e.Value.ThreeBet));
 
     // ── Heads-up and super short-handed overrides ───────────────────────────────
     // The standard references above assume multiway dynamics (SB opens ~40%, BTN opens ~50% in 6-max).
     // In HU the SB opens ~80%, and in 3-max the BTN opens ~55%: defences must widen accordingly.
+    // Mid/Deep and Short have separate dictionaries because the reshove/call balance differs.
 
     private static readonly Dictionary<(TableFormat, Defender, Opener), (string Call, string ThreeBet)> SmallTableNotation = new()
     {
@@ -116,15 +163,37 @@ public static class ReferenceDefenceRanges
             "88+, A8s+, K9s+, QTs+, JTs, ATo+, KJo+, A5s-A2s"),
     };
 
+    private static readonly Dictionary<(TableFormat, Defender, Opener), (string Call, string ThreeBet)> ShortSmallTableNotation = new()
+    {
+        // HU: BB vs SB — SB opens ~80%, reshove wide with fold equity bonus; calls shrink (SPR ~4.5).
+        [(TableFormat.HeadsUp, Defender.BigBlind, Opener.SmallBlind)] = (
+            "22-44, A6s, K4s-K8s, Q5s-Q9s, J6s-J9s, T6s-T9s, 95s-98s, 84s-87s, 74s-76s, 63s-65s, 53s-54s, 43s, A2o-A7o, K5o-K9o, Q7o-QTo, J8o-JTo, T8o-T9o, 97o-98o, 87o",
+            "55+, A7s+, K9s+, QTs+, JTs, A8o+, KTo+, QJo, A5s-A2s"),
+
+        // 3-max: BB vs BTN — reshove from 77+ (up from 99+ deep); calls drop weakest speculative hands.
+        [(TableFormat.SuperShortHanded, Defender.BigBlind, Opener.Button)] = (
+            "22-66, A6s-A9s, K3s-KTs, Q5s-QJs, J6s-JTs, T6s-T9s, 96s-98s, 85s-87s, 74s-76s, 64s-65s, 54s, A3o-ATo, K6o-KJo, Q8o-QJo, J9o-JTo, T9o, 98o",
+            "77+, ATs+, KJs+, AJo+, KQo, A5s-A3s"),
+
+        // 3-max: SB vs BTN — OOP, reshove from 77+ (up from 88+ deep); minimal calls.
+        [(TableFormat.SuperShortHanded, Defender.SmallBlind, Opener.Button)] = (
+            "22-66, A6s-A7s, K8s, Q9s, J9s, T9s, 98s, 87s",
+            "77+, A8s+, K9s+, QTs+, JTs, ATo+, KJo+, A5s-A2s"),
+    };
+
     private static readonly Dictionary<(TableFormat, Defender, Opener), DefenceReference> SmallTableParsed = SmallTableNotation.ToDictionary(
         e => e.Key,
         e => new DefenceReference(RangeNotation.Parse(e.Value.Call), RangeNotation.Parse(e.Value.ThreeBet), e.Value.Call, e.Value.ThreeBet));
 
-    /// <summary>The stack bands a reference is written for: 25 BB and more.</summary>
-    public static bool Covers(StackBand band) => band is StackBand.Mid or StackBand.Deep;
+    private static readonly Dictionary<(TableFormat, Defender, Opener), DefenceReference> ShortSmallTableParsed = ShortSmallTableNotation.ToDictionary(
+        e => e.Key,
+        e => new DefenceReference(RangeNotation.Parse(e.Value.Call), RangeNotation.Parse(e.Value.ThreeBet), e.Value.Call, e.Value.ThreeBet));
+
+    /// <summary>The stack bands a reference is written for: 15 BB and more (short, mid and deep).</summary>
+    public static bool Covers(StackBand band) => band is StackBand.Short or StackBand.Mid or StackBand.Deep;
 
     /// <summary>
-    /// The reference for a defender facing an open, or null when none is written (band below 25 BB, a spot left
+    /// The reference for a defender facing an open, or null when none is written (push/fold band, a spot left
     /// out, or a defender acting before the opener). Seats as <see cref="OpeningSeat.Canonical"/> names them.
     /// </summary>
     public static DefenceReference? For(StackBand band, TableFormat format, PokerPosition defender, PokerPosition opener)
@@ -135,16 +204,25 @@ public static class ReferenceDefenceRanges
         var o = OpenerOf(OpeningSeat.FullRingEquivalent(opener, format));
         if (d is null || o is null) return null;
 
-        // HU/3-max: format-specific references override the standard ones (wider defences vs wider opens).
-        if (format is TableFormat.HeadsUp or TableFormat.SuperShortHanded
-            && SmallTableParsed.TryGetValue((format, d.Value, o.Value), out var smallRef))
-            return smallRef;
+        var isShort = band == StackBand.Short;
 
-        return Parsed.GetValueOrDefault((d.Value, o.Value));
+        // HU/3-max: format-specific references override the standard ones (wider defences vs wider opens).
+        if (format is TableFormat.HeadsUp or TableFormat.SuperShortHanded)
+        {
+            var smallTable = isShort ? ShortSmallTableParsed : SmallTableParsed;
+            if (smallTable.TryGetValue((format, d.Value, o.Value), out var smallRef))
+                return smallRef;
+        }
+
+        return (isShort ? ShortParsed : Parsed).GetValueOrDefault((d.Value, o.Value));
     }
 
     /// <summary>Every written reference, for checks: no hand both called and 3-bet, every notation readable.</summary>
-    public static IEnumerable<DefenceReference> All => Parsed.Values.Concat(SmallTableParsed.Values);
+    public static IEnumerable<DefenceReference> All =>
+        Parsed.Values
+            .Concat(ShortParsed.Values)
+            .Concat(SmallTableParsed.Values)
+            .Concat(ShortSmallTableParsed.Values);
 
     private static Defender? DefenderOf(PokerPosition seat) => seat switch
     {

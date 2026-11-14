@@ -34,13 +34,21 @@ public sealed class ReferenceDefenceRangesTests
     }
 
     [Fact]
-    public void References_cover_25_bb_and_more_and_go_by_distance_to_the_button()
+    public void References_cover_15_bb_and_more_and_go_by_distance_to_the_button()
     {
-        Assert.Null(ReferenceDefenceRanges.For(StackBand.Short, TableFormat.FullRing, PokerPosition.BigBlind, PokerPosition.Button));
+        // Short (15–25 BB) is now covered; only push/fold (<15 BB) returns null.
+        Assert.NotNull(ReferenceDefenceRanges.For(StackBand.Short, TableFormat.FullRing, PokerPosition.BigBlind, PokerPosition.Button));
         Assert.Null(ReferenceDefenceRanges.For(StackBand.Push, TableFormat.FullRing, PokerPosition.BigBlind, PokerPosition.Button));
+
+        // Mid and deep share the same reference (same instance).
         Assert.Same(
             ReferenceDefenceRanges.For(StackBand.Mid, TableFormat.FullRing, PokerPosition.BigBlind, PokerPosition.Button),
             ReferenceDefenceRanges.For(StackBand.Deep, TableFormat.FullRing, PokerPosition.BigBlind, PokerPosition.Button));
+
+        // Short has a different reference than mid/deep (tighter calls, wider reshoves).
+        Assert.NotSame(
+            ReferenceDefenceRanges.For(StackBand.Short, TableFormat.FullRing, PokerPosition.BigBlind, PokerPosition.Button),
+            ReferenceDefenceRanges.For(StackBand.Mid, TableFormat.FullRing, PokerPosition.BigBlind, PokerPosition.Button));
 
         // A 6-max UTG opens like a full-ring lojack: the big blind defends against a middle seat.
         Assert.Same(
@@ -95,6 +103,95 @@ public sealed class ReferenceDefenceRangesTests
         // HU should have wider 3-bet range than FR (SB opens wider → defend wider).
         Assert.True(ReferenceOpeningRanges.ComboShare(hu.ThreeBet) >= ReferenceOpeningRanges.ComboShare(fr.ThreeBet),
             "HU 3-bet range should be at least as wide as FR");
+    }
+
+    [Fact]
+    public void Short_reshove_is_wider_than_deep_3bet_for_every_spot()
+    {
+        // At 15–25 BB the reshove (all-in) carries extra fold equity: reshove must be at least as wide
+        // as the deep 3-bet for every written spot. Regression guard for the +1 pair rank rule.
+        var spots = new (PokerPosition Defender, PokerPosition Opener)[]
+        {
+            (PokerPosition.BigBlind, PokerPosition.Utg),
+            (PokerPosition.BigBlind, PokerPosition.Hijack),
+            (PokerPosition.BigBlind, PokerPosition.Cutoff),
+            (PokerPosition.BigBlind, PokerPosition.Button),
+            (PokerPosition.BigBlind, PokerPosition.SmallBlind),
+            (PokerPosition.SmallBlind, PokerPosition.Utg),
+            (PokerPosition.SmallBlind, PokerPosition.Hijack),
+            (PokerPosition.SmallBlind, PokerPosition.Cutoff),
+            (PokerPosition.SmallBlind, PokerPosition.Button),
+            (PokerPosition.Button, PokerPosition.Utg),
+            (PokerPosition.Button, PokerPosition.Hijack),
+            (PokerPosition.Button, PokerPosition.Cutoff),
+            (PokerPosition.Cutoff, PokerPosition.Utg),
+            (PokerPosition.Cutoff, PokerPosition.Hijack),
+            (PokerPosition.Hijack, PokerPosition.Utg),
+            (PokerPosition.Hijack, PokerPosition.Hijack),
+        };
+
+        foreach (var (defender, opener) in spots)
+        {
+            var deep = ReferenceDefenceRanges.For(StackBand.Deep, TableFormat.FullRing, defender, opener);
+            var shortRef = ReferenceDefenceRanges.For(StackBand.Short, TableFormat.FullRing, defender, opener);
+            if (deep is null || shortRef is null) continue;
+
+            var deepReshove = ReferenceOpeningRanges.ComboShare(deep.ThreeBet);
+            var shortReshove = ReferenceOpeningRanges.ComboShare(shortRef.ThreeBet);
+            Assert.True(shortReshove >= deepReshove,
+                $"{defender} vs {opener}: short reshove ({shortReshove:P1}) must be >= deep 3-bet ({deepReshove:P1})");
+        }
+    }
+
+    [Fact]
+    public void Short_stack_total_defence_is_narrower_than_deep()
+    {
+        // Lower SPR reduces the value of speculative flats: total defence shrinks.
+        var deepBbVsSb = ReferenceDefenceRanges.For(StackBand.Deep, TableFormat.SixMax, PokerPosition.BigBlind, PokerPosition.SmallBlind);
+        var shortBbVsSb = ReferenceDefenceRanges.For(StackBand.Short, TableFormat.SixMax, PokerPosition.BigBlind, PokerPosition.SmallBlind);
+
+        Assert.NotNull(deepBbVsSb);
+        Assert.NotNull(shortBbVsSb);
+
+        var deepTotal = Share(deepBbVsSb);
+        var shortTotal = Share(shortBbVsSb);
+        Assert.True(shortTotal < deepTotal,
+            $"Short total defence ({shortTotal:P1}) should be narrower than deep ({deepTotal:P1})");
+    }
+
+    [Fact]
+    public void Short_bb_defends_wider_as_the_opener_gets_later()
+    {
+        var shares = new[] { PokerPosition.Utg, PokerPosition.Hijack, PokerPosition.Cutoff, PokerPosition.Button, PokerPosition.SmallBlind }
+            .Select(o => Share(ReferenceDefenceRanges.For(StackBand.Short, TableFormat.FullRing, PokerPosition.BigBlind, o)!))
+            .ToList();
+
+        Assert.Equal(shares.Order(), shares);
+    }
+
+    [Fact]
+    public void Short_hu_reshove_is_wider_than_standard_short_bb_vs_sb()
+    {
+        // HU SB opens ~80%, so BB reshove is much wider than 6-max SB-open reshove.
+        var hu = ReferenceDefenceRanges.For(StackBand.Short, TableFormat.HeadsUp, PokerPosition.BigBlind, PokerPosition.SmallBlind);
+        var sixMax = ReferenceDefenceRanges.For(StackBand.Short, TableFormat.SixMax, PokerPosition.BigBlind, PokerPosition.SmallBlind);
+
+        Assert.NotNull(hu);
+        Assert.NotNull(sixMax);
+
+        var huReshove = ReferenceOpeningRanges.ComboShare(hu.ThreeBet);
+        var sixMaxReshove = ReferenceOpeningRanges.ComboShare(sixMax.ThreeBet);
+        Assert.True(huReshove > sixMaxReshove,
+            $"HU short reshove ({huReshove:P1}) should be wider than 6-max ({sixMaxReshove:P1})");
+    }
+
+    [Fact]
+    public void Short_3max_bb_vs_btn_exists_and_no_overlap()
+    {
+        var reference = ReferenceDefenceRanges.For(StackBand.Short, TableFormat.SuperShortHanded, PokerPosition.BigBlind, PokerPosition.Button);
+        Assert.NotNull(reference);
+        Assert.Empty(reference.Call.Intersect(reference.ThreeBet));
+        Assert.Contains(reference.ThreeBet, h => h.ToString() == "AA");
     }
 }
 
@@ -169,7 +266,7 @@ public sealed class DefenceRangeServiceTests
     }
 
     [Fact]
-    public async Task Below_25_bb_the_spot_has_counts_but_no_reference()
+    public async Task Short_stack_spot_has_counts_and_a_reference()
     {
         var store = new Store(new DefenceHoldingCount(PokerPosition.SmallBlind, PokerPosition.Button, 6, 6, "AhKd", 1, 0, 1));
 
@@ -177,9 +274,17 @@ public sealed class DefenceRangeServiceTests
             Guid.NewGuid(), TableFormat.SixMax, StackBand.Short, PokerPosition.SmallBlind, PokerPosition.Button, null, null, Ct);
 
         Assert.Equal(PokerPosition.SmallBlind, result.Selected.Pair.Defender);
-        Assert.False(result.Selected.Pair.HasReference);
-        Assert.All(result.Selected.Cells, c => Assert.Null(c.Reference));
-        Assert.Null(result.Selected.CallShare);
+        Assert.True(result.Selected.Pair.HasReference);
+    }
+
+    [Fact]
+    public async Task Push_fold_spot_has_no_reference()
+    {
+        var store = new Store(new DefenceHoldingCount(PokerPosition.SmallBlind, PokerPosition.Button, 6, 6, "AhKd", 1, 0, 1));
+
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
+            new DefenceRangeService(store, new NoPending(), new NoCustomRanges()).GetAsync(
+                Guid.NewGuid(), TableFormat.SixMax, StackBand.Push, PokerPosition.SmallBlind, PokerPosition.Button, null, null, Ct));
     }
 
     private sealed class Store(params DefenceHoldingCount[] counts) : IRangeReadStore

@@ -247,6 +247,9 @@
           <!-- Action log -->
           <aside class="log glass" [attr.aria-label]="t('log')">
             <h2 class="log__title">{{ t('log') }}</h2>
+            <p class="log__legend" [title]="t('playerTypes.legend')">
+              {{ t('playerTypes.legend') }}
+            </p>
             @for (group of log(); track group.street) {
               <h3 class="log__street">{{ t('streets.' + group.street) }}</h3>
               <ol>
@@ -277,7 +280,7 @@
                               ' · ' +
                               t('playerTypes.hands', { count: who.opponentHands })
                             "
-                            >{{ t('playerTypes.' + opType) }}</span
+                            >{{ t('playerTypes.badge.' + opType) }}</span
                           >
                         }
                       }

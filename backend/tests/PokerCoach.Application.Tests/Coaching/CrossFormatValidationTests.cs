@@ -173,6 +173,17 @@ public sealed class CrossFormatValidationTests
         Assert.DoesNotContain("Reference open", facts, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Cash_debrief_HU_deep_moment_gets_min_raise_sizing()
+    {
+        // HU standard: min-raise (2 BB), not the default 2.2 BB.
+        var hands = MakeCashHands(maxSeats: 2);
+        var moment = new CashDebriefMoment("M1", Guid.NewGuid(), 200, PokerPosition.SmallBlind, "AhKd", 100m, 30m);
+        var facts = CashSessionDebriefService.Facts(new DateOnly(2026, 11, 1), hands, [moment]);
+
+        Assert.Contains("raise to 2 BB", facts, StringComparison.Ordinal);
+    }
+
     #endregion
 
     #region Opponent Coaching — GameType routing
