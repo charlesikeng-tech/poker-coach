@@ -5,6 +5,7 @@
 ### Fonctionnalités
 
 - **api,web**: Real spots for c-bet and barrel drills
+- **api,web**: Interactive coaching Q&A on all report panels
 
 ## [2026.11.14-c641f03] — 2026-11-14
 

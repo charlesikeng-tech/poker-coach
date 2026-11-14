@@ -1,0 +1,309 @@
+:host {
+  display: block;
+}
+
+// Loading state ──────────────────────────────────────────────────────────────
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-16) 0;
+  color: var(--text-muted);
+}
+
+.pulse-ring {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  border: 2px solid var(--accent-primary);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    transform: scale(0.85);
+    opacity: 0.4;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+// Toolbar ────────────────────────────────────────────────────────────────────
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-5);
+}
+
+.period-selector {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.period-chip {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+
+  &:hover {
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+  }
+
+  &.active {
+    background: var(--accent-primary);
+    border-color: var(--accent-primary);
+    color: var(--accent-on);
+    font-weight: var(--font-weight-medium);
+  }
+}
+
+.total {
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+// Board ──────────────────────────────────────────────────────────────────────
+
+.board {
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead tr {
+  background: var(--surface-elevated);
+}
+
+th {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+// Row animation ──────────────────────────────────────────────────────────────
+
+.row {
+  animation: row-enter 0.35s var(--easing-emphasized) both;
+  transition: background 0.2s;
+
+  &:hover {
+    background: color-mix(in srgb, var(--accent-primary) 4%, transparent);
+  }
+
+  td {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+  }
+
+  &:last-child td {
+    border-bottom: none;
+  }
+}
+
+@keyframes row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Podium rows ────────────────────────────────────────────────────────────────
+
+.podium td {
+  font-weight: var(--font-weight-medium);
+}
+
+// Current player row — golden glow ──────────────────────────────────────────
+
+.you {
+  background: color-mix(in srgb, var(--accent-gold, #f6c343) 8%, transparent);
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid color-mix(in srgb, var(--accent-gold, #f6c343) 30%, transparent);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  &:hover {
+    background: color-mix(in srgb, var(--accent-gold, #f6c343) 12%, transparent);
+  }
+}
+
+// Columns ────────────────────────────────────────────────────────────────────
+
+.col-rank {
+  width: 4.5rem;
+  text-align: center;
+}
+
+.col-accuracy {
+  width: 12rem;
+}
+
+.col-volume {
+  width: 7rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.medal {
+  font-size: var(--font-size-lg);
+}
+
+.rank-number {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.alias {
+  font-weight: var(--font-weight-medium);
+}
+
+.you-badge {
+  margin-left: var(--space-2);
+  padding: var(--space-0) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--accent-gold, #f6c343);
+  color: #1a1a1a;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+// Accuracy mini-bar ──────────────────────────────────────────────────────────
+
+.col-accuracy {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.accuracy-bar {
+  flex: 1;
+  height: 6px;
+  border-radius: var(--radius-full);
+  background: var(--surface-elevated);
+  overflow: hidden;
+}
+
+.accuracy-fill {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--accent-primary), var(--success));
+  transition: width 0.5s var(--easing-emphasized);
+}
+
+.accuracy-value {
+  min-width: 3.5rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-medium);
+}
+
+// Your rank card (when outside top 50) ───────────────────────────────────────
+
+.you-card {
+  margin-top: var(--space-5);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid color-mix(in srgb, var(--accent-gold, #f6c343) 30%, transparent);
+  border-radius: var(--radius-lg);
+  animation: row-enter 0.5s var(--easing-emphasized) both;
+  animation-delay: 150ms;
+}
+
+.you-card__label {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: var(--space-2);
+}
+
+.you-card__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.you-card__rank {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent-gold, #f6c343);
+}
+
+.you-card__alias {
+  font-weight: var(--font-weight-medium);
+}
+
+.you-card__accuracy {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-medium);
+}
+
+.you-card__volume {
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+// Responsive ─────────────────────────────────────────────────────────────────
+
+@media (max-width: 640px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .col-volume {
+    display: none;
+  }
+
+  th.col-volume {
+    display: none;
+  }
+
+  .col-accuracy {
+    width: 9rem;
+  }
+}

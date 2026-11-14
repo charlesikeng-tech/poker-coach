@@ -37,7 +37,8 @@
     "coach": "My students",
     "opponents": "Opponents",
     "hud": "HUD Desktop",
-    "postflopDrill": "Barrel Drill"
+    "postflopDrill": "Barrel Drill",
+    "leaderboard": "Leaderboard"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -3613,6 +3614,34 @@
         "doneTitle": "Nothing to review",
         "doneDescription": "All your barrel spots of the last 90 days follow the references, or you have replayed them right. Import new hands to find more.",
         "toDrill": "Back to drill"
+      }
+    },
+    "leaderboard": {
+      "title": "Leaderboard",
+      "description": "Anonymous rankings based on training accuracy and volume. 50 attempts minimum.",
+      "loading": "Loading rankings…",
+      "you": "You",
+      "yourRank": "Your rank",
+      "totalPlayers": "{{count}} players",
+      "period": {
+        "7": "7 days",
+        "30": "30 days",
+        "90": "90 days"
+      },
+      "col": {
+        "rank": "Rank",
+        "player": "Player",
+        "accuracy": "Accuracy",
+        "volume": "Volume"
+      },
+      "empty": {
+        "title": "No rankings yet",
+        "description": "Complete at least 50 drill attempts to appear on the leaderboard."
+      },
+      "error": {
+        "title": "Unable to load rankings",
+        "description": "Something went wrong. Please try again.",
+        "retry": "Retry"
       }
     }
   },

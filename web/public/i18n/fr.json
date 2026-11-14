@@ -37,7 +37,8 @@
     "coach": "Mes élèves",
     "opponents": "Adversaires",
     "hud": "HUD Desktop",
-    "postflopDrill": "Drill Barrel"
+    "postflopDrill": "Drill Barrel",
+    "leaderboard": "Classement"
   },
   "shell": {
     "skipToContent": "Aller au contenu",
@@ -3613,6 +3614,34 @@
         "doneTitle": "Rien à revoir",
         "doneDescription": "Tous vos spots de barrel des 90 derniers jours suivent les références, ou vous les avez rejoués correctement. Importez de nouvelles mains pour en trouver d'autres.",
         "toDrill": "Retour au drill"
+      }
+    },
+    "leaderboard": {
+      "title": "Classement",
+      "description": "Classement anonyme basé sur la précision et le volume d'entraînement. 50 tentatives minimum.",
+      "loading": "Chargement du classement…",
+      "you": "Vous",
+      "yourRank": "Votre rang",
+      "totalPlayers": "{{count}} joueurs",
+      "period": {
+        "7": "7 jours",
+        "30": "30 jours",
+        "90": "90 jours"
+      },
+      "col": {
+        "rank": "Rang",
+        "player": "Joueur",
+        "accuracy": "Précision",
+        "volume": "Volume"
+      },
+      "empty": {
+        "title": "Aucun classement",
+        "description": "Complétez au moins 50 exercices d'entraînement pour apparaître au classement."
+      },
+      "error": {
+        "title": "Impossible de charger le classement",
+        "description": "Une erreur est survenue. Veuillez réessayer.",
+        "retry": "Réessayer"
       }
     }
   },

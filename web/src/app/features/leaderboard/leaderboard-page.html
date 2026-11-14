@@ -1,0 +1,95 @@
+<ng-container *transloco="let t; prefix: 'pages.leaderboard'">
+  <app-page-header [heading]="t('title')" [description]="t('description')" />
+
+  @if (state() === 'error') {
+    <app-empty-state
+      [icon]="icons.CircleAlert"
+      [heading]="t('error.title')"
+      [description]="t('error.description')"
+    >
+      <button appButton variant="secondary" (click)="retry()">{{ t('error.retry') }}</button>
+    </app-empty-state>
+  } @else if (state() === 'loading') {
+    <div class="loading">
+      <div class="pulse-ring"></div>
+      <p>{{ t('loading') }}</p>
+    </div>
+  } @else {
+    <div class="toolbar">
+      <div class="period-selector">
+        @for (p of periods; track p) {
+          <button class="period-chip" [class.active]="period() === p" (click)="selectPeriod(p)">
+            {{ t('period.' + p) }}
+          </button>
+        }
+      </div>
+      <p class="total">{{ t('totalPlayers', { count: integer(totalPlayers()) }) }}</p>
+    </div>
+
+    @if (entries().length === 0) {
+      <app-empty-state
+        [icon]="icons.Trophy"
+        [heading]="t('empty.title')"
+        [description]="t('empty.description')"
+      />
+    } @else {
+      <div class="board glass">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-rank">{{ t('col.rank') }}</th>
+              <th class="col-player">{{ t('col.player') }}</th>
+              <th class="col-accuracy">{{ t('col.accuracy') }}</th>
+              <th class="col-volume">{{ t('col.volume') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of entries(); track entry.rank; let i = $index) {
+              <tr
+                class="row"
+                [class.you]="entry.isYou"
+                [class.podium]="entry.rank <= 3"
+                [style.animation-delay]="i * 40 + 'ms'"
+              >
+                <td class="col-rank">
+                  @if (entry.rank <= 3) {
+                    <span class="medal">{{ medal(entry.rank) }}</span>
+                  } @else {
+                    <span class="rank-number">{{ entry.rank }}</span>
+                  }
+                </td>
+                <td class="col-player">
+                  <span class="alias">{{ entry.alias }}</span>
+                  @if (entry.isYou) {
+                    <span class="you-badge">{{ t('you') }}</span>
+                  }
+                </td>
+                <td class="col-accuracy">
+                  <span class="accuracy-bar">
+                    <span class="accuracy-fill" [style.width]="entry.accuracy + '%'"></span>
+                  </span>
+                  <span class="accuracy-value">{{ accuracy(entry) }}</span>
+                </td>
+                <td class="col-volume">{{ integer(entry.drillAttempts) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (youOutside(); as outside) {
+        @if (you(); as me) {
+          <div class="you-card glass">
+            <p class="you-card__label">{{ t('yourRank') }}</p>
+            <div class="you-card__row">
+              <span class="you-card__rank">#{{ me.rank }}</span>
+              <span class="you-card__alias">{{ me.alias }}</span>
+              <span class="you-card__accuracy">{{ accuracy(me) }}</span>
+              <span class="you-card__volume">{{ integer(me.drillAttempts) }}</span>
+            </div>
+          </div>
+        }
+      }
+    }
+  }
+</ng-container>

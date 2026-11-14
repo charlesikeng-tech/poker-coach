@@ -178,6 +178,12 @@ export const routes: Routes = [
           import('./features/training/postflop-drill-page').then((m) => m.PostflopDrillPage),
       },
       {
+        path: 'leaderboard',
+        title: 'nav.leaderboard',
+        loadComponent: () =>
+          import('./features/leaderboard/leaderboard-page').then((m) => m.LeaderboardPage),
+      },
+      {
         path: 'leaks',
         title: 'nav.leaks',
         loadComponent: () => import('./features/leaks/leaks-page').then((m) => m.LeaksPage),

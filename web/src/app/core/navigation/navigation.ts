@@ -4,6 +4,7 @@ import {
   ChevronDown,
   Crown,
   Dumbbell,
+  Medal,
   MonitorDown,
   GraduationCap,
   Grid3x3,
@@ -136,6 +137,7 @@ export const PRIMARY_NAVIGATION: readonly NavigationSection[] = [
       { path: '/training', labelKey: 'nav.training', icon: Dumbbell },
       { path: '/training/cbet', labelKey: 'nav.cbetDrill', icon: Sparkles },
       { path: '/training/postflop', labelKey: 'nav.postflopDrill', icon: Layers },
+      { path: '/leaderboard', labelKey: 'nav.leaderboard', icon: Medal },
     ],
   },
 ];
