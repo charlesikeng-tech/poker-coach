@@ -87,7 +87,11 @@ body::before {
 
 // The one orchestrated moment: a page's top-level blocks rise into place when it opens.
 .page-enter > * {
-  animation: page-enter var(--motion-slow) var(--easing-emphasized) both;
+  // backwards (not both): applies the from-state during animation-delay, but does NOT keep
+  // a forwards fill after completion.  With `both`, the computed transform stays as the
+  // identity matrix instead of `none`, which creates a containing block and breaks
+  // `position: fixed` in descendant components (e.g. hand-replay drawer).
+  animation: page-enter var(--motion-slow) var(--easing-emphasized) backwards;
 }
 
 @for $i from 1 through 6 {

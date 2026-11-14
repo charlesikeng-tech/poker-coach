@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.14-11a8922] — 2026-11-14
+
+### Correctifs
+
+- **web**: Center replay in drawer — fixed-height flex layout
+
 ## [2026.11.14-ede445d] — 2026-11-14
 
 ### Correctifs
