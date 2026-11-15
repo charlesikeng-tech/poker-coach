@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **web,api**: Add trend indicator on leak cards
+
 ## [2026.11.15-449cfa2] — 2026-11-15
 
 ### Correctifs

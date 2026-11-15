@@ -117,7 +117,7 @@
                   <header>
                     <h3>{{ t('items.' + leak.stat + '.' + leak.direction + '.title', p) }}</h3>
                     <span class="header-badges">
-                      @if (leak.trendPp != null) {
+                      @if (leak.trendPp !== null && leak.trendPp !== undefined) {
                         <span
                           class="trend"
                           [class.trend--improving]="leak.improving === true"
