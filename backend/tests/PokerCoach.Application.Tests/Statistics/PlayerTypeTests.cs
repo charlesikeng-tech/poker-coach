@@ -162,6 +162,16 @@ public sealed class PlayerTypeTests
     }
 
     [Fact]
+    public void FullRing_calling_station_with_moderate_pfr()
+    {
+        // AggroEv profile: VPIP 37.5% / PFR 18.5% / gap 19% / AF 26% in full ring.
+        // 184 hands: 69 VPIP, 34 PFR. Loose-passive fish — must NOT fall through to Unknown.
+        var stats = Stats(184, 69, 34, 21, 2, 60, 20, 8, 31);
+        // VPIP ≈ 37.5%, PFR ≈ 18.5%, gap ≈ 19%, AF ≈ 25.8%
+        Assert.Equal(PlayerType.CallingStation, stats.Classify(TableFormat.FullRing));
+    }
+
+    [Fact]
     public void FullRing_maniac_has_lower_threshold()
     {
         // VPIP 38% / PFR 25% — maniac for full ring (LAG in 6-max).

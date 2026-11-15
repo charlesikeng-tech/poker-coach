@@ -1,6 +1,10 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.15-707cf11] — 2026-11-15
+
+### Correctifs
+
+- **web**: Add missing i18n keys to es.json
 
 ### Fonctionnalités
 

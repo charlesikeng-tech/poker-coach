@@ -145,7 +145,7 @@ public sealed record OpponentStats(
         /// <summary>Full ring (9-max) — tighter ranges, more players at the table.</summary>
         public static readonly Thresholds FullRing = new(
             ManiacVpip: 0.35m, ManiacPfr: 0.20m,
-            CallingStationVpip: 0.20m, CallingStationGap: 0.10m, CallingStationPfrMax: 0.15m,
+            CallingStationVpip: 0.20m, CallingStationGap: 0.10m, CallingStationPfrMax: 0.20m,
             LagVpip: 0.20m, LagGap: 0.10m,
             NitVpip: 0.10m,
             SharkVpipMin: 0.14m, SharkVpipMax: 0.22m, SharkGap: 0.05m, SharkAf: 0.40m,
@@ -181,7 +181,7 @@ public sealed record OpponentStats(
         /// <summary>Cash full ring — same shift applied to the full ring base.</summary>
         public static readonly Thresholds CashFullRing = new(
             ManiacVpip: 0.40m, ManiacPfr: 0.23m,
-            CallingStationVpip: 0.25m, CallingStationGap: 0.10m, CallingStationPfrMax: 0.18m,
+            CallingStationVpip: 0.25m, CallingStationGap: 0.10m, CallingStationPfrMax: 0.22m,
             LagVpip: 0.25m, LagGap: 0.10m,
             NitVpip: 0.13m,
             SharkVpipMin: 0.18m, SharkVpipMax: 0.26m, SharkGap: 0.05m, SharkAf: 0.40m,
