@@ -6,6 +6,10 @@
 
 - **domain**: Widen LAG gap threshold to reduce false Unknown classifications
 
+### Fonctionnalités
+
+- **api**: Enrich hand commentary context with BB defence, Nash call and all-in equity
+
 ## [2026.11.15-1798e7a] — 2026-11-14
 
 ### Correctifs

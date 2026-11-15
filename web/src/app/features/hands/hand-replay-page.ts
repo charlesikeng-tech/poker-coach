@@ -112,6 +112,31 @@ export class HandReplayPage {
   protected readonly commentaryLoading = signal(false);
   protected readonly commentaryError = signal<string | null>(null);
 
+  /** False when the hand is trivial (hero fold preflop or walk) — hides the generate button. */
+  protected readonly commentaryAvailable = computed(() => {
+    const hand = this.hand();
+    if (!hand) return false;
+    const hero = hand.seats.find((s) => s.isHero);
+    if (!hero) return false;
+    const heroActions = hand.actions.filter(
+      (a) =>
+        a.seatNumber === hero.seatNumber &&
+        a.kind !== 'postSmallBlind' &&
+        a.kind !== 'postBigBlind' &&
+        a.kind !== 'postAnte',
+    );
+    // Walk: hero is BB, no voluntary action (everyone folded pre).
+    if (heroActions.length === 0) return false;
+    // Hero folded preflop with no other voluntary action.
+    if (
+      heroActions.length === 1 &&
+      heroActions[0].kind === 'fold' &&
+      heroActions[0].street === 'preflop'
+    )
+      return false;
+    return true;
+  });
+
   protected readonly icons = {
     ArrowLeft,
     BotMessageSquare,

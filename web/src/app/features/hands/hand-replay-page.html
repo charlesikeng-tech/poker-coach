@@ -245,46 +245,48 @@
           </section>
 
           <!-- AI Commentary -->
-          <section class="commentary glass" [attr.aria-label]="t('commentary.title')">
-            <h2 class="commentary__title">
-              <app-icon [icon]="icons.BotMessageSquare" />
-              {{ t('commentary.title') }}
-            </h2>
-            @if (commentary(); as c) {
-              <span class="commentary__verdict" [attr.data-verdict]="verdictClass(c.verdict)">
-                {{ t('commentary.verdict.' + c.verdict) }}
-              </span>
-              <p class="commentary__analysis">{{ c.analysis }}</p>
-              @if (c.suggestion) {
-                <p class="commentary__suggestion">💡 {{ c.suggestion }}</p>
-              }
-            } @else if (commentaryLoading()) {
-              <div class="commentary__loading">
-                <app-icon [icon]="icons.Loader" />
-                <span>{{ t('commentary.generating') }}</span>
-              </div>
-            } @else if (commentaryError(); as err) {
-              <p class="commentary__error">
-                {{ t('commentary.' + err) }}
-              </p>
-              @if (err === 'error') {
-                <button appButton variant="ghost" (click)="generateCommentary()">
+          @if (commentary() || commentaryLoading() || commentaryError() || commentaryAvailable()) {
+            <section class="commentary glass" [attr.aria-label]="t('commentary.title')">
+              <h2 class="commentary__title">
+                <app-icon [icon]="icons.BotMessageSquare" />
+                {{ t('commentary.title') }}
+              </h2>
+              @if (commentary(); as c) {
+                <span class="commentary__verdict" [attr.data-verdict]="verdictClass(c.verdict)">
+                  {{ t('commentary.verdict.' + c.verdict) }}
+                </span>
+                <p class="commentary__analysis">{{ c.analysis }}</p>
+                @if (c.suggestion) {
+                  <p class="commentary__suggestion">💡 {{ c.suggestion }}</p>
+                }
+              } @else if (commentaryLoading()) {
+                <div class="commentary__loading">
+                  <app-icon [icon]="icons.Loader" />
+                  <span>{{ t('commentary.generating') }}</span>
+                </div>
+              } @else if (commentaryError(); as err) {
+                <p class="commentary__error">
+                  {{ t('commentary.' + err) }}
+                </p>
+                @if (err === 'error') {
+                  <button appButton variant="ghost" (click)="generateCommentary()">
+                    {{ t('commentary.generate') }}
+                  </button>
+                }
+              } @else {
+                <button
+                  appButton
+                  variant="secondary"
+                  class="commentary__generate"
+                  (click)="generateCommentary()"
+                >
+                  <app-icon [icon]="icons.BotMessageSquare" />
                   {{ t('commentary.generate') }}
+                  <span class="commentary__cost">{{ t('commentary.credits') }}</span>
                 </button>
               }
-            } @else {
-              <button
-                appButton
-                variant="secondary"
-                class="commentary__generate"
-                (click)="generateCommentary()"
-              >
-                <app-icon [icon]="icons.BotMessageSquare" />
-                {{ t('commentary.generate') }}
-                <span class="commentary__cost">{{ t('commentary.credits') }}</span>
-              </button>
-            }
-          </section>
+            </section>
+          }
 
           <!-- Action log -->
           <aside class="log glass" [attr.aria-label]="t('log')">
