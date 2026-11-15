@@ -76,6 +76,9 @@
                     >
                       <app-icon [icon]="item.icon" />
                       <span class="rail-hidden">{{ t(item.labelKey) }}</span>
+                      @if (featureBadge(item.requiredFeature); as badge) {
+                        <span class="nav-badge rail-hidden">{{ badge }}</span>
+                      }
                     </a>
                   }
                 </li>

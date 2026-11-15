@@ -87,7 +87,7 @@ export const PRIMARY_NAVIGATION: readonly NavigationSection[] = [
     items: [
       { path: '/statistics', labelKey: 'nav.statistics', icon: ChartColumn },
       { path: '/leaks', labelKey: 'nav.leaks', icon: Radar },
-      { path: '/ranges', labelKey: 'nav.ranges', icon: Grid3x3 },
+      { path: '/ranges', labelKey: 'nav.ranges', icon: Grid3x3, requiredFeature: 'openingRanges' },
       { path: '/opponents', labelKey: 'nav.opponents', icon: Users },
       {
         path: '/tools',
@@ -137,9 +137,24 @@ export const PRIMARY_NAVIGATION: readonly NavigationSection[] = [
     labelKey: 'nav.sections.improve',
     items: [
       { path: '/progress', labelKey: 'nav.progress', icon: Target },
-      { path: '/training', labelKey: 'nav.training', icon: Dumbbell },
-      { path: '/training/cbet', labelKey: 'nav.cbetDrill', icon: Sparkles },
-      { path: '/training/postflop', labelKey: 'nav.postflopDrill', icon: Layers },
+      {
+        path: '/training',
+        labelKey: 'nav.training',
+        icon: Dumbbell,
+        requiredFeature: 'trainingDrills',
+      },
+      {
+        path: '/training/cbet',
+        labelKey: 'nav.cbetDrill',
+        icon: Sparkles,
+        requiredFeature: 'trainingDrills',
+      },
+      {
+        path: '/training/postflop',
+        labelKey: 'nav.postflopDrill',
+        icon: Layers,
+        requiredFeature: 'trainingDrills',
+      },
       { path: '/leaderboard', labelKey: 'nav.leaderboard', icon: Medal },
     ],
   },

@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.15-711d95d] — 2026-11-15
+
+### Correctifs
+
+- **web**: Gate HUD download behind Pro plan
+
 ## [2026.11.15-c50ee2f] — 2026-11-15
 
 ### Fonctionnalités
