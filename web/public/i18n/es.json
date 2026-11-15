@@ -4008,5 +4008,21 @@
       "network": "No se puede conectar. Comprueba tu red.",
       "unknown": "Ha ocurrido un error inesperado."
     }
+  },
+  "onboarding": {
+    "title": "Primeros pasos",
+    "subtitle": "Completa estos pasos para dominar NutsIQ",
+    "complete": "¡Completado!",
+    "completeSubtitle": "Estás listo para aplastar las mesas",
+    "expand": "Expandir lista",
+    "collapse": "Colapsar lista",
+    "dismiss": "Ocultar lista",
+    "steps": {
+      "importHands": "Importa tu historial de manos",
+      "viewLeaks": "Revisa tus leaks",
+      "getCoaching": "Obtén un debrief de coaching IA",
+      "tryDrill": "Prueba un drill de entrenamiento",
+      "checkOpponent": "Consulta un perfil de oponente"
+    }
   }
 }

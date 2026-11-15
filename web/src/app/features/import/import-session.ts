@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 
+import { OnboardingService } from '../../core/onboarding/onboarding.service';
 import { chunkFiles } from './file-selection';
 import {
   ImportApi,
@@ -55,6 +56,7 @@ const MAX_POLL_FAILURES = 3;
 @Injectable({ providedIn: 'root' })
 export class ImportSession {
   private readonly api = inject(ImportApi);
+  private readonly onboarding = inject(OnboardingService);
   private readonly state = signal<ImportState>(IDLE);
   /** Each start() invalidates the loops of the previous one. */
   private run = 0;
@@ -115,6 +117,7 @@ export class ImportSession {
       if (run === this.run) {
         this.state.update((s) => ({ ...s, phase: 'done' }));
         this.completedImports.update((n) => n + 1);
+        void this.onboarding.complete('importHands');
       }
     } catch (error) {
       if (run === this.run) {

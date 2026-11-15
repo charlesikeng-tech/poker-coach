@@ -45,6 +45,8 @@ import { LocalPreferenceStore } from '../storage/local-preference-store';
 import { ThemeService } from '../theme/theme.service';
 import { GameTypeService } from '../game-type/game-type.service';
 import { GameType } from '../../features/statistics/statistics-api';
+import { OnboardingChecklist } from '../../shared/ui/onboarding-checklist/onboarding-checklist';
+import { OnboardingService } from '../onboarding/onboarding.service';
 import { WelcomeIntro } from './welcome-intro';
 
 const SIDEBAR_STORAGE_KEY = 'sidebar-collapsed';
@@ -63,6 +65,7 @@ const WINDOWED_PAGES = ['/statistics', '/leaks', '/ranges', '/tournaments', '/pe
     BrandMark,
     GameTypeToggle,
     LanguageSelect,
+    OnboardingChecklist,
     WelcomeIntro,
   ],
   templateUrl: './shell.html',
@@ -77,6 +80,7 @@ export class Shell {
   protected readonly ghost = inject(GhostModeService);
   protected readonly gameTypeService = inject(GameTypeService);
   protected readonly session = inject(SessionService);
+  protected readonly onboarding = inject(OnboardingService);
   private readonly router = inject(Router);
 
   protected readonly primaryNavigation = computed(() =>
@@ -145,6 +149,13 @@ export class Shell {
       if (requiredType && requiredType !== this.gameTypeService.current()) {
         this.gameTypeService.set(requiredType);
       }
+    });
+
+    // Auto-complete URL-based onboarding steps on navigation.
+    effect(() => {
+      const path = this.url().split('?')[0];
+      if (path.startsWith('/leaks')) void this.onboarding.complete('viewLeaks');
+      if (path.startsWith('/opponents')) void this.onboarding.complete('checkOpponent');
     });
   }
 

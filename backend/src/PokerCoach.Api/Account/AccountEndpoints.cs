@@ -16,7 +16,11 @@ namespace PokerCoach.Api.Account;
 /// <param name="HasPassword">Whether the account has an email and password credential.</param>
 /// <param name="HasGoogle">Whether the account has a Google identity linked.</param>
 /// <param name="StakesLevel">low, mid or high.</param>
-public sealed record MeResponse(Guid Id, string DisplayName, string? Email, string PreferredLanguage, string StakesLevel, bool IsAdmin, bool HasPassword, bool HasGoogle);
+/// <param name="Onboarding">Onboarding checklist state; null when dismissed.</param>
+public sealed record MeResponse(Guid Id, string DisplayName, string? Email, string PreferredLanguage, string StakesLevel, bool IsAdmin, bool HasPassword, bool HasGoogle, OnboardingResponse? Onboarding = null);
+
+/// <param name="CompletedSteps">Step names already completed (camelCase).</param>
+public sealed record OnboardingResponse(IReadOnlyList<string> CompletedSteps);
 
 /// <param name="StakesLevel">low, mid or high; null leaves it unchanged.</param>
 public sealed record UpdatePreferencesRequest(string? Language, string? StakesLevel);
@@ -45,6 +49,8 @@ public static class AccountEndpoints
         group.MapGet("/export", ExportAsync);
         group.MapPost("/reset", ResetAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
         group.MapDelete("/", DeleteAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+        group.MapPost("/onboarding/dismiss", DismissOnboardingAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+        group.MapPost("/onboarding/{step}", CompleteOnboardingStepAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
 
         return endpoints;
     }
@@ -75,12 +81,18 @@ public static class AccountEndpoints
         }
 
         AntiforgeryTokens.IssueRequestToken(context, antiforgery);
+
+        var onboarding = profile.OnboardingDismissed
+            ? null
+            : new OnboardingResponse(profile.CompletedOnboardingSteps.Select(StepToCamelCase).ToList());
+
         return TypedResults.Ok(new MeResponse(
             profile.Id, profile.DisplayName, profile.Email, profile.PreferredLanguage,
             profile.StakesLevel.ToString().ToLowerInvariant(),
             admins.IsAdminEmail(profile.Email),
             profile.HasPassword,
-            profile.LinkedProviders.Contains(IdentityProviders.Google)));
+            profile.LinkedProviders.Contains(IdentityProviders.Google),
+            onboarding));
     }
 
     private static async Task<Results<NoContent, ProblemHttpResult, UnauthorizedHttpResult>> ChangePasswordAsync(
@@ -261,6 +273,75 @@ public static class AccountEndpoints
         await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
         return TypedResults.NoContent();
     }
+
+    // ── Onboarding ────────────────────────────────────────────────────────
+
+    private static async Task<Results<NoContent, ProblemHttpResult, UnauthorizedHttpResult>> CompleteOnboardingStepAsync(
+        string step,
+        HttpContext context,
+        UserProfileService profiles,
+        CancellationToken cancellationToken)
+    {
+        if (!context.User.TryGetUserId(out var userId))
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        if (!TryParseOnboardingStep(step, out var parsed))
+        {
+            return ApiProblems.Validation("step", $"Unknown step. Valid: {string.Join(", ", OnboardingStepNames.Keys)}.");
+        }
+
+        var result = await profiles.CompleteOnboardingStepAsync(userId, parsed, cancellationToken);
+        if (result is null)
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<Results<NoContent, UnauthorizedHttpResult>> DismissOnboardingAsync(
+        HttpContext context,
+        UserProfileService profiles,
+        CancellationToken cancellationToken)
+    {
+        if (!context.User.TryGetUserId(out var userId))
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        if (!await profiles.DismissOnboardingAsync(userId, cancellationToken))
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        return TypedResults.NoContent();
+    }
+
+    private static readonly Dictionary<string, OnboardingStep> OnboardingStepNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["importHands"] = OnboardingStep.ImportHands,
+        ["viewLeaks"] = OnboardingStep.ViewLeaks,
+        ["getCoaching"] = OnboardingStep.GetCoaching,
+        ["tryDrill"] = OnboardingStep.TryDrill,
+        ["checkOpponent"] = OnboardingStep.CheckOpponent,
+    };
+
+    private static bool TryParseOnboardingStep(string value, out OnboardingStep step)
+    {
+        return OnboardingStepNames.TryGetValue(value, out step);
+    }
+
+    private static string StepToCamelCase(OnboardingStep step) => step switch
+    {
+        OnboardingStep.ImportHands => "importHands",
+        OnboardingStep.ViewLeaks => "viewLeaks",
+        OnboardingStep.GetCoaching => "getCoaching",
+        OnboardingStep.TryDrill => "tryDrill",
+        OnboardingStep.CheckOpponent => "checkOpponent",
+        _ => step.ToString(),
+    };
 
     private static bool TryParseStakesLevel(string? value, out StakesLevel? level)
     {

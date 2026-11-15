@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { OnboardingService } from '../../core/onboarding/onboarding.service';
 import { TableFormat } from '../../shared/ui/format-toggle/format-toggle';
 import { StackBand } from '../ranges/ranges-api';
 import { PokerPosition } from '../statistics/statistics-api';
@@ -68,6 +69,7 @@ export interface DrillProgress {
 @Injectable({ providedIn: 'root' })
 export class TrainingApi {
   private readonly http = inject(HttpClient);
+  private readonly onboarding = inject(OnboardingService);
 
   /** In defence, `positions` are the shovers to train against. */
   spot(
@@ -83,8 +85,8 @@ export class TrainingApi {
     return firstValueFrom(this.http.get<DrillSpot>('/api/training/opening/spot', { params }));
   }
 
-  answer(spot: DrillSpot, answer: DrillAnswer): Promise<DrillResult> {
-    return firstValueFrom(
+  async answer(spot: DrillSpot, answer: DrillAnswer): Promise<DrillResult> {
+    const result = await firstValueFrom(
       this.http.post<DrillResult>('/api/training/opening/answers', {
         format: spot.format,
         band: spot.band,
@@ -96,6 +98,8 @@ export class TrainingApi {
         answer,
       }),
     );
+    void this.onboarding.complete('tryDrill');
+    return result;
   }
 
   /** In defence, `bySeat` is per shover. */

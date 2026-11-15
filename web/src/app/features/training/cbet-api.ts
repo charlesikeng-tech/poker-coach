@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { OnboardingService } from '../../core/onboarding/onboarding.service';
 import { TableFormat } from '../../shared/ui/format-toggle/format-toggle';
 import { PokerPosition } from '../statistics/statistics-api';
 
@@ -43,6 +44,7 @@ export interface CbetResult {
 @Injectable({ providedIn: 'root' })
 export class CbetApi {
   private readonly http = inject(HttpClient);
+  private readonly onboarding = inject(OnboardingService);
 
   spot(format: TableFormat = 'sixMax'): Promise<CbetSpot> {
     const params = new HttpParams().set('format', format);
@@ -54,8 +56,8 @@ export class CbetApi {
     return firstValueFrom(this.http.get<CbetSpot>('/api/training/cbet/real', { params }));
   }
 
-  answer(spot: CbetSpot, answer: CbetDecision): Promise<CbetResult> {
-    return firstValueFrom(
+  async answer(spot: CbetSpot, answer: CbetDecision): Promise<CbetResult> {
+    const result = await firstValueFrom(
       this.http.post<CbetResult>('/api/training/cbet/answers', {
         format: spot.format,
         heroPosition: spot.heroPosition,
@@ -66,5 +68,7 @@ export class CbetApi {
         sourceHandId: spot.real?.handId ?? null,
       }),
     );
+    void this.onboarding.complete('tryDrill');
+    return result;
   }
 }

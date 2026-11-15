@@ -18,6 +18,8 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.StakesLevel).HasConversion<int>().HasDefaultValue(StakesLevel.Low);
         builder.Property(u => u.CreatedAt).IsRequired();
         builder.Property(u => u.LastLoginAt).IsRequired();
+        builder.Property(u => u.OnboardingMask).HasDefaultValue(0);
+        builder.Property(u => u.OnboardingDismissed).HasDefaultValue(false);
         builder.Property(u => u.SessionSerial).IsRequired();
     }
 }

@@ -2,6 +2,7 @@ import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http'
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { OnboardingService } from '../../core/onboarding/onboarding.service';
 import { LeakStat } from '../leaks/leaks-api';
 import { PriorityStatus } from '../progress/progress-api';
 import { GameType, PokerPosition } from '../statistics/statistics-api';
@@ -252,6 +253,7 @@ export interface CoachingQaResponse {
 @Injectable({ providedIn: 'root' })
 export class CoachingApi {
   private readonly http = inject(HttpClient);
+  private readonly onboarding = inject(OnboardingService);
 
   /** The stored debrief (free); 404 DEBRIEF_NOT_FOUND when none is written yet. */
   debrief(tournamentId: string, language: string): Promise<Debrief> {
@@ -263,10 +265,12 @@ export class CoachingApi {
   }
 
   /** Writes the debrief (a paid model call), unless the stored one is up to date. */
-  writeDebrief(tournamentId: string, language: string): Promise<Debrief> {
-    return firstValueFrom(
+  async writeDebrief(tournamentId: string, language: string): Promise<Debrief> {
+    const result = await firstValueFrom(
       this.http.post<Debrief>(`/api/tournaments/${tournamentId}/debrief`, { language }),
     );
+    void this.onboarding.complete('getCoaching');
+    return result;
   }
 
   cashDebrief(day: string, language: string): Promise<CashDebrief> {
@@ -277,8 +281,12 @@ export class CoachingApi {
     );
   }
 
-  writeCashDebrief(day: string, language: string): Promise<CashDebrief> {
-    return firstValueFrom(this.http.post<CashDebrief>('/api/cash/debrief', { day, language }));
+  async writeCashDebrief(day: string, language: string): Promise<CashDebrief> {
+    const result = await firstValueFrom(
+      this.http.post<CashDebrief>('/api/cash/debrief', { day, language }),
+    );
+    void this.onboarding.complete('getCoaching');
+    return result;
   }
 
   spinDebrief(sessionId: string, language: string): Promise<SpinDebrief> {
@@ -289,10 +297,12 @@ export class CoachingApi {
     );
   }
 
-  writeSpinDebrief(sessionId: string, language: string): Promise<SpinDebrief> {
-    return firstValueFrom(
+  async writeSpinDebrief(sessionId: string, language: string): Promise<SpinDebrief> {
+    const result = await firstValueFrom(
       this.http.post<SpinDebrief>(`/api/spin-sessions/${sessionId}/debrief`, { language }),
     );
+    void this.onboarding.complete('getCoaching');
+    return result;
   }
 
   review(week: string, language: string, gameType: GameType = 'tournament'): Promise<WeekReview> {

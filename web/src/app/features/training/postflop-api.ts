@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { OnboardingService } from '../../core/onboarding/onboarding.service';
 import { TableFormat } from '../../shared/ui/format-toggle/format-toggle';
 import { PokerPosition } from '../statistics/statistics-api';
 
@@ -57,6 +58,7 @@ export interface PostflopProgress {
 @Injectable({ providedIn: 'root' })
 export class PostflopApi {
   private readonly http = inject(HttpClient);
+  private readonly onboarding = inject(OnboardingService);
 
   spot(format: TableFormat, street: 'turn' | 'river' | 'any' = 'any'): Promise<PostflopSpot> {
     const params = new HttpParams().set('format', format).set('street', street);
@@ -68,8 +70,8 @@ export class PostflopApi {
     return firstValueFrom(this.http.get<PostflopSpot>('/api/training/postflop/real', { params }));
   }
 
-  answer(spot: PostflopSpot, answer: BarrelDecision): Promise<PostflopResult> {
-    return firstValueFrom(
+  async answer(spot: PostflopSpot, answer: BarrelDecision): Promise<PostflopResult> {
+    const result = await firstValueFrom(
       this.http.post<PostflopResult>('/api/training/postflop/answers', {
         format: spot.format,
         street: spot.street,
@@ -81,6 +83,8 @@ export class PostflopApi {
         sourceHandId: spot.real?.handId ?? null,
       }),
     );
+    void this.onboarding.complete('tryDrill');
+    return result;
   }
 
   progress(format: TableFormat): Promise<PostflopProgress> {

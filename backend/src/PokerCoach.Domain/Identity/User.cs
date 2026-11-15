@@ -38,6 +38,12 @@ public sealed class User
 
     public StakesLevel StakesLevel { get; private set; }
 
+    /// <summary>Bitmask of completed <see cref="OnboardingStep"/> milestones.</summary>
+    public int OnboardingMask { get; private set; }
+
+    /// <summary>True when the user permanently dismissed the onboarding checklist.</summary>
+    public bool OnboardingDismissed { get; private set; }
+
     /// <summary>
     /// Rotated on every sign-in. The cookie carries this value; a mismatch means someone else has
     /// signed in since — the session is rejected, which prevents account sharing.
@@ -92,6 +98,27 @@ public sealed class User
 
         StakesLevel = level;
     }
+
+    // ── Onboarding ────────────────────────────────────────────────────────
+
+    public bool HasCompletedStep(OnboardingStep step) => (OnboardingMask & (int)step) != 0;
+
+    /// <summary>Marks a step as completed. Returns true when the step was newly completed.</summary>
+    public bool CompleteOnboardingStep(OnboardingStep step)
+    {
+        if (OnboardingDismissed || HasCompletedStep(step)) return false;
+        OnboardingMask |= (int)step;
+        return true;
+    }
+
+    public void DismissOnboarding() => OnboardingDismissed = true;
+
+    /// <summary>All defined steps, for enumeration.</summary>
+    public static readonly IReadOnlyList<OnboardingStep> AllOnboardingSteps =
+        [OnboardingStep.ImportHands, OnboardingStep.ViewLeaks, OnboardingStep.GetCoaching, OnboardingStep.TryDrill, OnboardingStep.CheckOpponent];
+
+    public IReadOnlyList<OnboardingStep> CompletedSteps() =>
+        AllOnboardingSteps.Where(HasCompletedStep).ToList();
 
     private static void EnsureSupported(string language)
     {

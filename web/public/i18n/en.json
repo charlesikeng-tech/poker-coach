@@ -4008,5 +4008,21 @@
       "network": "Cannot connect. Check your network.",
       "unknown": "An unexpected error occurred."
     }
+  },
+  "onboarding": {
+    "title": "Getting started",
+    "subtitle": "Complete these steps to master NutsIQ",
+    "complete": "All done!",
+    "completeSubtitle": "You're ready to crush the tables",
+    "expand": "Expand checklist",
+    "collapse": "Collapse checklist",
+    "dismiss": "Dismiss checklist",
+    "steps": {
+      "importHands": "Import your hand histories",
+      "viewLeaks": "Review your leaks",
+      "getCoaching": "Get an AI coaching debrief",
+      "tryDrill": "Try a training drill",
+      "checkOpponent": "Check an opponent profile"
+    }
   }
 }

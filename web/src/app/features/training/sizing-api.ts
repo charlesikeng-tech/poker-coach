@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { OnboardingService } from '../../core/onboarding/onboarding.service';
 import { TableFormat } from '../../shared/ui/format-toggle/format-toggle';
 import { StackBand } from '../ranges/ranges-api';
 import { PokerPosition } from '../statistics/statistics-api';
@@ -100,6 +101,7 @@ export interface RealSizingSpot extends SizingSpot {
 @Injectable({ providedIn: 'root' })
 export class SizingApi {
   private readonly http = inject(HttpClient);
+  private readonly onboarding = inject(OnboardingService);
 
   /** `kind` null: opens and 3-bets mixed. */
   spot(format: TableFormat, band: SizingBand, kind: SizingKind | null): Promise<SizingSpot> {
@@ -110,8 +112,8 @@ export class SizingApi {
     return firstValueFrom(this.http.get<SizingSpot>('/api/training/sizing/spot', { params }));
   }
 
-  answer(spot: SizingSpot, answer: RaiseSize, sourceHandId?: string): Promise<SizingResult> {
-    return firstValueFrom(
+  async answer(spot: SizingSpot, answer: RaiseSize, sourceHandId?: string): Promise<SizingResult> {
+    const result = await firstValueFrom(
       this.http.post<SizingResult>('/api/training/sizing/answers', {
         format: spot.format,
         band: spot.band,
@@ -123,6 +125,8 @@ export class SizingApi {
         sourceHandId: sourceHandId ?? null,
       }),
     );
+    void this.onboarding.complete('tryDrill');
+    return result;
   }
 
   /** The next real poorly-sized hand to replay; 404 when none left. */

@@ -27,6 +27,7 @@ import { DeferredErrorHandler } from './core/error/deferred-error-handler';
 import { GhostModeService } from './core/ghost-mode/ghost-mode.service';
 import { ThemeService } from './core/theme/theme.service';
 import { GameTypeService } from './core/game-type/game-type.service';
+import { OnboardingService } from './core/onboarding/onboarding.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -56,9 +57,11 @@ export const appConfig: ApplicationConfig = {
       inject(GameTypeService).initialize();
       const session = inject(SessionService);
       const language = inject(LanguageService);
+      const onboarding = inject(OnboardingService);
       // Load session and translations in parallel: language resolves from localStorage/browser
       // (correct 99% of the time), then corrects if the server preference differs.
       await Promise.all([session.load(), language.initialize()]);
+      onboarding.sync();
       const serverPref = session.user()?.preferredLanguage;
       if (serverPref && language.current() !== serverPref) {
         await language.initialize(serverPref);

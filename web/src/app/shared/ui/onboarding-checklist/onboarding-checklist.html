@@ -1,0 +1,68 @@
+<ng-container *transloco="let t; prefix: 'onboarding'">
+  <div
+    class="header"
+    role="button"
+    tabindex="0"
+    (click)="toggleCollapsed()"
+    (keydown.enter)="toggleCollapsed()"
+    (keydown.space)="$event.preventDefault(); toggleCollapsed()"
+  >
+    <div class="progress-ring">
+      <svg viewBox="0 0 40 40">
+        <circle class="ring-bg" cx="20" cy="20" [attr.r]="ringRadius" />
+        <circle
+          class="ring-fill"
+          cx="20"
+          cy="20"
+          [attr.r]="ringRadius"
+          [attr.stroke-dasharray]="ringCircumference"
+          [attr.stroke-dashoffset]="ringOffset()"
+        />
+      </svg>
+      <span class="progress-count">{{ progress() }}/{{ total }}</span>
+    </div>
+
+    <div class="header-text">
+      <h3 class="title">
+        @if (allDone()) {
+          <app-icon [icon]="icons.PartyPopper" />
+        }
+        {{ allDone() ? t('complete') : t('title') }}
+      </h3>
+      <p class="subtitle">{{ allDone() ? t('completeSubtitle') : t('subtitle') }}</p>
+    </div>
+
+    <button
+      type="button"
+      class="icon-button toggle-btn"
+      [attr.aria-label]="collapsed() ? t('expand') : t('collapse')"
+      (click)="$event.stopPropagation(); toggleCollapsed()"
+    >
+      <app-icon [icon]="icons.ChevronDown" />
+    </button>
+
+    <button
+      type="button"
+      class="icon-button dismiss-btn"
+      [attr.aria-label]="t('dismiss')"
+      (click)="$event.stopPropagation(); dismiss()"
+    >
+      <app-icon [icon]="icons.X" />
+    </button>
+  </div>
+
+  @if (!collapsed()) {
+    <ul class="steps">
+      @for (step of steps; track step.key; let i = $index) {
+        <li class="step" [class.step--done]="isCompleted(step.key)" [style.--i]="i">
+          <span class="step__check">
+            @if (isCompleted(step.key)) {
+              <app-icon [icon]="icons.Check" />
+            }
+          </span>
+          <a class="step__label" [routerLink]="step.route">{{ t('steps.' + step.key) }}</a>
+        </li>
+      }
+    </ul>
+  }
+</ng-container>

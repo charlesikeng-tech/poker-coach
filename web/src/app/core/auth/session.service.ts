@@ -5,6 +5,10 @@ import { firstValueFrom } from 'rxjs';
 
 export type StakesLevel = 'low' | 'mid' | 'high';
 
+export interface OnboardingState {
+  readonly completedSteps: string[];
+}
+
 /** Mirrors the API's MeResponse. */
 export interface CurrentUser {
   readonly id: string;
@@ -16,6 +20,8 @@ export interface CurrentUser {
   readonly isAdmin?: boolean;
   readonly hasPassword?: boolean;
   readonly hasGoogle?: boolean;
+  /** Null when dismissed. */
+  readonly onboarding?: OnboardingState | null;
 }
 
 /**

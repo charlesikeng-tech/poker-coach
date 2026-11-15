@@ -1,6 +1,10 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.15-749a347] — 2026-11-15
+
+### Correctifs
+
+- **web**: Use strict equality for trendPp null check (lint)
 
 ### Fonctionnalités
 

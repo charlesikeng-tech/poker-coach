@@ -207,6 +207,10 @@
     </div>
   </div>
 
+  @if (onboarding.visible()) {
+    <app-onboarding-checklist />
+  }
+
   @if (welcome()) {
     <app-welcome-intro [name]="firstName()" (done)="welcome.set(false)" />
   }
