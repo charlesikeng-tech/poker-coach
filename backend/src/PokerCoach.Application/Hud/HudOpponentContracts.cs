@@ -4,6 +4,7 @@ namespace PokerCoach.Application.Hud;
 
 public sealed record HudOpponentListItem(
     string OpponentName,
+    string Room,
     int Hands,
     PlayerType Type,
     decimal VpipRate,
@@ -15,6 +16,7 @@ public sealed record HudOpponentListResult(IReadOnlyList<HudOpponentListItem> It
 
 public sealed record HudOpponentDetail(
     string OpponentName,
+    string Room,
     OpponentStats Stats,
     PlayerType Type,
     DateTimeOffset SyncedAt);

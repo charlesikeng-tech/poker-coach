@@ -5,6 +5,7 @@
 ### Fonctionnalités
 
 - **web,api**: Add tilt tracker to tournament detail page
+- **web,api**: Add tilt tracker to spin sessions
 
 ## [2026.11.15-6919845] — 2026-11-15
 

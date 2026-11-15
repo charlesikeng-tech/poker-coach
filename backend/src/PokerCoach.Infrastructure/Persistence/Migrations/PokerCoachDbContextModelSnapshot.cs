@@ -1063,6 +1063,14 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("rfi_opportunity");
 
+                    b.Property<string>("Room")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasDefaultValue("unknown")
+                        .HasColumnName("room");
+
                     b.Property<int>("SawFlop")
                         .HasColumnType("integer")
                         .HasColumnName("saw_flop");
@@ -1114,9 +1122,9 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_hud_opponent_stats");
 
-                    b.HasIndex("UserId", "OpponentName")
+                    b.HasIndex("UserId", "OpponentName", "Room")
                         .IsUnique()
-                        .HasDatabaseName("ux_hud_opponent_stats_user_id_opponent_name");
+                        .HasDatabaseName("ux_hud_opponent_stats_user_id_opponent_name_room");
 
                     b.ToTable("hud_opponent_stats", "poker");
                 });

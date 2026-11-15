@@ -36,6 +36,7 @@ internal sealed class HudOpponentReader(PokerCoachDbContext db) : IHudOpponentRe
             var format = r.PredominantMaxSeats is { } ms ? TableFormats.Of(ms) : (TableFormat?)null;
             return new HudOpponentListItem(
                 r.OpponentName,
+                r.Room,
                 r.Hands,
                 stats.Classify(format),
                 stats.VpipRate,
@@ -59,7 +60,7 @@ internal sealed class HudOpponentReader(PokerCoachDbContext db) : IHudOpponentRe
 
         var stats = ToStats(row);
         var format = row.PredominantMaxSeats is { } ms ? TableFormats.Of(ms) : (TableFormat?)null;
-        return new HudOpponentDetail(row.OpponentName, stats, stats.Classify(format), row.SyncedAt);
+        return new HudOpponentDetail(row.OpponentName, row.Room, stats, stats.Classify(format), row.SyncedAt);
     }
 
     private static OpponentStats ToStats(HudOpponentStatsRecord r) =>

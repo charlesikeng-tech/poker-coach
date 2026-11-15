@@ -6,6 +6,7 @@ namespace PokerCoach.Application.Hud;
 /// </summary>
 public sealed record HudPlayerSnapshot(
     string OpponentName,
+    string Room,
     int Hands,
     int Vpip,
     int Pfr,

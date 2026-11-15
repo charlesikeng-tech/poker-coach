@@ -60,7 +60,8 @@ public sealed record HudSyncPlayer(
     int DonkBetFlop,
     int ProbeBetTurnOpportunity,
     int ProbeBetTurn,
-    int PredominantMaxSeats = 6);
+    int PredominantMaxSeats = 6,
+    string Room = "unknown");
 
 public sealed record HudSyncResponse(int Synced);
 
@@ -68,6 +69,7 @@ public sealed record HudAccountResponse(string Plan, int MonthlyCredits, int Cre
 
 public sealed record HudOpponentListItemResponse(
     string OpponentName,
+    string Room,
     int Hands,
     PlayerType Type,
     decimal VpipRate,
@@ -99,6 +101,7 @@ public sealed record HudOpponentStatsResponse(
 
 public sealed record HudOpponentDetailResponse(
     string OpponentName,
+    string Room,
     HudOpponentStatsResponse Stats,
     PlayerType Type,
     ClassificationConfidence Confidence,
@@ -236,6 +239,7 @@ public static class HudEndpoints
             .Where(p => !string.IsNullOrWhiteSpace(p.Name) && p.Hands > 0)
             .Select(p => new HudPlayerSnapshot(
                 p.Name,
+                p.Room,
                 p.Hands, p.Vpip, p.Pfr,
                 p.RfiOpportunity, p.Rfi, p.StealOpportunity, p.Steal,
                 p.ThreeBetOpportunity, p.ThreeBet, p.FoldToThreeBetOpportunity, p.FoldToThreeBet,
@@ -272,7 +276,7 @@ public static class HudEndpoints
         var result = await reader.ListAsync(userId, search, page, pageSize, cancellationToken);
         return TypedResults.Ok(new HudOpponentListResponse(
             result.Items.Select(i => new HudOpponentListItemResponse(
-                i.OpponentName, i.Hands, i.Type, i.VpipRate, i.PfrRate, i.ThreeBetRate, i.SyncedAt)).ToList(),
+                i.OpponentName, i.Room, i.Hands, i.Type, i.VpipRate, i.PfrRate, i.ThreeBetRate, i.SyncedAt)).ToList(),
             result.TotalCount));
     }
 
@@ -292,6 +296,7 @@ public static class HudEndpoints
         var s = detail.Stats;
         return TypedResults.Ok(new HudOpponentDetailResponse(
             detail.OpponentName,
+            detail.Room,
             new HudOpponentStatsResponse(
                 s.Hands, s.VpipRate, s.PfrRate, s.RfiRate, s.StealRate,
                 s.ThreeBetRate, s.FoldToThreeBetRate,

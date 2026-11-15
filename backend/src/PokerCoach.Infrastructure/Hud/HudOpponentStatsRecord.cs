@@ -17,6 +17,9 @@ internal sealed class HudOpponentStatsRecord
 
     public string OpponentName { get; set; } = string.Empty;
 
+    /// <summary>Room where the opponent was observed; "unknown" for legacy rows.</summary>
+    public string Room { get; set; } = "unknown";
+
     public int Hands { get; set; }
 
     public int Vpip { get; set; }
@@ -95,9 +98,9 @@ internal sealed class HudOpponentStatsConfiguration : IEntityTypeConfiguration<H
         builder.HasKey(h => h.Id);
         builder.Property(h => h.Id).ValueGeneratedNever();
         builder.Property(h => h.OpponentName).HasMaxLength(100).IsRequired();
-        builder.HasIndex(h => new { h.UserId, h.OpponentName })
-            .IsUnique()
-            .HasDatabaseName("ix_hud_opponent_stats_user_opponent");
+        builder.Property(h => h.Room).HasMaxLength(50).HasDefaultValue("unknown").IsRequired();
+        builder.HasIndex(h => new { h.UserId, h.OpponentName, h.Room })
+            .IsUnique();
         builder.HasOne<User>().WithMany().HasForeignKey(h => h.UserId).OnDelete(DeleteBehavior.Cascade);
     }
 }
