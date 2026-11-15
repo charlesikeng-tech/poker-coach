@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.15-1798e7a] — 2026-11-14
+
+### Correctifs
+
+- **web**: Pass selected language to hand commentary API calls
+
 ## [2026.11.14-781b99c] — 2026-11-14
 
 ### Correctifs

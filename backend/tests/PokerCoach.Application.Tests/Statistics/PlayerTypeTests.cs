@@ -170,6 +170,24 @@ public sealed class PlayerTypeTests
     }
 
     [Fact]
+    public void Lag_with_borderline_gap_is_not_unknown()
+    {
+        // Clem.L profile: VPIP 37.8% / PFR 26.3% / gap 11.5% in 6-max — must be LAG, not Unknown.
+        // 278 hands, 105 VPIP, 73 PFR → rates ≈ 37.8% / 26.3%.
+        var stats = Stats(278, 105, 73, 80, 7, 60, 30, 18, 72);
+        Assert.Equal(PlayerType.Lag, stats.Classify());
+        Assert.Equal(PlayerType.Lag, stats.Classify(TableFormat.SixMax));
+    }
+
+    [Fact]
+    public void FullRing_lag_with_borderline_gap_is_not_unknown()
+    {
+        // VPIP 25% / PFR 16% / gap 9% in full ring — LAG, not Unknown.
+        var stats = Stats(200, 50, 32, 60, 8, 40, 20, 12, 40);
+        Assert.Equal(PlayerType.Lag, stats.Classify(TableFormat.FullRing));
+    }
+
+    [Fact]
     public void Parameterless_classify_uses_sixmax_thresholds()
     {
         // Ensure the no-arg overload keeps backward-compatible behavior.
