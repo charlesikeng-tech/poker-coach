@@ -39,15 +39,13 @@ public sealed class SpinPerformanceService(ITournamentReadStore store)
     private const int MinResultsForInterval = 10;
 
     public async Task<SpinPerformanceStats> GetAsync(
-        Guid userId, DateTimeOffset? from, DateTimeOffset? to, CancellationToken cancellationToken)
+        Guid userId, DateTimeOffset? from, DateTimeOffset? to, CancellationToken cancellationToken,
+        decimal? maxBuyIn = null, decimal? minBuyIn = null, int? tableSize = null)
     {
         var facts = await store.ListAsync(userId, from, to, cancellationToken);
-        var spins = facts
-            .Where(f => f.SubFormat == TournamentSubFormat.Spin)
-            .ToList();
+        var spins = SpinSessionService.FilterSpins(facts, maxBuyIn, minBuyIn, tableSize);
 
-        var sessions = SpinSessionService.GroupSessions(
-            spins.OrderBy(f => f.StartedAt ?? DateTimeOffset.MaxValue).ToList());
+        var sessions = SpinSessionService.GroupSessions(spins);
 
         // Per-spin cost and winnings.
         var spinResults = new List<SpinResult>();

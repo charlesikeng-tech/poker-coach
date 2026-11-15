@@ -107,6 +107,24 @@
                 <option [value]="option">{{ t('filters.periods.' + option) }}</option>
               }
             </select>
+            <select
+              [value]="buyIn()"
+              [attr.aria-label]="t('filters.buyIn')"
+              (change)="setBuyIn($any($event.target).value)"
+            >
+              @for (option of buyInFilters; track option) {
+                <option [value]="option">{{ t('filters.buyIns.' + option) }}</option>
+              }
+            </select>
+            <select
+              [value]="tableSizeFilter()"
+              [attr.aria-label]="t('filters.tableSize')"
+              (change)="setTableSize($any($event.target).value)"
+            >
+              @for (option of tableSizeFilters; track option) {
+                <option [value]="option">{{ t('filters.tableSizes.' + option) }}</option>
+              }
+            </select>
           </div>
           <p class="list__summary numeric">
             <span>{{ t('list.count', { count: data.totalCount }) }}</span>

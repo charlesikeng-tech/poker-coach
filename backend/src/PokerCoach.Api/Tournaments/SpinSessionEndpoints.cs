@@ -102,7 +102,10 @@ public static class SpinSessionEndpoints
         DateTimeOffset? from = null,
         DateTimeOffset? to = null,
         int page = 1,
-        int pageSize = 50)
+        int pageSize = 50,
+        decimal? maxBuyIn = null,
+        decimal? minBuyIn = null,
+        int? tableSize = null)
     {
         if (!context.User.TryGetUserId(out var userId))
         {
@@ -120,7 +123,7 @@ public static class SpinSessionEndpoints
         }
 
         from = await plans.ClampFromAsync(userId, from, cancellationToken);
-        var result = await sessions.ListAsync(userId, from, to, page, pageSize, cancellationToken);
+        var result = await sessions.ListAsync(userId, from, to, page, pageSize, cancellationToken, maxBuyIn, minBuyIn, tableSize);
         return TypedResults.Ok(new SpinSessionPageResponse(
             result.Items.Select(ToResponse).ToList(),
             result.Page,
@@ -155,7 +158,10 @@ public static class SpinSessionEndpoints
         SpinPerformanceService performance,
         CancellationToken cancellationToken,
         DateTimeOffset? from = null,
-        DateTimeOffset? to = null)
+        DateTimeOffset? to = null,
+        decimal? maxBuyIn = null,
+        decimal? minBuyIn = null,
+        int? tableSize = null)
     {
         if (!context.User.TryGetUserId(out var userId))
         {
@@ -163,7 +169,7 @@ public static class SpinSessionEndpoints
         }
 
         from = await plans.ClampFromAsync(userId, from, cancellationToken);
-        var stats = await performance.GetAsync(userId, from, to, cancellationToken);
+        var stats = await performance.GetAsync(userId, from, to, cancellationToken, maxBuyIn, minBuyIn, tableSize);
 
         return TypedResults.Ok(new SpinPerformanceResponse(
             stats.TotalSpins,

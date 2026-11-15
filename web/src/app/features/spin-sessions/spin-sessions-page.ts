@@ -24,7 +24,13 @@ import { TiltHeatmapComponent } from '../../shared/ui/tilt-heatmap/tilt-heatmap'
 import { TiltAnalysis, TiltZone } from '../cash-sessions/cash-sessions-api';
 import { HandReplayPage } from '../hands/hand-replay-page';
 import { SpinDebriefPanel } from '../coaching/spin-debrief-panel';
-import { PERIOD_FILTERS, PeriodFilter, toQuery } from '../tournaments/filters';
+import {
+  BUY_IN_FILTERS,
+  BuyInFilter,
+  PERIOD_FILTERS,
+  PeriodFilter,
+  toQuery,
+} from '../tournaments/filters';
 import {
   SpinPerformanceStats,
   SpinSessionPage,
@@ -35,6 +41,9 @@ import {
 const PAGE_SIZE = 25;
 
 type LoadState = 'loading' | 'ready' | 'error';
+
+type TableSizeFilter = 'all' | '2' | '3';
+const TABLE_SIZE_FILTERS: readonly TableSizeFilter[] = ['all', '2', '3'];
 
 @Component({
   selector: 'app-spin-sessions-page',
@@ -61,6 +70,10 @@ export class SpinSessionsPage {
 
   protected readonly periods = PERIOD_FILTERS;
   protected readonly period = signal<PeriodFilter>('all');
+  protected readonly buyInFilters = BUY_IN_FILTERS;
+  protected readonly buyIn = signal<BuyInFilter>('all');
+  protected readonly tableSizeFilters = TABLE_SIZE_FILTERS;
+  protected readonly tableSizeFilter = signal<TableSizeFilter>('all');
   protected readonly page = signal(1);
   protected readonly state = signal<LoadState>('loading');
   protected readonly data = signal<SpinSessionPage | null>(null);
@@ -85,7 +98,7 @@ export class SpinSessionsPage {
 
   constructor() {
     effect(() => {
-      const args = [this.period(), this.page()] as const;
+      const args = [this.period(), this.buyIn(), this.tableSizeFilter(), this.page()] as const;
       untracked(() => void this.load(...args));
     });
     inject(DestroyRef).onDestroy(() => undefined);
@@ -96,8 +109,18 @@ export class SpinSessionsPage {
     this.page.set(1);
   }
 
+  protected setBuyIn(value: string): void {
+    this.buyIn.set(value as BuyInFilter);
+    this.page.set(1);
+  }
+
+  protected setTableSize(value: string): void {
+    this.tableSizeFilter.set(value as TableSizeFilter);
+    this.page.set(1);
+  }
+
   protected retry(): void {
-    void this.load(this.period(), this.page());
+    void this.load(this.period(), this.buyIn(), this.tableSizeFilter(), this.page());
   }
 
   protected signedMoney(value: number | null): string {
@@ -229,14 +252,20 @@ export class SpinSessionsPage {
     return `${size}-max`;
   }
 
-  private async load(period: PeriodFilter, page: number): Promise<void> {
+  private async load(
+    period: PeriodFilter,
+    buyIn: BuyInFilter,
+    tableSize: TableSizeFilter,
+    page: number,
+  ): Promise<void> {
     const request = ++this.request;
     this.state.set('loading');
     try {
-      const query = toQuery(period, 'all', 'all', page, PAGE_SIZE, new Date());
+      const query = toQuery(period, buyIn, 'all', page, PAGE_SIZE, new Date());
+      const ts = tableSize !== 'all' ? Number(tableSize) : undefined;
       const [data, stats] = await Promise.all([
-        this.api.list(query.from, page, PAGE_SIZE),
-        this.api.getStats(query.from),
+        this.api.list(query.from, page, PAGE_SIZE, query.maxBuyIn, query.minBuyIn, ts),
+        this.api.getStats(query.from, query.maxBuyIn, query.minBuyIn, ts),
       ]);
       if (request === this.request) {
         this.data.set(data);

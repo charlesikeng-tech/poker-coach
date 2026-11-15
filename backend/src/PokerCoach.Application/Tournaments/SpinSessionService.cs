@@ -42,13 +42,11 @@ public sealed record SpinSessionPage(
 public sealed class SpinSessionService(ITournamentReadStore store)
 {
     public async Task<SpinSessionPage> ListAsync(
-        Guid userId, DateTimeOffset? from, DateTimeOffset? to, int page, int pageSize, CancellationToken cancellationToken)
+        Guid userId, DateTimeOffset? from, DateTimeOffset? to, int page, int pageSize, CancellationToken cancellationToken,
+        decimal? maxBuyIn = null, decimal? minBuyIn = null, int? tableSize = null)
     {
         var facts = await store.ListAsync(userId, from, to, cancellationToken);
-        var spins = facts
-            .Where(f => f.SubFormat == TournamentSubFormat.Spin)
-            .OrderBy(f => f.StartedAt ?? DateTimeOffset.MaxValue)
-            .ToList();
+        var spins = FilterSpins(facts, maxBuyIn, minBuyIn, tableSize);
 
         var sessions = GroupSessions(spins);
         var total = sessions.Count;
@@ -58,6 +56,27 @@ public sealed class SpinSessionService(ITournamentReadStore store)
             .ToList();
 
         return new SpinSessionPage(items, page, pageSize, total);
+    }
+
+    /// <summary>Filters and orders Spin tournaments by buy-in and table size.</summary>
+    internal static IReadOnlyList<TournamentFacts> FilterSpins(
+        IReadOnlyList<TournamentFacts> facts, decimal? maxBuyIn, decimal? minBuyIn, int? tableSize)
+    {
+        IEnumerable<TournamentFacts> spins = facts
+            .Where(f => f.SubFormat == TournamentSubFormat.Spin);
+
+        if (maxBuyIn.HasValue)
+            spins = spins.Where(f => TournamentListService.BuyInPerEntry(f) is { } bi && bi <= maxBuyIn.Value);
+
+        if (minBuyIn.HasValue)
+            spins = spins.Where(f => TournamentListService.BuyInPerEntry(f) is { } bi && bi >= minBuyIn.Value);
+
+        if (tableSize.HasValue)
+            spins = spins.Where(f => f.RegisteredPlayers == tableSize.Value);
+
+        return spins
+            .OrderBy(f => f.StartedAt ?? DateTimeOffset.MaxValue)
+            .ToList();
     }
 
     internal static IReadOnlyList<SpinSessionSummary> GroupSessions(IReadOnlyList<TournamentFacts> spins)

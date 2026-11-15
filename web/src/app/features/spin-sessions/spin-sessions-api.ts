@@ -56,11 +56,19 @@ export interface SpinPerformanceStats {
 export class SpinSessionsApi {
   private readonly http = inject(HttpClient);
 
-  list(from?: string, page = 1, pageSize = 50): Promise<SpinSessionPage> {
+  list(
+    from?: string,
+    page = 1,
+    pageSize = 50,
+    maxBuyIn?: number,
+    minBuyIn?: number,
+    tableSize?: number,
+  ): Promise<SpinSessionPage> {
     let params = new HttpParams().set('page', page).set('pageSize', pageSize);
-    if (from) {
-      params = params.set('from', from);
-    }
+    if (from) params = params.set('from', from);
+    if (maxBuyIn !== undefined) params = params.set('maxBuyIn', maxBuyIn);
+    if (minBuyIn !== undefined) params = params.set('minBuyIn', minBuyIn);
+    if (tableSize !== undefined) params = params.set('tableSize', tableSize);
     return firstValueFrom(this.http.get<SpinSessionPage>('/api/spin-sessions', { params }));
   }
 
@@ -70,11 +78,17 @@ export class SpinSessionsApi {
     );
   }
 
-  getStats(from?: string): Promise<SpinPerformanceStats> {
+  getStats(
+    from?: string,
+    maxBuyIn?: number,
+    minBuyIn?: number,
+    tableSize?: number,
+  ): Promise<SpinPerformanceStats> {
     let params = new HttpParams();
-    if (from) {
-      params = params.set('from', from);
-    }
+    if (from) params = params.set('from', from);
+    if (maxBuyIn !== undefined) params = params.set('maxBuyIn', maxBuyIn);
+    if (minBuyIn !== undefined) params = params.set('minBuyIn', minBuyIn);
+    if (tableSize !== undefined) params = params.set('tableSize', tableSize);
     return firstValueFrom(
       this.http.get<SpinPerformanceStats>('/api/spin-sessions/stats', { params }),
     );

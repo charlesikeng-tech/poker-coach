@@ -27,14 +27,10 @@ Ces items nécessitent des évolutions plus larges que les corrections in-place 
 **Effort** : ~1h — même méthode batch que le point précédent (mutualisable).  
 **Impact** : Performance dégradée sur les tournois à 50+ mains commentées.
 
-### 3. Player stats room qualifier (HUD) — P3
+### 3. ~~Player stats room qualifier (HUD) — P3~~ ✅
 
-**Origine** : Phase 4  
-**Fichier** : `StatsStore.cs`  
-**Problème** : Les stats adversaires du HUD ne distinguent pas la room d'origine.  
-**Prérequis** : Décision de design sur le modèle multi-room (roadmap Spin/Expresso).  
-**Effort** : ~4h — modifier le modèle de stockage, la clé de lookup, l'API de sync.  
-**Impact** : Design debt acceptable tant que le HUD ne supporte qu'une room à la fois.
+**Résolu** : `d039a84` (2026-11-15)  
+Colonne `room` ajoutée, index unique `(user_id, opponent_name, room)`, backward-compatible.
 
 ---
 

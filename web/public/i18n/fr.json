@@ -2960,6 +2960,21 @@
           "30d": "30 derniers jours",
           "90d": "90 derniers jours",
           "year": "Cette année"
+        },
+        "buyIn": "Buy-in",
+        "buyIns": {
+          "all": "Tous les buy-ins",
+          "upTo5": "Jusqu'à 5 €",
+          "upTo10": "Jusqu'à 10 €",
+          "upTo20": "Jusqu'à 20 €",
+          "upTo50": "Jusqu'à 50 €",
+          "over50": "Plus de 50 €"
+        },
+        "tableSize": "Taille de table",
+        "tableSizes": {
+          "all": "Toutes les tailles",
+          "2": "Heads-up",
+          "3": "3-max"
         }
       },
       "list": {
