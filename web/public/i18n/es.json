@@ -477,7 +477,22 @@
           "unknown": "Desconocida"
         },
         "reviewLink": "Revisar todas las manos con IA",
-        "replay": "Replay"
+        "replay": "Replay",
+        "tilt": {
+          "title": "Tilt Tracker",
+          "heatmapLabel": "Mapa de calor de tilt del torneo",
+          "disclaimer": "Análisis basado en desviaciones respecto a tu línea base global. Requiere suficientes manos para ser significativo.",
+          "average": "Promedio",
+          "peak": "Pico",
+          "cost": "Coste estimado",
+          "zones": {
+            "aGame": "A-Game",
+            "alert": "Alerta",
+            "tilting": "Tilting",
+            "redZone": "Zona roja",
+            "steam": "Steam"
+          }
+        }
       },
       "review": {
         "pageTitle": "Revisión del torneo",
@@ -2945,6 +2960,21 @@
           "30d": "Últimos 30 días",
           "90d": "Últimos 90 días",
           "year": "Este año"
+        },
+        "buyIn": "Buy-in",
+        "buyIns": {
+          "all": "Todos los buy-ins",
+          "upTo5": "Hasta 5 €",
+          "upTo10": "Hasta 10 €",
+          "upTo20": "Hasta 20 €",
+          "upTo50": "Hasta 50 €",
+          "over50": "Más de 50 €"
+        },
+        "tableSize": "Tamaño de mesa",
+        "tableSizes": {
+          "all": "Todos los tamaños",
+          "2": "Heads-up",
+          "3": "3-max"
         }
       },
       "list": {
@@ -2973,6 +3003,20 @@
           "winnings": "Ganancias",
           "profit": "Beneficio",
           "roi": "ROI"
+        }
+      },
+      "tilt": {
+        "title": "Tilt Tracker",
+        "heatmapLabel": "Mapa de calor de tilt de la sesión",
+        "average": "Promedio",
+        "peak": "Pico",
+        "cost": "Coste estimado",
+        "zones": {
+          "aGame": "A-Game",
+          "alert": "Alerta",
+          "tilting": "Tilting",
+          "redZone": "Zona roja",
+          "steam": "Steam"
         }
       }
     },

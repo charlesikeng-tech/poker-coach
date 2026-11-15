@@ -7,6 +7,7 @@
 - **web,api**: Add tilt tracker to tournament detail page
 - **web,api**: Add tilt tracker to spin sessions
 - **api**: Qualify HUD opponent stats by room
+- **web,api**: Add buy-in and table-size filters to spin sessions
 
 ## [2026.11.15-6919845] — 2026-11-15
 
