@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using PokerCoach.Api.Authentication;
 using PokerCoach.Api.Errors;
 using PokerCoach.Api.Statistics;
+using PokerCoach.Application.Statistics;
 using PokerCoach.Application.Subscriptions;
 using PokerCoach.Application.Tournaments;
 using PokerCoach.Domain.Poker;
@@ -167,6 +168,7 @@ public static class TournamentEndpoints
         var tournaments = endpoints.MapGroup("/api/tournaments").WithTags("Tournaments");
         tournaments.MapGet("/", ListAsync);
         tournaments.MapGet("/{id:guid}", GetAsync);
+        tournaments.MapGet("/{id:guid}/tilt", GetTiltAsync);
         tournaments.MapDelete("/{id:guid}", DeleteAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
         endpoints.MapGet("/api/performance", GetPerformanceAsync).WithTags("Performance");
         return endpoints;
@@ -296,6 +298,27 @@ public static class TournamentEndpoints
                 "This tournament has a summary and cannot be deleted."),
             _ => ApiProblems.WithCode(StatusCodes.Status404NotFound, TournamentNotFound, "No such tournament."),
         };
+    }
+
+    private static async Task<Results<Ok<TiltAnalysisResponse>, ProblemHttpResult, UnauthorizedHttpResult>> GetTiltAsync(
+        Guid id,
+        HttpContext context,
+        TiltAnalysisService tiltService,
+        CancellationToken cancellationToken)
+    {
+        if (!context.User.TryGetUserId(out var userId))
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        var analysis = await tiltService.AnalyzeTournamentAsync(userId, id, cancellationToken);
+        if (analysis is null)
+        {
+            return ApiProblems.WithCode(StatusCodes.Status404NotFound, "TILT_NOT_AVAILABLE",
+                "Tournament not found or too few hands for tilt analysis.");
+        }
+
+        return TypedResults.Ok(CashSessionEndpoints.ToTiltResponse(analysis));
     }
 
     /// <param name="to">Exclusive upper bound on the start time.</param>

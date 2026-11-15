@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **api**: Resolve N+1 queries in CoachDashboard and TournamentReview
+
 ## [2026.11.15-ff06297] — 2026-11-15
 
 ### Correctifs

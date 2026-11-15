@@ -477,7 +477,22 @@
           "unknown": "Inconnue"
         },
         "reviewLink": "Revoir toutes les mains avec l'IA",
-        "replay": "Replay"
+        "replay": "Replay",
+        "tilt": {
+          "title": "Tilt Tracker",
+          "heatmapLabel": "Tilt",
+          "disclaimer": "Score estimé à partir de vos actions et résultats — pas une mesure de votre état émotionnel.",
+          "average": "Moyenne",
+          "peak": "Pic",
+          "cost": "Coût tilt est.",
+          "zones": {
+            "aGame": "A-Game",
+            "alert": "Alerte",
+            "tilting": "Tilting",
+            "redZone": "Zone rouge",
+            "steam": "Steam"
+          }
+        }
       },
       "review": {
         "pageTitle": "Revue de tournoi",

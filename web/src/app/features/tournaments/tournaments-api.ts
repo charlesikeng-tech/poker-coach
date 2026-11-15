@@ -2,6 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { TiltAnalysis } from '../cash-sessions/cash-sessions-api';
 import { PokerPosition, StatLine } from '../statistics/statistics-api';
 
 // Mirrors backend/src/PokerCoach.Api/Tournaments. Amounts are null unless result.status is 'known'.
@@ -170,6 +171,12 @@ export class TournamentsApi {
   get(id: string): Promise<TournamentDetail> {
     return firstValueFrom(
       this.http.get<TournamentDetail>(`/api/tournaments/${encodeURIComponent(id)}`),
+    );
+  }
+
+  getTilt(id: string): Promise<TiltAnalysis> {
+    return firstValueFrom(
+      this.http.get<TiltAnalysis>(`/api/tournaments/${encodeURIComponent(id)}/tilt`),
     );
   }
 

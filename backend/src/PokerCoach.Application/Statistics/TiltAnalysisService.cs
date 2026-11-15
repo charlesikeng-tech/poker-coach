@@ -1,13 +1,17 @@
+using PokerCoach.Application.Tournaments;
 using PokerCoach.Domain.Poker.Analysis;
 
 namespace PokerCoach.Application.Statistics;
 
 /// <summary>
-/// Orchestrates tilt analysis for a cash session: loads the session's hand facts and the player's
-/// overall baseline, then delegates to <see cref="TiltEngine"/>. The result is computed on-demand
-/// (no persistence) — it is deterministic and cheap to recompute.
+/// Orchestrates tilt analysis for cash sessions and tournaments: loads the session's hand facts
+/// and the player's overall baseline, then delegates to <see cref="TiltEngine"/>.
+/// The result is computed on-demand (no persistence) — it is deterministic and cheap to recompute.
 /// </summary>
-public sealed class TiltAnalysisService(ICashSessionReadStore cashStore)
+public sealed class TiltAnalysisService(
+    ICashSessionReadStore cashStore,
+    ITournamentDetailStore tournamentStore,
+    IStatisticsReadStore statisticsStore)
 {
     /// <summary>
     /// Computes the tilt analysis for a cash session. Returns null when the session is not found
@@ -40,6 +44,32 @@ public sealed class TiltAnalysisService(ICashSessionReadStore cashStore)
         var baseline = await baselineTask;
 
         // 4. Run the tilt engine.
+        return TiltEngine.Analyze(facts, baseline);
+    }
+
+    /// <summary>
+    /// Computes the tilt analysis for a tournament. Returns null when the tournament is not found
+    /// or has fewer than <see cref="TiltEngine.MinSessionHands"/> hands with computed facts.
+    /// </summary>
+    public async Task<TiltAnalysis?> AnalyzeTournamentAsync(
+        Guid userId, Guid tournamentId, CancellationToken cancellationToken)
+    {
+        var tournament = await tournamentStore.FindAsync(userId, tournamentId, cancellationToken);
+        if (tournament is null) return null;
+
+        var rows = await tournamentStore.GetHandsAsync(tournamentId, HeroHandFacts.Version, cancellationToken);
+        var facts = rows
+            .Where(r => r.Facts is not null)
+            .Select(r => r.Facts!)
+            .ToList();
+
+        if (facts.Count < TiltEngine.MinSessionHands) return null;
+
+        // Use the player's overall tournament stats as the behavior baseline.
+        var filter = new StatisticsFilter(null, null, null, null);
+        var groups = await statisticsStore.CountByPositionAsync(userId, filter, HeroHandFacts.Version, cancellationToken);
+        var baseline = groups.Aggregate(HeroStatCounts.Zero, (acc, g) => acc.Add(g.Counts));
+
         return TiltEngine.Analyze(facts, baseline);
     }
 

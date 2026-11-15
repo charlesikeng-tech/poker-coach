@@ -477,7 +477,22 @@
           "unknown": "Unknown"
         },
         "reviewLink": "Review all hands with AI",
-        "replay": "Replay"
+        "replay": "Replay",
+        "tilt": {
+          "title": "Tilt Tracker",
+          "heatmapLabel": "Tilt",
+          "disclaimer": "Estimated score based on your actions and results — not a measure of your emotional state.",
+          "average": "Average",
+          "peak": "Peak",
+          "cost": "Est. tilt cost",
+          "zones": {
+            "aGame": "A-Game",
+            "alert": "Alert",
+            "tilting": "Tilting",
+            "redZone": "Red Zone",
+            "steam": "Steam"
+          }
+        }
       },
       "review": {
         "pageTitle": "Tournament review",

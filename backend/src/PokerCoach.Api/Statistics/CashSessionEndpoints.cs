@@ -163,7 +163,7 @@ public static class CashSessionEndpoints
         return TypedResults.Ok(ToTiltResponse(analysis));
     }
 
-    private static TiltAnalysisResponse ToTiltResponse(TiltAnalysis analysis) =>
+    internal static TiltAnalysisResponse ToTiltResponse(TiltAnalysis analysis) =>
         new(
             analysis.Snapshots.Select(s => new TiltSnapshotResponse(
                 s.HandIndex,

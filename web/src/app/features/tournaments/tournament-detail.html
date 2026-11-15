@@ -175,10 +175,112 @@
               [height]="260"
               [ariaLabel]="t('detail.stack.title')"
             />
+            @if (tilt(); as tiltData) {
+              <div class="tilt-heatmap-row">
+                <span class="tilt-heatmap-label">{{ t('detail.tilt.heatmapLabel') }}</span>
+                <app-tilt-heatmap
+                  [snapshots]="tiltData.snapshots"
+                  [ariaLabel]="t('detail.tilt.heatmapLabel')"
+                />
+              </div>
+            }
           } @else {
             <p class="card__hint">{{ t('detail.stack.empty') }}</p>
           }
         </section>
+
+        <!-- Tilt summary -->
+        @if (tilt(); as tiltData) {
+          <section class="card glass tilt-card" [attr.aria-label]="t('detail.tilt.title')">
+            <h3 class="card__title">{{ t('detail.tilt.title') }}</h3>
+            <p class="card__hint">{{ t('detail.tilt.disclaimer') }}</p>
+            <dl class="metrics">
+              <div>
+                <dt>{{ t('detail.tilt.average') }}</dt>
+                <dd
+                  class="tilt-badge"
+                  [class]="
+                    tiltZoneClass(
+                      tiltData.snapshots.length > 0
+                        ? tiltData.summary.averageScore >= 75
+                          ? 'steam'
+                          : tiltData.summary.averageScore >= 55
+                            ? 'redZone'
+                            : tiltData.summary.averageScore >= 35
+                              ? 'tilting'
+                              : tiltData.summary.averageScore >= 15
+                                ? 'alert'
+                                : 'aGame'
+                        : 'aGame'
+                    )
+                  "
+                >
+                  {{ tiltData.summary.averageScore }}
+                </dd>
+              </div>
+              <div>
+                <dt>{{ t('detail.tilt.peak') }}</dt>
+                <dd
+                  class="tilt-badge"
+                  [class]="
+                    tiltZoneClass(
+                      tiltData.summary.peakScore >= 75
+                        ? 'steam'
+                        : tiltData.summary.peakScore >= 55
+                          ? 'redZone'
+                          : tiltData.summary.peakScore >= 35
+                            ? 'tilting'
+                            : tiltData.summary.peakScore >= 15
+                              ? 'alert'
+                              : 'aGame'
+                    )
+                  "
+                >
+                  {{ tiltData.summary.peakScore }}
+                </dd>
+              </div>
+              <div>
+                <dt>{{ t('detail.tilt.cost') }}</dt>
+                <dd
+                  class="numeric"
+                  [attr.data-sign]="
+                    tiltData.summary.estimatedTiltCostBb > 0 ? 'negative' : 'neutral'
+                  "
+                >
+                  @if (tiltData.summary.estimatedTiltCostBb > 0) {
+                    −{{ tiltData.summary.estimatedTiltCostBb }} BB
+                  } @else {
+                    0 BB
+                  }
+                </dd>
+              </div>
+            </dl>
+            @if (tiltZonePercents(); as zones) {
+              <div class="tilt-bar">
+                @for (z of zones; track z.zone) {
+                  @if (z.percent > 0) {
+                    <div
+                      class="tilt-bar__segment"
+                      [class]="tiltZoneClass(z.zone)"
+                      [style.width.%]="z.percent"
+                      [title]="t('detail.tilt.zones.' + z.zone) + ': ' + z.percent + '%'"
+                    ></div>
+                  }
+                }
+              </div>
+              <div class="tilt-legend">
+                @for (z of zones; track z.zone) {
+                  @if (z.percent > 0) {
+                    <span class="tilt-legend__item">
+                      <span class="tilt-legend__dot" [class]="tiltZoneClass(z.zone)"></span>
+                      {{ t('detail.tilt.zones.' + z.zone) }} {{ z.percent }}%
+                    </span>
+                  }
+                }
+              </div>
+            }
+          </section>
+        }
 
         <!-- Key moments -->
         <section class="card glass" [attr.aria-label]="t('detail.moments.title')">
