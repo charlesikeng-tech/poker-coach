@@ -9,6 +9,7 @@
 ### Fonctionnalités
 
 - **api**: Enrich hand commentary context with BB defence, Nash call and all-in equity
+- **web**: Hide commentary generate button on trivial hands (fold preflop, walk)
 
 ## [2026.11.15-1798e7a] — 2026-11-14
 

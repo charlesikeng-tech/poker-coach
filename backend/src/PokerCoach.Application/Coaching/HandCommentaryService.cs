@@ -236,6 +236,23 @@ public sealed class HandCommentaryService(
             }
         }
 
+        // Vs 3-bet reference: when hero opened and faces a single 3-bet.
+        if (firstRaiser?.Player == example.Hand.Hero && openerPosition is not null
+            && ReferenceVsThreeBetRanges.Covers(band) && preflopActions.Count > 1)
+        {
+            var threeBetAction = preflopActions[1];
+            if (threeBetAction.Player != example.Hand.Hero
+                && positions.TryGetValue(threeBetAction.Player, out var threeBettorPos))
+            {
+                var vs3Bet = ReferenceVsThreeBetRanges.For(band, format, heroPosition, threeBettorPos);
+                if (vs3Bet is not null)
+                {
+                    text.AppendLine(CultureInfo.InvariantCulture,
+                        $"Reference vs 3-bet from {HandNarrator.Label(threeBettorPos)} at {Bb(stackBb)}: call {vs3Bet.CallNotation}; 4-bet {vs3Bet.FourBetNotation}.");
+                }
+            }
+        }
+
         // HU BB raise-vs-limp context.
         if (format == TableFormat.HeadsUp && heroPosition == PokerPosition.BigBlind
             && stackBb >= ReferenceHuStrategy.MinLimpStack)
@@ -245,6 +262,24 @@ public sealed class HandCommentaryService(
             {
                 text.AppendLine(CultureInfo.InvariantCulture, $"{bbFact}");
             }
+        }
+
+        // Postflop c-bet reference: when hero was the preflop raiser and the hand reached the flop.
+        if (firstRaiser?.Player == example.Hand.Hero && source.Board.Count >= 3)
+        {
+            ReadOnlySpan<Card> flop = [source.Board[0], source.Board[1], source.Board[2]];
+            var texture = BoardClassifier.Classify(flop);
+            var heroIsIp = IsHeroInPositionPostflop(example.Hand, positions, heroPosition);
+            var (frequency, size) = ReferenceCbetRanges.For(texture, heroIsIp);
+            var sizeLabel = size switch
+            {
+                CbetSize.Small => "small (25-33% pot)",
+                CbetSize.Medium => "medium (50-66% pot)",
+                CbetSize.Large => "large (75-100% pot)",
+                _ => size.ToString(),
+            };
+            text.AppendLine(CultureInfo.InvariantCulture,
+                $"Flop texture: {texture}. Reference c-bet frequency: {frequency * 100m:0}% at {sizeLabel} sizing.");
         }
 
         // Preflop all-in equity for the variance verdict.
@@ -267,4 +302,37 @@ public sealed class HandCommentaryService(
 
         return text.ToString();
     }
+
+    /// <summary>Whether the hero acts last postflop (in position) among players who did not fold preflop.</summary>
+    private static bool IsHeroInPositionPostflop(
+        HandForAnalysis hand,
+        IReadOnlyDictionary<string, PokerPosition> positions,
+        PokerPosition heroPosition)
+    {
+        var preflopFolders = new HashSet<string>(
+            hand.Actions
+                .Where(a => a.Street == Street.Preflop && a.Kind == ActionKind.Fold)
+                .Select(a => a.Player),
+            StringComparer.Ordinal);
+
+        var heroOrder = PostflopOrder(heroPosition);
+        return !hand.Seats
+            .Where(s => s.Player != hand.Hero && !preflopFolders.Contains(s.Player))
+            .Any(s => positions.TryGetValue(s.Player, out var p) && PostflopOrder(p) > heroOrder);
+    }
+
+    /// <summary>Postflop acting order: SB first (0), BTN last (8).</summary>
+    private static int PostflopOrder(PokerPosition position) => position switch
+    {
+        PokerPosition.SmallBlind => 0,
+        PokerPosition.BigBlind => 1,
+        PokerPosition.Utg => 2,
+        PokerPosition.Utg1 => 3,
+        PokerPosition.Utg2 => 4,
+        PokerPosition.Lojack => 5,
+        PokerPosition.Hijack => 6,
+        PokerPosition.Cutoff => 7,
+        PokerPosition.Button => 8,
+        _ => -1,
+    };
 }
