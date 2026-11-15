@@ -282,6 +282,36 @@ public sealed class HandCommentaryService(
                 $"Flop texture: {texture}. Reference c-bet frequency: {frequency * 100m:0}% at {sizeLabel} sizing.");
         }
 
+        // Multiway and SPR context when the hand reached the flop.
+        if (source.Board.Count >= 3)
+        {
+            var foldedPreflop = example.Hand.Actions
+                .Where(a => a.Street == Street.Preflop && a.Kind == ActionKind.Fold)
+                .Select(a => a.Player)
+                .ToHashSet(StringComparer.Ordinal);
+            var allActive = example.Hand.Actions
+                .Select(a => a.Player)
+                .ToHashSet(StringComparer.Ordinal);
+            var playersToFlop = allActive.Count - foldedPreflop.Count;
+            if (playersToFlop >= 3)
+            {
+                text.AppendLine(CultureInfo.InvariantCulture,
+                    $"Multiway pot: {playersToFlop} players to the flop.");
+            }
+
+            var potAtFlop = example.Hand.Actions
+                .Where(a => a.Street == Street.Preflop)
+                .Sum(a => a.Amount);
+            if (heroSeat is not null && potAtFlop > 0)
+            {
+                var heroPreflop = example.Hand.Actions
+                    .Where(a => a.Street == Street.Preflop && a.Player == example.Hand.Hero)
+                    .Sum(a => a.Amount);
+                var spr = Math.Round((decimal)(heroSeat.Stack - heroPreflop) / potAtFlop, 1);
+                text.AppendLine(CultureInfo.InvariantCulture, $"Stack-to-pot ratio at flop: {spr:0.#}.");
+            }
+        }
+
         // Preflop all-in equity for the variance verdict.
         if (source.AllInEquity is { } equity)
         {
