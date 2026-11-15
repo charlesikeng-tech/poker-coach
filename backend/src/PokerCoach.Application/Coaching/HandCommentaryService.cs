@@ -157,6 +157,14 @@ public sealed class HandCommentaryService(
 
         var band = stackBb < 25m ? StackBand.Short : stackBb < 40m ? StackBand.Mid : StackBand.Deep;
 
+        // Detect the first preflop raiser (opener) and whether they shoved.
+        var preflopActions = example.Hand.Actions
+            .Where(a => a.Street == Street.Preflop && a.Kind is ActionKind.Raise or ActionKind.Bet)
+            .ToList();
+        var firstRaiser = preflopActions.FirstOrDefault();
+        PokerPosition? openerPosition = firstRaiser is not null && positions.TryGetValue(firstRaiser.Player, out var op) ? op : null;
+        var openerShoved = firstRaiser is { IsAllIn: true };
+
         // Opening range reference.
         if (heroPosition != PokerPosition.BigBlind)
         {
@@ -198,6 +206,35 @@ public sealed class HandCommentaryService(
                 }
             }
         }
+        else
+        {
+            // Hero is BB: inject defence references.
+            if (openerPosition is { } opener)
+            {
+                if (openerShoved && stackBb < ReferenceRanges.MinStackBigBlinds)
+                {
+                    // Nash calling range BB vs shove.
+                    var chart = PushFoldNash.Solve(format, (int)Math.Round(stackBb));
+                    var callRange = chart.Call(PokerPosition.BigBlind, opener);
+                    if (callRange.Count > 0)
+                    {
+                        var share = ReferenceOpeningRanges.ComboShare(callRange);
+                        text.AppendLine(CultureInfo.InvariantCulture,
+                            $"Nash calling range BB vs {HandNarrator.Label(opener)} shove at {(int)stackBb}BB: call {share * 100m:0}% of hands.");
+                    }
+                }
+                else if (ReferenceDefenceRanges.Covers(band))
+                {
+                    // Standard defence ranges (call + 3-bet) vs an open.
+                    var defence = ReferenceDefenceRanges.For(band, format, PokerPosition.BigBlind, opener);
+                    if (defence is not null)
+                    {
+                        text.AppendLine(CultureInfo.InvariantCulture,
+                            $"Reference BB defence vs {HandNarrator.Label(opener)} open at {Bb(stackBb)}: call {defence.CallNotation}; 3-bet {defence.ThreeBetNotation}.");
+                    }
+                }
+            }
+        }
 
         // HU BB raise-vs-limp context.
         if (format == TableFormat.HeadsUp && heroPosition == PokerPosition.BigBlind
@@ -208,6 +245,13 @@ public sealed class HandCommentaryService(
             {
                 text.AppendLine(CultureInfo.InvariantCulture, $"{bbFact}");
             }
+        }
+
+        // Preflop all-in equity for the variance verdict.
+        if (source.AllInEquity is { } equity)
+        {
+            text.AppendLine(CultureInfo.InvariantCulture,
+                $"Preflop all-in, hero's computed equity: {equity * 100m:0}%.");
         }
 
         // ICM context for tournament hands.

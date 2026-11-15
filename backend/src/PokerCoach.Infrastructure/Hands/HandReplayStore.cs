@@ -20,6 +20,7 @@ internal sealed class HandReplayStore(PokerCoachDbContext db) : IHandReplayStore
                 from h in db.Set<HandRecord>().AsNoTracking()
                 join a in db.Set<PokerAccountRecord>() on h.PokerAccountId equals a.Id
                 from t in db.Set<TournamentRecord>().Where(t => t.Id == h.TournamentId).DefaultIfEmpty()
+                from f in db.Set<HandHeroFactsRecord>().Where(f => f.HandId == h.Id).DefaultIfEmpty()
                 where h.Id == handId && a.UserId == userId && a.ConfirmedAt != null
                 select new
                 {
@@ -36,6 +37,7 @@ internal sealed class HandReplayStore(PokerCoachDbContext db) : IHandReplayStore
                     h.ButtonSeat,
                     h.HeroCards,
                     h.Details,
+                    AllInEquity = f != null ? f.AllInEquity : (decimal?)null,
                 })
             .SingleOrDefaultAsync(cancellationToken);
         if (row is null)
@@ -93,7 +95,8 @@ internal sealed class HandReplayStore(PokerCoachDbContext db) : IHandReplayStore
             position,
             handCount,
             previousHandId,
-            nextHandId);
+            nextHandId,
+            row.AllInEquity);
     }
 
     /// <summary>Unreadable cards are dropped, not guessed: the parser validated them at import.</summary>

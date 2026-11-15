@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **domain**: Widen LAG gap threshold to reduce false Unknown classifications
+
 ## [2026.11.15-1798e7a] — 2026-11-14
 
 ### Correctifs

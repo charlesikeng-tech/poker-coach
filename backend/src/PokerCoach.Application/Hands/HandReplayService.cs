@@ -7,6 +7,7 @@ namespace PokerCoach.Application.Hands;
 /// <summary>A stored hand as the replayer needs it, with player names still inside (they never leave the server).</summary>
 /// <param name="Index">Position of the hand in the tournament, from 1, in play order.</param>
 /// <param name="Shown">Cards shown at showdown, by player.</param>
+/// <param name="AllInEquity">Preflop all-in equity (hero's share) when computed; null otherwise.</param>
 public sealed record HandReplaySource(
     Guid HandId,
     Guid PokerAccountId,
@@ -25,7 +26,8 @@ public sealed record HandReplaySource(
     int Index,
     int HandCount,
     Guid? PreviousHandId,
-    Guid? NextHandId);
+    Guid? NextHandId,
+    decimal? AllInEquity = null);
 
 public interface IHandReplayStore
 {
