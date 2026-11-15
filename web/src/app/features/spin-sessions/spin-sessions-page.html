@@ -165,6 +165,106 @@
                     [spinCount]="session.spinCount"
                     (handClick)="openDrawer($event)"
                   />
+                  @if (tilt(); as tiltData) {
+                    <div class="tilt-inline glass">
+                      <div class="tilt-inline__head">
+                        <h4 class="tilt-inline__title">{{ t('tilt.title') }}</h4>
+                        <app-tilt-heatmap
+                          class="tilt-inline__heatmap"
+                          [snapshots]="tiltData.snapshots"
+                          [ariaLabel]="t('tilt.heatmapLabel')"
+                        />
+                      </div>
+                      <dl class="tilt-inline__metrics">
+                        <div>
+                          <dt>{{ t('tilt.average') }}</dt>
+                          <dd
+                            class="tilt-badge"
+                            [class]="
+                              tiltZoneClass(
+                                tiltData.snapshots.length > 0
+                                  ? tiltData.summary.averageScore >= 75
+                                    ? 'steam'
+                                    : tiltData.summary.averageScore >= 55
+                                      ? 'redZone'
+                                      : tiltData.summary.averageScore >= 35
+                                        ? 'tilting'
+                                        : tiltData.summary.averageScore >= 15
+                                          ? 'alert'
+                                          : 'aGame'
+                                  : 'aGame'
+                              )
+                            "
+                          >
+                            {{ tiltData.summary.averageScore }}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>{{ t('tilt.peak') }}</dt>
+                          <dd
+                            class="tilt-badge"
+                            [class]="
+                              tiltZoneClass(
+                                tiltData.summary.peakScore >= 75
+                                  ? 'steam'
+                                  : tiltData.summary.peakScore >= 55
+                                    ? 'redZone'
+                                    : tiltData.summary.peakScore >= 35
+                                      ? 'tilting'
+                                      : tiltData.summary.peakScore >= 15
+                                        ? 'alert'
+                                        : 'aGame'
+                              )
+                            "
+                          >
+                            {{ tiltData.summary.peakScore }}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>{{ t('tilt.cost') }}</dt>
+                          <dd
+                            class="numeric"
+                            [attr.data-sign]="
+                              tiltData.summary.estimatedTiltCostBb > 0 ? 'negative' : 'neutral'
+                            "
+                          >
+                            @if (tiltData.summary.estimatedTiltCostBb > 0) {
+                              −{{ tiltData.summary.estimatedTiltCostBb }} BB
+                            } @else {
+                              0 BB
+                            }
+                          </dd>
+                        </div>
+                      </dl>
+                      @if (tiltZonePercents(); as zones) {
+                        <div class="tilt-bar">
+                          @for (z of zones; track z.zone) {
+                            @if (z.percent > 0) {
+                              <div
+                                class="tilt-bar__segment"
+                                [class]="tiltZoneClass(z.zone)"
+                                [style.width.%]="z.percent"
+                                [title]="t('tilt.zones.' + z.zone) + ': ' + z.percent + '%'"
+                              ></div>
+                            }
+                          }
+                        </div>
+                        <div class="tilt-legend">
+                          @for (z of zones; track z.zone) {
+                            @if (z.percent > 0) {
+                              <span class="tilt-legend__item">
+                                <span
+                                  class="tilt-legend__dot"
+                                  [class]="tiltZoneClass(z.zone)"
+                                ></span>
+                                {{ t('tilt.zones.' + z.zone) }} {{ z.percent }}%
+                              </span>
+                            }
+                          }
+                        </div>
+                      }
+                    </div>
+                  }
                 }
               </li>
             }

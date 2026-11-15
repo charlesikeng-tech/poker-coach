@@ -2,8 +2,10 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using PokerCoach.Api.Authentication;
 using PokerCoach.Api.Coaching;
 using PokerCoach.Api.Errors;
+using PokerCoach.Api.Statistics;
 using PokerCoach.Application.Coaching;
 using PokerCoach.Application.Identity;
+using PokerCoach.Application.Statistics;
 using PokerCoach.Application.Subscriptions;
 using PokerCoach.Application.Tournaments;
 using PokerCoach.Domain.Poker;
@@ -85,6 +87,7 @@ public static class SpinSessionEndpoints
         var sessions = endpoints.MapGroup("/api/spin-sessions").WithTags("SpinSessions");
         sessions.MapGet("/", ListAsync);
         sessions.MapGet("/stats", GetStatsAsync);
+        sessions.MapGet("/{id:guid}/tilt", GetTiltAsync);
         sessions.MapGet("/{id:guid}/debrief", GetDebriefAsync).WithTags("Coaching");
         sessions.MapPost("/{id:guid}/debrief", GenerateDebriefAsync).WithTags("Coaching")
             .AddEndpointFilter<AntiforgeryValidationFilter>().RequireRateLimiting(CoachingEndpoints.AiRateLimitPolicy);
@@ -123,6 +126,27 @@ public static class SpinSessionEndpoints
             result.Page,
             result.PageSize,
             result.TotalCount));
+    }
+
+    private static async Task<Results<Ok<TiltAnalysisResponse>, ProblemHttpResult, UnauthorizedHttpResult>> GetTiltAsync(
+        Guid id,
+        HttpContext context,
+        TiltAnalysisService tiltService,
+        CancellationToken cancellationToken)
+    {
+        if (!context.User.TryGetUserId(out var userId))
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        var analysis = await tiltService.AnalyzeSpinSessionAsync(userId, id, cancellationToken);
+        if (analysis is null)
+        {
+            return ApiProblems.WithCode(StatusCodes.Status404NotFound, "TILT_NOT_AVAILABLE",
+                "Spin session not found or too few hands for tilt analysis.");
+        }
+
+        return TypedResults.Ok(CashSessionEndpoints.ToTiltResponse(analysis));
     }
 
     private static async Task<Results<Ok<SpinPerformanceResponse>, UnauthorizedHttpResult>> GetStatsAsync(

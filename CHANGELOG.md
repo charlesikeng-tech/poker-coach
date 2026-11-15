@@ -2,6 +2,12 @@
 
 ## [Non publié]
 
+### Fonctionnalités
+
+- **web,api**: Add tilt tracker to tournament detail page
+
+## [2026.11.15-6919845] — 2026-11-15
+
 ### Correctifs
 
 - **api**: Resolve N+1 queries in CoachDashboard and TournamentReview

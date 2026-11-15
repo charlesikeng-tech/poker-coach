@@ -2989,6 +2989,20 @@
           "profit": "Profit",
           "roi": "ROI"
         }
+      },
+      "tilt": {
+        "title": "Tilt Tracker",
+        "heatmapLabel": "Tilt",
+        "average": "Average",
+        "peak": "Peak",
+        "cost": "Est. tilt cost",
+        "zones": {
+          "aGame": "A-Game",
+          "alert": "Alert",
+          "tilting": "Tilting",
+          "redZone": "Red Zone",
+          "steam": "Steam"
+        }
       }
     },
     "coach": {

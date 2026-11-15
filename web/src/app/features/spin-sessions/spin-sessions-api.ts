@@ -2,6 +2,8 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 
+import { TiltAnalysis } from '../cash-sessions/cash-sessions-api';
+
 export interface SpinSessionSummary {
   readonly id: string;
   readonly startedAt: string;
@@ -60,6 +62,12 @@ export class SpinSessionsApi {
       params = params.set('from', from);
     }
     return firstValueFrom(this.http.get<SpinSessionPage>('/api/spin-sessions', { params }));
+  }
+
+  getTilt(id: string): Promise<TiltAnalysis> {
+    return firstValueFrom(
+      this.http.get<TiltAnalysis>(`/api/spin-sessions/${encodeURIComponent(id)}/tilt`),
+    );
   }
 
   getStats(from?: string): Promise<SpinPerformanceStats> {

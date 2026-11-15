@@ -20,6 +20,8 @@ import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
+import { TiltHeatmapComponent } from '../../shared/ui/tilt-heatmap/tilt-heatmap';
+import { TiltAnalysis, TiltZone } from '../cash-sessions/cash-sessions-api';
 import { HandReplayPage } from '../hands/hand-replay-page';
 import { SpinDebriefPanel } from '../coaching/spin-debrief-panel';
 import { PERIOD_FILTERS, PeriodFilter, toQuery } from '../tournaments/filters';
@@ -46,6 +48,7 @@ type LoadState = 'loading' | 'ready' | 'error';
     SpinDebriefPanel,
     StatTile,
     HandReplayPage,
+    TiltHeatmapComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-enter', '(window:keydown)': 'onEscape($event)' },
@@ -64,6 +67,7 @@ export class SpinSessionsPage {
   protected readonly icons = { ChevronLeft, ChevronRight, CircleAlert, Upload, X };
   protected readonly selectedSession = signal<SpinSessionSummary | null>(null);
   protected readonly stats = signal<SpinPerformanceStats | null>(null);
+  protected readonly tilt = signal<TiltAnalysis | null>(null);
 
   // Hand replay drawer
   protected readonly drawerHandId = signal<string | null>(null);
@@ -159,13 +163,35 @@ export class SpinSessionsPage {
     }
   }
 
+  protected readonly tiltZonePercents = computed(() => {
+    const t = this.tilt();
+    if (!t) return null;
+    const total = t.snapshots.length;
+    if (total === 0) return null;
+    const zones: TiltZone[] = ['aGame', 'alert', 'tilting', 'redZone', 'steam'];
+    return zones.map((zone) => ({
+      zone,
+      percent: Math.round(((t.summary.handsByZone[zone] ?? 0) / total) * 100),
+    }));
+  });
+
+  protected tiltZoneClass(zone: TiltZone): string {
+    return `tilt-zone--${zone.toLowerCase()}`;
+  }
+
   protected selectSession(session: SpinSessionSummary): void {
     if (this.selectedSession()?.id === session.id) {
       this.selectedSession.set(null);
+      this.tilt.set(null);
     } else {
       this.selectedSession.set(session);
+      this.tilt.set(null);
       // Wait for the panel to render, then load.
       queueMicrotask(() => void this.debriefPanel?.load());
+      void this.api
+        .getTilt(session.id)
+        .then((t) => this.tilt.set(t))
+        .catch(() => null);
     }
   }
 
