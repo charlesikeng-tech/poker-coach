@@ -28,6 +28,9 @@ public interface ICoachingReportStore
     /// <summary>Creates or replaces the report for this user, kind, subject and language.</summary>
     Task SaveAsync<T>(Guid userId, string kind, string subject, string language, StoredReport<T> report, CancellationToken cancellationToken);
 
+    /// <summary>Loads multiple reports at once by their subjects. Subjects not found are absent from the result.</summary>
+    Task<IReadOnlyDictionary<string, StoredReport<T>>> FindManyAsync<T>(Guid userId, string kind, IReadOnlyList<string> subjects, string language, CancellationToken cancellationToken);
+
     /// <summary>The user's hands by id, ready to be told (<see cref="HandNarrator"/>); unknown ids are skipped.</summary>
     Task<IReadOnlyList<ExampleHand>> LoadHandsAsync(Guid userId, IReadOnlyList<Guid> handIds, CancellationToken cancellationToken);
 }

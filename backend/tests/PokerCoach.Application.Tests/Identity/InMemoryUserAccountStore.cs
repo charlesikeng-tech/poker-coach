@@ -28,6 +28,10 @@ internal sealed class InMemoryUserAccountStore : IUserAccountStore
     public Task<User?> FindByIdAsync(Guid userId, CancellationToken cancellationToken) =>
         Task.FromResult(users.Find(u => u.Id == userId));
 
+    public Task<IReadOnlyDictionary<Guid, User>> FindByIdsAsync(IReadOnlyList<Guid> userIds, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyDictionary<Guid, User>>(
+            users.Where(u => userIds.Contains(u.Id)).ToDictionary(u => u.Id));
+
     public Task<IReadOnlyList<string>> GetLinkedProvidersAsync(Guid userId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<string>>(identities.Where(i => i.UserId == userId).Select(i => i.Provider).ToList());
 

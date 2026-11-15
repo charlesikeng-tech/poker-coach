@@ -204,6 +204,19 @@ internal sealed class InMemoryReportStore : ICoachingReportStore
         return Task.CompletedTask;
     }
 
+    public Task<IReadOnlyDictionary<string, StoredReport<T>>> FindManyAsync<T>(Guid userId, string kind, IReadOnlyList<string> subjects, string language, CancellationToken cancellationToken)
+    {
+        var result = new Dictionary<string, StoredReport<T>>(StringComparer.Ordinal);
+        foreach (var subject in subjects)
+        {
+            if (reports.GetValueOrDefault($"{userId}|{kind}|{subject}|{language}") is StoredReport<T> stored)
+            {
+                result[subject] = stored;
+            }
+        }
+        return Task.FromResult<IReadOnlyDictionary<string, StoredReport<T>>>(result);
+    }
+
     public Task<IReadOnlyList<ExampleHand>> LoadHandsAsync(Guid userId, IReadOnlyList<Guid> handIds, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<ExampleHand>>([]);
 }

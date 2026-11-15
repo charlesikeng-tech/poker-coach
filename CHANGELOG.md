@@ -1,6 +1,6 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.15-ff06297] — 2026-11-15
 
 ### Correctifs
 
@@ -11,6 +11,7 @@
 - **api**: Enrich hand commentary context with BB defence, Nash call and all-in equity
 - **web**: Hide commentary generate button on trivial hands (fold preflop, walk)
 - **api**: Inject c-bet and vs 3-bet references into hand commentary context
+- **api**: Inject multiway pot and SPR into hand commentary context
 
 ## [2026.11.15-1798e7a] — 2026-11-14
 

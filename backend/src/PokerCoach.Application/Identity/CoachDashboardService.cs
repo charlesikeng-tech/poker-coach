@@ -87,19 +87,33 @@ public sealed class CoachDashboardService(
     public async Task<IReadOnlyList<StudentSummary>> ListStudentsAsync(Guid coachUserId, CancellationToken cancellationToken)
     {
         var list = await bookmarks.ListByCoachAsync(coachUserId, cancellationToken);
-        var summaries = new List<StudentSummary>(list.Count);
+        if (list.Count == 0) return [];
 
+        // Batch-load invitations and users upfront (was N+1 per student).
+        var invitationIds = list.Select(b => b.InvitationId).ToList();
+        var allInvitations = await invitations.FindByIdsAsync(invitationIds, cancellationToken);
+
+        var now = time.GetUtcNow();
+        var activeStudentIds = list
+            .Select(b => allInvitations.GetValueOrDefault(b.InvitationId))
+            .Where(inv => inv is not null && inv.IsActive(now))
+            .Select(inv => inv!.StudentId)
+            .Distinct()
+            .ToList();
+
+        var allUsers = await users.FindByIdsAsync(activeStudentIds, cancellationToken);
+
+        // Per-student stats, leaks and plans remain sequential (shared DbContext).
+        var summaries = new List<StudentSummary>(list.Count);
         foreach (var bookmark in list)
         {
-            var invitation = await invitations.FindAsync(bookmark.InvitationId, cancellationToken);
-            if (invitation is null || !invitation.IsActive(time.GetUtcNow()))
+            if (!allInvitations.TryGetValue(bookmark.InvitationId, out var invitation) || !invitation.IsActive(now))
             {
                 continue;
             }
 
             var studentId = invitation.StudentId;
-            var user = await users.FindByIdAsync(studentId, cancellationToken);
-            if (user is null)
+            if (!allUsers.TryGetValue(studentId, out var user))
             {
                 continue;
             }
@@ -112,7 +126,6 @@ public sealed class CoachDashboardService(
 
             var leakAnalysis = await leaks.GetAsync(studentId, null, null, null, user.StakesLevel, cancellationToken);
 
-            var now = time.GetUtcNow();
             var firstMonth = new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero).AddMonths(-(TrendMonths - 1));
             var months = await statisticsStore.CountByMonthAsync(studentId, filter with { From = firstMonth }, HeroHandFacts.Version, cancellationToken);
             var trend = months

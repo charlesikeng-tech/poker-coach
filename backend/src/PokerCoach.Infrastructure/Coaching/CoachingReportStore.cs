@@ -49,6 +49,30 @@ internal sealed class CoachingReportStore(PokerCoachDbContext db, TimeProvider t
             cancellationToken);
     }
 
+    public async Task<IReadOnlyDictionary<string, StoredReport<T>>> FindManyAsync<T>(Guid userId, string kind, IReadOnlyList<string> subjects, string language, CancellationToken cancellationToken)
+    {
+        if (subjects.Count == 0)
+        {
+            return new Dictionary<string, StoredReport<T>>();
+        }
+
+        var rows = await db.Set<CoachingReportRecord>().AsNoTracking()
+            .Where(r => r.UserId == userId && r.Kind == kind && subjects.Contains(r.Subject) && r.Language == language)
+            .Select(r => new { r.Subject, r.Payload, r.Fingerprint, r.Model, r.CreatedAt })
+            .ToListAsync(cancellationToken);
+
+        var result = new Dictionary<string, StoredReport<T>>(rows.Count, StringComparer.Ordinal);
+        foreach (var row in rows)
+        {
+            if (JsonSerializer.Deserialize<T>(row.Payload, JsonOptions) is { } report)
+            {
+                result[row.Subject] = new StoredReport<T>(report, row.Fingerprint, row.Model, row.CreatedAt);
+            }
+        }
+
+        return result;
+    }
+
     public async Task<IReadOnlyList<ExampleHand>> LoadHandsAsync(Guid userId, IReadOnlyList<Guid> handIds, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(handIds);

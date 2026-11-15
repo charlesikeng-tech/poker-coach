@@ -162,13 +162,11 @@ public sealed class TournamentReviewService(
     private async Task<Dictionary<Guid, HandCommentaryNote>> LoadCommentariesAsync(
         Guid userId, IReadOnlyList<Guid> handIds, string language, CancellationToken cancellationToken)
     {
-        var result = new Dictionary<Guid, HandCommentaryNote>();
-        foreach (var id in handIds)
-        {
-            var stored = await reports.FindAsync<HandCommentaryNote>(userId, Kind, id.ToString("D"), language, cancellationToken);
-            if (stored is not null) result[id] = stored.Report;
-        }
-        return result;
+        var subjects = handIds.Select(id => id.ToString("D")).ToList();
+        var stored = await reports.FindManyAsync<HandCommentaryNote>(userId, Kind, subjects, language, cancellationToken);
+        return stored.ToDictionary(
+            kvp => Guid.ParseExact(kvp.Key, "D"),
+            kvp => kvp.Value.Report);
     }
 
     private static string TournamentContext(TournamentDetail detail)

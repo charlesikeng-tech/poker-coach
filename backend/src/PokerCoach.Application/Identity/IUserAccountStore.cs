@@ -9,6 +9,9 @@ public interface IUserAccountStore
 
     Task<User?> FindByIdAsync(Guid userId, CancellationToken cancellationToken);
 
+    /// <summary>Loads multiple users by id in a single query. Missing ids are absent from the result.</summary>
+    Task<IReadOnlyDictionary<Guid, User>> FindByIdsAsync(IReadOnlyList<Guid> userIds, CancellationToken cancellationToken);
+
     /// <summary>The names of all external providers linked to this user (e.g. "google").</summary>
     Task<IReadOnlyList<string>> GetLinkedProvidersAsync(Guid userId, CancellationToken cancellationToken);
 

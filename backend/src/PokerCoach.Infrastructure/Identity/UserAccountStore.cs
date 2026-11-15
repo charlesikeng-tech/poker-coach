@@ -17,6 +17,15 @@ internal sealed class UserAccountStore(PokerCoachDbContext db) : IUserAccountSto
     public Task<User?> FindByIdAsync(Guid userId, CancellationToken cancellationToken) =>
         db.Set<User>().FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
 
+    public async Task<IReadOnlyDictionary<Guid, User>> FindByIdsAsync(IReadOnlyList<Guid> userIds, CancellationToken cancellationToken)
+    {
+        if (userIds.Count == 0) return new Dictionary<Guid, User>();
+        var list = await db.Set<User>()
+            .Where(u => userIds.Contains(u.Id))
+            .ToListAsync(cancellationToken);
+        return list.ToDictionary(u => u.Id);
+    }
+
     public async Task<IReadOnlyList<string>> GetLinkedProvidersAsync(Guid userId, CancellationToken cancellationToken) =>
         await db.Set<ExternalIdentity>()
             .Where(i => i.UserId == userId)
