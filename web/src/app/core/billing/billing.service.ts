@@ -24,7 +24,8 @@ export type Feature =
   | 'strategyPlan'
   | 'phaseStrategy'
   | 'handCommentary'
-  | 'customReferences';
+  | 'customReferences'
+  | 'hud';
 
 const PLAN_ORDER: readonly Plan[] = ['starter', 'pro', 'elite', 'ultimate'];
 
@@ -45,6 +46,7 @@ export const MINIMUM_PLAN: Readonly<Record<Feature, PaidPlan>> = {
   phaseStrategy: 'elite',
   handCommentary: 'pro',
   customReferences: 'elite',
+  hud: 'pro',
 };
 
 export interface PlanOffer {

@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.15-c50ee2f] — 2026-11-15
+
+### Fonctionnalités
+
+- **web,api**: Add interactive onboarding checklist
+
 ## [2026.11.15-749a347] — 2026-11-15
 
 ### Correctifs

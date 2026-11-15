@@ -29,6 +29,7 @@ import {
   Wrench,
 } from 'lucide';
 
+import { Feature } from '../billing/billing.service';
 import { IconNode } from '../../shared/ui/icon/icon';
 import { GameType } from '../../features/statistics/statistics-api';
 
@@ -39,6 +40,8 @@ export interface NavigationItem {
   readonly children?: readonly NavigationItem[];
   /** When set, the item is only shown for this game type. Undefined = always visible. */
   readonly visibleFor?: GameType;
+  /** When set, a plan badge is shown next to the label when the user's plan doesn't include this feature. */
+  readonly requiredFeature?: Feature;
 }
 
 export interface NavigationSection {
@@ -146,7 +149,7 @@ export const SECONDARY_NAVIGATION: readonly NavigationItem[] = [
   { path: '/import', labelKey: 'nav.import', icon: Upload },
   { path: '/coach', labelKey: 'nav.coach', icon: GraduationCap },
   { path: '/subscription', labelKey: 'nav.subscription', icon: Crown },
-  { path: '/download', labelKey: 'nav.hud', icon: MonitorDown },
+  { path: '/download', labelKey: 'nav.hud', icon: MonitorDown, requiredFeature: 'hud' },
 ];
 
 /** Shown to administrators only (ADR-0015). */

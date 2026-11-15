@@ -46,6 +46,7 @@ import { ThemeService } from '../theme/theme.service';
 import { GameTypeService } from '../game-type/game-type.service';
 import { GameType } from '../../features/statistics/statistics-api';
 import { OnboardingChecklist } from '../../shared/ui/onboarding-checklist/onboarding-checklist';
+import { Feature, MINIMUM_PLAN } from '../billing/billing.service';
 import { OnboardingService } from '../onboarding/onboarding.service';
 import { WelcomeIntro } from './welcome-intro';
 
@@ -211,6 +212,14 @@ export class Shell {
 
   protected skipToContent(): void {
     this.document.getElementById('main-content')?.focus();
+  }
+
+  /** Returns the minimum plan name (e.g. "Pro") when the item is locked, null otherwise. */
+  protected featureBadge(feature: Feature | undefined): string | null {
+    if (!feature) return null;
+    if (this.billing.allows(feature)) return null;
+    const plan = MINIMUM_PLAN[feature];
+    return plan.charAt(0).toUpperCase() + plan.slice(1);
   }
 }
 

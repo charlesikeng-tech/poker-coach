@@ -3958,6 +3958,10 @@
       "customReferences": {
         "title": "Custom references",
         "description": "Adjust the reference ranges for each stat to match your targets."
+      },
+      "hud": {
+        "title": "HUD overlay",
+        "description": "Real-time stats overlay on your poker tables, AI notes, and live opponent profiling."
       }
     },
     "download": {

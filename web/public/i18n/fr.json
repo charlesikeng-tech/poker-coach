@@ -3958,6 +3958,10 @@
       "customReferences": {
         "title": "Repères personnalisés",
         "description": "Adapte les repères de chaque statistique à tes objectifs."
+      },
+      "hud": {
+        "title": "HUD overlay",
+        "description": "Overlay de stats en temps réel sur vos tables, notes IA et profiling adversaire en direct."
       }
     },
     "download": {

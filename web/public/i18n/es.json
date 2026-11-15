@@ -3958,6 +3958,10 @@
       "customReferences": {
         "title": "Referencias personalizadas",
         "description": "Ajusta los rangos de referencia de cada estadística a tus objetivos."
+      },
+      "hud": {
+        "title": "HUD overlay",
+        "description": "Overlay de estadísticas en tiempo real en tus mesas, notas IA y perfilado de oponentes en vivo."
       }
     },
     "download": {

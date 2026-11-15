@@ -5,6 +5,10 @@
 
 // ── Hero ──────────────────────────────────────────────────────────────────────
 
+.download--locked {
+  padding: var(--space-8);
+}
+
 .download {
   display: flex;
   flex-direction: column;
