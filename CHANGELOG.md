@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **domain**: Widen CallingStationPfrMax for full-ring classification
+
 ## [2026.11.15-707cf11] — 2026-11-15
 
 ### Correctifs

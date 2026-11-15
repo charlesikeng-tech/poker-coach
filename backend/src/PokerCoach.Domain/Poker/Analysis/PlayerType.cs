@@ -136,7 +136,7 @@ public sealed record OpponentStats(
         /// <summary>6-max thresholds (also used for unknown format).</summary>
         public static readonly Thresholds SixMax = new(
             ManiacVpip: 0.40m, ManiacPfr: 0.25m,
-            CallingStationVpip: 0.25m, CallingStationGap: 0.12m, CallingStationPfrMax: 0.20m,
+            CallingStationVpip: 0.25m, CallingStationGap: 0.12m, CallingStationPfrMax: 0.25m,
             LagVpip: 0.25m, LagGap: 0.12m,
             NitVpip: 0.15m,
             SharkVpipMin: 0.18m, SharkVpipMax: 0.28m, SharkGap: 0.06m, SharkAf: 0.40m,
@@ -154,7 +154,7 @@ public sealed record OpponentStats(
         /// <summary>Short-handed thresholds for Spin/3-max and heads-up — wider ranges.</summary>
         public static readonly Thresholds ShortHanded = new(
             ManiacVpip: 0.55m, ManiacPfr: 0.40m,
-            CallingStationVpip: 0.40m, CallingStationGap: 0.20m, CallingStationPfrMax: 0.20m,
+            CallingStationVpip: 0.40m, CallingStationGap: 0.20m, CallingStationPfrMax: 0.40m,
             LagVpip: 0.35m, LagGap: 0.18m,
             NitVpip: 0.25m,
             SharkVpipMin: 0.30m, SharkVpipMax: 0.45m, SharkGap: 0.08m, SharkAf: 0.40m,
@@ -163,7 +163,7 @@ public sealed record OpponentStats(
         /// <summary>Cash short-handed (HU/3-max) — same +3-5pp shift applied to the short-handed base.</summary>
         public static readonly Thresholds CashShortHanded = new(
             ManiacVpip: 0.60m, ManiacPfr: 0.43m,
-            CallingStationVpip: 0.45m, CallingStationGap: 0.20m, CallingStationPfrMax: 0.23m,
+            CallingStationVpip: 0.45m, CallingStationGap: 0.20m, CallingStationPfrMax: 0.43m,
             LagVpip: 0.40m, LagGap: 0.18m,
             NitVpip: 0.28m,
             SharkVpipMin: 0.34m, SharkVpipMax: 0.49m, SharkGap: 0.08m, SharkAf: 0.40m,
@@ -172,7 +172,7 @@ public sealed record OpponentStats(
         /// <summary>Cash 6-max — deeper stacks and no ICM shift normal play wider (+3-5pp on VPIP-based thresholds).</summary>
         public static readonly Thresholds CashSixMax = new(
             ManiacVpip: 0.45m, ManiacPfr: 0.28m,
-            CallingStationVpip: 0.30m, CallingStationGap: 0.12m, CallingStationPfrMax: 0.23m,
+            CallingStationVpip: 0.30m, CallingStationGap: 0.12m, CallingStationPfrMax: 0.28m,
             LagVpip: 0.30m, LagGap: 0.12m,
             NitVpip: 0.18m,
             SharkVpipMin: 0.22m, SharkVpipMax: 0.32m, SharkGap: 0.06m, SharkAf: 0.40m,
@@ -181,7 +181,7 @@ public sealed record OpponentStats(
         /// <summary>Cash full ring — same shift applied to the full ring base.</summary>
         public static readonly Thresholds CashFullRing = new(
             ManiacVpip: 0.40m, ManiacPfr: 0.23m,
-            CallingStationVpip: 0.25m, CallingStationGap: 0.10m, CallingStationPfrMax: 0.22m,
+            CallingStationVpip: 0.25m, CallingStationGap: 0.10m, CallingStationPfrMax: 0.23m,
             LagVpip: 0.25m, LagGap: 0.10m,
             NitVpip: 0.13m,
             SharkVpipMin: 0.18m, SharkVpipMax: 0.26m, SharkGap: 0.05m, SharkAf: 0.40m,

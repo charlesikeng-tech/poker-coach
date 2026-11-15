@@ -126,6 +126,16 @@ public sealed class PlayerTypeTests
         Assert.Equal(PlayerType.CallingStation, stats.Classify(TableFormat.SuperShortHanded));
     }
 
+    [Fact]
+    public void Spin_calling_station_with_moderate_pfr()
+    {
+        // VPIP 50% / PFR 28% / gap 22% in Spin — loose-passive fish with moderate PFR,
+        // was falling through to Unknown because CallingStationPfrMax was 0.20.
+        var stats = Stats(200, 100, 56, 50, 5, 80, 30, 10, 45);
+        // VPIP = 50%, PFR = 28%, gap = 22%, AF ≈ 22.2%
+        Assert.Equal(PlayerType.CallingStation, stats.Classify(TableFormat.SuperShortHanded));
+    }
+
     // ── Full Ring (9-max) ──
 
     [Fact]
@@ -177,6 +187,16 @@ public sealed class PlayerTypeTests
         // VPIP 38% / PFR 25% — maniac for full ring (LAG in 6-max).
         var stats = Stats(100, 38, 25, 30, 12, 25, 12, 15, 25);
         Assert.Equal(PlayerType.Maniac, stats.Classify(TableFormat.FullRing));
+    }
+
+    [Fact]
+    public void SixMax_calling_station_with_moderate_pfr()
+    {
+        // VPIP 35% / PFR 22% / gap 13% in 6-max — loose-passive fish with moderate PFR,
+        // was falling through to Unknown because CallingStationPfrMax was 0.20.
+        var stats = Stats(200, 70, 44, 50, 5, 60, 25, 10, 40);
+        // VPIP = 35%, PFR = 22%, gap = 13%, AF = 25%
+        Assert.Equal(PlayerType.CallingStation, stats.Classify());
     }
 
     [Fact]
