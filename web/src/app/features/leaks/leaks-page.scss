@@ -269,6 +269,53 @@
   border-color: color-mix(in srgb, var(--accent-primary) 45%, transparent);
 }
 
+.header-badges {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.trend {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  line-height: 1.6;
+
+  &--improving {
+    color: var(--success);
+    background: color-mix(in srgb, var(--success) 12%, transparent);
+
+    &::before {
+      content: '↗';
+    }
+  }
+
+  &--worsening {
+    color: var(--danger);
+    background: color-mix(in srgb, var(--danger) 12%, transparent);
+
+    &::before {
+      content: '↘';
+    }
+  }
+
+  &--stable {
+    color: var(--text-muted);
+    background: color-mix(in srgb, var(--text-muted) 10%, transparent);
+
+    &::before {
+      content: '→';
+    }
+  }
+}
+
 .badge {
   flex: none;
   padding: 0 var(--space-2);

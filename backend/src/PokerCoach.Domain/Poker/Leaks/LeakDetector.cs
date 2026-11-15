@@ -36,6 +36,11 @@ public sealed record UnderSampled(LeakStat Stat, PokerPosition? Position, int Op
 
 public sealed record LeakReport(IReadOnlyList<Leak> Leaks, IReadOnlyList<UnderSampled> UnderSampled);
 
+/// <summary>Month-over-month trend for a detected leak.</summary>
+/// <param name="TrendPp">Rate change in percentage points (recent minus prior). Positive = rate increased.</param>
+/// <param name="Improving">True = moving toward the reference; false = moving away; null = stable (|delta| &lt; 0.5 pp).</param>
+public sealed record LeakTrend(decimal TrendPp, bool? Improving);
+
 /// <summary>
 /// Compares the hero's rates to reference ranges. A rate is judged only with enough opportunities, and a
 /// leak is "confirmed" only when the 95 % confidence interval of the rate lies entirely outside the range:
@@ -219,4 +224,68 @@ public static class LeakDetector
 
     private static decimal Distance(Leak leak) =>
         leak.Direction == LeakDirection.TooLow ? leak.Range.Min - leak.Rate : leak.Rate - leak.Range.Max;
+
+    // ── Trend computation ────────────────────────────────────────────────
+
+    /// <summary>Minimum opportunities in each window to compute a meaningful trend.</summary>
+    public const int MinTrendSamples = 20;
+
+    private const decimal StableThresholdPp = 0.5m;
+
+    /// <summary>
+    /// Compares the rate in the recent window against the prior window (overall minus recent).
+    /// Returns null when either window has too few opportunities.
+    /// </summary>
+    public static LeakTrend? ComputeTrend(
+        LeakStat stat,
+        LeakDirection direction,
+        HeroStatCounts overallCounts,
+        HeroStatCounts recentCounts,
+        int minSamples = MinTrendSamples)
+    {
+        return stat.IsSizing()
+            ? ComputeSizingTrend(stat, direction, overallCounts, recentCounts, minSamples)
+            : ComputeRateTrend(stat, direction, overallCounts, recentCounts, minSamples);
+    }
+
+    private static LeakTrend? ComputeRateTrend(
+        LeakStat stat, LeakDirection direction,
+        HeroStatCounts overallCounts, HeroStatCounts recentCounts,
+        int minSamples)
+    {
+        var (overallMade, overallOpp) = Sample(stat, overallCounts);
+        var (recentMade, recentOpp) = Sample(stat, recentCounts);
+        var priorOpp = overallOpp - recentOpp;
+        if (recentOpp < minSamples || priorOpp < minSamples) return null;
+
+        var recentRate = (decimal)recentMade / recentOpp;
+        var priorRate = (decimal)(overallMade - recentMade) / priorOpp;
+        return TrendFromRates(recentRate, priorRate, direction);
+    }
+
+    private static LeakTrend? ComputeSizingTrend(
+        LeakStat stat, LeakDirection direction,
+        HeroStatCounts overallCounts, HeroStatCounts recentCounts,
+        int minSamples)
+    {
+        var (overallSum, overallCount) = SizingSample(stat, overallCounts);
+        var (recentSum, recentCount) = SizingSample(stat, recentCounts);
+        var priorCount = overallCount - recentCount;
+        if (recentCount < minSamples || priorCount < minSamples) return null;
+
+        var recentAvg = recentSum / recentCount;
+        var priorAvg = (overallSum - recentSum) / priorCount;
+        return TrendFromRates(recentAvg, priorAvg, direction);
+    }
+
+    private static LeakTrend TrendFromRates(decimal recentRate, decimal priorRate, LeakDirection direction)
+    {
+        var deltaPp = Math.Round((recentRate - priorRate) * 100, 1);
+        if (Math.Abs(deltaPp) < StableThresholdPp)
+            return new LeakTrend(deltaPp, null);
+
+        // Improving = rate moves toward the reference range.
+        var improving = direction == LeakDirection.TooHigh ? deltaPp < 0 : deltaPp > 0;
+        return new LeakTrend(deltaPp, improving);
+    }
 }

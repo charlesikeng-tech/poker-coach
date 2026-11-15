@@ -237,6 +237,11 @@ export class LeaksPage {
     );
   }
 
+  protected formatTrend(pp: number): string {
+    const sign = pp > 0 ? '+' : '';
+    return `${sign}${pp.toFixed(1)}pp`;
+  }
+
   /** Translation params shared by a leak's title and texts. */
   protected params(leak: Leak, t: (key: string) => string): Record<string, string> {
     const f = this.formats();

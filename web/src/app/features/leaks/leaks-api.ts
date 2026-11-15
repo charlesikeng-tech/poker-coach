@@ -46,6 +46,10 @@ export interface Leak {
   readonly intervalLow: number;
   readonly intervalHigh: number;
   readonly range: { readonly min: number; readonly max: number };
+  /** Rate change in percentage points (recent 30 days vs prior); null when insufficient data. */
+  readonly trendPp?: number | null;
+  /** True = improving (toward reference); false = worsening; null = stable or no data. */
+  readonly improving?: boolean | null;
 }
 
 export type IcmPressure = 'none' | 'low' | 'medium' | 'high';

@@ -1,10 +1,11 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.15-449cfa2] — 2026-11-15
 
 ### Correctifs
 
 - **domain**: Widen CallingStationPfrMax for full-ring classification
+- **domain**: Align CallingStationPfrMax with ManiacPfr across all formats
 
 ## [2026.11.15-707cf11] — 2026-11-15
 

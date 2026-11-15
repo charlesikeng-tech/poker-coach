@@ -22,6 +22,8 @@ namespace PokerCoach.Api.Leaks;
 public sealed record ReferenceRangeResponse(decimal Min, decimal Max);
 
 /// <param name="Rate">The hero's rate (ratio); IntervalLow/High bound it at 95 %.</param>
+/// <param name="TrendPp">Rate change in percentage points (recent 30 days vs prior); null when insufficient data.</param>
+/// <param name="Improving">True = moving toward the reference range; false = moving away; null = stable or no data.</param>
 public sealed record LeakResponse(
     LeakStat Stat,
     PokerPosition? Position,
@@ -32,7 +34,9 @@ public sealed record LeakResponse(
     int Opportunities,
     decimal IntervalLow,
     decimal IntervalHigh,
-    ReferenceRangeResponse Range);
+    ReferenceRangeResponse Range,
+    decimal? TrendPp = null,
+    bool? Improving = null);
 
 public sealed record UnderSampledResponse(LeakStat Stat, PokerPosition? Position, int Opportunities, int Needed);
 
@@ -145,19 +149,22 @@ public static class LeakEndpoints
 
         // Postflop leaks are Elite (ADR-0016): counted, not shown, so the page can say what Elite would add.
         var advanced = (await plans.GetPlanAsync(userId, cancellationToken)).Allows(Feature.AdvancedLeaks);
-        var shown = analysis.Report.Leaks.Where(l => advanced || !l.Stat.IsPostflop()).ToList();
+        var indexed = analysis.Report.Leaks.Select((l, i) => (l, trend: analysis.Trends is { } t && i < t.Count ? t[i] : null)).ToList();
+        var shown = indexed.Where(x => advanced || !x.l.Stat.IsPostflop()).ToList();
         return TypedResults.Ok(new LeakAnalysisResponse(
-            shown.Select(l => new LeakResponse(
-                l.Stat,
-                l.Position,
-                l.Direction,
-                l.Confidence,
-                l.Rate,
-                l.Made,
-                l.Opportunities,
-                l.IntervalLow,
-                l.IntervalHigh,
-                new ReferenceRangeResponse(l.Range.Min, l.Range.Max))).ToList(),
+            shown.Select(x => new LeakResponse(
+                x.l.Stat,
+                x.l.Position,
+                x.l.Direction,
+                x.l.Confidence,
+                x.l.Rate,
+                x.l.Made,
+                x.l.Opportunities,
+                x.l.IntervalLow,
+                x.l.IntervalHigh,
+                new ReferenceRangeResponse(x.l.Range.Min, x.l.Range.Max),
+                x.trend?.TrendPp,
+                x.trend?.Improving)).ToList(),
             analysis.Report.UnderSampled.Where(u => advanced || !u.Stat.IsPostflop()).Select(u => new UnderSampledResponse(u.Stat, u.Position, u.Opportunities, u.Needed)).ToList(),
             analysis.Hands,
             analysis.Sample.Tournaments,

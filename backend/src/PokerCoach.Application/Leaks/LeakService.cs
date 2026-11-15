@@ -13,6 +13,7 @@ namespace PokerCoach.Application.Leaks;
 /// <param name="Hands">Hands the detection looked at (15+ big blinds, that format).</param>
 /// <param name="PendingHands">Hands still being analyzed: the result may change once they are.</param>
 /// <param name="IcmContext">ICM pressure context for the analysed format; null when ICM is not applicable.</param>
+/// <param name="Trends">Parallel list matching <see cref="Report"/>.Leaks: trend for each leak, null when insufficient data.</param>
 public sealed record LeakAnalysis(
     LeakReport Report,
     int Hands,
@@ -21,7 +22,8 @@ public sealed record LeakAnalysis(
     int ReferenceVersion,
     TableFormat Format,
     FormatCounts HandsByFormat,
-    IcmContext? IcmContext = null);
+    IcmContext? IcmContext = null,
+    IReadOnlyList<LeakTrend?>? Trends = null);
 
 /// <summary>
 /// Leak detection (ADR-0007): the hero's statistics against reference ranges, with a sample guard, one
@@ -89,7 +91,25 @@ public sealed class LeakService(IStatisticsReadStore store, ReferenceService ref
         var pendingTask = store.CountPendingAsync(userId, HeroHandFacts.Version, cancellationToken);
         var refsTask = references.GetAsync(userId, stakesLevel, effectiveGameType, cancellationToken, shown);
 
-        await Task.WhenAll(groupsTask, sampleTask, pendingTask, refsTask);
+        // Trend: compare recent 30 days vs the rest. Runs in parallel — no extra round-trip.
+        var now = to ?? DateTimeOffset.UtcNow;
+        var periodStart = from ?? DateTimeOffset.MinValue;
+        var periodDays = (now - periodStart).TotalDays;
+        var computeTrend = periodDays >= 14;
+        Task<IReadOnlyList<(PokerPosition? Position, HeroStatCounts Counts)>> recentTask;
+        if (computeTrend)
+        {
+            var trendCutoff = now.AddDays(-30);
+            if (trendCutoff < periodStart)
+                trendCutoff = periodStart + (now - periodStart) / 2;
+            recentTask = store.CountByPositionAsync(userId, filter with { From = trendCutoff }, HeroHandFacts.Version, cancellationToken);
+        }
+        else
+        {
+            recentTask = Task.FromResult<IReadOnlyList<(PokerPosition? Position, HeroStatCounts Counts)>>([]);
+        }
+
+        await Task.WhenAll(groupsTask, sampleTask, pendingTask, refsTask, recentTask);
 
         var groups = await groupsTask;
         var (overall, byPosition) = Aggregate(groups, shown);
@@ -114,6 +134,25 @@ public sealed class LeakService(IStatisticsReadStore store, ReferenceService ref
         var icm = IcmContext.Resolve(shown, effectiveGameType, subFormat);
         var icmContext = icm.Pressure != IcmPressure.None ? icm : null;
 
+        // Trend: compare each leak's rate in the recent window vs the prior window.
+        IReadOnlyList<LeakTrend?>? leakTrends = null;
+        if (computeTrend && report.Leaks.Count > 0)
+        {
+            var recentGroups = await recentTask;
+            var (recentOverall, recentByPosition) = Aggregate(recentGroups, shown);
+
+            leakTrends = report.Leaks.Select(leak =>
+            {
+                var overallCounts = leak.Position is { } pos
+                    ? byPosition.GetValueOrDefault(pos, HeroStatCounts.Zero)
+                    : overall;
+                var recentCounts = leak.Position is { } pos2
+                    ? recentByPosition.GetValueOrDefault(pos2, HeroStatCounts.Zero)
+                    : recentOverall;
+                return LeakDetector.ComputeTrend(leak.Stat, leak.Direction, overallCounts, recentCounts);
+            }).ToList();
+        }
+
         return new LeakAnalysis(
             new LeakReport(
                 report.Leaks.Select(l => l with { Position = Named(l.Position, shown) }).ToList(),
@@ -124,7 +163,8 @@ public sealed class LeakService(IStatisticsReadStore store, ReferenceService ref
             merged.Version,
             shown,
             formats,
-            icmContext);
+            icmContext,
+            leakTrends);
     }
 
     public async Task<IReadOnlyDictionary<DateOnly, LeakCounts>> CountByWeekAsync(

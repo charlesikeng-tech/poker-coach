@@ -1353,6 +1353,11 @@
         "confirmed": "Confirmed",
         "possible": "To watch"
       },
+      "trendBadge": {
+        "improving": "Improving (last 30 days vs previous)",
+        "worsening": "Worsening (last 30 days vs previous)",
+        "stable": "Stable (last 30 days vs previous)"
+      },
       "figures": "{{rate}} over {{opportunities}} situations · reference {{min}}–{{max}}",
       "gauge": "Your rate {{rate}}, reference from {{min}} to {{max}}",
       "workOn": "Work on:",

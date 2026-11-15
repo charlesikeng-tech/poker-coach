@@ -116,8 +116,30 @@
                 <div class="leak-main">
                   <header>
                     <h3>{{ t('items.' + leak.stat + '.' + leak.direction + '.title', p) }}</h3>
-                    <span class="badge" [class.badge--confirmed]="leak.confidence === 'confirmed'">
-                      {{ t('confidence.' + leak.confidence) }}
+                    <span class="header-badges">
+                      @if (leak.trendPp != null) {
+                        <span
+                          class="trend"
+                          [class.trend--improving]="leak.improving === true"
+                          [class.trend--worsening]="leak.improving === false"
+                          [class.trend--stable]="leak.improving === null"
+                          [title]="
+                            leak.improving === true
+                              ? t('trendBadge.improving')
+                              : leak.improving === false
+                                ? t('trendBadge.worsening')
+                                : t('trendBadge.stable')
+                          "
+                        >
+                          {{ formatTrend(leak.trendPp) }}
+                        </span>
+                      }
+                      <span
+                        class="badge"
+                        [class.badge--confirmed]="leak.confidence === 'confirmed'"
+                      >
+                        {{ t('confidence.' + leak.confidence) }}
+                      </span>
                     </span>
                   </header>
                   <p class="figures numeric">{{ t('figures', p) }}</p>
