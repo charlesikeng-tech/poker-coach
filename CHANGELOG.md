@@ -10,6 +10,7 @@
 
 - **api,web**: Add admin user management, credit adjustments and audit log
 - **api,web**: Add admin Phase 2 — dashboard stats, feature flags, impersonation
+- **api,web**: Add admin Phase 3 — broadcast banners, data export, AI prompt viewer
 
 ### Maintenance
 

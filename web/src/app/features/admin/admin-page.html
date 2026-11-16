@@ -888,26 +888,30 @@
       <!-- Create / Edit form -->
       <form class="flag-form" (submit)="saveFlag($event)">
         <div class="field">
-          <label>{{ t('flags.name') }}</label>
-          <input
-            type="text"
-            [value]="flagName()"
-            (input)="flagName.set(value($event))"
-            [readonly]="!!selectedFlag()"
-            maxlength="64"
-            pattern="[a-z0-9_]+"
-            placeholder="my_feature"
-            required
-          />
+          <label>
+            {{ t('flags.name') }}
+            <input
+              type="text"
+              [value]="flagName()"
+              (input)="flagName.set(value($event))"
+              [readonly]="!!selectedFlag()"
+              maxlength="64"
+              pattern="[a-z0-9_]+"
+              placeholder="my_feature"
+              required
+            />
+          </label>
         </div>
         <div class="field">
-          <label>{{ t('flags.descriptionField') }}</label>
-          <input
-            type="text"
-            [value]="flagDescription()"
-            (input)="flagDescription.set(value($event))"
-            maxlength="200"
-          />
+          <label>
+            {{ t('flags.descriptionField') }}
+            <input
+              type="text"
+              [value]="flagDescription()"
+              (input)="flagDescription.set(value($event))"
+              maxlength="200"
+            />
+          </label>
         </div>
         <div class="field">
           <label class="flag-check">
@@ -1014,14 +1018,16 @@
           <!-- Add override form -->
           <form class="flag-override-form" (submit)="addOverride($event)">
             <div class="field">
-              <label>{{ t('flags.userId') }}</label>
-              <input
-                type="text"
-                [value]="overrideUserId()"
-                (input)="overrideUserId.set(value($event))"
-                placeholder="UUID"
-                required
-              />
+              <label>
+                {{ t('flags.userId') }}
+                <input
+                  type="text"
+                  [value]="overrideUserId()"
+                  (input)="overrideUserId.set(value($event))"
+                  placeholder="UUID"
+                  required
+                />
+              </label>
             </div>
             <div class="field">
               <label class="flag-check">
