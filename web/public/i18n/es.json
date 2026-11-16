@@ -1120,7 +1120,8 @@
           "label": "Consejo",
           "winamax": "Torneos: necesitas el archivo de manos (HH) + el resumen (_summary.txt). Cash game: el archivo de manos es suficiente. Puedes soltar una carpeta entera — NutsIQ detecta y clasifica los archivos automáticamente.",
           "betclic": "Betclic proporciona un archivo .txt por sesión de cash game. Suelta todos los archivos a la vez — NutsIQ detecta y clasifica automáticamente.",
-          "pmu": "PMU Poker proporciona un archivo .txt por sesión. Suelta todos los archivos a la vez — NutsIQ los detecta y ordena automáticamente."
+          "pmu": "PMU Poker proporciona un archivo .txt por sesión. Suelta todos los archivos a la vez — NutsIQ los detecta y ordena automáticamente.",
+          "pokerStars": "PokerStars proporciona un transcript de tus últimas manos. También puedes solicitar tu historial completo por email. Suelta los archivos .txt en NutsIQ — detecta y clasifica automáticamente."
         },
         "steps": {
           "winamax": {
@@ -1175,6 +1176,24 @@
             "4": {
               "title": "Suelta los archivos en NutsIQ",
               "text": "Abre la carpeta de historiales y suelta los archivos .txt directamente en la zona de arriba."
+            }
+          },
+          "pokerStars": {
+            "1": {
+              "title": "Abre el cliente PokerStars",
+              "text": "Inicia sesión en tu cuenta desde el software de escritorio PokerStars."
+            },
+            "2": {
+              "title": "Solicita tu historial de manos",
+              "text": "En el menú ⚙ Ajustes, ve a la pestaña Historial de manos. Haz clic en \"Solicitar historial\" para recibir tus manos por email."
+            },
+            "3": {
+              "title": "Descarga los archivos",
+              "text": "Descarga los archivos .txt del email recibido, o copia los transcripts recientes desde el cliente."
+            },
+            "4": {
+              "title": "Suelta los archivos en NutsIQ",
+              "text": "Suelta los archivos .txt directamente en la zona de arriba. MTT y Spin están soportados."
             }
           }
         }

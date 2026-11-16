@@ -3,7 +3,7 @@
  * rooms in general; a room's name only appears where the text is about that room (its account, where it
  * saves its files). Add a room here when its import ships.
  */
-export const SUPPORTED_ROOMS = ['winamax', 'betclic', 'pmu', 'unibet'] as const;
+export const SUPPORTED_ROOMS = ['winamax', 'betclic', 'pmu', 'unibet', 'pokerStars'] as const;
 
 export type SupportedRoom = (typeof SUPPORTED_ROOMS)[number];
 

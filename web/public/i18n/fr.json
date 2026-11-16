@@ -1120,7 +1120,8 @@
           "label": "Astuce",
           "winamax": "Tournois : il faut le fichier de mains (HH) + le résumé (_summary.txt). Cash game : le fichier de mains suffit. Tu peux déposer un dossier entier, NutsIQ détecte et trie automatiquement.",
           "betclic": "Betclic fournit un fichier .txt par session de cash game. Dépose tous les fichiers d'un coup, NutsIQ détecte et trie automatiquement.",
-          "pmu": "PMU Poker fournit un fichier .txt par session. Dépose tous les fichiers d'un coup, NutsIQ détecte et trie automatiquement."
+          "pmu": "PMU Poker fournit un fichier .txt par session. Dépose tous les fichiers d'un coup, NutsIQ détecte et trie automatiquement.",
+          "pokerStars": "PokerStars fournit un transcript de tes dernières mains. Tu peux aussi demander ton historique complet par email. Dépose les fichiers .txt dans NutsIQ — il détecte et trie automatiquement."
         },
         "steps": {
           "winamax": {
@@ -1175,6 +1176,24 @@
             "4": {
               "title": "Dépose les fichiers dans NutsIQ",
               "text": "Ouvre le dossier d'historiques et dépose les fichiers .txt directement dans la zone ci-dessus."
+            }
+          },
+          "pokerStars": {
+            "1": {
+              "title": "Ouvre le client PokerStars",
+              "text": "Connecte-toi à ton compte depuis le logiciel bureau PokerStars."
+            },
+            "2": {
+              "title": "Demande tes historiques",
+              "text": "Dans le menu ⚙ Paramètres, va dans l'onglet Historique des mains. Clique sur « Demander l'historique » pour recevoir tes mains par email."
+            },
+            "3": {
+              "title": "Récupère les fichiers",
+              "text": "Télécharge les fichiers .txt depuis l'email reçu, ou copie les transcripts récents depuis le client."
+            },
+            "4": {
+              "title": "Dépose les fichiers dans NutsIQ",
+              "text": "Dépose les fichiers .txt directement dans la zone ci-dessus. MTT et Spin sont pris en charge."
             }
           }
         }

@@ -1120,7 +1120,8 @@
           "label": "Tip",
           "winamax": "Tournaments: you need the hand history file (HH) + the summary (_summary.txt). Cash game: the hand history file is enough. You can drop a whole folder — NutsIQ detects and sorts files automatically.",
           "betclic": "Betclic provides a .txt file per cash game session. Drop all files at once — NutsIQ detects and sorts them automatically.",
-          "pmu": "PMU Poker provides a .txt file per session. Drop all files at once — NutsIQ detects and sorts them automatically."
+          "pmu": "PMU Poker provides a .txt file per session. Drop all files at once — NutsIQ detects and sorts them automatically.",
+          "pokerStars": "PokerStars provides a transcript of your recent hands. You can also request your full history by email. Drop the .txt files into NutsIQ — it detects and sorts them automatically."
         },
         "steps": {
           "winamax": {
@@ -1175,6 +1176,24 @@
             "4": {
               "title": "Drop the files into NutsIQ",
               "text": "Open the hand history folder and drop the .txt files directly into the zone above."
+            }
+          },
+          "pokerStars": {
+            "1": {
+              "title": "Open the PokerStars client",
+              "text": "Log in to your account from the PokerStars desktop software."
+            },
+            "2": {
+              "title": "Request your hand history",
+              "text": "In the ⚙ Settings menu, go to the Hand History tab. Click \"Request Hand History\" to receive your hands by email."
+            },
+            "3": {
+              "title": "Get the files",
+              "text": "Download the .txt files from the email you received, or copy the recent transcripts from the client."
+            },
+            "4": {
+              "title": "Drop the files into NutsIQ",
+              "text": "Drop the .txt files directly into the zone above. MTT and Spin are supported."
             }
           }
         }

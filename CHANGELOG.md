@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **hand-histories**: Add PokerStars tournament hand history parser
+
 ## [2026.11.16-41fccef] — 2026-11-16
 
 ### Correctifs
