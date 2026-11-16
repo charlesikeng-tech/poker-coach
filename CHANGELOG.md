@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.15-03cfe98] — 2026-11-15
+
+### Fonctionnalités
+
+- **web**: Add Pro plan badges on ranges and training nav items
+
 ## [2026.11.15-711d95d] — 2026-11-15
 
 ### Correctifs
