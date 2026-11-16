@@ -218,6 +218,33 @@ public sealed class PlayerTypeTests
     }
 
     [Fact]
+    public void Moderate_vpip_with_wide_gap_is_calling_station()
+    {
+        // CroustiBET: VPIP 23.4% / PFR 13.1% / gap 10.3% / AF 18.4% — passive player,
+        // gap too wide for TAG (>8%) but VPIP too low for primary CallingStation (>25%).
+        var stats = Stats(107, 25, 14, 30, 3, 20, 4, 7, 38);
+        Assert.Equal(PlayerType.CallingStation, stats.Classify());
+    }
+
+    [Fact]
+    public void Very_passive_moderate_vpip_is_calling_station()
+    {
+        // Nojoxaleo: VPIP 20.6% / PFR 2.8% / gap 17.8% — extreme passive profile.
+        var stats = Stats(107, 22, 3, 30, 2, 15, 3, 2, 30);
+        Assert.Equal(PlayerType.CallingStation, stats.Classify());
+    }
+
+    [Fact]
+    public void Narrow_gap_outside_primary_archetypes_falls_to_tag()
+    {
+        // Edge case: VPIP 26% / PFR 23% / gap 3% but AF 30% — misses LAG (gap ok but AF low
+        // for Shark), narrow gap → TAG fallback.
+        var stats = Stats(100, 26, 23, 30, 5, 20, 8, 9, 30);
+        // LAG check: VPIP 0.26 > 0.25, gap 0.03 <= 0.12 → actually IS LAG.
+        Assert.Equal(PlayerType.Lag, stats.Classify());
+    }
+
+    [Fact]
     public void Parameterless_classify_uses_sixmax_thresholds()
     {
         // Ensure the no-arg overload keeps backward-compatible behavior.

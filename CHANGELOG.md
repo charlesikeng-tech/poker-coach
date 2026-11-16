@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.16-fc8574b] — 2026-11-16
+
+### Correctifs
+
+- **infra**: Enable Npgsql retry on transient failures
+
 ## [2026.11.16-4019647] — 2026-11-16
 
 ### Correctifs

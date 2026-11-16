@@ -121,7 +121,10 @@ public sealed record OpponentStats(
         if (vpip > t.LagVpip && gap <= t.LagGap) return PlayerType.Lag;
         if (vpip >= t.TagVpipMin && vpip <= t.TagVpipMax && gap <= t.TagGap) return PlayerType.Tag;
 
-        return PlayerType.Unknown;
+        // Fallback: a player above the nit threshold whose gap exceeds TAG limits is passive
+        // (cold-calls more than raises). A narrow gap that simply missed a primary archetype
+        // is closest to TAG.
+        return gap > t.TagGap ? PlayerType.CallingStation : PlayerType.Tag;
     }
 
     /// <summary>Classification threshold sets per table format family.</summary>
