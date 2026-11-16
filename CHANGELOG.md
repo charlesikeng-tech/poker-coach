@@ -1,10 +1,11 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.16-4019647] — 2026-11-16
 
 ### Correctifs
 
 - **api,web**: Serialize admin enums as camelCase for i18n keys
+- **web**: Nest inputs in labels for a11y lint compliance
 
 ### Fonctionnalités
 

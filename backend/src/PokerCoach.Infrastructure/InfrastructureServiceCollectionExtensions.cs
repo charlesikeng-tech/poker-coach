@@ -63,7 +63,10 @@ public static class InfrastructureServiceCollectionExtensions
         {
             var database = sp.GetRequiredService<IOptions<DatabaseOptions>>().Value;
             options.UseNpgsql(database.ConnectionString, npgsql =>
-                npgsql.MigrationsHistoryTable(DatabaseOptions.MigrationsHistoryTable, "public"));
+            {
+                npgsql.MigrationsHistoryTable(DatabaseOptions.MigrationsHistoryTable, "public");
+                npgsql.EnableRetryOnFailure(maxRetryCount: 3);
+            });
         });
 
         services.AddMemoryCache();
