@@ -2769,7 +2769,9 @@
         "CANNOT_IMPERSONATE_ADMIN": "No se puede suplantar a un admin.",
         "ALREADY_IMPERSONATING": "Ya suplantando.",
         "NOT_IMPERSONATING": "Sin suplantación activa.",
-        "IMPERSONATION_READONLY": "Solo lectura en suplantación."
+        "IMPERSONATION_READONLY": "Solo lectura en suplantación.",
+        "BANNER_NOT_FOUND": "Banner no encontrado.",
+        "INVALID_BANNER": "Datos de banner inválidos."
       },
       "plans": {
         "starter": "Starter",
@@ -2931,7 +2933,10 @@
           "flagOverrideSet": "Excepción añadida",
           "flagOverrideRemoved": "Excepción eliminada",
           "impersonationStarted": "Suplantación iniciada",
-          "impersonationStopped": "Suplantación detenida"
+          "impersonationStopped": "Suplantación detenida",
+          "bannerCreated": "Banner creado",
+          "bannerUpdated": "Banner actualizado",
+          "bannerDeleted": "Banner eliminado"
         },
         "allActions": "Todas las acciones",
         "empty": "Sin entradas de auditoría."
@@ -2977,6 +2982,69 @@
         "viewAs": "Ver como este usuario",
         "banner": "Viendo como {{name}} (solo lectura)",
         "stop": "Dejar de ver"
+      },
+      "banners": {
+        "title": "Banners",
+        "description": "Mensajes del sistema difundidos a todos los usuarios.",
+        "create": "Crear banner",
+        "edit": "Editar",
+        "delete": "Eliminar",
+        "save": "Guardar",
+        "cancel": "Cancelar",
+        "saved": "Banner guardado.",
+        "confirmDelete": "¿Eliminar este banner?",
+        "empty": "Sin banners.",
+        "titleField": "Título",
+        "messageField": "Mensaje",
+        "variant": "Variante",
+        "targetPlan": "Plan objetivo",
+        "allPlans": "Todos los planes",
+        "dismissable": "Descartable",
+        "active": "Activo",
+        "startsAt": "Inicio",
+        "expiresAt": "Expiración",
+        "variants": {
+          "info": "Info",
+          "warning": "Advertencia",
+          "maintenance": "Mantenimiento",
+          "changelog": "Changelog"
+        },
+        "columns": {
+          "title": "Título",
+          "variant": "Variante",
+          "target": "Objetivo",
+          "starts": "Inicio",
+          "expires": "Expiración",
+          "active": "Activo",
+          "actions": "Acciones"
+        }
+      },
+      "export": {
+        "users": "Exportar CSV",
+        "audit": "Exportar CSV",
+        "credits": "Exportar CSV"
+      },
+      "prompts": {
+        "title": "Prompts IA",
+        "description": "Vista de solo lectura de la biblioteca de prompts de coaching.",
+        "category": "Categoría",
+        "defaultText": "Selecciona un bloque para ver su texto.",
+        "empty": "No se encontraron bloques de prompt.",
+        "preview": "Vista previa",
+        "previewAction": "Generar vista previa",
+        "assembledPrompt": "Prompt ensamblado",
+        "task": "Tarea",
+        "stakes": "Stakes",
+        "format": "Formato",
+        "categories": {
+          "context": "Contexto",
+          "shared": "Compartido",
+          "tone": "Tono",
+          "rules": "Reglas",
+          "fields": "Campos",
+          "example": "Ejemplos"
+        },
+        "sourceText": "Texto fuente"
       }
     },
     "cashSessions": {
@@ -4179,5 +4247,8 @@
       "tryDrill": "Prueba un drill de entrenamiento",
       "checkOpponent": "Consulta un perfil de oponente"
     }
+  },
+  "banners": {
+    "dismiss": "Ocultar"
   }
 }

@@ -42,4 +42,20 @@ internal sealed class CreditAdjustmentStore(PokerCoachDbContext db) : ICreditAdj
         await db.Set<CreditAdjustment>()
             .Where(a => a.UserId == userId)
             .SumAsync(a => a.Amount, cancellationToken);
+
+    public async Task<IReadOnlyList<CreditAdjustmentExportView>> ListAllAsync(CancellationToken cancellationToken) =>
+        await (from a in db.Set<CreditAdjustment>().AsNoTracking()
+               join u in db.Set<User>() on a.UserId equals u.Id into users
+               from u in users.DefaultIfEmpty()
+               orderby a.AdjustedAt descending
+               select new CreditAdjustmentExportView(
+                   a.Id,
+                   a.AdjustedAt,
+                   a.UserId,
+                   u != null ? u.Email : null,
+                   a.Amount,
+                   a.Reason,
+                   a.AdjustedBy))
+            .Take(50_000)
+            .ToListAsync(cancellationToken);
 }

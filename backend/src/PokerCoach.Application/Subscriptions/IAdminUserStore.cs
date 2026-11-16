@@ -40,4 +40,7 @@ public interface IAdminUserStore
 
     /// <summary>Core user data for the detail view; null when the user does not exist.</summary>
     Task<AdminUserSummary?> FindUserAsync(Guid userId, CancellationToken cancellationToken);
+
+    /// <summary>All users ordered by most recent login, capped at 50 000 rows, for CSV export.</summary>
+    Task<IReadOnlyList<AdminUserSummary>> ListAllUsersAsync(CancellationToken cancellationToken);
 }

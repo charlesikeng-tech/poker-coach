@@ -11,4 +11,7 @@ public interface IAuditLogStore
     Task AppendAsync(AdminAuditEntry entry, CancellationToken cancellationToken);
 
     Task<AuditLogPage> ListAsync(int page, int pageSize, AdminAction? action, CancellationToken cancellationToken);
+
+    /// <summary>All entries ordered by most recent first, with optional action filter, capped at 50 000 rows, for CSV export.</summary>
+    Task<IReadOnlyList<AuditLogEntry>> ListAllAsync(AdminAction? action, CancellationToken cancellationToken);
 }

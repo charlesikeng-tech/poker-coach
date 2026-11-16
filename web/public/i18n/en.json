@@ -2769,7 +2769,9 @@
         "CANNOT_IMPERSONATE_ADMIN": "Cannot impersonate an admin.",
         "ALREADY_IMPERSONATING": "Already impersonating.",
         "NOT_IMPERSONATING": "Not impersonating.",
-        "IMPERSONATION_READONLY": "Read-only during impersonation."
+        "IMPERSONATION_READONLY": "Read-only during impersonation.",
+        "BANNER_NOT_FOUND": "Banner not found.",
+        "INVALID_BANNER": "Invalid banner data."
       },
       "plans": {
         "starter": "Starter",
@@ -2931,7 +2933,10 @@
           "flagOverrideSet": "Override set",
           "flagOverrideRemoved": "Override removed",
           "impersonationStarted": "Impersonation started",
-          "impersonationStopped": "Impersonation stopped"
+          "impersonationStopped": "Impersonation stopped",
+          "bannerCreated": "Banner created",
+          "bannerUpdated": "Banner updated",
+          "bannerDeleted": "Banner deleted"
         },
         "allActions": "All actions",
         "empty": "No audit entries yet."
@@ -2977,6 +2982,69 @@
         "viewAs": "View as this user",
         "banner": "Viewing as {{name}} (read-only)",
         "stop": "Stop viewing"
+      },
+      "banners": {
+        "title": "Banners",
+        "description": "Broadcast system messages to all users.",
+        "create": "Create banner",
+        "edit": "Edit",
+        "delete": "Delete",
+        "save": "Save",
+        "cancel": "Cancel",
+        "saved": "Banner saved.",
+        "confirmDelete": "Delete this banner?",
+        "empty": "No banners yet.",
+        "titleField": "Title",
+        "messageField": "Message",
+        "variant": "Variant",
+        "targetPlan": "Target plan",
+        "allPlans": "All plans",
+        "dismissable": "Dismissable",
+        "active": "Active",
+        "startsAt": "Starts at",
+        "expiresAt": "Expires at",
+        "variants": {
+          "info": "Info",
+          "warning": "Warning",
+          "maintenance": "Maintenance",
+          "changelog": "Changelog"
+        },
+        "columns": {
+          "title": "Title",
+          "variant": "Variant",
+          "target": "Target",
+          "starts": "Starts",
+          "expires": "Expires",
+          "active": "Active",
+          "actions": "Actions"
+        }
+      },
+      "export": {
+        "users": "Export CSV",
+        "audit": "Export CSV",
+        "credits": "Export CSV"
+      },
+      "prompts": {
+        "title": "AI Prompts",
+        "description": "Read-only view of the coaching prompt library.",
+        "category": "Category",
+        "defaultText": "Select a prompt block to view its text.",
+        "empty": "No prompt blocks found.",
+        "preview": "Preview",
+        "previewAction": "Generate preview",
+        "assembledPrompt": "Assembled prompt",
+        "task": "Task",
+        "stakes": "Stakes",
+        "format": "Format",
+        "categories": {
+          "context": "Context",
+          "shared": "Shared",
+          "tone": "Tone",
+          "rules": "Rules",
+          "fields": "Fields",
+          "example": "Examples"
+        },
+        "sourceText": "Source text"
       }
     },
     "cashSessions": {
@@ -4179,5 +4247,8 @@
       "tryDrill": "Try a training drill",
       "checkOpponent": "Check an opponent profile"
     }
+  },
+  "banners": {
+    "dismiss": "Dismiss"
   }
 }

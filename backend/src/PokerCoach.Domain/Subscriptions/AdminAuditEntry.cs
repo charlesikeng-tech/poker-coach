@@ -17,6 +17,9 @@ public enum AdminAction
     FlagDeleted = 12,
     FlagOverrideSet = 13,
     FlagOverrideRemoved = 14,
+    BannerCreated = 15,
+    BannerUpdated = 16,
+    BannerDeleted = 17,
 }
 
 /// <summary>

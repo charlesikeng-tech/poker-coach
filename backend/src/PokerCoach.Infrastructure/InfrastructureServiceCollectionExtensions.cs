@@ -118,6 +118,7 @@ public static class InfrastructureServiceCollectionExtensions
         // No API key = coaching unavailable, not a startup failure (ADR-0008).
         services.AddOptions<AnthropicOptions>().BindConfiguration(AnthropicOptions.SectionName);
         services.AddHttpClient<ICoachingModel, AnthropicCoachingModel>(client => client.Timeout = TimeSpan.FromSeconds(90));
+        services.AddSingleton<IPromptRegistry, PromptRegistry>();
 
         // Stripe (ADR-0014); without a secret key billing is off and every account has Pro.
         services.AddScoped<ISubscriptionStore, SubscriptionStore>();
@@ -125,6 +126,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<ICreditAdjustmentStore, CreditAdjustmentStore>();
         services.AddScoped<IAuditLogStore, AuditLogStore>();
         services.AddScoped<IFeatureFlagStore, FeatureFlagStore>();
+        services.AddScoped<IBannerStore, BannerStore>();
         services.AddScoped<IDashboardStatsStore, DashboardStatsStore>();
         services.AddScoped<IInvitationStore, InvitationStore>();
         services.AddOptions<StripeOptions>().BindConfiguration(StripeOptions.SectionName);

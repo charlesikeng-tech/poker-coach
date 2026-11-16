@@ -51,6 +51,8 @@ import { GameType } from '../../features/statistics/statistics-api';
 import { OnboardingChecklist } from '../../shared/ui/onboarding-checklist/onboarding-checklist';
 import { Feature, MINIMUM_PLAN } from '../billing/billing.service';
 import { OnboardingService } from '../onboarding/onboarding.service';
+import { BannerService } from '../banners/banner.service';
+import { BannerBar } from '../../shared/ui/banner-bar/banner-bar';
 import { WelcomeIntro } from './welcome-intro';
 
 const SIDEBAR_STORAGE_KEY = 'sidebar-collapsed';
@@ -72,6 +74,7 @@ const WINDOWED_PAGES = ['/statistics', '/leaks', '/ranges', '/tournaments', '/pe
     LanguageSelect,
     OnboardingChecklist,
     WelcomeIntro,
+    BannerBar,
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
@@ -87,6 +90,7 @@ export class Shell {
   protected readonly gameTypeService = inject(GameTypeService);
   protected readonly session = inject(SessionService);
   protected readonly onboarding = inject(OnboardingService);
+  private readonly bannerService = inject(BannerService);
   private readonly router = inject(Router);
 
   protected readonly primaryNavigation = computed(() =>
@@ -149,6 +153,7 @@ export class Shell {
 
   constructor() {
     void this.billing.load();
+    void this.bannerService.load();
 
     effect(() => {
       const requiredType = resolveRequiredGameType(this.url());

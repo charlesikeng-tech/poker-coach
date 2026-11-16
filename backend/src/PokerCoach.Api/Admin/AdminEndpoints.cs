@@ -117,9 +117,38 @@ public sealed record DashboardStatsResponse(
 // ── Feature flag DTOs ──
 
 public sealed record FlagRequest(string? Description, bool? Enabled);
+
+// ── Broadcast banner DTOs ──
+
+public sealed record BannerRequest(
+    string? Title,
+    string? Message,
+    string? Variant,
+    string? TargetPlan,
+    bool? IsDismissable,
+    DateTimeOffset? StartsAt,
+    DateTimeOffset? ExpiresAt,
+    bool? IsActive);
+
+public sealed record BannerResponse(
+    Guid Id,
+    string Title,
+    string Message,
+    string Variant,
+    string? TargetPlan,
+    bool IsDismissable,
+    DateTimeOffset StartsAt,
+    DateTimeOffset? ExpiresAt,
+    bool IsActive,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt);
 public sealed record FlagOverrideRequest(bool? Enabled);
 public sealed record FlagResponse(string Name, bool EnabledGlobally, string Description, DateTimeOffset UpdatedAt, int OverrideCount);
 public sealed record FlagOverrideResponse(string FlagName, Guid UserId, string? UserEmail, bool Enabled, DateTimeOffset SetAt);
+
+public sealed record PromptBlockResponse(string Name, string Category, string Text);
+public sealed record PromptPreviewRequest(string? TaskName, string? StakesLevel, string? Format);
+public sealed record PromptPreviewResponse(string TaskName, string AssembledInstructions);
 
 /// <summary>
 /// Administration (ADR-0015): offered Pro access and the list of subscribers. Every route checks that the
@@ -141,6 +170,7 @@ public static class AdminEndpoints
 
         // User management
         group.MapGet("/users", SearchUsersAsync);
+        group.MapGet("/users/export", ExportUsersAsync);
         group.MapGet("/users/{userId:guid}", GetUserDetailAsync);
         group.MapPost("/users/{userId:guid}/credits", AdjustCreditsAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
         group.MapPut("/users/{userId:guid}/ban", BanUserAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
@@ -148,6 +178,10 @@ public static class AdminEndpoints
 
         // Audit log
         group.MapGet("/audit-log", GetAuditLogAsync);
+        group.MapGet("/audit-log/export", ExportAuditLogAsync);
+
+        // Credit adjustments export
+        group.MapGet("/credits/export", ExportCreditsAsync);
 
         // Dashboard stats
         group.MapGet("/stats", GetStatsAsync);
@@ -163,6 +197,16 @@ public static class AdminEndpoints
         // Impersonation
         group.MapPost("/impersonate/{userId:guid}", StartImpersonationAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
         group.MapPost("/impersonate/stop", StopImpersonationAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+
+        // Broadcast banners
+        group.MapGet("/banners", ListBannersAsync);
+        group.MapPost("/banners", CreateBannerAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+        group.MapPut("/banners/{id:guid}", UpdateBannerAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+        group.MapDelete("/banners/{id:guid}", DeleteBannerAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+
+        // AI prompts (read-only viewer)
+        group.MapGet("/prompts", ListPromptsAsync);
+        group.MapPost("/prompts/preview", PreviewPromptAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
 
         return endpoints;
     }
@@ -392,6 +436,67 @@ public static class AdminEndpoints
             result.TotalCount));
     }
 
+    // ── CSV exports ──────────────────────────────────────────────────────
+
+    private static async Task<IResult> ExportUsersAsync(
+        IAdminUserStore userStore,
+        CancellationToken cancellationToken)
+    {
+        var users = await userStore.ListAllUsersAsync(cancellationToken);
+        var rows = users.Select(u => new string[]
+        {
+            u.UserId.ToString(),
+            u.DisplayName,
+            u.Email ?? string.Empty,
+            u.Plan.ToString().ToLowerInvariant(),
+            ToCamelCase(u.PlanSource.ToString()),
+            u.CreatedAt.ToString("O"),
+            u.LastLoginAt.ToString("O"),
+            u.IsBanned.ToString().ToLowerInvariant(),
+        });
+        var bytes = CsvExport.Build(["UserId", "DisplayName", "Email", "Plan", "PlanSource", "CreatedAt", "LastLoginAt", "IsBanned"], rows);
+        return TypedResults.Bytes(bytes, "text/csv", $"users-{DateOnly.FromDateTime(DateTime.UtcNow)}.csv");
+    }
+
+    private static async Task<IResult> ExportAuditLogAsync(
+        string? action,
+        IAuditLogStore auditStore,
+        CancellationToken cancellationToken)
+    {
+        var actionFilter = Enum.TryParse<AdminAction>(action, ignoreCase: true, out var a) ? a : (AdminAction?)null;
+        var entries = await auditStore.ListAllAsync(actionFilter, cancellationToken);
+        var rows = entries.Select(e => new string[]
+        {
+            e.Id.ToString(),
+            e.Timestamp.ToString("O"),
+            e.AdminEmail ?? string.Empty,
+            ToCamelCase(e.Action.ToString()),
+            e.TargetEmail ?? string.Empty,
+            e.Payload ?? string.Empty,
+        });
+        var bytes = CsvExport.Build(["Id", "Timestamp", "AdminEmail", "Action", "TargetEmail", "Payload"], rows);
+        return TypedResults.Bytes(bytes, "text/csv", $"audit-log-{DateOnly.FromDateTime(DateTime.UtcNow)}.csv");
+    }
+
+    private static async Task<IResult> ExportCreditsAsync(
+        ICreditAdjustmentStore creditStore,
+        CancellationToken cancellationToken)
+    {
+        var adjustments = await creditStore.ListAllAsync(cancellationToken);
+        var rows = adjustments.Select(a => new string[]
+        {
+            a.Id.ToString(),
+            a.AdjustedAt.ToString("O"),
+            a.UserId.ToString(),
+            a.UserEmail ?? string.Empty,
+            a.Amount.ToString(),
+            a.Reason,
+            a.AdjustedBy.ToString(),
+        });
+        var bytes = CsvExport.Build(["Id", "AdjustedAt", "UserId", "UserEmail", "Amount", "Reason", "AdjustedBy"], rows);
+        return TypedResults.Bytes(bytes, "text/csv", $"credits-{DateOnly.FromDateTime(DateTime.UtcNow)}.csv");
+    }
+
     private static async Task<Ok<DashboardStatsResponse>> GetStatsAsync(
         IDashboardStatsStore statsStore,
         CancellationToken cancellationToken)
@@ -482,6 +587,117 @@ public static class AdminEndpoints
             : ApiProblems.WithCode(StatusCodes.Status404NotFound, "OVERRIDE_NOT_FOUND", "This override does not exist.");
     }
 
+    // ── Broadcast banners ────────────────────────────────────────────────
+
+    private static async Task<Ok<IReadOnlyList<BannerResponse>>> ListBannersAsync(
+        BannerService banners,
+        CancellationToken cancellationToken)
+    {
+        var list = await banners.ListAllAsync(cancellationToken);
+        return TypedResults.Ok((IReadOnlyList<BannerResponse>)[.. list.Select(ToBannerResponse)]);
+    }
+
+    private static async Task<Results<Created<BannerResponse>, ProblemHttpResult>> CreateBannerAsync(
+        BannerRequest request,
+        HttpContext context,
+        BannerService banners,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(request.Title) || request.Title.Length > 100)
+            return ApiProblems.Validation("title", "Required and must be 1–100 characters.");
+        if (string.IsNullOrWhiteSpace(request.Message) || request.Message.Length > 500)
+            return ApiProblems.Validation("message", "Required and must be 1–500 characters.");
+        if (!Enum.TryParse<BannerVariant>(request.Variant, ignoreCase: true, out var variant))
+            return ApiProblems.Validation("variant", "Must be info, warning, maintenance or changelog.");
+        if (request.StartsAt is null)
+            return ApiProblems.Validation("startsAt", "Required.");
+
+        Plan? targetPlan = null;
+        if (!string.IsNullOrWhiteSpace(request.TargetPlan))
+        {
+            if (!Enum.TryParse<Plan>(request.TargetPlan, ignoreCase: true, out var parsedPlan))
+                return ApiProblems.Validation("targetPlan", "Must be starter, pro, elite or ultimate.");
+            targetPlan = parsedPlan;
+        }
+
+        context.User.TryGetUserId(out var adminId);
+        var view = await banners.CreateAsync(
+            adminId,
+            request.Title.Trim(),
+            request.Message.Trim(),
+            variant,
+            targetPlan,
+            request.IsDismissable ?? true,
+            request.StartsAt.Value,
+            request.ExpiresAt,
+            request.IsActive ?? true,
+            cancellationToken);
+
+        return TypedResults.Created($"/api/admin/banners/{view.Id}", ToBannerResponse(view));
+    }
+
+    private static async Task<Results<Ok<BannerResponse>, ProblemHttpResult>> UpdateBannerAsync(
+        Guid id,
+        BannerRequest request,
+        HttpContext context,
+        BannerService banners,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(request.Title) || request.Title.Length > 100)
+            return ApiProblems.Validation("title", "Required and must be 1–100 characters.");
+        if (string.IsNullOrWhiteSpace(request.Message) || request.Message.Length > 500)
+            return ApiProblems.Validation("message", "Required and must be 1–500 characters.");
+        if (!Enum.TryParse<BannerVariant>(request.Variant, ignoreCase: true, out var variant))
+            return ApiProblems.Validation("variant", "Must be info, warning, maintenance or changelog.");
+        if (request.StartsAt is null)
+            return ApiProblems.Validation("startsAt", "Required.");
+
+        Plan? targetPlan = null;
+        if (!string.IsNullOrWhiteSpace(request.TargetPlan))
+        {
+            if (!Enum.TryParse<Plan>(request.TargetPlan, ignoreCase: true, out var parsedPlan))
+                return ApiProblems.Validation("targetPlan", "Must be starter, pro, elite or ultimate.");
+            targetPlan = parsedPlan;
+        }
+
+        context.User.TryGetUserId(out var adminId);
+        var view = await banners.UpdateAsync(
+            adminId,
+            id,
+            request.Title.Trim(),
+            request.Message.Trim(),
+            variant,
+            targetPlan,
+            request.IsDismissable ?? true,
+            request.StartsAt.Value,
+            request.ExpiresAt,
+            request.IsActive ?? true,
+            cancellationToken);
+
+        return view is null
+            ? ApiProblems.WithCode(StatusCodes.Status404NotFound, "BANNER_NOT_FOUND", "This banner does not exist.")
+            : TypedResults.Ok(ToBannerResponse(view));
+    }
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> DeleteBannerAsync(
+        Guid id,
+        HttpContext context,
+        BannerService banners,
+        CancellationToken cancellationToken)
+    {
+        context.User.TryGetUserId(out var adminId);
+        return await banners.DeleteAsync(adminId, id, cancellationToken)
+            ? TypedResults.NoContent()
+            : ApiProblems.WithCode(StatusCodes.Status404NotFound, "BANNER_NOT_FOUND", "This banner does not exist.");
+    }
+
+    private static BannerResponse ToBannerResponse(BannerView v) =>
+        new(v.Id, v.Title, v.Message,
+            ToCamelCase(v.Variant.ToString()),
+            v.TargetPlan is { } p ? p.ToString().ToLowerInvariant() : null,
+            v.IsDismissable, v.StartsAt, v.ExpiresAt, v.IsActive,
+            v.CreatedAt, v.UpdatedAt);
+
     // ── Impersonation ────────────────────────────────────────────────────
 
     private static async Task<Results<NoContent, ProblemHttpResult>> StartImpersonationAsync(
@@ -532,6 +748,35 @@ public static class AdminEndpoints
         await admin.AuditAsync(adminId, AdminAction.ImpersonationStopped, targetId, null, cancellationToken);
 
         return TypedResults.NoContent();
+    }
+
+    // ── AI prompts (read-only viewer) ──
+
+    private static Ok<IReadOnlyList<PromptBlockResponse>> ListPromptsAsync(IPromptRegistry registry)
+    {
+        var blocks = registry.ListBlocks()
+            .Select(b => new PromptBlockResponse(b.Name, b.Category, b.Text))
+            .ToList();
+        return TypedResults.Ok<IReadOnlyList<PromptBlockResponse>>(blocks);
+    }
+
+    private static Results<Ok<PromptPreviewResponse>, BadRequest> PreviewPromptAsync(
+        PromptPreviewRequest request,
+        IPromptRegistry registry)
+    {
+        if (string.IsNullOrWhiteSpace(request.TaskName))
+        {
+            return TypedResults.BadRequest();
+        }
+
+        var result = registry.PreviewTask(
+            request.TaskName,
+            request.StakesLevel ?? "low",
+            request.Format ?? "six_max");
+
+        return result is null
+            ? TypedResults.BadRequest()
+            : TypedResults.Ok(new PromptPreviewResponse(result.TaskName, result.AssembledInstructions));
     }
 
     private static string ToCamelCase(string value) =>

@@ -35,6 +35,22 @@
     >
       <app-icon [icon]="icons.Flag" />{{ t('flags.title') }}
     </button>
+    <button
+      role="tab"
+      [attr.aria-selected]="activeTab() === 'banners'"
+      [class.active]="activeTab() === 'banners'"
+      (click)="switchTab('banners')"
+    >
+      <app-icon [icon]="icons.Megaphone" />{{ t('banners.title') }}
+    </button>
+    <button
+      role="tab"
+      [attr.aria-selected]="activeTab() === 'prompts'"
+      [class.active]="activeTab() === 'prompts'"
+      (click)="switchTab('prompts')"
+    >
+      <app-icon [icon]="icons.Code" />{{ t('prompts.title') }}
+    </button>
   </nav>
 
   <!-- ═══════════════════════ OVERVIEW TAB ═══════════════════════ -->
@@ -500,6 +516,14 @@
         <button appButton variant="primary" (click)="onUserSearch()">
           <app-icon [icon]="icons.Search" />
         </button>
+        <button
+          appButton
+          variant="ghost"
+          [disabled]="exporting() === 'users'"
+          (click)="exportCsv('users')"
+        >
+          <app-icon [icon]="icons.Download" />{{ t('export.users') }}
+        </button>
       </div>
 
       @if (usersLoading()) {
@@ -778,7 +802,18 @@
           <option value="creditAdjusted">{{ t('audit.actions.creditAdjusted') }}</option>
           <option value="userBanned">{{ t('audit.actions.userBanned') }}</option>
           <option value="userUnbanned">{{ t('audit.actions.userUnbanned') }}</option>
+          <option value="bannerCreated">{{ t('audit.actions.bannerCreated') }}</option>
+          <option value="bannerUpdated">{{ t('audit.actions.bannerUpdated') }}</option>
+          <option value="bannerDeleted">{{ t('audit.actions.bannerDeleted') }}</option>
         </select>
+        <button
+          appButton
+          variant="ghost"
+          [disabled]="exporting() === 'audit-log'"
+          (click)="exportCsv('audit-log')"
+        >
+          <app-icon [icon]="icons.Download" />{{ t('export.audit') }}
+        </button>
       </div>
 
       @if (auditLoading()) {
@@ -1040,6 +1075,297 @@
               </table>
             </div>
           }
+        </div>
+      }
+    </section>
+  }
+
+  <!-- ═══════════════════════ BANNERS TAB ═══════════════════════ -->
+  @if (activeTab() === 'banners') {
+    <section class="card glass">
+      <h2><app-icon [icon]="icons.Megaphone" />{{ t('banners.title') }}</h2>
+      <p>{{ t('banners.description') }}</p>
+
+      @if (bannerDone()) {
+        <p class="notice positive-action" role="status">{{ t('banners.saved') }}</p>
+      }
+      @if (bannerError()) {
+        <p class="notice notice--danger" role="alert">{{ t('errors.' + bannerError()) }}</p>
+      }
+
+      @if (!showBannerForm()) {
+        <div>
+          <button appButton variant="primary" (click)="openBannerForm()">
+            <app-icon [icon]="icons.Plus" />{{ t('banners.create') }}
+          </button>
+        </div>
+      }
+
+      @if (showBannerForm()) {
+        <form class="banner-form" (submit)="saveBanner($event)">
+          <label class="field">
+            {{ t('banners.titleField') }}
+            <input
+              type="text"
+              maxlength="100"
+              [value]="bannerTitle()"
+              (input)="bannerTitle.set(value($event))"
+              required
+            />
+          </label>
+          <label class="field">
+            {{ t('banners.messageField') }}
+            <textarea
+              maxlength="500"
+              rows="2"
+              [value]="bannerMessage()"
+              (input)="bannerMessage.set(value($event))"
+              required
+            ></textarea>
+          </label>
+          <div class="banner-form__row">
+            <label class="field">
+              {{ t('banners.variant') }}
+              <select
+                [value]="bannerVariant()"
+                (change)="bannerVariant.set($any($event.target).value)"
+              >
+                <option value="info">{{ t('banners.variants.info') }}</option>
+                <option value="warning">{{ t('banners.variants.warning') }}</option>
+                <option value="maintenance">{{ t('banners.variants.maintenance') }}</option>
+                <option value="changelog">{{ t('banners.variants.changelog') }}</option>
+              </select>
+            </label>
+            <label class="field">
+              {{ t('banners.targetPlan') }}
+              <select
+                [value]="bannerTargetPlan()"
+                (change)="bannerTargetPlan.set($any($event.target).value)"
+              >
+                <option value="">{{ t('banners.allPlans') }}</option>
+                <option value="starter">Starter</option>
+                <option value="pro">Pro</option>
+                <option value="elite">Elite</option>
+                <option value="ultimate">Ultimate</option>
+              </select>
+            </label>
+            <label class="flag-check">
+              <input
+                type="checkbox"
+                [checked]="bannerDismissable()"
+                (change)="bannerDismissable.set($any($event.target).checked)"
+              />
+              {{ t('banners.dismissable') }}
+            </label>
+            <label class="flag-check">
+              <input
+                type="checkbox"
+                [checked]="bannerActive()"
+                (change)="bannerActive.set($any($event.target).checked)"
+              />
+              {{ t('banners.active') }}
+            </label>
+          </div>
+          <div class="banner-form__row">
+            <label class="field">
+              {{ t('banners.startsAt') }}
+              <input
+                type="datetime-local"
+                [value]="bannerStartsAt()"
+                (input)="bannerStartsAt.set(value($event))"
+                required
+              />
+            </label>
+            <label class="field">
+              {{ t('banners.expiresAt') }}
+              <input
+                type="datetime-local"
+                [value]="bannerExpiresAt()"
+                (input)="bannerExpiresAt.set(value($event))"
+              />
+            </label>
+            <div class="banner-form__actions">
+              <button appButton variant="primary" [disabled]="bannerSaving()">
+                {{ t('banners.save') }}
+              </button>
+              <button appButton variant="ghost" type="button" (click)="closeBannerForm()">
+                {{ t('banners.cancel') }}
+              </button>
+            </div>
+          </div>
+        </form>
+      }
+
+      @if (bannersLoading()) {
+        <span class="skeleton" style="height: 8rem"></span>
+      } @else if (adminBanners().length === 0) {
+        <p class="muted">{{ t('banners.empty') }}</p>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{{ t('banners.columns.title') }}</th>
+                <th>{{ t('banners.columns.variant') }}</th>
+                <th>{{ t('banners.columns.target') }}</th>
+                <th>{{ t('banners.columns.active') }}</th>
+                <th>{{ t('banners.columns.starts') }}</th>
+                <th>{{ t('banners.columns.expires') }}</th>
+                <th>{{ t('banners.columns.actions') }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (banner of adminBanners(); track banner.id) {
+                <tr>
+                  <td>
+                    <strong>{{ banner.title }}</strong>
+                    <small class="muted">{{ banner.message | slice: 0 : 60 }}</small>
+                  </td>
+                  <td>
+                    <span class="status" [attr.data-status]="banner.variant">
+                      {{ t('banners.variants.' + banner.variant) }}
+                    </span>
+                  </td>
+                  <td>{{ banner.targetPlan || t('banners.allPlans') }}</td>
+                  <td>
+                    <span
+                      [class.positive-action]="banner.isActive"
+                      [class.negative]="!banner.isActive"
+                    >
+                      {{ banner.isActive ? t('flags.on') : t('flags.off') }}
+                    </span>
+                  </td>
+                  <td>{{ date(banner.startsAt) }}</td>
+                  <td>{{ date(banner.expiresAt) }}</td>
+                  <td class="actions">
+                    <button appButton variant="ghost" (click)="openBannerForm(banner)">
+                      {{ t('banners.edit') }}
+                    </button>
+                    <button appButton variant="ghost" class="danger" (click)="deleteBanner(banner)">
+                      {{
+                        confirmingDeleteBanner() === banner.id
+                          ? t('banners.confirmDelete')
+                          : t('banners.delete')
+                      }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+
+  <!-- ═══════════════════════ PROMPTS TAB ═══════════════════════ -->
+  @if (activeTab() === 'prompts') {
+    <section class="card glass">
+      <h2><app-icon [icon]="icons.Code" />{{ t('prompts.title') }}</h2>
+      <p>{{ t('prompts.description') }}</p>
+
+      @if (promptsLoading()) {
+        <span class="skeleton" style="height: 8rem"></span>
+      } @else if (promptBlocks().length === 0) {
+        <p class="muted">{{ t('prompts.empty') }}</p>
+      } @else {
+        <div class="prompts-layout">
+          <div class="prompts-list">
+            @for (cat of promptCategories(); track cat) {
+              <div class="prompts-category">
+                <p class="nav-section__label">{{ t('prompts.categories.' + cat) }}</p>
+                <ul>
+                  @for (block of promptsByCategory(cat); track block.name) {
+                    <li>
+                      <button
+                        class="prompt-item"
+                        [class.prompt-item--active]="selectedPrompt()?.name === block.name"
+                        (click)="selectPrompt(block)"
+                      >
+                        {{ block.name }}
+                      </button>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </div>
+
+          <div class="prompts-detail">
+            @if (selectedPrompt(); as p) {
+              <h3>{{ p.name }}</h3>
+              <p class="muted">
+                {{ t('prompts.category') }}: {{ t('prompts.categories.' + p.category) }}
+              </p>
+              <details open>
+                <summary>{{ t('prompts.sourceText') }}</summary>
+                <pre class="prompt-text">{{ p.text }}</pre>
+              </details>
+            } @else {
+              <p class="muted">{{ t('prompts.defaultText') }}</p>
+            }
+
+            <div class="prompts-preview">
+              <h3>{{ t('prompts.preview') }}</h3>
+              <div class="banner-form__row">
+                <label class="field">
+                  {{ t('prompts.task') }}
+                  <select
+                    [value]="previewTask()"
+                    (change)="previewTask.set($any($event.target).value)"
+                  >
+                    <option value="leak_explanation">Leak Explanation</option>
+                    <option value="tournament_debrief">Tournament Debrief</option>
+                    <option value="cash_debrief">Cash Debrief</option>
+                    <option value="week_review">Week Review</option>
+                    <option value="monthly_report">Monthly Report</option>
+                    <option value="bankroll_coach">Bankroll Coach</option>
+                    <option value="opponent_coaching">Opponent Coaching</option>
+                    <option value="hand_commentary">Hand Commentary</option>
+                    <option value="player_profile">Player Profile</option>
+                    <option value="phase_strategy">Phase Strategy</option>
+                  </select>
+                </label>
+                <label class="field">
+                  {{ t('prompts.stakes') }}
+                  <select
+                    [value]="previewStakes()"
+                    (change)="previewStakes.set($any($event.target).value)"
+                  >
+                    <option value="low">Low</option>
+                    <option value="mid">Mid</option>
+                    <option value="high">High</option>
+                  </select>
+                </label>
+                <label class="field">
+                  {{ t('prompts.format') }}
+                  <select
+                    [value]="previewFormat()"
+                    (change)="previewFormat.set($any($event.target).value)"
+                  >
+                    <option value="six_max">6-max</option>
+                    <option value="heads_up">Heads-up</option>
+                    <option value="super_short_handed">3-max</option>
+                    <option value="full_ring">Full Ring</option>
+                  </select>
+                </label>
+                <button
+                  appButton
+                  variant="primary"
+                  [disabled]="promptPreviewLoading()"
+                  (click)="previewPrompt()"
+                >
+                  {{ t('prompts.previewAction') }}
+                </button>
+              </div>
+              @if (promptPreview(); as pv) {
+                <details open>
+                  <summary>{{ t('prompts.assembledPrompt') }} — {{ pv.taskName }}</summary>
+                  <pre class="prompt-text">{{ pv.assembledInstructions }}</pre>
+                </details>
+              }
+            </div>
+          </div>
         </div>
       }
     </section>

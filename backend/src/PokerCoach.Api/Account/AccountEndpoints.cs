@@ -9,8 +9,18 @@ using PokerCoach.Api.Errors;
 using PokerCoach.Application.Identity;
 using PokerCoach.Application.Subscriptions;
 using PokerCoach.Domain.Identity;
+using PokerCoach.Domain.Subscriptions;
 
 namespace PokerCoach.Api.Account;
+
+public sealed record ActiveBannerResponse(
+    Guid Id,
+    string Title,
+    string Message,
+    string Variant,
+    bool IsDismissable,
+    DateTimeOffset StartsAt,
+    DateTimeOffset? ExpiresAt);
 
 /// <param name="IsAdmin">Shows the administration page; every admin route checks it again.</param>
 /// <param name="HasPassword">Whether the account has an email and password credential.</param>
@@ -62,6 +72,10 @@ public static class AccountEndpoints
         group.MapDelete("/", DeleteAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
         group.MapPost("/onboarding/dismiss", DismissOnboardingAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
         group.MapPost("/onboarding/{step}", CompleteOnboardingStepAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+
+        // Broadcast banners (public, authenticated)
+        group.MapGet("/banners", GetActiveBannersAsync);
+        group.MapPost("/banners/{id:guid}/dismiss", DismissBannerAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
 
         return endpoints;
     }
@@ -358,6 +372,38 @@ public static class AccountEndpoints
         OnboardingStep.CheckOpponent => "checkOpponent",
         _ => step.ToString(),
     };
+
+    // ── Broadcast banners ────────────────────────────────────────────────
+
+    private static async Task<Results<Ok<IReadOnlyList<ActiveBannerResponse>>, UnauthorizedHttpResult>> GetActiveBannersAsync(
+        HttpContext context,
+        PlanAccess plans,
+        BannerService banners,
+        CancellationToken cancellationToken)
+    {
+        if (!context.User.TryGetUserId(out var userId))
+            return TypedResults.Unauthorized();
+
+        var userPlan = await plans.GetPlanAsync(userId, cancellationToken);
+        var list = await banners.ListActiveForUserAsync(userId, userPlan, cancellationToken);
+        return TypedResults.Ok((IReadOnlyList<ActiveBannerResponse>)[.. list.Select(b => new ActiveBannerResponse(
+            b.Id, b.Title, b.Message,
+            char.ToLowerInvariant(b.Variant.ToString()[0]) + b.Variant.ToString()[1..],
+            b.IsDismissable, b.StartsAt, b.ExpiresAt))]);
+    }
+
+    private static async Task<Results<NoContent, UnauthorizedHttpResult>> DismissBannerAsync(
+        Guid id,
+        HttpContext context,
+        BannerService banners,
+        CancellationToken cancellationToken)
+    {
+        if (!context.User.TryGetUserId(out var userId))
+            return TypedResults.Unauthorized();
+
+        await banners.DismissAsync(userId, id, cancellationToken);
+        return TypedResults.NoContent();
+    }
 
     private static bool TryParseStakesLevel(string? value, out StakesLevel? level)
     {

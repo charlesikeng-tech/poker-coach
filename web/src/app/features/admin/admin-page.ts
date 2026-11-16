@@ -1,3 +1,4 @@
+import { SlicePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -6,12 +7,15 @@ import {
   Activity,
   ChevronLeft,
   ChevronRight,
+  Code,
   Coins,
   Cpu,
+  Download,
   ExternalLink,
   Flag,
   Gift,
   Mail,
+  Megaphone,
   Plus,
   ScrollText,
   Search,
@@ -176,6 +180,35 @@ interface FlagOverrideItem {
   readonly setAt: string;
 }
 
+// ── Broadcast banners types ──
+
+interface BannerItem {
+  readonly id: string;
+  readonly title: string;
+  readonly message: string;
+  readonly variant: string;
+  readonly targetPlan: string | null;
+  readonly isDismissable: boolean;
+  readonly startsAt: string;
+  readonly expiresAt: string | null;
+  readonly isActive: boolean;
+  readonly createdAt: string;
+  readonly updatedAt: string;
+}
+
+// ── AI prompt types ──
+
+interface PromptBlock {
+  readonly name: string;
+  readonly category: string;
+  readonly text: string;
+}
+
+interface PromptPreview {
+  readonly taskName: string;
+  readonly assembledInstructions: string;
+}
+
 type AdminActionType =
   | 'grantCreated'
   | 'grantRevoked'
@@ -190,7 +223,10 @@ type AdminActionType =
   | 'flagOverrideSet'
   | 'flagOverrideRemoved'
   | 'impersonationStarted'
-  | 'impersonationStopped';
+  | 'impersonationStopped'
+  | 'bannerCreated'
+  | 'bannerUpdated'
+  | 'bannerDeleted';
 
 interface AuditLogEntry {
   readonly id: string;
@@ -226,6 +262,8 @@ const ADMIN_ERRORS = new Set([
   'ALREADY_IMPERSONATING',
   'NOT_IMPERSONATING',
   'IMPERSONATION_READONLY',
+  'BANNER_NOT_FOUND',
+  'INVALID_BANNER',
 ]);
 
 /**
@@ -234,7 +272,7 @@ const ADMIN_ERRORS = new Set([
  */
 @Component({
   selector: 'app-admin-page',
-  imports: [TranslocoDirective, PageHeader, Button, Icon],
+  imports: [SlicePipe, TranslocoDirective, PageHeader, Button, Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-enter' },
   templateUrl: './admin-page.html',
@@ -250,12 +288,15 @@ export class AdminPage {
     Activity,
     ChevronLeft,
     ChevronRight,
+    Code,
     Coins,
     Cpu,
+    Download,
     ExternalLink,
     Flag,
     Gift,
     Mail,
+    Megaphone,
     Plus,
     ScrollText,
     Search,
@@ -357,8 +398,41 @@ export class AdminPage {
   protected readonly overrideEnabled = signal(true);
   protected readonly overrideSaving = signal(false);
 
-  /** Which tab is active: 'overview' (grants/subs/AI), 'users', 'audit', or 'flags'. */
-  protected readonly activeTab = signal<'overview' | 'users' | 'audit' | 'flags'>('overview');
+  // ── Broadcast banners ──
+  protected readonly adminBanners = signal<BannerItem[]>([]);
+  protected readonly bannersLoading = signal(false);
+  protected readonly editingBanner = signal<BannerItem | null>(null);
+  protected readonly showBannerForm = signal(false);
+  protected readonly bannerTitle = signal('');
+  protected readonly bannerMessage = signal('');
+  protected readonly bannerVariant = signal<string>('info');
+  protected readonly bannerTargetPlan = signal<string>('');
+  protected readonly bannerDismissable = signal(true);
+  protected readonly bannerStartsAt = signal('');
+  protected readonly bannerExpiresAt = signal('');
+  protected readonly bannerActive = signal(true);
+  protected readonly bannerSaving = signal(false);
+  protected readonly bannerError = signal('');
+  protected readonly bannerDone = signal('');
+  protected readonly confirmingDeleteBanner = signal<string | null>(null);
+
+  // ── AI prompts (view-only) ──
+  protected readonly promptBlocks = signal<PromptBlock[]>([]);
+  protected readonly promptsLoading = signal(false);
+  protected readonly selectedPrompt = signal<PromptBlock | null>(null);
+  protected readonly promptPreview = signal<PromptPreview | null>(null);
+  protected readonly promptPreviewLoading = signal(false);
+  protected readonly previewTask = signal('leak_explanation');
+  protected readonly previewStakes = signal('low');
+  protected readonly previewFormat = signal('six_max');
+
+  // ── Export ──
+  protected readonly exporting = signal<string | null>(null);
+
+  /** Which tab is active. */
+  protected readonly activeTab = signal<
+    'overview' | 'users' | 'audit' | 'flags' | 'banners' | 'prompts'
+  >('overview');
 
   constructor() {
     void this.load();
@@ -490,7 +564,7 @@ export class AdminPage {
 
   // ── Tab navigation ──
 
-  protected switchTab(tab: 'overview' | 'users' | 'audit' | 'flags'): void {
+  protected switchTab(tab: 'overview' | 'users' | 'audit' | 'flags' | 'banners' | 'prompts'): void {
     this.activeTab.set(tab);
     if (tab === 'users' && !this.usersResult()) {
       void this.searchUsers();
@@ -500,6 +574,12 @@ export class AdminPage {
     }
     if (tab === 'flags' && this.flags().length === 0) {
       void this.loadFlags();
+    }
+    if (tab === 'banners' && this.adminBanners().length === 0) {
+      void this.loadBanners();
+    }
+    if (tab === 'prompts' && this.promptBlocks().length === 0) {
+      void this.loadPrompts();
     }
   }
 
@@ -835,6 +915,167 @@ export class AdminPage {
     } catch (error) {
       this.flagError.set(errorCode(error));
     }
+  }
+
+  // ── Broadcast banners ──
+
+  protected async loadBanners(): Promise<void> {
+    this.bannersLoading.set(true);
+    try {
+      const banners = await firstValueFrom(this.http.get<BannerItem[]>('/api/admin/banners'));
+      this.adminBanners.set(banners);
+    } catch {
+      this.adminBanners.set([]);
+    } finally {
+      this.bannersLoading.set(false);
+    }
+  }
+
+  protected openBannerForm(banner?: BannerItem): void {
+    if (banner) {
+      this.editingBanner.set(banner);
+      this.bannerTitle.set(banner.title);
+      this.bannerMessage.set(banner.message);
+      this.bannerVariant.set(banner.variant);
+      this.bannerTargetPlan.set(banner.targetPlan ?? '');
+      this.bannerDismissable.set(banner.isDismissable);
+      this.bannerStartsAt.set(banner.startsAt.slice(0, 16));
+      this.bannerExpiresAt.set(banner.expiresAt?.slice(0, 16) ?? '');
+      this.bannerActive.set(banner.isActive);
+    } else {
+      this.editingBanner.set(null);
+      this.bannerTitle.set('');
+      this.bannerMessage.set('');
+      this.bannerVariant.set('info');
+      this.bannerTargetPlan.set('');
+      this.bannerDismissable.set(true);
+      this.bannerStartsAt.set(new Date().toISOString().slice(0, 16));
+      this.bannerExpiresAt.set('');
+      this.bannerActive.set(true);
+    }
+    this.bannerError.set('');
+    this.bannerDone.set('');
+    this.showBannerForm.set(true);
+  }
+
+  protected closeBannerForm(): void {
+    this.showBannerForm.set(false);
+    this.editingBanner.set(null);
+  }
+
+  protected async saveBanner(event: Event): Promise<void> {
+    event.preventDefault();
+    if (this.bannerSaving()) return;
+    this.bannerSaving.set(true);
+    this.bannerError.set('');
+    this.bannerDone.set('');
+    const body = {
+      title: this.bannerTitle().trim(),
+      message: this.bannerMessage().trim(),
+      variant: this.bannerVariant(),
+      targetPlan: this.bannerTargetPlan() || null,
+      isDismissable: this.bannerDismissable(),
+      startsAt: this.bannerStartsAt() ? new Date(this.bannerStartsAt()).toISOString() : null,
+      expiresAt: this.bannerExpiresAt() ? new Date(this.bannerExpiresAt()).toISOString() : null,
+      isActive: this.bannerActive(),
+    };
+    try {
+      const editing = this.editingBanner();
+      if (editing) {
+        await firstValueFrom(this.http.put(`/api/admin/banners/${editing.id}`, body));
+      } else {
+        await firstValueFrom(this.http.post('/api/admin/banners', body));
+      }
+      this.bannerDone.set('ok');
+      this.closeBannerForm();
+      await this.loadBanners();
+    } catch (error) {
+      this.bannerError.set(errorCode(error));
+    } finally {
+      this.bannerSaving.set(false);
+    }
+  }
+
+  protected async deleteBanner(banner: BannerItem): Promise<void> {
+    if (this.confirmingDeleteBanner() !== banner.id) {
+      this.confirmingDeleteBanner.set(banner.id);
+      return;
+    }
+    this.confirmingDeleteBanner.set(null);
+    try {
+      await firstValueFrom(this.http.delete(`/api/admin/banners/${banner.id}`));
+      await this.loadBanners();
+    } catch (error) {
+      this.bannerError.set(errorCode(error));
+    }
+  }
+
+  // ── CSV Export ──
+
+  protected async exportCsv(type: 'users' | 'audit-log' | 'credits'): Promise<void> {
+    if (this.exporting()) return;
+    this.exporting.set(type);
+    try {
+      const blob = await firstValueFrom(
+        this.http.get(`/api/admin/${type}/export`, { responseType: 'blob' }),
+      );
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${type}-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      // Silent: export is best-effort
+    } finally {
+      this.exporting.set(null);
+    }
+  }
+
+  // ── AI Prompts (view-only) ──
+
+  protected async loadPrompts(): Promise<void> {
+    this.promptsLoading.set(true);
+    try {
+      const blocks = await firstValueFrom(this.http.get<PromptBlock[]>('/api/admin/prompts'));
+      this.promptBlocks.set(blocks);
+    } catch {
+      this.promptBlocks.set([]);
+    } finally {
+      this.promptsLoading.set(false);
+    }
+  }
+
+  protected selectPrompt(block: PromptBlock): void {
+    this.selectedPrompt.set(block);
+    this.promptPreview.set(null);
+  }
+
+  protected async previewPrompt(): Promise<void> {
+    this.promptPreviewLoading.set(true);
+    try {
+      const preview = await firstValueFrom(
+        this.http.post<PromptPreview>('/api/admin/prompts/preview', {
+          taskName: this.previewTask(),
+          stakesLevel: this.previewStakes(),
+          format: this.previewFormat(),
+        }),
+      );
+      this.promptPreview.set(preview);
+    } catch {
+      this.promptPreview.set(null);
+    } finally {
+      this.promptPreviewLoading.set(false);
+    }
+  }
+
+  protected promptCategories(): string[] {
+    const cats = new Set(this.promptBlocks().map((b) => b.category));
+    return [...cats].sort();
+  }
+
+  protected promptsByCategory(category: string): PromptBlock[] {
+    return this.promptBlocks().filter((b) => b.category === category);
   }
 
   private async load(): Promise<void> {

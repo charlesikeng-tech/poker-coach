@@ -9,6 +9,7 @@
 ### Fonctionnalités
 
 - **api,web**: Add admin user management, credit adjustments and audit log
+- **api,web**: Add admin Phase 2 — dashboard stats, feature flags, impersonation
 
 ### Maintenance
 

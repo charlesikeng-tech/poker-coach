@@ -556,6 +556,90 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                     b.ToTable("admin_audit_log", "subscriptions");
                 });
 
+            modelBuilder.Entity("PokerCoach.Domain.Subscriptions.BannerDismissal", b =>
+                {
+                    b.Property<Guid>("BannerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("banner_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTimeOffset>("DismissedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("dismissed_at");
+
+                    b.HasKey("BannerId", "UserId")
+                        .HasName("pk_banner_dismissals");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_banner_dismissals_user_id");
+
+                    b.ToTable("banner_dismissals", "subscriptions");
+                });
+
+            modelBuilder.Entity("PokerCoach.Domain.Subscriptions.BroadcastBanner", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_active");
+
+                    b.Property<bool>("IsDismissable")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_dismissable");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("message");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<int?>("TargetPlan")
+                        .HasColumnType("integer")
+                        .HasColumnName("target_plan");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int>("Variant")
+                        .HasColumnType("integer")
+                        .HasColumnName("variant");
+
+                    b.HasKey("Id")
+                        .HasName("pk_broadcast_banners");
+
+                    b.ToTable("broadcast_banners", "subscriptions");
+                });
+
             modelBuilder.Entity("PokerCoach.Domain.Subscriptions.CreditAdjustment", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2795,6 +2879,23 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_custom_opening_ranges_users_user_id");
+                });
+
+            modelBuilder.Entity("PokerCoach.Domain.Subscriptions.BannerDismissal", b =>
+                {
+                    b.HasOne("PokerCoach.Domain.Subscriptions.BroadcastBanner", null)
+                        .WithMany()
+                        .HasForeignKey("BannerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_banner_dismissals_broadcast_banners_banner_id");
+
+                    b.HasOne("PokerCoach.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_banner_dismissals_users_user_id");
                 });
 
             modelBuilder.Entity("PokerCoach.Domain.Subscriptions.CreditAdjustment", b =>

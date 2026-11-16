@@ -11,6 +11,9 @@ internal sealed class NullAdminUserStore : IAdminUserStore
 
     public Task<AdminUserSummary?> FindUserAsync(Guid userId, CancellationToken cancellationToken) =>
         Task.FromResult<AdminUserSummary?>(null);
+
+    public Task<IReadOnlyList<AdminUserSummary>> ListAllUsersAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<AdminUserSummary>>([]);
 }
 
 /// <summary>A no-op credit adjustment store for tests that don't exercise credit management.</summary>
@@ -23,6 +26,9 @@ internal sealed class NullCreditAdjustmentStore : ICreditAdjustmentStore
 
     public Task<int> BalanceAsync(Guid userId, CancellationToken cancellationToken) =>
         Task.FromResult(0);
+
+    public Task<IReadOnlyList<CreditAdjustmentExportView>> ListAllAsync(CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<CreditAdjustmentExportView>>([]);
 }
 
 /// <summary>A no-op audit log store for tests that don't exercise the audit log.</summary>
@@ -38,4 +44,7 @@ internal sealed class NullAuditLogStore : IAuditLogStore
 
     public Task<AuditLogPage> ListAsync(int page, int pageSize, AdminAction? action, CancellationToken cancellationToken) =>
         Task.FromResult(new AuditLogPage([], page, pageSize, 0));
+
+    public Task<IReadOnlyList<AuditLogEntry>> ListAllAsync(AdminAction? action, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<AuditLogEntry>>([]);
 }

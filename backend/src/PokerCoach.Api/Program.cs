@@ -196,6 +196,7 @@ builder.Services.AddSingleton(sp => sp.GetRequiredService<IOptions<AdminOptions>
 builder.Services.AddScoped<PlanAccess>();
 builder.Services.AddScoped<AdminService>();
 builder.Services.AddScoped<FeatureFlagService>();
+builder.Services.AddScoped<BannerService>();
 builder.Services.AddScoped<InvitationService>();
 builder.Services.AddScoped<SubscriptionService>();
 builder.Services.AddScoped<AiUsageGuard>();

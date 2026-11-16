@@ -67,4 +67,32 @@ internal sealed class AuditLogStore(PokerCoachDbContext db) : IAuditLogStore
 
         return new AuditLogPage(items, page, pageSize, totalCount);
     }
+
+    public async Task<IReadOnlyList<AuditLogEntry>> ListAllAsync(AdminAction? action, CancellationToken cancellationToken)
+    {
+        var query = db.Set<AdminAuditEntry>().AsNoTracking().AsQueryable();
+
+        if (action is { } a)
+        {
+            query = query.Where(e => e.Action == a);
+        }
+
+        return await (from e in query
+                      join admin in db.Set<User>() on e.AdminUserId equals admin.Id into admins
+                      from admin in admins.DefaultIfEmpty()
+                      join target in db.Set<User>() on e.TargetUserId equals target.Id into targets
+                      from target in targets.DefaultIfEmpty()
+                      orderby e.Timestamp descending
+                      select new AuditLogEntry(
+                          e.Id,
+                          e.AdminUserId,
+                          admin != null ? admin.Email : null,
+                          e.Action,
+                          e.TargetUserId,
+                          target != null ? target.Email : null,
+                          e.Payload,
+                          e.Timestamp))
+            .Take(50_000)
+            .ToListAsync(cancellationToken);
+    }
 }

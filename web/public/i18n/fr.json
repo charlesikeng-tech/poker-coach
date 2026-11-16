@@ -2769,7 +2769,9 @@
         "CANNOT_IMPERSONATE_ADMIN": "Impossible d'incarner un admin.",
         "ALREADY_IMPERSONATING": "Impersonation déjà active.",
         "NOT_IMPERSONATING": "Pas d'impersonation active.",
-        "IMPERSONATION_READONLY": "Lecture seule en impersonation."
+        "IMPERSONATION_READONLY": "Lecture seule en impersonation.",
+        "BANNER_NOT_FOUND": "Bannière introuvable.",
+        "INVALID_BANNER": "Données de bannière invalides."
       },
       "plans": {
         "starter": "Starter",
@@ -2931,7 +2933,10 @@
           "flagOverrideSet": "Exception ajoutée",
           "flagOverrideRemoved": "Exception retirée",
           "impersonationStarted": "Impersonation démarrée",
-          "impersonationStopped": "Impersonation arrêtée"
+          "impersonationStopped": "Impersonation arrêtée",
+          "bannerCreated": "Bannière créée",
+          "bannerUpdated": "Bannière mise à jour",
+          "bannerDeleted": "Bannière supprimée"
         },
         "allActions": "Toutes les actions",
         "empty": "Aucune entrée d'audit."
@@ -2977,6 +2982,69 @@
         "viewAs": "Voir comme cet utilisateur",
         "banner": "Vu comme {{name}} (lecture seule)",
         "stop": "Arrêter"
+      },
+      "banners": {
+        "title": "Bannières",
+        "description": "Messages système diffusés à tous les utilisateurs.",
+        "create": "Créer une bannière",
+        "edit": "Modifier",
+        "delete": "Supprimer",
+        "save": "Enregistrer",
+        "cancel": "Annuler",
+        "saved": "Bannière enregistrée.",
+        "confirmDelete": "Supprimer cette bannière ?",
+        "empty": "Aucune bannière.",
+        "titleField": "Titre",
+        "messageField": "Message",
+        "variant": "Variante",
+        "targetPlan": "Plan cible",
+        "allPlans": "Tous les plans",
+        "dismissable": "Masquable",
+        "active": "Active",
+        "startsAt": "Début",
+        "expiresAt": "Expiration",
+        "variants": {
+          "info": "Info",
+          "warning": "Avertissement",
+          "maintenance": "Maintenance",
+          "changelog": "Changelog"
+        },
+        "columns": {
+          "title": "Titre",
+          "variant": "Variante",
+          "target": "Cible",
+          "starts": "Début",
+          "expires": "Expiration",
+          "active": "Active",
+          "actions": "Actions"
+        }
+      },
+      "export": {
+        "users": "Export CSV",
+        "audit": "Export CSV",
+        "credits": "Export CSV"
+      },
+      "prompts": {
+        "title": "Prompts IA",
+        "description": "Vue en lecture seule de la bibliothèque de prompts coaching.",
+        "category": "Catégorie",
+        "defaultText": "Sélectionnez un bloc pour voir son texte.",
+        "empty": "Aucun bloc de prompt trouvé.",
+        "preview": "Aperçu",
+        "previewAction": "Générer l'aperçu",
+        "assembledPrompt": "Prompt assemblé",
+        "task": "Tâche",
+        "stakes": "Stakes",
+        "format": "Format",
+        "categories": {
+          "context": "Contexte",
+          "shared": "Commun",
+          "tone": "Ton",
+          "rules": "Règles",
+          "fields": "Champs",
+          "example": "Exemples"
+        },
+        "sourceText": "Texte source"
       }
     },
     "cashSessions": {
@@ -4179,5 +4247,8 @@
       "tryDrill": "Essayer un drill d'entraînement",
       "checkOpponent": "Consulter un profil adversaire"
     }
+  },
+  "banners": {
+    "dismiss": "Masquer"
   }
 }

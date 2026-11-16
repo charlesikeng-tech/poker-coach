@@ -85,6 +85,37 @@ internal sealed class AdminUserStore(PokerCoachDbContext db) : IAdminUserStore
         return new AdminUserPage(filtered, page, pageSize, totalCount);
     }
 
+    public async Task<IReadOnlyList<AdminUserSummary>> ListAllUsersAsync(CancellationToken cancellationToken)
+    {
+        var items = await db.Set<User>().AsNoTracking()
+            .OrderByDescending(u => u.LastLoginAt)
+            .Take(50_000)
+            .Select(u => new { u.Id, u.DisplayName, u.Email, u.CreatedAt, u.LastLoginAt, u.Status })
+            .ToListAsync(cancellationToken);
+
+        // Load all subscriptions and grants in bulk to avoid a large IN-clause.
+        var subscriptions = await db.Set<Subscription>().AsNoTracking()
+            .Where(s => s.Status != null)
+            .ToDictionaryAsync(s => s.UserId, cancellationToken);
+
+        var grants = await db.Set<ProGrant>().AsNoTracking()
+            .ToDictionaryAsync(g => g.UserId, cancellationToken);
+
+        return items.Select(u =>
+        {
+            var (resolvedPlan, source) = ResolvePlan(u.Id, subscriptions, grants);
+            return new AdminUserSummary(
+                u.Id,
+                u.DisplayName,
+                u.Email,
+                resolvedPlan,
+                source,
+                u.CreatedAt,
+                u.LastLoginAt,
+                u.Status == UserStatus.Banned);
+        }).ToList();
+    }
+
     public async Task<AdminUserSummary?> FindUserAsync(Guid userId, CancellationToken cancellationToken)
     {
         var user = await db.Set<User>().AsNoTracking()
