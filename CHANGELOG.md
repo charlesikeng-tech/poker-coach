@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Fonctionnalités
+
+- **api,web**: Add admin user management, credit adjustments and audit log
+
 ### Maintenance
 
 - Add Codex agent definitions and AGENTS.md

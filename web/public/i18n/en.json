@@ -2766,6 +2766,7 @@
         "WOULD_GO_NEGATIVE": "This adjustment would bring the manual credit balance below zero."
       },
       "plans": {
+        "starter": "Starter",
         "pro": "Pro",
         "elite": "Elite",
         "ultimate": "Ultimate"

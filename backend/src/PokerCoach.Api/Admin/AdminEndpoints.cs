@@ -247,7 +247,7 @@ public static class AdminEndpoints
             [.. result.Items.Select(u => new AdminUserSummaryResponse(
                 u.UserId, u.DisplayName, u.Email,
                 u.Plan.ToString().ToLowerInvariant(),
-                u.PlanSource.ToString(),
+                ToCamelCase(u.PlanSource.ToString()),
                 u.CreatedAt, u.LastLoginAt, u.IsBanned))],
             result.Page,
             result.PageSize,
@@ -278,7 +278,7 @@ public static class AdminEndpoints
         return TypedResults.Ok(new AdminUserDetailResponse(
             detail.UserId, detail.DisplayName, detail.Email,
             detail.Plan.ToString().ToLowerInvariant(),
-            detail.PlanSource.ToString(),
+            ToCamelCase(detail.PlanSource.ToString()),
             detail.CreatedAt, detail.LastLoginAt, detail.IsBanned,
             detail.CreditsUsedThisMonth, detail.MonthlyCredits,
             detail.PurchasedCreditsBalance, detail.ManualCreditsBalance,
@@ -351,13 +351,16 @@ public static class AdminEndpoints
         return TypedResults.Ok(new AuditLogPageResponse(
             [.. result.Items.Select(e => new AuditLogEntryResponse(
                 e.Id, e.AdminUserId, e.AdminEmail,
-                e.Action.ToString(),
+                ToCamelCase(e.Action.ToString()),
                 e.TargetUserId, e.TargetEmail,
                 e.Payload, e.Timestamp))],
             result.Page,
             result.PageSize,
             result.TotalCount));
     }
+
+    private static string ToCamelCase(string value) =>
+        value is { Length: > 0 } ? char.ToLowerInvariant(value[0]) + value[1..] : value;
 
     /// <summary>Signed in (fallback policy) and listed as administrator.</summary>
     private sealed class AdminOnlyFilter(PlanAccess plans) : IEndpointFilter

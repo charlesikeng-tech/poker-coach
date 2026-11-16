@@ -2766,6 +2766,7 @@
         "WOULD_GO_NEGATIVE": "Cet ajustement rendrait le solde de crédits manuels négatif."
       },
       "plans": {
+        "starter": "Starter",
         "pro": "Pro",
         "elite": "Elite",
         "ultimate": "Ultimate"
