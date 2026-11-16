@@ -66,7 +66,7 @@ Le pourcentage de fois où tu fais une mise de continuation au flop après avoir
 
 ### 1. Importer ses mains
 
-La première étape est d'importer tes historiques de mains dans un outil d'analyse. Sur Winamax, Betclic, PMU ou Unibet, tu peux télécharger tes hand histories depuis le client.
+La première étape est d'importer tes historiques de mains dans un outil d'analyse. Sur Winamax, Betclic, PokerStars, PMU ou Unibet, tu peux télécharger tes hand histories depuis le client.
 
 ### 2. Regarder les stats globales
 

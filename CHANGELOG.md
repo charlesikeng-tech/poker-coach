@@ -5,6 +5,7 @@
 ### Fonctionnalités
 
 - **hand-histories**: Add PokerStars tournament hand history parser
+- **web**: Announce PokerStars MTT & Spin support
 
 ## [2026.11.16-41fccef] — 2026-11-16
 
