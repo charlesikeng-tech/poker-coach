@@ -4,8 +4,8 @@ using PokerCoach.Domain.Poker;
 namespace PokerCoach.HandHistories.PokerStars;
 
 /// <summary>
-/// PokerStars hand history provider — parsers not yet implemented.
-/// Detect always returns Unknown so the import pipeline skips PokerStars files gracefully.
+/// PokerStars hand history provider. Detects tournament hand-history files; tournament summary files are
+/// not yet supported (PokerStars stores them separately from hand histories).
 /// </summary>
 public sealed class PokerStarsHandHistoryProvider : IHandHistoryProvider
 {
@@ -15,8 +15,41 @@ public sealed class PokerStarsHandHistoryProvider : IHandHistoryProvider
 
     public ITournamentSummaryParser TournamentSummaries { get; } = new PokerStarsTournamentSummaryParser();
 
-    public HandHistoryFileKind Detect(string content) => HandHistoryFileKind.Unknown;
+    public HandHistoryFileKind Detect(string content)
+    {
+        // Skip optional BOM and blank lines; find the first meaningful line.
+        var lines = content.TrimStart('﻿').Split('\n');
+        foreach (var raw in lines)
+        {
+            var line = raw.TrimEnd();
+            if (line.Length == 0)
+            {
+                continue;
+            }
 
+            if (line.StartsWith(PokerStarsValues.HandHeaderPrefix, StringComparison.Ordinal))
+            {
+                return HandHistoryFileKind.HandHistory;
+            }
+
+            // Transcript header: "Transcript for last ..." — keep scanning for the first hand.
+            if (line.StartsWith("Transcript for last ", StringComparison.Ordinal)
+                || line.StartsWith("***", StringComparison.Ordinal))
+            {
+                continue;
+            }
+
+            // Unknown content before any hand header.
+            return HandHistoryFileKind.Unknown;
+        }
+
+        return HandHistoryFileKind.Unknown;
+    }
+
+    /// <summary>
+    /// PokerStars hand IDs are global sequential numbers (not per-table), so they don't carry table
+    /// sequence information.
+    /// </summary>
     public bool TryReadTableSequence(string externalHandId, [NotNullWhen(true)] out TableSequence? sequence)
     {
         sequence = null;
@@ -24,14 +57,7 @@ public sealed class PokerStarsHandHistoryProvider : IHandHistoryProvider
     }
 }
 
-internal sealed class PokerStarsHandHistoryParser : IHandHistoryParser
-{
-    public PokerRoom Room => PokerRoom.PokerStars;
-
-    public HandHistoryParseResult Parse(string content) =>
-        new([], [new ParseError(ParseErrorCodes.UnrecognizedFormat, 1, null)]);
-}
-
+/// <summary>PokerStars tournament summary parser — not yet implemented (separate file format).</summary>
 internal sealed class PokerStarsTournamentSummaryParser : ITournamentSummaryParser
 {
     public PokerRoom Room => PokerRoom.PokerStars;

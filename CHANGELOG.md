@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.16-41fccef] — 2026-11-16
+
+### Correctifs
+
+- **domain**: Eliminate classification gap for moderate-VPIP passive players
+
 ## [2026.11.16-fc8574b] — 2026-11-16
 
 ### Correctifs

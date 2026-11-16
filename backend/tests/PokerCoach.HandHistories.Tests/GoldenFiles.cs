@@ -87,6 +87,15 @@ internal static class GoldenFiles
     public static string ReadUnibet(string fileName) =>
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "GoldenFiles", "Unibet", fileName));
 
+    /// <summary>3 hands: MTT 8-max with antes, showdowns (main+side pot, split pot), hero eliminated.</summary>
+    public const string PokerStarsMtt8Max = "tournament_mtt_8max.txt";
+
+    /// <summary>4 hands: Spin 3-max, all-in HU, fold preflop, 3-player showdown, villain elimination, no-showdown pot.</summary>
+    public const string PokerStarsSpin3Max = "tournament_spin_3max.txt";
+
+    public static string ReadPokerStars(string fileName) =>
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "GoldenFiles", "PokerStars", fileName));
+
     /// <summary>Replaces the first occurrence only, and fails loudly if the text is not there.</summary>
     public static string ReplaceFirst(string content, string oldValue, string newValue)
     {

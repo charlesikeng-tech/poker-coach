@@ -1,0 +1,97 @@
+PokerStars Hand #262722995861: Tournament #4047606617, €9.30+€0.70 EUR Hold'em No Limit - Level IV (30/60) - 2026/11/15 19:15:17 CET [2026/11/15 13:15:17 ET]
+Table '4047606617 1' 3-max Seat #1 is the button
+Seat 1: Hero (395 in chips)
+Seat 3: Villain01 (505 in chips)
+Hero: posts small blind 30
+Villain01: posts big blind 60
+*** HOLE CARDS ***
+Dealt to Hero [9h Ts]
+Hero: raises 335 to 395 and is all-in
+Villain01: calls 335
+*** FLOP *** [2c Jh 2d]
+*** TURN *** [2c Jh 2d] [Qs]
+*** RIVER *** [2c Jh 2d Qs] [6s]
+*** SHOW DOWN ***
+Villain01: shows [Js Ks] (two pair, Jacks and Deuces)
+Hero: shows [9h Ts] (a pair of Deuces)
+Villain01 collected 790 from pot
+Hero finished the tournament in 2nd place
+Villain01 wins the tournament and receives €20.00 - congratulations!
+*** SUMMARY ***
+Total pot 790 | Rake 0
+Board [2c Jh 2d Qs 6s]
+Seat 1: Hero (button) (small blind) showed [9h Ts] and lost with a pair of Deuces
+Seat 3: Villain01 (big blind) showed [Js Ks] and won (790) with two pair, Jacks and Deuces
+
+
+PokerStars Hand #262722992589: Tournament #4047606617, €9.30+€0.70 EUR Hold'em No Limit - Level IV (30/60) - 2026/11/15 19:15:02 CET [2026/11/15 13:15:02 ET]
+Table '4047606617 1' 3-max Seat #3 is the button
+Seat 1: Hero (365 in chips)
+Seat 3: Villain01 (535 in chips)
+Villain01: posts small blind 30
+Hero: posts big blind 60
+*** HOLE CARDS ***
+Dealt to Hero [7s 5c]
+Villain01: folds
+Uncalled bet (30) returned to Hero
+Hero collected 60 from pot
+Hero: doesn't show hand
+*** SUMMARY ***
+Total pot 60 | Rake 0
+Seat 1: Hero (big blind) collected (60)
+Seat 3: Villain01 (button) (small blind) folded before Flop
+
+
+PokerStars Hand #262722947036: Tournament #4047606617, €9.30+€0.70 EUR Hold'em No Limit - Level I (10/20) - 2026/11/15 19:11:34 CET [2026/11/15 13:11:34 ET]
+Table '4047606617 1' 3-max Seat #1 is the button
+Seat 1: Hero (300 in chips)
+Seat 2: Villain02 (300 in chips)
+Seat 3: Villain01 (300 in chips)
+Villain02: posts small blind 10
+Villain01: posts big blind 20
+*** HOLE CARDS ***
+Dealt to Hero [4s 9s]
+Hero: folds
+Villain02: raises 280 to 300 and is all-in
+Villain01: calls 280 and is all-in
+*** FLOP *** [4c 7c Qd]
+*** TURN *** [4c 7c Qd] [2d]
+*** RIVER *** [4c 7c Qd 2d] [Tc]
+*** SHOW DOWN ***
+Villain02: shows [Ks 5s] (high card King)
+Villain01: shows [Th Js] (a pair of Tens)
+Villain01 collected 600 from pot
+Villain02 finished the tournament in 3rd place
+*** SUMMARY ***
+Total pot 600 | Rake 0
+Board [4c 7c Qd 2d Tc]
+Seat 1: Hero (button) folded before Flop (didn't bet)
+Seat 2: Villain02 (small blind) showed [Ks 5s] and lost with high card King
+Seat 3: Villain01 (big blind) showed [Th Js] and won (600) with a pair of Tens
+
+
+PokerStars Hand #262722955918: Tournament #4047606617, €9.30+€0.70 EUR Hold'em No Limit - Level I (10/20) - 2026/11/15 19:12:14 CET [2026/11/15 13:12:14 ET]
+Table '4047606617 1' 3-max Seat #1 is the button
+Seat 1: Hero (280 in chips)
+Seat 3: Villain01 (620 in chips)
+Hero: posts small blind 10
+Villain01: posts big blind 20
+*** HOLE CARDS ***
+Dealt to Hero [3c 6c]
+Hero: calls 10
+Villain01: checks
+*** FLOP *** [5s Js 5d]
+Villain01: checks
+Hero: checks
+*** TURN *** [5s Js 5d] [Ad]
+Villain01: checks
+Hero: bets 20
+Villain01: raises 40 to 60
+Hero: folds
+Uncalled bet (40) returned to Villain01
+Villain01 collected 80 from pot
+*** SUMMARY ***
+Total pot 80 | Rake 0
+Board [5s Js 5d Ad]
+Seat 1: Hero (button) (small blind) folded on the Turn
+Seat 3: Villain01 (big blind) collected (80)

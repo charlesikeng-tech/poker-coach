@@ -1,0 +1,180 @@
+PokerStars Hand #262723817623: Tournament #4045247136, €45+€5 EUR Hold'em No Limit - Level I (50/100) - 2026/11/15 20:18:08 CET [2026/11/15 14:18:08 ET]
+Table '4045247136 32' 8-max Seat #3 is the button
+Seat 1: Villain01 (10095 in chips)
+Seat 2: Villain02 (9930 in chips) is sitting out
+Seat 3: Villain03 (9830 in chips)
+Seat 4: Villain04 (9880 in chips)
+Seat 5: Villain05 (9980 in chips)
+Seat 6: Hero (115 in chips)
+Seat 7: Villain06 (9980 in chips)
+Seat 8: Villain07 (20190 in chips)
+Villain01: posts the ante 10
+Villain02: posts the ante 10
+Villain03: posts the ante 10
+Villain04: posts the ante 10
+Villain05: posts the ante 10
+Hero: posts the ante 10
+Villain06: posts the ante 10
+Villain07: posts the ante 10
+Villain04: posts small blind 50
+Villain05: posts big blind 100
+*** HOLE CARDS ***
+Dealt to Hero [Ad Jd]
+Hero: raises 5 to 105 and is all-in
+Villain06: folds
+Villain07: raises 295 to 400
+Villain01: folds
+Villain02: folds
+Villain03: folds
+Villain04: calls 350
+Villain05: calls 300
+*** FLOP *** [7d 8c Qc]
+Villain04: checks
+Villain05: checks
+Villain07: checks
+*** TURN *** [7d 8c Qc] [6h]
+Villain04: checks
+Villain05: checks
+Villain07: bets 400
+Villain04: calls 400
+Villain05: calls 400
+*** RIVER *** [7d 8c Qc 6h] [6s]
+Villain04: checks
+Villain05: checks
+Villain07: bets 1500
+Villain04: folds
+Villain05: folds
+Uncalled bet (1500) returned to Villain07
+*** SHOW DOWN ***
+Villain07: shows [8d 8h] (a full house, Eights full of Sixes)
+Villain07 collected 2085 from side pot
+Hero: shows [Ad Jd] (a pair of Sixes)
+Villain07 collected 500 from main pot
+Hero finished the tournament in 491st place
+*** SUMMARY ***
+Total pot 2585 Main pot 500. Side pot 2085. | Rake 0
+Board [7d 8c Qc 6h 6s]
+Seat 1: Villain01 folded before Flop (didn't bet)
+Seat 2: Villain02 folded before Flop (didn't bet)
+Seat 3: Villain03 (button) folded before Flop (didn't bet)
+Seat 4: Villain04 (small blind) folded on the River
+Seat 5: Villain05 (big blind) folded on the River
+Seat 6: Hero showed [Ad Jd] and lost with a pair of Sixes
+Seat 7: Villain06 folded before Flop (didn't bet)
+Seat 8: Villain07 showed [8d 8h] and won (2585) with a full house, Eights full of Sixes
+
+
+PokerStars Hand #262723791004: Tournament #4045247136, €45+€5 EUR Hold'em No Limit - Level I (50/100) - 2026/11/15 20:16:14 CET [2026/11/15 14:16:14 ET]
+Table '4045247136 32' 8-max Seat #2 is the button
+Seat 1: Villain01 (10105 in chips)
+Seat 2: Villain02 (9940 in chips) is sitting out
+Seat 3: Villain03 (9890 in chips)
+Seat 4: Villain04 (9990 in chips)
+Seat 5: Villain05 (9990 in chips)
+Seat 6: Hero (10105 in chips)
+Seat 7: Villain06 (9990 in chips)
+Seat 8: Villain07 (9990 in chips)
+Villain01: posts the ante 10
+Villain02: posts the ante 10
+Villain03: posts the ante 10
+Villain04: posts the ante 10
+Villain05: posts the ante 10
+Hero: posts the ante 10
+Villain06: posts the ante 10
+Villain07: posts the ante 10
+Villain03: posts small blind 50
+Villain04: posts big blind 100
+*** HOLE CARDS ***
+Dealt to Hero [Js Ks]
+Villain05: folds
+Hero: raises 120 to 220
+Villain06: folds
+Villain07: raises 720 to 940
+Villain01: folds
+Villain02: folds
+Villain03: folds
+Villain04: folds
+Hero: calls 720
+*** FLOP *** [4c 5s As]
+Hero: checks
+Villain07: bets 800
+Hero: calls 800
+*** TURN *** [4c 5s As] [Ah]
+Hero: checks
+Villain07: checks
+*** RIVER *** [4c 5s As Ah] [3s]
+Hero: bets 3310
+Villain07: raises 4930 to 8240 and is all-in
+Hero: calls 4930
+*** SHOW DOWN ***
+Villain07: shows [3h 3d] (a full house, Threes full of Aces)
+Hero: shows [Js Ks] (a flush, Ace high)
+Villain07 collected 20190 from pot
+*** SUMMARY ***
+Total pot 20190 | Rake 0
+Board [4c 5s As Ah 3s]
+Seat 1: Villain01 folded before Flop (didn't bet)
+Seat 2: Villain02 (button) folded before Flop (didn't bet)
+Seat 3: Villain03 (small blind) folded before Flop
+Seat 4: Villain04 (big blind) folded before Flop
+Seat 5: Villain05 folded before Flop (didn't bet)
+Seat 6: Hero showed [Js Ks] and lost with a flush, Ace high
+Seat 7: Villain06 folded before Flop (didn't bet)
+Seat 8: Villain07 showed [3h 3d] and won (20190) with a full house, Threes full of Aces
+
+
+PokerStars Hand #262723773758: Tournament #4045247136, €45+€5 EUR Hold'em No Limit - Level I (50/100) - 2026/11/15 20:15:00 CET [2026/11/15 14:15:00 ET]
+Table '4045247136 32' 8-max Seat #1 is the button
+Seat 1: Villain01 (10000 in chips)
+Seat 2: Villain02 (10000 in chips) is sitting out
+Seat 3: Villain03 (10000 in chips)
+Seat 4: Villain04 (10000 in chips)
+Seat 5: Villain05 (10000 in chips) is sitting out
+Seat 6: Hero (10000 in chips)
+Seat 7: Villain06 (10000 in chips) is sitting out
+Seat 8: Villain07 (10000 in chips)
+Villain01: posts the ante 10
+Villain02: posts the ante 10
+Villain03: posts the ante 10
+Villain04: posts the ante 10
+Villain05: posts the ante 10
+Hero: posts the ante 10
+Villain06: posts the ante 10
+Villain07: posts the ante 10
+Villain02: posts small blind 50
+Villain03: posts big blind 100
+*** HOLE CARDS ***
+Dealt to Hero [Kc Tc]
+Villain04: folds
+Villain05: folds
+Hero: raises 120 to 220
+Villain06: folds
+Villain07: folds
+Villain01: calls 220
+Villain02: folds
+Villain03: folds
+*** FLOP *** [4d 4s 7c]
+Hero: checks
+Villain01: checks
+*** TURN *** [4d 4s 7c] [7d]
+Hero: checks
+Villain01: checks
+*** RIVER *** [4d 4s 7c 7d] [3h]
+Hero: checks
+Villain01: checks
+*** SHOW DOWN ***
+Hero: shows [Kc Tc] (two pair, Sevens and Fours)
+Villain01: shows [Ts Ks] (two pair, Sevens and Fours)
+Hero collected 335 from pot
+Villain01 collected 335 from pot
+*** SUMMARY ***
+Total pot 670 | Rake 0
+Board [4d 4s 7c 7d 3h]
+Seat 1: Villain01 (button) showed [Ts Ks] and won (335) with two pair, Sevens and Fours
+Seat 2: Villain02 (small blind) folded before Flop
+Seat 3: Villain03 (big blind) folded before Flop
+Seat 4: Villain04 folded before Flop (didn't bet)
+Seat 5: Villain05 folded before Flop (didn't bet)
+Seat 6: Hero showed [Kc Tc] and won (335) with two pair, Sevens and Fours
+Seat 7: Villain06 folded before Flop (didn't bet)
+Seat 8: Villain07 folded before Flop (didn't bet)
