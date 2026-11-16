@@ -20,6 +20,8 @@ export interface CurrentUser {
   readonly isAdmin?: boolean;
   readonly hasPassword?: boolean;
   readonly hasGoogle?: boolean;
+  /** True when an admin is viewing the app as this user (read-only). */
+  readonly isImpersonating?: boolean;
   /** Null when dismissed. */
   readonly onboarding?: OnboardingState | null;
 }

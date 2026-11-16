@@ -218,6 +218,39 @@ table {
   background: var(--warning);
 }
 
+// ── KPI stats grid ──
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: var(--space-3);
+}
+
+.kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--surface-primary);
+}
+
+.kpi-label {
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.kpi-value {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
 // ── Tabs ──
 
 .tabs {
@@ -420,6 +453,46 @@ table {
 
 .positive-action {
   color: var(--success);
+}
+
+// ── Flag forms ──
+
+.flag-form {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr) auto auto;
+  gap: var(--space-3);
+  align-items: end;
+
+  @media (max-width: 40rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.flag-override-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) auto auto;
+  gap: var(--space-3);
+  align-items: end;
+
+  @media (max-width: 40rem) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.flag-check {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  height: 2.375rem;
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+
+  input[type='checkbox'] {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--accent-primary);
+  }
 }
 
 // ── Audit payload ──

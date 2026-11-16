@@ -17,7 +17,18 @@ namespace PokerCoach.Api.Account;
 /// <param name="HasGoogle">Whether the account has a Google identity linked.</param>
 /// <param name="StakesLevel">low, mid or high.</param>
 /// <param name="Onboarding">Onboarding checklist state; null when dismissed.</param>
-public sealed record MeResponse(Guid Id, string DisplayName, string? Email, string PreferredLanguage, string StakesLevel, bool IsAdmin, bool HasPassword, bool HasGoogle, OnboardingResponse? Onboarding = null);
+/// <param name="IsImpersonating">True when the session is impersonating another user (admin read-only view).</param>
+public sealed record MeResponse(
+    Guid Id,
+    string DisplayName,
+    string? Email,
+    string PreferredLanguage,
+    string StakesLevel,
+    bool IsAdmin,
+    bool HasPassword,
+    bool HasGoogle,
+    OnboardingResponse? Onboarding = null,
+    bool IsImpersonating = false);
 
 /// <param name="CompletedSteps">Step names already completed (camelCase).</param>
 public sealed record OnboardingResponse(IReadOnlyList<string> CompletedSteps);
@@ -86,13 +97,18 @@ public static class AccountEndpoints
             ? null
             : new OnboardingResponse(profile.CompletedOnboardingSteps.Select(StepToCamelCase).ToList());
 
+        var isImpersonating = context.User.IsImpersonating();
+        // During impersonation the admin is viewing as the target user: hide admin UI so it cannot be used.
+        var isAdmin = !isImpersonating && admins.IsAdminEmail(profile.Email);
+
         return TypedResults.Ok(new MeResponse(
             profile.Id, profile.DisplayName, profile.Email, profile.PreferredLanguage,
             profile.StakesLevel.ToString().ToLowerInvariant(),
-            admins.IsAdminEmail(profile.Email),
+            isAdmin,
             profile.HasPassword,
             profile.LinkedProviders.Contains(IdentityProviders.Google),
-            onboarding));
+            onboarding,
+            isImpersonating));
     }
 
     private static async Task<Results<NoContent, ProblemHttpResult, UnauthorizedHttpResult>> ChangePasswordAsync(

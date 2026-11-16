@@ -124,6 +124,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IAdminUserStore, AdminUserStore>();
         services.AddScoped<ICreditAdjustmentStore, CreditAdjustmentStore>();
         services.AddScoped<IAuditLogStore, AuditLogStore>();
+        services.AddScoped<IFeatureFlagStore, FeatureFlagStore>();
+        services.AddScoped<IDashboardStatsStore, DashboardStatsStore>();
         services.AddScoped<IInvitationStore, InvitationStore>();
         services.AddOptions<StripeOptions>().BindConfiguration(StripeOptions.SectionName);
         services.AddHttpClient<IBillingGateway, StripeBillingGateway>(client => client.Timeout = TimeSpan.FromSeconds(20));

@@ -1,4 +1,5 @@
 import { DOCUMENT } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,6 +11,7 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
+import { firstValueFrom } from 'rxjs';
 import {
   Eye,
   EyeOff,
@@ -25,6 +27,7 @@ import {
 } from 'lucide';
 import { filter, map } from 'rxjs';
 
+import { Button } from '../../shared/ui/button/button';
 import { BrandMark } from '../../shared/ui/brand-mark/brand-mark';
 import { GameTypeToggle } from '../../shared/ui/game-type-toggle/game-type-toggle';
 import { Icon } from '../../shared/ui/icon/icon';
@@ -63,6 +66,7 @@ const WINDOWED_PAGES = ['/statistics', '/leaks', '/ranges', '/tournaments', '/pe
     RouterLinkActive,
     TranslocoDirective,
     Icon,
+    Button,
     BrandMark,
     GameTypeToggle,
     LanguageSelect,
@@ -77,6 +81,7 @@ const WINDOWED_PAGES = ['/statistics', '/leaks', '/ranges', '/tournaments', '/pe
 export class Shell {
   private readonly store = inject(LocalPreferenceStore);
   private readonly document = inject(DOCUMENT);
+  private readonly http = inject(HttpClient);
   protected readonly theme = inject(ThemeService);
   protected readonly ghost = inject(GhostModeService);
   protected readonly gameTypeService = inject(GameTypeService);
@@ -212,6 +217,14 @@ export class Shell {
 
   protected skipToContent(): void {
     this.document.getElementById('main-content')?.focus();
+  }
+
+  protected async stopImpersonation(): Promise<void> {
+    try {
+      await firstValueFrom(this.http.post('/api/admin/impersonate/stop', {}));
+    } finally {
+      this.document.location.assign('/admin');
+    }
   }
 
   /** Returns the minimum plan name (e.g. "Pro") when the item is locked, null otherwise. */

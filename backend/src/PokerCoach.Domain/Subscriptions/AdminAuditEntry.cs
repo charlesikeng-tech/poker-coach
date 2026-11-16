@@ -10,6 +10,13 @@ public enum AdminAction
     CreditAdjusted = 5,
     UserBanned = 6,
     UserUnbanned = 7,
+    ImpersonationStarted = 8,
+    ImpersonationStopped = 9,
+    FlagCreated = 10,
+    FlagUpdated = 11,
+    FlagDeleted = 12,
+    FlagOverrideSet = 13,
+    FlagOverrideRemoved = 14,
 }
 
 /// <summary>

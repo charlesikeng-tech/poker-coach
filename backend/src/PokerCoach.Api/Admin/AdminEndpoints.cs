@@ -1,3 +1,6 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.Extensions.Options;
 using PokerCoach.Api.Authentication;
@@ -103,6 +106,21 @@ public sealed record AuditLogEntryResponse(
 
 public sealed record AuditLogPageResponse(IReadOnlyList<AuditLogEntryResponse> Items, int Page, int PageSize, int TotalCount);
 
+public sealed record DashboardStatsResponse(
+    int Dau, int Wau, int Mau, int TotalUsers,
+    int SignupsLast30Days, int ChurnedLast30Days,
+    decimal AiSpendThisMonthUsd, int CreditsConsumedThisMonth,
+    int ActiveSubscriptions,
+    Dictionary<string, int> SubscribersByPlan,
+    DateTimeOffset GeneratedAt);
+
+// ── Feature flag DTOs ──
+
+public sealed record FlagRequest(string? Description, bool? Enabled);
+public sealed record FlagOverrideRequest(bool? Enabled);
+public sealed record FlagResponse(string Name, bool EnabledGlobally, string Description, DateTimeOffset UpdatedAt, int OverrideCount);
+public sealed record FlagOverrideResponse(string FlagName, Guid UserId, string? UserEmail, bool Enabled, DateTimeOffset SetAt);
+
 /// <summary>
 /// Administration (ADR-0015): offered Pro access and the list of subscribers. Every route checks that the
 /// signed-in account is an administrator (configured emails); others get 403 ADMIN_REQUIRED.
@@ -130,6 +148,21 @@ public static class AdminEndpoints
 
         // Audit log
         group.MapGet("/audit-log", GetAuditLogAsync);
+
+        // Dashboard stats
+        group.MapGet("/stats", GetStatsAsync);
+
+        // Feature flags
+        group.MapGet("/flags", ListFlagsAsync);
+        group.MapPut("/flags/{name}", UpsertFlagAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+        group.MapDelete("/flags/{name}", DeleteFlagAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+        group.MapGet("/flags/{name}/overrides", ListFlagOverridesAsync);
+        group.MapPut("/flags/{name}/overrides/{userId:guid}", SetFlagOverrideAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+        group.MapDelete("/flags/{name}/overrides/{userId:guid}", RemoveFlagOverrideAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+
+        // Impersonation
+        group.MapPost("/impersonate/{userId:guid}", StartImpersonationAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+        group.MapPost("/impersonate/stop", StopImpersonationAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
 
         return endpoints;
     }
@@ -359,6 +392,148 @@ public static class AdminEndpoints
             result.TotalCount));
     }
 
+    private static async Task<Ok<DashboardStatsResponse>> GetStatsAsync(
+        IDashboardStatsStore statsStore,
+        CancellationToken cancellationToken)
+    {
+        var stats = await statsStore.GetAsync(cancellationToken);
+        return TypedResults.Ok(new DashboardStatsResponse(
+            stats.DailyActiveUsers, stats.WeeklyActiveUsers, stats.MonthlyActiveUsers,
+            stats.TotalUsers, stats.SignupsLast30Days, stats.ChurnedLast30Days,
+            stats.AiSpendThisMonthUsd, stats.CreditsConsumedThisMonth,
+            stats.ActiveSubscriptions,
+            stats.SubscribersByPlan.ToDictionary(kv => kv.Key.ToString().ToLowerInvariant(), kv => kv.Value),
+            stats.GeneratedAt));
+    }
+
+    // ── Feature flags ────────────────────────────────────────────────────
+
+    private static async Task<Ok<IReadOnlyList<FlagResponse>>> ListFlagsAsync(
+        FeatureFlagService flags,
+        CancellationToken cancellationToken)
+    {
+        var list = await flags.ListAsync(cancellationToken);
+        return TypedResults.Ok((IReadOnlyList<FlagResponse>)[.. list.Select(f => new FlagResponse(f.Name, f.EnabledGlobally, f.Description, f.UpdatedAt, f.OverrideCount))]);
+    }
+
+    private static async Task<Results<Ok<FlagResponse>, ProblemHttpResult>> UpsertFlagAsync(
+        string name,
+        FlagRequest request,
+        HttpContext context,
+        FeatureFlagService flags,
+        CancellationToken cancellationToken)
+    {
+        var normalized = name.Trim().ToLowerInvariant();
+        if (normalized.Length == 0 || normalized.Length > 64
+            || !normalized.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '_'))
+        {
+            return ApiProblems.Validation("name", "Must be 1–64 lowercase alphanumeric characters or underscores.");
+        }
+
+        context.User.TryGetUserId(out var adminId);
+        var (flag, _) = await flags.UpsertAsync(adminId, normalized, request.Description ?? string.Empty, request.Enabled ?? false, cancellationToken);
+        return TypedResults.Ok(new FlagResponse(flag.Name, flag.EnabledGlobally, flag.Description, flag.UpdatedAt, flag.OverrideCount));
+    }
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> DeleteFlagAsync(
+        string name,
+        HttpContext context,
+        FeatureFlagService flags,
+        CancellationToken cancellationToken)
+    {
+        context.User.TryGetUserId(out var adminId);
+        return await flags.DeleteAsync(adminId, name.Trim().ToLowerInvariant(), cancellationToken)
+            ? TypedResults.NoContent()
+            : ApiProblems.WithCode(StatusCodes.Status404NotFound, "FLAG_NOT_FOUND", "This flag does not exist.");
+    }
+
+    private static async Task<Ok<IReadOnlyList<FlagOverrideResponse>>> ListFlagOverridesAsync(
+        string name,
+        FeatureFlagService flags,
+        CancellationToken cancellationToken)
+    {
+        var list = await flags.ListOverridesAsync(name.Trim().ToLowerInvariant(), cancellationToken);
+        return TypedResults.Ok((IReadOnlyList<FlagOverrideResponse>)[.. list.Select(o => new FlagOverrideResponse(o.FlagName, o.UserId, o.UserEmail, o.Enabled, o.SetAt))]);
+    }
+
+    private static async Task<NoContent> SetFlagOverrideAsync(
+        string name,
+        Guid userId,
+        FlagOverrideRequest request,
+        HttpContext context,
+        FeatureFlagService flags,
+        CancellationToken cancellationToken)
+    {
+        context.User.TryGetUserId(out var adminId);
+        await flags.SetOverrideAsync(adminId, name.Trim().ToLowerInvariant(), userId, request.Enabled ?? false, cancellationToken);
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> RemoveFlagOverrideAsync(
+        string name,
+        Guid userId,
+        HttpContext context,
+        FeatureFlagService flags,
+        CancellationToken cancellationToken)
+    {
+        context.User.TryGetUserId(out var adminId);
+        return await flags.RemoveOverrideAsync(adminId, name.Trim().ToLowerInvariant(), userId, cancellationToken)
+            ? TypedResults.NoContent()
+            : ApiProblems.WithCode(StatusCodes.Status404NotFound, "OVERRIDE_NOT_FOUND", "This override does not exist.");
+    }
+
+    // ── Impersonation ────────────────────────────────────────────────────
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> StartImpersonationAsync(
+        Guid userId,
+        HttpContext context,
+        AdminService admin,
+        ILocalAccountStore accounts,
+        AdminOptions admins,
+        CancellationToken cancellationToken)
+    {
+        context.User.TryGetRealUserId(out var adminId);
+
+        if (context.User.IsImpersonating())
+            return ApiProblems.WithCode(StatusCodes.Status409Conflict, "ALREADY_IMPERSONATING", "Stop the current impersonation first.");
+
+        var target = await accounts.FindUserAsync(userId, cancellationToken);
+        if (target is null)
+            return ApiProblems.WithCode(StatusCodes.Status404NotFound, "USER_NOT_FOUND", "This account does not exist.");
+
+        if (admins.IsAdminEmail(target.Email))
+            return ApiProblems.WithCode(StatusCodes.Status403Forbidden, "CANNOT_IMPERSONATE_ADMIN", "Cannot impersonate another administrator.");
+
+        var identity = (ClaimsIdentity)context.User.Identity!;
+        identity.AddClaim(new Claim(AuthenticationSetup.ImpersonatedUserIdClaim, userId.ToString()));
+        await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, context.User);
+
+        await admin.AuditAsync(adminId, AdminAction.ImpersonationStarted, userId, null, cancellationToken);
+
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> StopImpersonationAsync(
+        HttpContext context,
+        AdminService admin,
+        CancellationToken cancellationToken)
+    {
+        if (!context.User.IsImpersonating())
+            return ApiProblems.WithCode(StatusCodes.Status400BadRequest, "NOT_IMPERSONATING", "No active impersonation.");
+
+        context.User.TryGetRealUserId(out var adminId);
+        var impersonatedClaim = context.User.FindFirst(AuthenticationSetup.ImpersonatedUserIdClaim);
+        Guid.TryParse(impersonatedClaim?.Value, out var targetId);
+
+        var identity = (ClaimsIdentity)context.User.Identity!;
+        identity.RemoveClaim(impersonatedClaim!);
+        await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, context.User);
+
+        await admin.AuditAsync(adminId, AdminAction.ImpersonationStopped, targetId, null, cancellationToken);
+
+        return TypedResults.NoContent();
+    }
+
     private static string ToCamelCase(string value) =>
         value is { Length: > 0 } ? char.ToLowerInvariant(value[0]) + value[1..] : value;
 
@@ -368,7 +543,9 @@ public static class AdminEndpoints
         public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
         {
             var http = context.HttpContext;
-            if (!http.User.TryGetUserId(out var userId))
+            // Always check the real identity: TryGetUserId would resolve to the impersonated user during impersonation,
+            // which would prevent the stop-impersonation endpoint from working.
+            if (!http.User.TryGetRealUserId(out var userId))
             {
                 return TypedResults.Unauthorized();
             }

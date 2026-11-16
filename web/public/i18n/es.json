@@ -56,7 +56,9 @@
     "account": "Mi cuenta",
     "planWindow": "Starter: ves los últimos {{days}} días. Todo tu historial se conserva.",
     "planWindowAction": "Verlo todo con Pro",
-    "credits": "Créditos IA restantes"
+    "credits": "Créditos IA restantes",
+    "impersonating": "Viendo como {{name}} — solo lectura",
+    "stopImpersonation": "Dejar de ver"
   },
   "pages": {
     "dashboard": {
@@ -2763,7 +2765,11 @@
         "ALREADY_BANNED": "Esta cuenta ya está bloqueada.",
         "NOT_BANNED": "Esta cuenta no está bloqueada.",
         "INVALID_AMOUNT": "La cantidad no puede ser cero.",
-        "WOULD_GO_NEGATIVE": "Este ajuste haría el saldo de créditos manuales negativo."
+        "WOULD_GO_NEGATIVE": "Este ajuste haría el saldo de créditos manuales negativo.",
+        "CANNOT_IMPERSONATE_ADMIN": "No se puede suplantar a un admin.",
+        "ALREADY_IMPERSONATING": "Ya suplantando.",
+        "NOT_IMPERSONATING": "Sin suplantación activa.",
+        "IMPERSONATION_READONLY": "Solo lectura en suplantación."
       },
       "plans": {
         "starter": "Starter",
@@ -2918,10 +2924,59 @@
           "invitationDeleted": "Invitación eliminada",
           "creditAdjusted": "Créditos ajustados",
           "userBanned": "Usuario bloqueado",
-          "userUnbanned": "Usuario desbloqueado"
+          "userUnbanned": "Usuario desbloqueado",
+          "flagCreated": "Flag creado",
+          "flagUpdated": "Flag actualizado",
+          "flagDeleted": "Flag eliminado",
+          "flagOverrideSet": "Excepción añadida",
+          "flagOverrideRemoved": "Excepción eliminada",
+          "impersonationStarted": "Suplantación iniciada",
+          "impersonationStopped": "Suplantación detenida"
         },
         "allActions": "Todas las acciones",
         "empty": "Sin entradas de auditoría."
+      },
+      "stats": {
+        "title": "Vista general",
+        "dau": "DAU",
+        "wau": "WAU",
+        "mau": "MAU",
+        "totalUsers": "Usuarios",
+        "signups": "Registros (30d)",
+        "churn": "Bajas (30d)",
+        "activeSubscriptions": "Suscripciones activas",
+        "aiSpend": "Gasto IA",
+        "creditsConsumed": "Créditos usados",
+        "generatedAt": "Actualizado {{time}}"
+      },
+      "flags": {
+        "title": "Feature flags",
+        "description": "Activar o desactivar funcionalidades globalmente o por usuario.",
+        "name": "Nombre",
+        "descriptionField": "Descripción",
+        "enabled": "Activado globalmente",
+        "create": "Crear flag",
+        "edit": "Editar",
+        "delete": "Eliminar flag",
+        "confirmDelete": "Confirmar eliminación",
+        "toggle": "Cambiar",
+        "overrides": "Excepciones por usuario",
+        "addOverride": "Agregar excepción",
+        "userId": "ID de usuario",
+        "userEmail": "Usuario",
+        "overrideEnabled": "Activado",
+        "removeOverride": "Eliminar",
+        "empty": "Sin feature flags definidos.",
+        "noOverrides": "Sin excepciones por usuario.",
+        "on": "ON",
+        "off": "OFF",
+        "saved": "Flag guardado.",
+        "deleted": "Flag eliminado."
+      },
+      "impersonate": {
+        "viewAs": "Ver como este usuario",
+        "banner": "Viendo como {{name}} (solo lectura)",
+        "stop": "Dejar de ver"
       }
     },
     "cashSessions": {

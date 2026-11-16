@@ -56,7 +56,9 @@
     "account": "My account",
     "planWindow": "Starter: you see the last {{days}} days. Your whole history is kept.",
     "planWindowAction": "See it all with Pro",
-    "credits": "AI credits remaining"
+    "credits": "AI credits remaining",
+    "impersonating": "Viewing as {{name}} — read-only",
+    "stopImpersonation": "Stop viewing"
   },
   "pages": {
     "dashboard": {
@@ -2763,7 +2765,11 @@
         "ALREADY_BANNED": "This account is already banned.",
         "NOT_BANNED": "This account is not banned.",
         "INVALID_AMOUNT": "Amount must not be zero.",
-        "WOULD_GO_NEGATIVE": "This adjustment would bring the manual credit balance below zero."
+        "WOULD_GO_NEGATIVE": "This adjustment would bring the manual credit balance below zero.",
+        "CANNOT_IMPERSONATE_ADMIN": "Cannot impersonate an admin.",
+        "ALREADY_IMPERSONATING": "Already impersonating.",
+        "NOT_IMPERSONATING": "Not impersonating.",
+        "IMPERSONATION_READONLY": "Read-only during impersonation."
       },
       "plans": {
         "starter": "Starter",
@@ -2918,10 +2924,59 @@
           "invitationDeleted": "Invitation deleted",
           "creditAdjusted": "Credits adjusted",
           "userBanned": "User banned",
-          "userUnbanned": "User unbanned"
+          "userUnbanned": "User unbanned",
+          "flagCreated": "Flag created",
+          "flagUpdated": "Flag updated",
+          "flagDeleted": "Flag deleted",
+          "flagOverrideSet": "Override set",
+          "flagOverrideRemoved": "Override removed",
+          "impersonationStarted": "Impersonation started",
+          "impersonationStopped": "Impersonation stopped"
         },
         "allActions": "All actions",
         "empty": "No audit entries yet."
+      },
+      "stats": {
+        "title": "Platform overview",
+        "dau": "DAU",
+        "wau": "WAU",
+        "mau": "MAU",
+        "totalUsers": "Total users",
+        "signups": "Signups (30d)",
+        "churn": "Churn (30d)",
+        "activeSubscriptions": "Active subs",
+        "aiSpend": "AI spend",
+        "creditsConsumed": "Credits used",
+        "generatedAt": "Updated {{time}}"
+      },
+      "flags": {
+        "title": "Feature flags",
+        "description": "Toggle features globally or per user.",
+        "name": "Name",
+        "descriptionField": "Description",
+        "enabled": "Enabled globally",
+        "create": "Create flag",
+        "edit": "Edit",
+        "delete": "Delete flag",
+        "confirmDelete": "Confirm deletion",
+        "toggle": "Toggle",
+        "overrides": "Per-user overrides",
+        "addOverride": "Add override",
+        "userId": "User ID",
+        "userEmail": "User",
+        "overrideEnabled": "Enabled",
+        "removeOverride": "Remove",
+        "empty": "No feature flags defined yet.",
+        "noOverrides": "No per-user overrides.",
+        "on": "ON",
+        "off": "OFF",
+        "saved": "Flag saved.",
+        "deleted": "Flag deleted."
+      },
+      "impersonate": {
+        "viewAs": "View as this user",
+        "banner": "Viewing as {{name}} (read-only)",
+        "stop": "Stop viewing"
       }
     },
     "cashSessions": {

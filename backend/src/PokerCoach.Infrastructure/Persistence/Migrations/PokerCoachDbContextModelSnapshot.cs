@@ -594,6 +594,65 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                     b.ToTable("credit_adjustments", "subscriptions");
                 });
 
+            modelBuilder.Entity("PokerCoach.Domain.Subscriptions.FeatureFlag", b =>
+                {
+                    b.Property<string>("Name")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("description");
+
+                    b.Property<bool>("EnabledGlobally")
+                        .HasColumnType("boolean")
+                        .HasColumnName("enabled_globally");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Name")
+                        .HasName("pk_feature_flags");
+
+                    b.ToTable("feature_flags", "subscriptions");
+                });
+
+            modelBuilder.Entity("PokerCoach.Domain.Subscriptions.FeatureFlagOverride", b =>
+                {
+                    b.Property<string>("FlagName")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("flag_name");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<bool>("Enabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("enabled");
+
+                    b.Property<DateTimeOffset>("SetAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("set_at");
+
+                    b.HasKey("FlagName", "UserId")
+                        .HasName("pk_feature_flag_overrides");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_feature_flag_overrides_user_id");
+
+                    b.ToTable("feature_flag_overrides", "subscriptions");
+                });
+
             modelBuilder.Entity("PokerCoach.Domain.Subscriptions.Invitation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2746,6 +2805,23 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_credit_adjustments_users_user_id");
+                });
+
+            modelBuilder.Entity("PokerCoach.Domain.Subscriptions.FeatureFlagOverride", b =>
+                {
+                    b.HasOne("PokerCoach.Domain.Subscriptions.FeatureFlag", null)
+                        .WithMany()
+                        .HasForeignKey("FlagName")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_feature_flag_overrides_feature_flags_flag_name");
+
+                    b.HasOne("PokerCoach.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_feature_flag_overrides_users_user_id");
                 });
 
             modelBuilder.Entity("PokerCoach.Domain.Subscriptions.ProGrant", b =>

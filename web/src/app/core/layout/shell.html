@@ -198,6 +198,15 @@
         </button>
       </header>
 
+      @if (session.user()?.isImpersonating) {
+        <div class="impersonation-banner" role="alert">
+          <span>{{ t('shell.impersonating', { name: session.user()?.displayName }) }}</span>
+          <button appButton variant="ghost" (click)="stopImpersonation()">
+            {{ t('shell.stopImpersonation') }}
+          </button>
+        </div>
+      }
+
       <main id="main-content" class="content" tabindex="-1">
         <div class="content__inner">
           @if (windowed()) {

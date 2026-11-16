@@ -27,10 +27,67 @@
     >
       <app-icon [icon]="icons.ScrollText" />{{ t('audit.title') }}
     </button>
+    <button
+      role="tab"
+      [attr.aria-selected]="activeTab() === 'flags'"
+      [class.active]="activeTab() === 'flags'"
+      (click)="switchTab('flags')"
+    >
+      <app-icon [icon]="icons.Flag" />{{ t('flags.title') }}
+    </button>
   </nav>
 
   <!-- ═══════════════════════ OVERVIEW TAB ═══════════════════════ -->
   @if (activeTab() === 'overview') {
+    <!-- Dashboard stats -->
+    @if (dashboardStats(); as ds) {
+      <section class="card glass">
+        <h2><app-icon [icon]="icons.Activity" />{{ t('stats.title') }}</h2>
+        <div class="stats-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">{{ t('stats.dau') }}</span>
+            <span class="kpi-value">{{ ds.dau.toLocaleString() }}</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">{{ t('stats.wau') }}</span>
+            <span class="kpi-value">{{ ds.wau.toLocaleString() }}</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">{{ t('stats.mau') }}</span>
+            <span class="kpi-value">{{ ds.mau.toLocaleString() }}</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">{{ t('stats.totalUsers') }}</span>
+            <span class="kpi-value">{{ ds.totalUsers.toLocaleString() }}</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">{{ t('stats.activeSubscriptions') }}</span>
+            <span class="kpi-value">{{ ds.activeSubscriptions.toLocaleString() }}</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">{{ t('stats.signups') }}</span>
+            <span class="kpi-value positive">+{{ ds.signupsLast30Days.toLocaleString() }}</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">{{ t('stats.churn') }}</span>
+            <span class="kpi-value" [class.negative]="ds.churnedLast30Days > 0"
+              >{{ ds.churnedLast30Days > 0 ? '−' : ''
+              }}{{ ds.churnedLast30Days.toLocaleString() }}</span
+            >
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">{{ t('stats.aiSpend') }}</span>
+            <span class="kpi-value">{{ usd(ds.aiSpendThisMonthUsd) }}</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">{{ t('stats.creditsConsumed') }}</span>
+            <span class="kpi-value">{{ ds.creditsConsumedThisMonth.toLocaleString() }}</span>
+          </div>
+        </div>
+        <small class="muted">{{ t('stats.generatedAt', { time: date(ds.generatedAt) }) }}</small>
+      </section>
+    }
+
     @if (aiUsage(); as ai) {
       <section class="card glass ai-usage">
         <h2><app-icon [icon]="icons.Cpu" />{{ t('ai.title', { month: month(ai.monthStart) }) }}</h2>
@@ -689,6 +746,10 @@
               }}
             </button>
           }
+          <!-- Impersonate -->
+          <button appButton variant="ghost" (click)="viewAsUser(user)">
+            <app-icon [icon]="icons.Users" />{{ t('impersonate.viewAs') }}
+          </button>
         </div>
 
         @if (userError(); as code) {
@@ -779,6 +840,207 @@
             </div>
           }
         }
+      }
+    </section>
+  }
+
+  <!-- ═══════════════════════ FLAGS TAB ═══════════════════════ -->
+  @if (activeTab() === 'flags') {
+    <section class="card glass">
+      <h2><app-icon [icon]="icons.Flag" />{{ t('flags.title') }}</h2>
+      <p>{{ t('flags.description') }}</p>
+
+      <!-- Create / Edit form -->
+      <form class="flag-form" (submit)="saveFlag($event)">
+        <div class="field">
+          <label>{{ t('flags.name') }}</label>
+          <input
+            type="text"
+            [value]="flagName()"
+            (input)="flagName.set(value($event))"
+            [readonly]="!!selectedFlag()"
+            maxlength="64"
+            pattern="[a-z0-9_]+"
+            placeholder="my_feature"
+            required
+          />
+        </div>
+        <div class="field">
+          <label>{{ t('flags.descriptionField') }}</label>
+          <input
+            type="text"
+            [value]="flagDescription()"
+            (input)="flagDescription.set(value($event))"
+            maxlength="200"
+          />
+        </div>
+        <div class="field">
+          <label class="flag-check">
+            <input
+              type="checkbox"
+              [checked]="flagEnabled()"
+              (change)="flagEnabled.set(!flagEnabled())"
+            />
+            {{ t('flags.enabled') }}
+          </label>
+        </div>
+        <div class="field">
+          <button appButton variant="primary" type="submit" [disabled]="flagSaving()">
+            {{ selectedFlag() ? t('flags.edit') : t('flags.create') }}
+          </button>
+        </div>
+      </form>
+
+      @if (selectedFlag()) {
+        <button appButton variant="ghost" (click)="clearFlagForm()">
+          ← {{ t('flags.title') }}
+        </button>
+      }
+
+      @if (flagDone()) {
+        <p class="notice positive-action">{{ t('flags.saved') }}</p>
+      }
+      @if (flagError()) {
+        <p class="notice notice--danger" role="alert">{{ t('errors.' + flagError()) }}</p>
+      }
+
+      <!-- Flags list -->
+      @if (!selectedFlag()) {
+        <div class="table-wrap">
+          @if (flags().length === 0 && !flagsLoading()) {
+            <p class="muted">{{ t('flags.empty') }}</p>
+          } @else {
+            <table>
+              <thead>
+                <tr>
+                  <th>{{ t('flags.name') }}</th>
+                  <th>{{ t('flags.descriptionField') }}</th>
+                  <th>{{ t('flags.toggle') }}</th>
+                  <th>{{ t('flags.overrides') }}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (flag of flags(); track flag.name) {
+                  <tr class="clickable" (click)="selectFlag(flag)">
+                    <td>
+                      <strong>{{ flag.name }}</strong>
+                    </td>
+                    <td>{{ flag.description }}</td>
+                    <td>
+                      <button
+                        appButton
+                        variant="ghost"
+                        [class.positive-action]="flag.enabledGlobally"
+                        [class.negative]="!flag.enabledGlobally"
+                        (click)="$event.stopPropagation(); toggleFlag(flag)"
+                      >
+                        <app-icon
+                          [icon]="flag.enabledGlobally ? icons.ToggleRight : icons.ToggleLeft"
+                        />
+                        {{ flag.enabledGlobally ? t('flags.on') : t('flags.off') }}
+                      </button>
+                    </td>
+                    <td class="numeric">{{ flag.overrideCount }}</td>
+                    <td class="actions">
+                      @if (confirmingDeleteFlag() === flag.name) {
+                        <button
+                          appButton
+                          variant="primary"
+                          class="danger"
+                          (click)="$event.stopPropagation(); deleteFlag(flag)"
+                        >
+                          {{ t('flags.confirmDelete') }}
+                        </button>
+                      } @else {
+                        <button
+                          appButton
+                          variant="ghost"
+                          class="danger"
+                          (click)="$event.stopPropagation(); deleteFlag(flag)"
+                        >
+                          <app-icon [icon]="icons.Trash2" />
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      }
+
+      <!-- Flag detail: overrides -->
+      @if (selectedFlag(); as flag) {
+        <div class="user-detail__section">
+          <h3>{{ t('flags.overrides') }} ({{ flagOverrides().length }})</h3>
+
+          <!-- Add override form -->
+          <form class="flag-override-form" (submit)="addOverride($event)">
+            <div class="field">
+              <label>{{ t('flags.userId') }}</label>
+              <input
+                type="text"
+                [value]="overrideUserId()"
+                (input)="overrideUserId.set(value($event))"
+                placeholder="UUID"
+                required
+              />
+            </div>
+            <div class="field">
+              <label class="flag-check">
+                <input
+                  type="checkbox"
+                  [checked]="overrideEnabled()"
+                  (change)="overrideEnabled.set(!overrideEnabled())"
+                />
+                {{ t('flags.overrideEnabled') }}
+              </label>
+            </div>
+            <button appButton variant="primary" type="submit" [disabled]="overrideSaving()">
+              <app-icon [icon]="icons.Plus" />{{ t('flags.addOverride') }}
+            </button>
+          </form>
+
+          @if (flagOverrides().length === 0 && !flagOverridesLoading()) {
+            <p class="muted">{{ t('flags.noOverrides') }}</p>
+          } @else {
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{{ t('flags.userEmail') }}</th>
+                    <th>{{ t('flags.overrideEnabled') }}</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (ov of flagOverrides(); track ov.userId) {
+                    <tr>
+                      <td>{{ ov.userEmail || ov.userId }}</td>
+                      <td>
+                        <span [class.positive-action]="ov.enabled" [class.negative]="!ov.enabled">
+                          {{ ov.enabled ? t('flags.on') : t('flags.off') }}
+                        </span>
+                      </td>
+                      <td class="actions">
+                        <button
+                          appButton
+                          variant="ghost"
+                          class="danger"
+                          (click)="removeOverride(ov)"
+                        >
+                          <app-icon [icon]="icons.Trash2" />
+                        </button>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
       }
     </section>
   }

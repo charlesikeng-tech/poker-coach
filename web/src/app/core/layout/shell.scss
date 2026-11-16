@@ -292,6 +292,23 @@ ul {
   }
 }
 
+.impersonation-banner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  background: var(--warning);
+  color: var(--surface-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+
+  .pc-button--ghost {
+    color: var(--surface-primary);
+    text-decoration: underline;
+  }
+}
+
 .content {
   flex: 1;
   padding: var(--space-8);

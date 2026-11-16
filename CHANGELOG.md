@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Correctifs
+
+- **api,web**: Serialize admin enums as camelCase for i18n keys
+
 ### Fonctionnalités
 
 - **api,web**: Add admin user management, credit adjustments and audit log

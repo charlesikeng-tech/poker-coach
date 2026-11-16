@@ -20,6 +20,9 @@ public static class AuthenticationSetup
     /// <summary>Rotated on every sign-in. Mismatch → session rejected (account sharing / stolen cookie mitigation).</summary>
     public const string SessionSerialClaim = "pc_ser";
 
+    /// <summary>When present, the admin is viewing the app as this user (read-only).</summary>
+    public const string ImpersonatedUserIdClaim = "pc_imp";
+
     /// <summary>Language the visitor was using before sign-in, carried through the Google round trip.</summary>
     internal const string LanguageItem = "pc_language";
 
@@ -105,8 +108,24 @@ public static class AuthenticationSetup
         return services;
     }
 
-    public static bool TryGetUserId(this ClaimsPrincipal principal, out Guid userId) =>
+    /// <summary>
+    /// Returns the effective user id for the request. During impersonation, resolves to the target user so
+    /// every endpoint sees them transparently.
+    /// </summary>
+    public static bool TryGetUserId(this ClaimsPrincipal principal, out Guid userId)
+    {
+        if (Guid.TryParse(principal.FindFirst(ImpersonatedUserIdClaim)?.Value, out userId))
+            return true;
+        return Guid.TryParse(principal.FindFirst(UserIdClaim)?.Value, out userId);
+    }
+
+    /// <summary>The admin's real identity, regardless of impersonation.</summary>
+    public static bool TryGetRealUserId(this ClaimsPrincipal principal, out Guid userId) =>
         Guid.TryParse(principal.FindFirst(UserIdClaim)?.Value, out userId);
+
+    /// <summary>True when the session carries an impersonation claim.</summary>
+    public static bool IsImpersonating(this ClaimsPrincipal principal) =>
+        principal.FindFirst(ImpersonatedUserIdClaim) is not null;
 
     // Checked at most once every 30 minutes per session; more frequent for a cookie stolen mid-day, less
     // friction for a normal user browsing without gaps.
@@ -118,7 +137,8 @@ public static class AuthenticationSetup
     private static async Task ValidateSessionSerialAsync(CookieValidatePrincipalContext context)
     {
         var principal = context.Principal;
-        if (principal is null || !principal.TryGetUserId(out var userId))
+        // Always validate the real user's serial, even during impersonation.
+        if (principal is null || !principal.TryGetRealUserId(out var userId))
         {
             context.RejectPrincipal();
             return;

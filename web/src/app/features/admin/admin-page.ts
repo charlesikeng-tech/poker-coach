@@ -3,17 +3,22 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
+  Activity,
   ChevronLeft,
   ChevronRight,
   Coins,
   Cpu,
   ExternalLink,
+  Flag,
   Gift,
   Mail,
+  Plus,
   ScrollText,
   Search,
   ShieldBan,
   ShieldCheck,
+  ToggleLeft,
+  ToggleRight,
   Trash2,
   Users,
 } from 'lucide';
@@ -95,6 +100,22 @@ interface Overview {
   readonly invitations: readonly InvitationItem[];
 }
 
+// ── Dashboard stats ──
+
+interface DashboardStatsResponse {
+  readonly dau: number;
+  readonly wau: number;
+  readonly mau: number;
+  readonly totalUsers: number;
+  readonly signupsLast30Days: number;
+  readonly churnedLast30Days: number;
+  readonly aiSpendThisMonthUsd: number;
+  readonly creditsConsumedThisMonth: number;
+  readonly activeSubscriptions: number;
+  readonly subscribersByPlan: Record<string, number>;
+  readonly generatedAt: string;
+}
+
 // ── User management types ──
 
 type PlanFilter = '' | 'starter' | PaidPlan;
@@ -137,6 +158,24 @@ interface CreditAdjustmentItem {
   readonly adjustedAt: string;
 }
 
+// ── Feature flags types ──
+
+interface FlagItem {
+  readonly name: string;
+  readonly enabledGlobally: boolean;
+  readonly description: string;
+  readonly updatedAt: string;
+  readonly overrideCount: number;
+}
+
+interface FlagOverrideItem {
+  readonly flagName: string;
+  readonly userId: string;
+  readonly userEmail: string | null;
+  readonly enabled: boolean;
+  readonly setAt: string;
+}
+
 type AdminActionType =
   | 'grantCreated'
   | 'grantRevoked'
@@ -144,7 +183,14 @@ type AdminActionType =
   | 'invitationDeleted'
   | 'creditAdjusted'
   | 'userBanned'
-  | 'userUnbanned';
+  | 'userUnbanned'
+  | 'flagCreated'
+  | 'flagUpdated'
+  | 'flagDeleted'
+  | 'flagOverrideSet'
+  | 'flagOverrideRemoved'
+  | 'impersonationStarted'
+  | 'impersonationStopped';
 
 interface AuditLogEntry {
   readonly id: string;
@@ -174,6 +220,12 @@ const ADMIN_ERRORS = new Set([
   'NOT_BANNED',
   'INVALID_AMOUNT',
   'WOULD_GO_NEGATIVE',
+  'FLAG_NOT_FOUND',
+  'INVALID_FLAG_NAME',
+  'CANNOT_IMPERSONATE_ADMIN',
+  'ALREADY_IMPERSONATING',
+  'NOT_IMPERSONATING',
+  'IMPERSONATION_READONLY',
 ]);
 
 /**
@@ -195,17 +247,22 @@ export class AdminPage {
   });
 
   protected readonly icons = {
+    Activity,
     ChevronLeft,
     ChevronRight,
     Coins,
     Cpu,
     ExternalLink,
+    Flag,
     Gift,
     Mail,
+    Plus,
     ScrollText,
     Search,
     ShieldBan,
     ShieldCheck,
+    ToggleLeft,
+    ToggleRight,
     Trash2,
     Users,
   };
@@ -219,6 +276,7 @@ export class AdminPage {
     () => this.aiUsage()?.tasks.reduce((sum, t) => sum + t.unknownCost, 0) ?? 0,
   );
   protected readonly overview = signal<Overview | null>(null);
+  protected readonly dashboardStats = signal<DashboardStatsResponse | null>(null);
   protected readonly loadFailed = signal(false);
 
   protected readonly email = signal('');
@@ -280,8 +338,27 @@ export class AdminPage {
     return result ? Math.ceil(result.totalCount / result.pageSize) : 0;
   });
 
-  /** Which tab is active: 'overview' (grants/subs/AI), 'users', or 'audit'. */
-  protected readonly activeTab = signal<'overview' | 'users' | 'audit'>('overview');
+  // ── Feature flags ──
+  protected readonly flags = signal<FlagItem[]>([]);
+  protected readonly flagsLoading = signal(false);
+  protected readonly selectedFlag = signal<FlagItem | null>(null);
+  protected readonly flagOverrides = signal<FlagOverrideItem[]>([]);
+  protected readonly flagOverridesLoading = signal(false);
+  // Create/edit form
+  protected readonly flagName = signal('');
+  protected readonly flagDescription = signal('');
+  protected readonly flagEnabled = signal(false);
+  protected readonly flagSaving = signal(false);
+  protected readonly flagError = signal('');
+  protected readonly flagDone = signal('');
+  protected readonly confirmingDeleteFlag = signal<string | null>(null);
+  // Override form
+  protected readonly overrideUserId = signal('');
+  protected readonly overrideEnabled = signal(true);
+  protected readonly overrideSaving = signal(false);
+
+  /** Which tab is active: 'overview' (grants/subs/AI), 'users', 'audit', or 'flags'. */
+  protected readonly activeTab = signal<'overview' | 'users' | 'audit' | 'flags'>('overview');
 
   constructor() {
     void this.load();
@@ -413,13 +490,16 @@ export class AdminPage {
 
   // ── Tab navigation ──
 
-  protected switchTab(tab: 'overview' | 'users' | 'audit'): void {
+  protected switchTab(tab: 'overview' | 'users' | 'audit' | 'flags'): void {
     this.activeTab.set(tab);
     if (tab === 'users' && !this.usersResult()) {
       void this.searchUsers();
     }
     if (tab === 'audit' && !this.auditEntries()) {
       void this.loadAuditLog();
+    }
+    if (tab === 'flags' && this.flags().length === 0) {
+      void this.loadFlags();
     }
   }
 
@@ -557,6 +637,19 @@ export class AdminPage {
     }
   }
 
+  // ── Impersonation ──
+
+  protected async viewAsUser(user: AdminUserDetail): Promise<void> {
+    this.userError.set('');
+    try {
+      await firstValueFrom(this.http.post(`/api/admin/impersonate/${user.userId}`, {}));
+      // Full page reload to pick up the new session
+      window.location.href = '/';
+    } catch (error) {
+      this.userError.set(errorCode(error));
+    }
+  }
+
   // ── Audit log ──
 
   protected async loadAuditLog(): Promise<void> {
@@ -598,15 +691,163 @@ export class AdminPage {
     }
   }
 
+  // ── Feature flags ──
+
+  protected async loadFlags(): Promise<void> {
+    this.flagsLoading.set(true);
+    try {
+      const flags = await firstValueFrom(this.http.get<FlagItem[]>('/api/admin/flags'));
+      this.flags.set(flags);
+    } catch {
+      this.flags.set([]);
+    } finally {
+      this.flagsLoading.set(false);
+    }
+  }
+
+  protected async selectFlag(flag: FlagItem): Promise<void> {
+    this.selectedFlag.set(flag);
+    this.flagName.set(flag.name);
+    this.flagDescription.set(flag.description);
+    this.flagEnabled.set(flag.enabledGlobally);
+    this.flagError.set('');
+    this.flagDone.set('');
+    this.confirmingDeleteFlag.set(null);
+    void this.loadFlagOverrides(flag.name);
+  }
+
+  protected clearFlagForm(): void {
+    this.selectedFlag.set(null);
+    this.flagName.set('');
+    this.flagDescription.set('');
+    this.flagEnabled.set(false);
+    this.flagError.set('');
+    this.flagDone.set('');
+    this.flagOverrides.set([]);
+    this.confirmingDeleteFlag.set(null);
+  }
+
+  protected async saveFlag(event: Event): Promise<void> {
+    event.preventDefault();
+    if (this.flagSaving()) return;
+    const name = this.flagName().trim().toLowerCase();
+    if (!name) return;
+    this.flagSaving.set(true);
+    this.flagError.set('');
+    this.flagDone.set('');
+    try {
+      await firstValueFrom(
+        this.http.put(`/api/admin/flags/${encodeURIComponent(name)}`, {
+          description: this.flagDescription().trim(),
+          enabled: this.flagEnabled(),
+        }),
+      );
+      this.flagDone.set(name);
+      this.clearFlagForm();
+      await this.loadFlags();
+    } catch (error) {
+      this.flagError.set(errorCode(error));
+    } finally {
+      this.flagSaving.set(false);
+    }
+  }
+
+  protected async deleteFlag(flag: FlagItem): Promise<void> {
+    if (this.confirmingDeleteFlag() !== flag.name) {
+      this.confirmingDeleteFlag.set(flag.name);
+      return;
+    }
+    this.confirmingDeleteFlag.set(null);
+    try {
+      await firstValueFrom(this.http.delete(`/api/admin/flags/${encodeURIComponent(flag.name)}`));
+      this.clearFlagForm();
+      await this.loadFlags();
+    } catch (error) {
+      this.flagError.set(errorCode(error));
+    }
+  }
+
+  protected async toggleFlag(flag: FlagItem): Promise<void> {
+    try {
+      await firstValueFrom(
+        this.http.put(`/api/admin/flags/${encodeURIComponent(flag.name)}`, {
+          description: flag.description,
+          enabled: !flag.enabledGlobally,
+        }),
+      );
+      await this.loadFlags();
+      if (this.selectedFlag()?.name === flag.name) {
+        void this.selectFlag({ ...flag, enabledGlobally: !flag.enabledGlobally });
+      }
+    } catch (error) {
+      this.flagError.set(errorCode(error));
+    }
+  }
+
+  protected async loadFlagOverrides(flagName: string): Promise<void> {
+    this.flagOverridesLoading.set(true);
+    try {
+      const overrides = await firstValueFrom(
+        this.http.get<FlagOverrideItem[]>(
+          `/api/admin/flags/${encodeURIComponent(flagName)}/overrides`,
+        ),
+      );
+      this.flagOverrides.set(overrides);
+    } catch {
+      this.flagOverrides.set([]);
+    } finally {
+      this.flagOverridesLoading.set(false);
+    }
+  }
+
+  protected async addOverride(event: Event): Promise<void> {
+    event.preventDefault();
+    const flag = this.selectedFlag();
+    const userId = this.overrideUserId().trim();
+    if (!flag || !userId || this.overrideSaving()) return;
+    this.overrideSaving.set(true);
+    try {
+      await firstValueFrom(
+        this.http.put(`/api/admin/flags/${encodeURIComponent(flag.name)}/overrides/${userId}`, {
+          enabled: this.overrideEnabled(),
+        }),
+      );
+      this.overrideUserId.set('');
+      this.overrideEnabled.set(true);
+      await this.loadFlagOverrides(flag.name);
+      await this.loadFlags();
+    } catch (error) {
+      this.flagError.set(errorCode(error));
+    } finally {
+      this.overrideSaving.set(false);
+    }
+  }
+
+  protected async removeOverride(override: FlagOverrideItem): Promise<void> {
+    try {
+      await firstValueFrom(
+        this.http.delete(
+          `/api/admin/flags/${encodeURIComponent(override.flagName)}/overrides/${override.userId}`,
+        ),
+      );
+      await this.loadFlagOverrides(override.flagName);
+      await this.loadFlags();
+    } catch (error) {
+      this.flagError.set(errorCode(error));
+    }
+  }
+
   private async load(): Promise<void> {
     try {
-      // The AI usage is a bonus: its failure must not hide the grants and subscribers.
-      const [overview, aiUsage] = await Promise.all([
+      // AI usage and dashboard stats are bonuses: their failure must not hide the grants and subscribers.
+      const [overview, aiUsage, stats] = await Promise.all([
         firstValueFrom(this.http.get<Overview>('/api/admin')),
         firstValueFrom(this.http.get<AiUsage>('/api/admin/ai-usage')).catch(() => null),
+        firstValueFrom(this.http.get<DashboardStatsResponse>('/api/admin/stats')).catch(() => null),
       ]);
       this.overview.set(overview);
       this.aiUsage.set(aiUsage);
+      this.dashboardStats.set(stats);
       this.loadFailed.set(false);
     } catch {
       this.loadFailed.set(true);
