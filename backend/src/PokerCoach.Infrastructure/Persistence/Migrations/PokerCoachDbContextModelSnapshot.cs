@@ -514,6 +514,86 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                     b.ToTable("custom_opening_ranges", "ranges");
                 });
 
+            modelBuilder.Entity("PokerCoach.Domain.Subscriptions.AdminAuditEntry", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("action");
+
+                    b.Property<Guid>("AdminUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("admin_user_id");
+
+                    b.Property<string>("Payload")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("payload");
+
+                    b.Property<Guid?>("TargetUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_user_id");
+
+                    b.Property<DateTimeOffset>("Timestamp")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("timestamp");
+
+                    b.HasKey("Id")
+                        .HasName("pk_admin_audit_log");
+
+                    b.HasIndex("Action")
+                        .HasDatabaseName("ix_admin_audit_log_action");
+
+                    b.HasIndex("Timestamp")
+                        .HasDatabaseName("ix_admin_audit_log_timestamp");
+
+                    b.ToTable("admin_audit_log", "subscriptions");
+                });
+
+            modelBuilder.Entity("PokerCoach.Domain.Subscriptions.CreditAdjustment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("AdjustedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("adjusted_at");
+
+                    b.Property<Guid>("AdjustedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("adjusted_by");
+
+                    b.Property<int>("Amount")
+                        .HasColumnType("integer")
+                        .HasColumnName("amount");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_credit_adjustments");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_credit_adjustments_user_id");
+
+                    b.ToTable("credit_adjustments", "subscriptions");
+                });
+
             modelBuilder.Entity("PokerCoach.Domain.Subscriptions.Invitation", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2656,6 +2736,16 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_custom_opening_ranges_users_user_id");
+                });
+
+            modelBuilder.Entity("PokerCoach.Domain.Subscriptions.CreditAdjustment", b =>
+                {
+                    b.HasOne("PokerCoach.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_credit_adjustments_users_user_id");
                 });
 
             modelBuilder.Entity("PokerCoach.Domain.Subscriptions.ProGrant", b =>

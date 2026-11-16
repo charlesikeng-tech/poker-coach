@@ -1,367 +1,785 @@
 <ng-container *transloco="let t; prefix: 'pages.admin'">
   <app-page-header [heading]="t('title')" [description]="t('description')" />
 
-  @if (aiUsage(); as ai) {
-    <section class="card glass ai-usage">
-      <h2><app-icon [icon]="icons.Cpu" />{{ t('ai.title', { month: month(ai.monthStart) }) }}</h2>
-      <p>{{ t('ai.description') }}</p>
-      <div class="meter" [class.meter--alert]="aiAlert()">
-        <div class="meter__label">
-          <span class="numeric">{{
-            t('ai.spend', { spend: usd(ai.spendUsd), budget: usd(ai.budgetUsd, 0) })
-          }}</span>
-          <span class="numeric">{{ (aiShare() * 100).toFixed(0) }} %</span>
-        </div>
-        <div
-          class="meter__track"
-          role="meter"
-          aria-valuemin="0"
-          [attr.aria-valuemax]="ai.budgetUsd"
-          [attr.aria-valuenow]="ai.spendUsd"
-          [attr.aria-label]="t('ai.meter')"
-        >
-          <span [style.width.%]="aiShare() * 100"></span>
-        </div>
-        @if (ai.openReservationsUsd > 0) {
-          <small>{{ t('ai.open', { amount: usd(ai.openReservationsUsd) }) }}</small>
-        }
-        @if (aiAlert()) {
-          <small class="alert" role="status">{{ t('ai.alert') }}</small>
-        }
-      </div>
+  <!-- Tab bar -->
+  <nav class="tabs" role="tablist">
+    <button
+      role="tab"
+      [attr.aria-selected]="activeTab() === 'overview'"
+      [class.active]="activeTab() === 'overview'"
+      (click)="switchTab('overview')"
+    >
+      <app-icon [icon]="icons.Gift" />{{ t('grant.title') }}
+    </button>
+    <button
+      role="tab"
+      [attr.aria-selected]="activeTab() === 'users'"
+      [class.active]="activeTab() === 'users'"
+      (click)="switchTab('users')"
+    >
+      <app-icon [icon]="icons.Users" />{{ t('users.title') }}
+    </button>
+    <button
+      role="tab"
+      [attr.aria-selected]="activeTab() === 'audit'"
+      [class.active]="activeTab() === 'audit'"
+      (click)="switchTab('audit')"
+    >
+      <app-icon [icon]="icons.ScrollText" />{{ t('audit.title') }}
+    </button>
+  </nav>
 
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>{{ t('ai.columns.task') }}</th>
-              <th>{{ t('ai.columns.calls') }}</th>
-              <th>{{ t('ai.columns.credits') }}</th>
-              <th>{{ t('ai.columns.cost') }}</th>
-              <th>{{ t('ai.columns.perCredit') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (task of ai.tasks; track task.task) {
-              <tr>
-                <td>{{ t('ai.tasks.' + task.task) }}</td>
-                <td class="numeric">
-                  {{ task.billed }}
-                  @if (task.failed > 0) {
-                    <span class="muted">{{ t('ai.failed', { count: task.failed }) }}</span>
-                  }
-                </td>
-                <td class="numeric">{{ task.credits }}</td>
-                <td class="numeric">{{ usd(task.costUsd) }}</td>
-                <td class="numeric">{{ usd(task.costPerCreditUsd, 4) }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-      @if (aiUnknown() > 0) {
-        <p class="muted">{{ t('ai.unknown', { count: aiUnknown() }) }}</p>
-      }
+  <!-- ═══════════════════════ OVERVIEW TAB ═══════════════════════ -->
+  @if (activeTab() === 'overview') {
+    @if (aiUsage(); as ai) {
+      <section class="card glass ai-usage">
+        <h2><app-icon [icon]="icons.Cpu" />{{ t('ai.title', { month: month(ai.monthStart) }) }}</h2>
+        <p>{{ t('ai.description') }}</p>
+        <div class="meter" [class.meter--alert]="aiAlert()">
+          <div class="meter__label">
+            <span class="numeric">{{
+              t('ai.spend', { spend: usd(ai.spendUsd), budget: usd(ai.budgetUsd, 0) })
+            }}</span>
+            <span class="numeric">{{ (aiShare() * 100).toFixed(0) }} %</span>
+          </div>
+          <div
+            class="meter__track"
+            role="meter"
+            aria-valuemin="0"
+            [attr.aria-valuemax]="ai.budgetUsd"
+            [attr.aria-valuenow]="ai.spendUsd"
+            [attr.aria-label]="t('ai.meter')"
+          >
+            <span [style.width.%]="aiShare() * 100"></span>
+          </div>
+          @if (ai.openReservationsUsd > 0) {
+            <small>{{ t('ai.open', { amount: usd(ai.openReservationsUsd) }) }}</small>
+          }
+          @if (aiAlert()) {
+            <small class="alert" role="status">{{ t('ai.alert') }}</small>
+          }
+        </div>
 
-      @if (ai.topUsers.length > 0) {
-        <h3>{{ t('ai.topUsers') }}</h3>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>{{ t('columns.account') }}</th>
+                <th>{{ t('ai.columns.task') }}</th>
+                <th>{{ t('ai.columns.calls') }}</th>
                 <th>{{ t('ai.columns.credits') }}</th>
                 <th>{{ t('ai.columns.cost') }}</th>
+                <th>{{ t('ai.columns.perCredit') }}</th>
               </tr>
             </thead>
             <tbody>
-              @for (u of ai.topUsers; track u.userId) {
+              @for (task of ai.tasks; track task.task) {
                 <tr>
-                  <td>{{ u.email ?? t('ai.deleted') }}</td>
-                  <td class="numeric">{{ u.credits }}</td>
-                  <td class="numeric">{{ usd(u.costUsd) }}</td>
+                  <td>{{ t('ai.tasks.' + task.task) }}</td>
+                  <td class="numeric">
+                    {{ task.billed }}
+                    @if (task.failed > 0) {
+                      <span class="muted">{{ t('ai.failed', { count: task.failed }) }}</span>
+                    }
+                  </td>
+                  <td class="numeric">{{ task.credits }}</td>
+                  <td class="numeric">{{ usd(task.costUsd) }}</td>
+                  <td class="numeric">{{ usd(task.costPerCreditUsd, 4) }}</td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
+        @if (aiUnknown() > 0) {
+          <p class="muted">{{ t('ai.unknown', { count: aiUnknown() }) }}</p>
+        }
+
+        @if (ai.topUsers.length > 0) {
+          <h3>{{ t('ai.topUsers') }}</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{{ t('columns.account') }}</th>
+                  <th>{{ t('ai.columns.credits') }}</th>
+                  <th>{{ t('ai.columns.cost') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (u of ai.topUsers; track u.userId) {
+                  <tr>
+                    <td>{{ u.email ?? t('ai.deleted') }}</td>
+                    <td class="numeric">{{ u.credits }}</td>
+                    <td class="numeric">{{ usd(u.costUsd) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+
+    <section class="card glass">
+      <h2><app-icon [icon]="icons.Mail" />{{ t('invite.title') }}</h2>
+      <p>{{ t('invite.description') }}</p>
+      <form class="grant-form" (submit)="invite($event)">
+        <label class="field">
+          <span>{{ t('invite.email') }}</span>
+          <input
+            type="email"
+            required
+            autocomplete="off"
+            [value]="invEmail()"
+            (input)="invEmail.set(value($event))"
+          />
+        </label>
+        <label class="field">
+          <span>{{ t('invite.plan') }}</span>
+          <select [value]="invPlan()" (change)="invPlan.set($any($event.target).value)">
+            <option value="pro">Pro</option>
+            <option value="elite">Elite</option>
+            <option value="ultimate">Ultimate</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>{{ t('invite.reason') }}</span>
+          <input
+            type="text"
+            required
+            maxlength="200"
+            [placeholder]="t('invite.reasonPlaceholder')"
+            [value]="invReason()"
+            (input)="invReason.set(value($event))"
+          />
+        </label>
+        <label class="field">
+          <span>{{ t('invite.grantEndsOn') }}</span>
+          <input
+            type="date"
+            [value]="invGrantEndsOn()"
+            (input)="invGrantEndsOn.set(value($event))"
+          />
+        </label>
+        <button appButton variant="primary" type="submit" [disabled]="invSaving()">
+          {{ t('invite.action') }}
+        </button>
+      </form>
+      @if (invSent(); as who) {
+        <p class="notice" role="status">{{ t('invite.done', { email: who }) }}</p>
+      }
+      @if (invError(); as code) {
+        <p class="notice notice--danger" role="alert">{{ t('errors.' + code) }}</p>
       }
     </section>
-  }
 
-  <section class="card glass">
-    <h2><app-icon [icon]="icons.Mail" />{{ t('invite.title') }}</h2>
-    <p>{{ t('invite.description') }}</p>
-    <form class="grant-form" (submit)="invite($event)">
-      <label class="field">
-        <span>{{ t('invite.email') }}</span>
-        <input
-          type="email"
-          required
-          autocomplete="off"
-          [value]="invEmail()"
-          (input)="invEmail.set(value($event))"
-        />
-      </label>
-      <label class="field">
-        <span>{{ t('invite.plan') }}</span>
-        <select [value]="invPlan()" (change)="invPlan.set($any($event.target).value)">
-          <option value="pro">Pro</option>
-          <option value="elite">Elite</option>
-          <option value="ultimate">Ultimate</option>
-        </select>
-      </label>
-      <label class="field">
-        <span>{{ t('invite.reason') }}</span>
-        <input
-          type="text"
-          required
-          maxlength="200"
-          [placeholder]="t('invite.reasonPlaceholder')"
-          [value]="invReason()"
-          (input)="invReason.set(value($event))"
-        />
-      </label>
-      <label class="field">
-        <span>{{ t('invite.grantEndsOn') }}</span>
-        <input type="date" [value]="invGrantEndsOn()" (input)="invGrantEndsOn.set(value($event))" />
-      </label>
-      <button appButton variant="primary" type="submit" [disabled]="invSaving()">
-        {{ t('invite.action') }}
-      </button>
-    </form>
-    @if (invSent(); as who) {
-      <p class="notice" role="status">{{ t('invite.done', { email: who }) }}</p>
-    }
-    @if (invError(); as code) {
-      <p class="notice notice--danger" role="alert">{{ t('errors.' + code) }}</p>
-    }
-  </section>
-
-  @if (overview(); as o) {
-    @if (o.invitations.length > 0) {
-      <section class="card glass">
-        <h2>{{ t('invitations.title', { count: o.invitations.length }) }}</h2>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{{ t('invitations.columns.email') }}</th>
-                <th>{{ t('invitations.columns.plan') }}</th>
-                <th>{{ t('invitations.columns.status') }}</th>
-                <th>{{ t('invitations.columns.expires') }}</th>
-                <th>
-                  <span class="sr-only">{{ t('columns.actions') }}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (inv of o.invitations; track inv.id) {
+    @if (overview(); as o) {
+      @if (o.invitations.length > 0) {
+        <section class="card glass">
+          <h2>{{ t('invitations.title', { count: o.invitations.length }) }}</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
                 <tr>
-                  <td>{{ inv.email }}</td>
-                  <td>
-                    <span class="plan-tag">{{ t('plans.' + inv.plan) }}</span>
-                    <span class="muted">{{ inv.reason }}</span>
-                  </td>
-                  <td>
-                    @if (inv.acceptedAt) {
-                      <span class="status" data-status="active">{{
-                        t('invitations.accepted')
-                      }}</span>
-                    } @else if (isExpired(inv)) {
-                      <span class="status" data-status="canceled">{{
-                        t('invitations.expired')
-                      }}</span>
-                    } @else {
-                      <span class="status" data-status="trialing">{{
-                        t('invitations.pending')
-                      }}</span>
-                    }
-                  </td>
-                  <td class="numeric">{{ date(inv.expiresAt) }}</td>
-                  <td class="actions">
-                    @if (!inv.acceptedAt) {
+                  <th>{{ t('invitations.columns.email') }}</th>
+                  <th>{{ t('invitations.columns.plan') }}</th>
+                  <th>{{ t('invitations.columns.status') }}</th>
+                  <th>{{ t('invitations.columns.expires') }}</th>
+                  <th>
+                    <span class="sr-only">{{ t('columns.actions') }}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (inv of o.invitations; track inv.id) {
+                  <tr>
+                    <td>{{ inv.email }}</td>
+                    <td>
+                      <span class="plan-tag">{{ t('plans.' + inv.plan) }}</span>
+                      <span class="muted">{{ inv.reason }}</span>
+                    </td>
+                    <td>
+                      @if (inv.acceptedAt) {
+                        <span class="status" data-status="active">{{
+                          t('invitations.accepted')
+                        }}</span>
+                      } @else if (isExpired(inv)) {
+                        <span class="status" data-status="canceled">{{
+                          t('invitations.expired')
+                        }}</span>
+                      } @else {
+                        <span class="status" data-status="trialing">{{
+                          t('invitations.pending')
+                        }}</span>
+                      }
+                    </td>
+                    <td class="numeric">{{ date(inv.expiresAt) }}</td>
+                    <td class="actions">
+                      @if (!inv.acceptedAt) {
+                        <button
+                          appButton
+                          variant="ghost"
+                          type="button"
+                          [class.danger]="confirmingDeleteInv() === inv.id"
+                          (click)="deleteInvitation(inv)"
+                        >
+                          <app-icon [icon]="icons.Trash2" />{{
+                            confirmingDeleteInv() === inv.id
+                              ? t('invitations.confirm')
+                              : t('invitations.delete')
+                          }}
+                        </button>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </section>
+      }
+    }
+
+    <section class="card glass">
+      <h2><app-icon [icon]="icons.Gift" />{{ t('grant.title') }}</h2>
+      <p>{{ t('grant.description') }}</p>
+      <form class="grant-form" (submit)="grant($event)">
+        <label class="field">
+          <span>{{ t('grant.email') }}</span>
+          <input
+            id="grant-email"
+            type="email"
+            required
+            autocomplete="off"
+            [value]="email()"
+            (input)="email.set(value($event))"
+          />
+        </label>
+        <label class="field">
+          <span>{{ t('grant.plan') }}</span>
+          <select id="grant-plan" [value]="plan()" (change)="plan.set($any($event.target).value)">
+            <option value="pro">Pro</option>
+            <option value="elite">Elite</option>
+            <option value="ultimate">Ultimate</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>{{ t('grant.reason') }}</span>
+          <input
+            id="grant-reason"
+            type="text"
+            required
+            maxlength="200"
+            [placeholder]="t('grant.reasonPlaceholder')"
+            [value]="reason()"
+            (input)="reason.set(value($event))"
+          />
+        </label>
+        <label class="field">
+          <span>{{ t('grant.endsOn') }}</span>
+          <input
+            id="grant-ends"
+            type="date"
+            [value]="endsOn()"
+            (input)="endsOn.set(value($event))"
+          />
+        </label>
+        <button appButton variant="primary" type="submit" [disabled]="saving()">
+          {{ t('grant.action') }}
+        </button>
+      </form>
+      @if (granted(); as who) {
+        <p class="notice" role="status">{{ t('grant.done', { email: who }) }}</p>
+      }
+      @if (grantError(); as code) {
+        <p class="notice notice--danger" role="alert">{{ t('errors.' + code) }}</p>
+      }
+    </section>
+
+    @if (overview(); as o) {
+      <section class="card glass">
+        <h2>{{ t('grants.title', { count: o.grants.length }) }}</h2>
+        @if (o.grants.length === 0) {
+          <p>{{ t('grants.empty') }}</p>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{{ t('columns.account') }}</th>
+                  <th>{{ t('columns.reason') }}</th>
+                  <th>{{ t('columns.until') }}</th>
+                  <th>
+                    <span class="sr-only">{{ t('columns.actions') }}</span>
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (g of o.grants; track g.userId) {
+                  <tr>
+                    <td>
+                      <strong>{{ g.displayName }}</strong>
+                      <span class="muted">{{ g.email ?? '—' }}</span>
+                    </td>
+                    <td>
+                      <span class="plan-tag">{{ t('plans.' + g.plan) }}</span>
+                      {{ g.reason }}
+                    </td>
+                    <td class="numeric">{{ g.endsAt ? date(g.endsAt) : t('grants.openEnded') }}</td>
+                    <td class="actions">
                       <button
                         appButton
                         variant="ghost"
                         type="button"
-                        [class.danger]="confirmingDeleteInv() === inv.id"
-                        (click)="deleteInvitation(inv)"
+                        [class.danger]="confirmingRevoke() === g.userId"
+                        (click)="revoke(g)"
                       >
                         <app-icon [icon]="icons.Trash2" />{{
-                          confirmingDeleteInv() === inv.id
-                            ? t('invitations.confirm')
-                            : t('invitations.delete')
+                          confirmingRevoke() === g.userId ? t('grants.confirm') : t('grants.revoke')
                         }}
                       </button>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
       </section>
+
+      <section class="card glass">
+        <h2>{{ t('subscribers.title', { count: o.subscribers.length }) }}</h2>
+        <p>{{ t('subscribers.description') }}</p>
+        @if (o.subscribers.length === 0) {
+          <p class="muted">{{ t('subscribers.empty') }}</p>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{{ t('columns.account') }}</th>
+                  <th>{{ t('columns.status') }}</th>
+                  <th>{{ t('columns.renewal') }}</th>
+                  <th><span class="sr-only">Stripe</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (s of o.subscribers; track s.userId) {
+                  <tr>
+                    <td>
+                      <strong>{{ s.displayName }}</strong>
+                      <span class="muted">{{ s.email ?? '—' }}</span>
+                    </td>
+                    <td>
+                      <span class="status" [attr.data-status]="s.status">{{
+                        t('status.' + s.status)
+                      }}</span>
+                      @if (s.tier || s.interval) {
+                        <span class="muted"
+                          >{{ s.tier ? t('plans.' + s.tier) : '' }}
+                          {{ s.interval ? t('interval.' + s.interval) : '' }}</span
+                        >
+                      }
+                    </td>
+                    <td class="numeric">
+                      {{ date(s.currentPeriodEnd) }}
+                      @if (s.cancelAtPeriodEnd) {
+                        <span class="muted">{{ t('subscribers.ends') }}</span>
+                      }
+                    </td>
+                    <td class="actions">
+                      <a [href]="s.stripeUrl" target="_blank" rel="noopener">
+                        Stripe <app-icon [icon]="icons.ExternalLink" />
+                      </a>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    } @else if (loadFailed()) {
+      <p class="notice notice--danger" role="alert">{{ t('loadFailed') }}</p>
+    } @else {
+      <span class="skeleton" style="height: 12rem"></span>
     }
   }
 
-  <section class="card glass">
-    <h2><app-icon [icon]="icons.Gift" />{{ t('grant.title') }}</h2>
-    <p>{{ t('grant.description') }}</p>
-    <form class="grant-form" (submit)="grant($event)">
-      <label class="field">
-        <span>{{ t('grant.email') }}</span>
-        <input
-          id="grant-email"
-          type="email"
-          required
-          autocomplete="off"
-          [value]="email()"
-          (input)="email.set(value($event))"
-        />
-      </label>
-      <label class="field">
-        <span>{{ t('grant.plan') }}</span>
-        <select id="grant-plan" [value]="plan()" (change)="plan.set($any($event.target).value)">
+  <!-- ═══════════════════════ USERS TAB ═══════════════════════ -->
+  @if (activeTab() === 'users') {
+    <section class="card glass">
+      <h2><app-icon [icon]="icons.Users" />{{ t('users.title') }}</h2>
+      <p>{{ t('users.description') }}</p>
+
+      <div class="search-bar">
+        <div class="search-input">
+          <app-icon [icon]="icons.Search" />
+          <input
+            type="search"
+            [placeholder]="t('users.search')"
+            [value]="userSearch()"
+            (input)="userSearch.set(value($event))"
+            (keydown.enter)="onUserSearch()"
+          />
+        </div>
+        <select
+          [value]="userPlanFilter()"
+          (change)="userPlanFilter.set($any($event.target).value); onUserSearch()"
+        >
+          <option value="">{{ t('users.filters.allPlans') }}</option>
+          <option value="starter">Starter</option>
           <option value="pro">Pro</option>
           <option value="elite">Elite</option>
           <option value="ultimate">Ultimate</option>
         </select>
-      </label>
-      <label class="field">
-        <span>{{ t('grant.reason') }}</span>
-        <input
-          id="grant-reason"
-          type="text"
-          required
-          maxlength="200"
-          [placeholder]="t('grant.reasonPlaceholder')"
-          [value]="reason()"
-          (input)="reason.set(value($event))"
-        />
-      </label>
-      <label class="field">
-        <span>{{ t('grant.endsOn') }}</span>
-        <input id="grant-ends" type="date" [value]="endsOn()" (input)="endsOn.set(value($event))" />
-      </label>
-      <button appButton variant="primary" type="submit" [disabled]="saving()">
-        {{ t('grant.action') }}
-      </button>
-    </form>
-    @if (granted(); as who) {
-      <p class="notice" role="status">{{ t('grant.done', { email: who }) }}</p>
-    }
-    @if (grantError(); as code) {
-      <p class="notice notice--danger" role="alert">{{ t('errors.' + code) }}</p>
-    }
-  </section>
+        <select
+          [value]="userStatusFilter()"
+          (change)="userStatusFilter.set($any($event.target).value); onUserSearch()"
+        >
+          <option value="">{{ t('users.filters.allStatuses') }}</option>
+          <option value="active">{{ t('users.filters.active') }}</option>
+          <option value="banned">{{ t('users.filters.banned') }}</option>
+        </select>
+        <button appButton variant="primary" (click)="onUserSearch()">
+          <app-icon [icon]="icons.Search" />
+        </button>
+      </div>
 
-  @if (overview(); as o) {
-    <section class="card glass">
-      <h2>{{ t('grants.title', { count: o.grants.length }) }}</h2>
-      @if (o.grants.length === 0) {
-        <p>{{ t('grants.empty') }}</p>
-      } @else {
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{{ t('columns.account') }}</th>
-                <th>{{ t('columns.reason') }}</th>
-                <th>{{ t('columns.until') }}</th>
-                <th>
-                  <span class="sr-only">{{ t('columns.actions') }}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (g of o.grants; track g.userId) {
+      @if (usersLoading()) {
+        <span class="skeleton" style="height: 8rem"></span>
+      } @else if (usersResult(); as result) {
+        @if (result.items.length === 0) {
+          <p class="muted">{{ t('users.empty') }}</p>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead>
                 <tr>
-                  <td>
-                    <strong>{{ g.displayName }}</strong>
-                    <span class="muted">{{ g.email ?? '—' }}</span>
-                  </td>
-                  <td>
-                    <span class="plan-tag">{{ t('plans.' + g.plan) }}</span>
-                    {{ g.reason }}
-                  </td>
-                  <td class="numeric">{{ g.endsAt ? date(g.endsAt) : t('grants.openEnded') }}</td>
-                  <td class="actions">
-                    <button
-                      appButton
-                      variant="ghost"
-                      type="button"
-                      [class.danger]="confirmingRevoke() === g.userId"
-                      (click)="revoke(g)"
-                    >
-                      <app-icon [icon]="icons.Trash2" />{{
-                        confirmingRevoke() === g.userId ? t('grants.confirm') : t('grants.revoke')
-                      }}
-                    </button>
-                  </td>
+                  <th>{{ t('users.columns.account') }}</th>
+                  <th>{{ t('users.columns.plan') }}</th>
+                  <th>{{ t('users.columns.joined') }}</th>
+                  <th>{{ t('users.columns.lastSeen') }}</th>
+                  <th>{{ t('users.columns.status') }}</th>
                 </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                @for (u of result.items; track u.userId) {
+                  <tr class="clickable" (click)="selectUser(u.userId)">
+                    <td>
+                      <strong>{{ u.displayName }}</strong>
+                      <span class="muted">{{ u.email ?? '—' }}</span>
+                    </td>
+                    <td>
+                      <span class="plan-tag">{{ t('plans.' + u.plan) || u.plan }}</span>
+                      <span class="muted">{{ t('users.planSource.' + u.planSource) }}</span>
+                    </td>
+                    <td class="numeric">{{ date(u.createdAt) }}</td>
+                    <td class="numeric">{{ date(u.lastLoginAt) }}</td>
+                    <td>
+                      @if (u.isBanned) {
+                        <span class="status" data-status="canceled">{{
+                          t('users.status.banned')
+                        }}</span>
+                      } @else {
+                        <span class="status" data-status="active">{{
+                          t('users.status.active')
+                        }}</span>
+                      }
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination -->
+          @if (totalUserPages() > 1) {
+            <div class="pagination">
+              <button
+                appButton
+                variant="ghost"
+                [disabled]="userPage() <= 1"
+                (click)="userPagePrev()"
+              >
+                <app-icon [icon]="icons.ChevronLeft" />{{ t('users.pagination.previous') }}
+              </button>
+              <span class="numeric">{{
+                t('users.pagination.page', { page: userPage(), pages: totalUserPages() })
+              }}</span>
+              <button
+                appButton
+                variant="ghost"
+                [disabled]="userPage() >= totalUserPages()"
+                (click)="userPageNext()"
+              >
+                {{ t('users.pagination.next') }}<app-icon [icon]="icons.ChevronRight" />
+              </button>
+            </div>
+          }
+        }
       }
     </section>
 
-    <section class="card glass">
-      <h2>{{ t('subscribers.title', { count: o.subscribers.length }) }}</h2>
-      <p>{{ t('subscribers.description') }}</p>
-      @if (o.subscribers.length === 0) {
-        <p class="muted">{{ t('subscribers.empty') }}</p>
-      } @else {
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>{{ t('columns.account') }}</th>
-                <th>{{ t('columns.status') }}</th>
-                <th>{{ t('columns.renewal') }}</th>
-                <th><span class="sr-only">Stripe</span></th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (s of o.subscribers; track s.userId) {
-                <tr>
-                  <td>
-                    <strong>{{ s.displayName }}</strong>
-                    <span class="muted">{{ s.email ?? '—' }}</span>
-                  </td>
-                  <td>
-                    <span class="status" [attr.data-status]="s.status">{{
-                      t('status.' + s.status)
-                    }}</span>
-                    @if (s.tier || s.interval) {
-                      <span class="muted"
-                        >{{ s.tier ? t('plans.' + s.tier) : '' }}
-                        {{ s.interval ? t('interval.' + s.interval) : '' }}</span
+    <!-- User detail panel -->
+    @if (selectedUser(); as user) {
+      <section class="card glass user-detail">
+        <div class="user-detail__header">
+          <h2>{{ user.displayName }}</h2>
+          <button appButton variant="ghost" (click)="closeUserDetail()">✕</button>
+        </div>
+        <div class="muted">{{ user.email ?? '—' }}</div>
+
+        <div class="user-detail__grid">
+          <div class="stat-block">
+            <span class="stat-label">{{ t('users.detail.plan') }}</span>
+            <span class="plan-tag">{{ t('plans.' + user.plan) || user.plan }}</span>
+            <span class="muted"
+              >{{ t('users.detail.planSource') }}:
+              {{ t('users.planSource.' + user.planSource) }}</span
+            >
+          </div>
+          <div class="stat-block">
+            <span class="stat-label">{{ t('users.detail.credits') }}</span>
+            <span class="numeric">{{
+              t('users.detail.creditsUsed', {
+                used: user.creditsUsedThisMonth,
+                total: user.monthlyCredits,
+              })
+            }}</span>
+            @if (user.purchasedCreditsBalance > 0) {
+              <span class="muted">{{
+                t('users.detail.purchased', { count: user.purchasedCreditsBalance })
+              }}</span>
+            }
+            @if (user.manualCreditsBalance !== 0) {
+              <span class="muted">{{
+                t('users.detail.manual', { count: user.manualCreditsBalance })
+              }}</span>
+            }
+          </div>
+          <div class="stat-block">
+            <span class="stat-label">{{ t('users.columns.joined') }}</span>
+            <span class="numeric">{{ date(user.createdAt) }}</span>
+          </div>
+          <div class="stat-block">
+            <span class="stat-label">{{ t('users.columns.lastSeen') }}</span>
+            <span class="numeric">{{ date(user.lastLoginAt) }}</span>
+          </div>
+        </div>
+
+        <!-- Grant info -->
+        @if (user.grant; as g) {
+          <div class="user-detail__section">
+            <h3>{{ t('users.detail.grant') }}</h3>
+            <span class="plan-tag">{{ t('plans.' + g.plan) }}</span> {{ g.reason }}
+            <span class="muted">{{ g.endsAt ? date(g.endsAt) : t('grants.openEnded') }}</span>
+          </div>
+        }
+
+        <!-- Subscription info -->
+        @if (user.subscription; as s) {
+          <div class="user-detail__section">
+            <h3>{{ t('users.detail.subscription') }}</h3>
+            <span class="status" [attr.data-status]="s.status">{{ t('status.' + s.status) }}</span>
+            @if (s.tier) {
+              <span class="plan-tag">{{ t('plans.' + s.tier) }}</span>
+            }
+            <a [href]="s.stripeUrl" target="_blank" rel="noopener">
+              Stripe <app-icon [icon]="icons.ExternalLink" />
+            </a>
+          </div>
+        }
+
+        <!-- Credit adjustment form -->
+        <div class="user-detail__section">
+          <h3><app-icon [icon]="icons.Coins" />{{ t('credits.title') }}</h3>
+          <form class="credit-form" (submit)="adjustCredits($event)">
+            <label class="field">
+              <span>{{ t('credits.amount') }}</span>
+              <input
+                type="number"
+                required
+                [value]="creditAmount()"
+                (input)="creditAmount.set(+value($event))"
+              />
+              <small>{{ t('credits.amountHint') }}</small>
+            </label>
+            <label class="field">
+              <span>{{ t('credits.reason') }}</span>
+              <input
+                type="text"
+                required
+                maxlength="200"
+                [placeholder]="t('credits.reasonPlaceholder')"
+                [value]="creditReason()"
+                (input)="creditReason.set(value($event))"
+              />
+            </label>
+            <button appButton variant="primary" type="submit" [disabled]="creditSaving()">
+              {{ t('credits.action') }}
+            </button>
+          </form>
+          @if (creditDone(); as amount) {
+            <p class="notice" role="status">{{ t('credits.done', { amount }) }}</p>
+          }
+          @if (creditError(); as code) {
+            <p class="notice notice--danger" role="alert">{{ t('errors.' + code) }}</p>
+          }
+        </div>
+
+        <!-- Credit adjustment history -->
+        @if (user.creditAdjustments.length > 0) {
+          <div class="user-detail__section">
+            <h3>{{ t('credits.history') }}</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{{ t('credits.columns.date') }}</th>
+                    <th>{{ t('credits.columns.amount') }}</th>
+                    <th>{{ t('credits.columns.reason') }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (adj of user.creditAdjustments; track adj.id) {
+                    <tr>
+                      <td class="numeric">{{ date(adj.adjustedAt) }}</td>
+                      <td
+                        class="numeric"
+                        [class.positive]="adj.amount > 0"
+                        [class.negative]="adj.amount < 0"
                       >
-                    }
-                  </td>
-                  <td class="numeric">
-                    {{ date(s.currentPeriodEnd) }}
-                    @if (s.cancelAtPeriodEnd) {
-                      <span class="muted">{{ t('subscribers.ends') }}</span>
-                    }
-                  </td>
-                  <td class="actions">
-                    <a [href]="s.stripeUrl" target="_blank" rel="noopener">
-                      Stripe <app-icon [icon]="icons.ExternalLink" />
-                    </a>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
+                        {{ adj.amount > 0 ? '+' : '' }}{{ adj.amount }}
+                      </td>
+                      <td>{{ adj.reason }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+
+        <!-- Ban/Unban -->
+        <div class="user-detail__actions">
+          @if (user.isBanned) {
+            <button
+              appButton
+              variant="ghost"
+              [class.positive-action]="confirmingUnban() === user.userId"
+              (click)="unbanUser(user)"
+            >
+              <app-icon [icon]="icons.ShieldCheck" />{{
+                confirmingUnban() === user.userId
+                  ? t('users.detail.confirmUnban')
+                  : t('users.detail.unban')
+              }}
+            </button>
+          } @else {
+            <button
+              appButton
+              variant="ghost"
+              [class.danger]="confirmingBan() === user.userId"
+              (click)="banUser(user)"
+            >
+              <app-icon [icon]="icons.ShieldBan" />{{
+                confirmingBan() === user.userId
+                  ? t('users.detail.confirmBan')
+                  : t('users.detail.ban')
+              }}
+            </button>
+          }
         </div>
+
+        @if (userError(); as code) {
+          <p class="notice notice--danger" role="alert">{{ t('errors.' + code) }}</p>
+        }
+      </section>
+    }
+  }
+
+  <!-- ═══════════════════════ AUDIT TAB ═══════════════════════ -->
+  @if (activeTab() === 'audit') {
+    <section class="card glass">
+      <h2><app-icon [icon]="icons.ScrollText" />{{ t('audit.title') }}</h2>
+      <p>{{ t('audit.description') }}</p>
+
+      <div class="search-bar">
+        <select
+          [value]="auditActionFilter()"
+          (change)="auditActionFilter.set($any($event.target).value); onAuditFilterChange()"
+        >
+          <option value="">{{ t('audit.allActions') }}</option>
+          <option value="grantCreated">{{ t('audit.actions.grantCreated') }}</option>
+          <option value="grantRevoked">{{ t('audit.actions.grantRevoked') }}</option>
+          <option value="invitationSent">{{ t('audit.actions.invitationSent') }}</option>
+          <option value="invitationDeleted">{{ t('audit.actions.invitationDeleted') }}</option>
+          <option value="creditAdjusted">{{ t('audit.actions.creditAdjusted') }}</option>
+          <option value="userBanned">{{ t('audit.actions.userBanned') }}</option>
+          <option value="userUnbanned">{{ t('audit.actions.userUnbanned') }}</option>
+        </select>
+      </div>
+
+      @if (auditLoading()) {
+        <span class="skeleton" style="height: 8rem"></span>
+      } @else if (auditEntries(); as result) {
+        @if (result.items.length === 0) {
+          <p class="muted">{{ t('audit.empty') }}</p>
+        } @else {
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{{ t('audit.columns.date') }}</th>
+                  <th>{{ t('audit.columns.admin') }}</th>
+                  <th>{{ t('audit.columns.action') }}</th>
+                  <th>{{ t('audit.columns.target') }}</th>
+                  <th>{{ t('audit.columns.details') }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (entry of result.items; track entry.id) {
+                  <tr>
+                    <td class="numeric">{{ date(entry.timestamp) }}</td>
+                    <td>{{ entry.adminEmail ?? '—' }}</td>
+                    <td>
+                      <span class="status" [attr.data-status]="entry.action">{{
+                        t('audit.actions.' + entry.action)
+                      }}</span>
+                    </td>
+                    <td>{{ entry.targetEmail ?? '—' }}</td>
+                    <td class="muted payload">{{ entry.payload ?? '' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          @if (totalAuditPages() > 1) {
+            <div class="pagination">
+              <button
+                appButton
+                variant="ghost"
+                [disabled]="auditPage() <= 1"
+                (click)="auditPagePrev()"
+              >
+                <app-icon [icon]="icons.ChevronLeft" />{{ t('users.pagination.previous') }}
+              </button>
+              <span class="numeric">{{
+                t('users.pagination.page', { page: auditPage(), pages: totalAuditPages() })
+              }}</span>
+              <button
+                appButton
+                variant="ghost"
+                [disabled]="auditPage() >= totalAuditPages()"
+                (click)="auditPageNext()"
+              >
+                {{ t('users.pagination.next') }}<app-icon [icon]="icons.ChevronRight" />
+              </button>
+            </div>
+          }
+        }
       }
     </section>
-  } @else if (loadFailed()) {
-    <p class="notice notice--danger" role="alert">{{ t('loadFailed') }}</p>
-  } @else {
-    <span class="skeleton" style="height: 12rem"></span>
   }
 </ng-container>

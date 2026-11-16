@@ -1,8 +1,22 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { Cpu, ExternalLink, Gift, Mail, Trash2 } from 'lucide';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Coins,
+  Cpu,
+  ExternalLink,
+  Gift,
+  Mail,
+  ScrollText,
+  Search,
+  ShieldBan,
+  ShieldCheck,
+  Trash2,
+  Users,
+} from 'lucide';
 import { firstValueFrom } from 'rxjs';
 
 import { BillingInterval, PaidPlan, SubscriptionStatus } from '../../core/billing/billing.service';
@@ -81,12 +95,85 @@ interface Overview {
   readonly invitations: readonly InvitationItem[];
 }
 
-const GRANT_ERRORS = new Set([
+// ── User management types ──
+
+type PlanFilter = '' | 'starter' | PaidPlan;
+type StatusFilter = '' | 'active' | 'banned';
+type PlanSource = 'billingOff' | 'starter' | 'subscription' | 'grant' | 'admin';
+
+interface AdminUserSummary {
+  readonly userId: string;
+  readonly displayName: string;
+  readonly email: string | null;
+  readonly plan: PlanFilter;
+  readonly planSource: PlanSource;
+  readonly createdAt: string;
+  readonly lastLoginAt: string;
+  readonly isBanned: boolean;
+}
+
+interface AdminUserDetail extends AdminUserSummary {
+  readonly creditsUsedThisMonth: number;
+  readonly monthlyCredits: number;
+  readonly purchasedCreditsBalance: number;
+  readonly manualCreditsBalance: number;
+  readonly grant: Grant | null;
+  readonly subscription: Subscriber | null;
+  readonly creditAdjustments: readonly CreditAdjustmentItem[];
+}
+
+interface AdminUserPage {
+  readonly items: readonly AdminUserSummary[];
+  readonly page: number;
+  readonly pageSize: number;
+  readonly totalCount: number;
+}
+
+interface CreditAdjustmentItem {
+  readonly id: string;
+  readonly amount: number;
+  readonly reason: string;
+  readonly adjustedBy: string;
+  readonly adjustedAt: string;
+}
+
+type AdminActionType =
+  | 'grantCreated'
+  | 'grantRevoked'
+  | 'invitationSent'
+  | 'invitationDeleted'
+  | 'creditAdjusted'
+  | 'userBanned'
+  | 'userUnbanned';
+
+interface AuditLogEntry {
+  readonly id: string;
+  readonly adminUserId: string;
+  readonly adminEmail: string | null;
+  readonly action: AdminActionType;
+  readonly targetUserId: string | null;
+  readonly targetEmail: string | null;
+  readonly payload: string | null;
+  readonly timestamp: string;
+}
+
+interface AuditLogPage {
+  readonly items: readonly AuditLogEntry[];
+  readonly page: number;
+  readonly pageSize: number;
+  readonly totalCount: number;
+}
+
+const ADMIN_ERRORS = new Set([
   'USER_NOT_FOUND',
   'VALIDATION_FAILED',
   'ADMIN_REQUIRED',
   'ALREADY_REGISTERED',
   'INVITATION_NOT_FOUND',
+  'ALREADY_BANNED',
+  'NOT_BANNED',
+  'INVALID_AMOUNT',
+  'WOULD_GO_NEGATIVE',
 ]);
 
 /**
@@ -107,7 +194,21 @@ export class AdminPage {
     initialValue: inject(TranslocoService).getActiveLang(),
   });
 
-  protected readonly icons = { Cpu, ExternalLink, Gift, Mail, Trash2 };
+  protected readonly icons = {
+    ChevronLeft,
+    ChevronRight,
+    Coins,
+    Cpu,
+    ExternalLink,
+    Gift,
+    Mail,
+    ScrollText,
+    Search,
+    ShieldBan,
+    ShieldCheck,
+    Trash2,
+    Users,
+  };
   protected readonly aiUsage = signal<AiUsage | null>(null);
   protected readonly aiShare = computed(() => {
     const usage = this.aiUsage();
@@ -140,6 +241,47 @@ export class AdminPage {
   protected readonly invError = signal('');
   protected readonly invSent = signal('');
   protected readonly confirmingDeleteInv = signal<string | null>(null);
+
+  // ── User management ──
+  protected readonly userSearch = signal('');
+  protected readonly userPlanFilter = signal<PlanFilter>('');
+  protected readonly userStatusFilter = signal<StatusFilter>('');
+  protected readonly userPage = signal(1);
+  protected readonly userPageSize = 20;
+  protected readonly usersResult = signal<AdminUserPage | null>(null);
+  protected readonly usersLoading = signal(false);
+  protected readonly totalUserPages = computed(() => {
+    const result = this.usersResult();
+    return result ? Math.ceil(result.totalCount / result.pageSize) : 0;
+  });
+
+  // User detail
+  protected readonly selectedUser = signal<AdminUserDetail | null>(null);
+  protected readonly userDetailLoading = signal(false);
+  protected readonly confirmingBan = signal<string | null>(null);
+  protected readonly confirmingUnban = signal<string | null>(null);
+  protected readonly userError = signal('');
+
+  // Credit adjustment
+  protected readonly creditAmount = signal(0);
+  protected readonly creditReason = signal('');
+  protected readonly creditSaving = signal(false);
+  protected readonly creditError = signal('');
+  protected readonly creditDone = signal('');
+
+  // ── Audit log ──
+  protected readonly auditEntries = signal<AuditLogPage | null>(null);
+  protected readonly auditPage = signal(1);
+  protected readonly auditPageSize = 20;
+  protected readonly auditActionFilter = signal<AdminActionType | ''>('');
+  protected readonly auditLoading = signal(false);
+  protected readonly totalAuditPages = computed(() => {
+    const result = this.auditEntries();
+    return result ? Math.ceil(result.totalCount / result.pageSize) : 0;
+  });
+
+  /** Which tab is active: 'overview' (grants/subs/AI), 'users', or 'audit'. */
+  protected readonly activeTab = signal<'overview' | 'users' | 'audit'>('overview');
 
   constructor() {
     void this.load();
@@ -269,6 +411,193 @@ export class AdminPage {
     return !inv.acceptedAt && new Date(inv.expiresAt) < new Date();
   }
 
+  // ── Tab navigation ──
+
+  protected switchTab(tab: 'overview' | 'users' | 'audit'): void {
+    this.activeTab.set(tab);
+    if (tab === 'users' && !this.usersResult()) {
+      void this.searchUsers();
+    }
+    if (tab === 'audit' && !this.auditEntries()) {
+      void this.loadAuditLog();
+    }
+  }
+
+  // ── User management ──
+
+  protected async searchUsers(): Promise<void> {
+    this.usersLoading.set(true);
+    this.selectedUser.set(null);
+    try {
+      let params = new HttpParams().set('page', this.userPage()).set('pageSize', this.userPageSize);
+      const q = this.userSearch().trim();
+      if (q) params = params.set('search', q);
+      const plan = this.userPlanFilter();
+      if (plan) params = params.set('plan', plan);
+      const status = this.userStatusFilter();
+      if (status === 'banned') params = params.set('banned', 'true');
+      else if (status === 'active') params = params.set('banned', 'false');
+
+      const result = await firstValueFrom(
+        this.http.get<AdminUserPage>('/api/admin/users', { params }),
+      );
+      this.usersResult.set(result);
+    } catch {
+      this.usersResult.set(null);
+    } finally {
+      this.usersLoading.set(false);
+    }
+  }
+
+  protected onUserSearch(): void {
+    this.userPage.set(1);
+    void this.searchUsers();
+  }
+
+  protected userPagePrev(): void {
+    if (this.userPage() > 1) {
+      this.userPage.update((p) => p - 1);
+      void this.searchUsers();
+    }
+  }
+
+  protected userPageNext(): void {
+    if (this.userPage() < this.totalUserPages()) {
+      this.userPage.update((p) => p + 1);
+      void this.searchUsers();
+    }
+  }
+
+  protected async selectUser(userId: string): Promise<void> {
+    this.userDetailLoading.set(true);
+    this.userError.set('');
+    this.creditDone.set('');
+    this.creditError.set('');
+    this.creditAmount.set(0);
+    this.creditReason.set('');
+    this.confirmingBan.set(null);
+    this.confirmingUnban.set(null);
+    try {
+      const detail = await firstValueFrom(
+        this.http.get<AdminUserDetail>(`/api/admin/users/${userId}`),
+      );
+      this.selectedUser.set(detail);
+    } catch {
+      this.userError.set('unknown');
+    } finally {
+      this.userDetailLoading.set(false);
+    }
+  }
+
+  protected closeUserDetail(): void {
+    this.selectedUser.set(null);
+  }
+
+  // ── Credit adjustment ──
+
+  protected async adjustCredits(event: Event): Promise<void> {
+    event.preventDefault();
+    const user = this.selectedUser();
+    if (!user || this.creditSaving()) return;
+    this.creditSaving.set(true);
+    this.creditError.set('');
+    this.creditDone.set('');
+    try {
+      await firstValueFrom(
+        this.http.post(`/api/admin/users/${user.userId}/credits`, {
+          amount: this.creditAmount(),
+          reason: this.creditReason().trim(),
+        }),
+      );
+      this.creditDone.set(String(this.creditAmount()));
+      this.creditAmount.set(0);
+      this.creditReason.set('');
+      // Refresh user detail
+      await this.selectUser(user.userId);
+    } catch (error) {
+      this.creditError.set(errorCode(error));
+    } finally {
+      this.creditSaving.set(false);
+    }
+  }
+
+  // ── Ban / Unban ──
+
+  protected async banUser(user: AdminUserDetail): Promise<void> {
+    if (this.confirmingBan() !== user.userId) {
+      this.confirmingBan.set(user.userId);
+      this.confirmingUnban.set(null);
+      return;
+    }
+    this.confirmingBan.set(null);
+    this.userError.set('');
+    try {
+      await firstValueFrom(this.http.put(`/api/admin/users/${user.userId}/ban`, {}));
+      await this.selectUser(user.userId);
+      void this.searchUsers();
+    } catch (error) {
+      this.userError.set(errorCode(error));
+    }
+  }
+
+  protected async unbanUser(user: AdminUserDetail): Promise<void> {
+    if (this.confirmingUnban() !== user.userId) {
+      this.confirmingUnban.set(user.userId);
+      this.confirmingBan.set(null);
+      return;
+    }
+    this.confirmingUnban.set(null);
+    this.userError.set('');
+    try {
+      await firstValueFrom(this.http.delete(`/api/admin/users/${user.userId}/ban`));
+      await this.selectUser(user.userId);
+      void this.searchUsers();
+    } catch (error) {
+      this.userError.set(errorCode(error));
+    }
+  }
+
+  // ── Audit log ──
+
+  protected async loadAuditLog(): Promise<void> {
+    this.auditLoading.set(true);
+    try {
+      let params = new HttpParams()
+        .set('page', this.auditPage())
+        .set('pageSize', this.auditPageSize);
+      const action = this.auditActionFilter();
+      if (action) params = params.set('action', action);
+
+      const result = await firstValueFrom(
+        this.http.get<AuditLogPage>('/api/admin/audit-log', { params }),
+      );
+      this.auditEntries.set(result);
+    } catch {
+      this.auditEntries.set(null);
+    } finally {
+      this.auditLoading.set(false);
+    }
+  }
+
+  protected onAuditFilterChange(): void {
+    this.auditPage.set(1);
+    void this.loadAuditLog();
+  }
+
+  protected auditPagePrev(): void {
+    if (this.auditPage() > 1) {
+      this.auditPage.update((p) => p - 1);
+      void this.loadAuditLog();
+    }
+  }
+
+  protected auditPageNext(): void {
+    if (this.auditPage() < this.totalAuditPages()) {
+      this.auditPage.update((p) => p + 1);
+      void this.loadAuditLog();
+    }
+  }
+
   private async load(): Promise<void> {
     try {
       // The AI usage is a bonus: its failure must not hide the grants and subscribers.
@@ -288,7 +617,7 @@ export class AdminPage {
 function errorCode(error: unknown): string {
   if (error instanceof HttpErrorResponse) {
     const code = (error.error as { code?: unknown } | null)?.code;
-    if (typeof code === 'string' && GRANT_ERRORS.has(code)) {
+    if (typeof code === 'string' && ADMIN_ERRORS.has(code)) {
       return code;
     }
     return error.status === 0 ? 'network' : 'unknown';

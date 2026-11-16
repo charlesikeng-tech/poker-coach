@@ -2759,7 +2759,11 @@
         "network": "Connexion impossible. Vérifie ton réseau.",
         "unknown": "Une erreur inattendue est survenue.",
         "ALREADY_REGISTERED": "Cette adresse a déjà un compte. Utilise « Offrir un accès » à la place.",
-        "INVITATION_NOT_FOUND": "Cette invitation n'existe pas."
+        "INVITATION_NOT_FOUND": "Cette invitation n'existe pas.",
+        "ALREADY_BANNED": "Ce compte est déjà banni.",
+        "NOT_BANNED": "Ce compte n'est pas banni.",
+        "INVALID_AMOUNT": "Le montant ne peut pas être zéro.",
+        "WOULD_GO_NEGATIVE": "Cet ajustement rendrait le solde de crédits manuels négatif."
       },
       "plans": {
         "pro": "Pro",
@@ -2826,6 +2830,97 @@
         "expired": "Expirée",
         "delete": "Supprimer",
         "confirm": "Confirmer"
+      },
+      "users": {
+        "title": "Utilisateurs",
+        "description": "Recherche, détails et gestion des comptes.",
+        "search": "Rechercher par nom ou e-mail…",
+        "filters": {
+          "allPlans": "Toutes les offres",
+          "allStatuses": "Tous les statuts",
+          "active": "Actif",
+          "banned": "Banni"
+        },
+        "columns": {
+          "account": "Compte",
+          "plan": "Offre",
+          "joined": "Inscription",
+          "lastSeen": "Dernière visite",
+          "status": "Statut"
+        },
+        "empty": "Aucun utilisateur ne correspond à ta recherche.",
+        "detail": {
+          "title": "Détails utilisateur",
+          "plan": "Offre actuelle",
+          "planSource": "Source",
+          "credits": "Crédits",
+          "creditsUsed": "{{used}} / {{total}} utilisés ce mois",
+          "purchased": "{{count}} achetés",
+          "manual": "{{count}} manuels",
+          "grant": "Accès offert",
+          "subscription": "Abonnement",
+          "noSubscription": "Aucun abonnement",
+          "noGrant": "Aucun accès offert",
+          "adjustCredits": "Ajuster les crédits",
+          "ban": "Bannir le compte",
+          "unban": "Débannir le compte",
+          "confirmBan": "Confirmer le bannissement",
+          "confirmUnban": "Confirmer le débannissement"
+        },
+        "status": {
+          "active": "Actif",
+          "banned": "Banni"
+        },
+        "planSource": {
+          "billingOff": "Facturation désactivée",
+          "starter": "Gratuit",
+          "subscription": "Abonnement",
+          "grant": "Offert",
+          "admin": "Admin"
+        },
+        "pagination": {
+          "previous": "Précédent",
+          "next": "Suivant",
+          "page": "Page {{page}} sur {{pages}}"
+        }
+      },
+      "credits": {
+        "title": "Ajuster les crédits",
+        "amount": "Montant",
+        "amountHint": "Positif : ajouter des crédits. Négatif : retirer des crédits.",
+        "reason": "Motif",
+        "reasonPlaceholder": "Geste commercial, compensation, test",
+        "action": "Appliquer",
+        "done": "{{amount}} crédits ajustés.",
+        "history": "Ajustements de crédits",
+        "columns": {
+          "date": "Date",
+          "amount": "Montant",
+          "reason": "Motif"
+        },
+        "empty": "Aucun ajustement manuel."
+      },
+      "audit": {
+        "title": "Journal d'audit",
+        "description": "Toutes les actions administrateur, les plus récentes d'abord.",
+        "columns": {
+          "date": "Date",
+          "admin": "Admin",
+          "action": "Action",
+          "target": "Cible",
+          "details": "Détails"
+        },
+        "actions": {
+          "grantCreated": "Accès offert",
+          "grantRevoked": "Accès retiré",
+          "invitationSent": "Invitation envoyée",
+          "invitationDeleted": "Invitation supprimée",
+          "creditAdjusted": "Crédits ajustés",
+          "userBanned": "Utilisateur banni",
+          "userUnbanned": "Utilisateur débanni"
+        },
+        "allActions": "Toutes les actions",
+        "empty": "Aucune entrée d'audit."
       }
     },
     "cashSessions": {

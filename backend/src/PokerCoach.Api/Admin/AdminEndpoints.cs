@@ -54,6 +54,55 @@ public sealed record InvitationResponse(
 
 public sealed record AdminOverviewResponse(IReadOnlyList<GrantResponse> Grants, IReadOnlyList<SubscriberResponse> Subscribers, IReadOnlyList<InvitationResponse> Invitations);
 
+// ── User management DTOs ──
+
+public sealed record AdminUserSummaryResponse(
+    Guid UserId,
+    string DisplayName,
+    string? Email,
+    string Plan,
+    string PlanSource,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset LastLoginAt,
+    bool IsBanned);
+
+public sealed record AdminUserPageResponse(IReadOnlyList<AdminUserSummaryResponse> Items, int Page, int PageSize, int TotalCount);
+
+public sealed record AdminUserDetailResponse(
+    Guid UserId,
+    string DisplayName,
+    string? Email,
+    string Plan,
+    string PlanSource,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset LastLoginAt,
+    bool IsBanned,
+    int CreditsUsedThisMonth,
+    int MonthlyCredits,
+    int PurchasedCreditsBalance,
+    int ManualCreditsBalance,
+    GrantResponse? Grant,
+    SubscriberResponse? Subscription,
+    IReadOnlyList<CreditAdjustmentResponse> CreditAdjustments);
+
+public sealed record CreditAdjustmentRequest(int? Amount, string? Reason);
+
+public sealed record CreditAdjustmentResponse(Guid Id, int Amount, string Reason, Guid AdjustedBy, DateTimeOffset AdjustedAt);
+
+// ── Audit log DTOs ──
+
+public sealed record AuditLogEntryResponse(
+    Guid Id,
+    Guid AdminUserId,
+    string? AdminEmail,
+    string Action,
+    Guid? TargetUserId,
+    string? TargetEmail,
+    string? Payload,
+    DateTimeOffset Timestamp);
+
+public sealed record AuditLogPageResponse(IReadOnlyList<AuditLogEntryResponse> Items, int Page, int PageSize, int TotalCount);
+
 /// <summary>
 /// Administration (ADR-0015): offered Pro access and the list of subscribers. Every route checks that the
 /// signed-in account is an administrator (configured emails); others get 403 ADMIN_REQUIRED.
@@ -71,6 +120,17 @@ public static class AdminEndpoints
         group.MapDelete("/grants/{userId:guid}", RevokeAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
         group.MapPost("/invitations", InviteAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
         group.MapDelete("/invitations/{id:guid}", DeleteInvitationAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+
+        // User management
+        group.MapGet("/users", SearchUsersAsync);
+        group.MapGet("/users/{userId:guid}", GetUserDetailAsync);
+        group.MapPost("/users/{userId:guid}/credits", AdjustCreditsAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+        group.MapPut("/users/{userId:guid}/ban", BanUserAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+        group.MapDelete("/users/{userId:guid}/ban", UnbanUserAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
+
+        // Audit log
+        group.MapGet("/audit-log", GetAuditLogAsync);
+
         return endpoints;
     }
 
@@ -126,10 +186,13 @@ public static class AdminEndpoints
         };
     }
 
-    private static async Task<Results<NoContent, ProblemHttpResult>> RevokeAsync(Guid userId, AdminService admin, CancellationToken cancellationToken) =>
-        await admin.RevokeAsync(userId, cancellationToken)
+    private static async Task<Results<NoContent, ProblemHttpResult>> RevokeAsync(Guid userId, HttpContext context, AdminService admin, CancellationToken cancellationToken)
+    {
+        context.User.TryGetUserId(out var adminId);
+        return await admin.RevokeAsync(adminId, userId, cancellationToken)
             ? TypedResults.NoContent()
             : ApiProblems.WithCode(StatusCodes.Status404NotFound, "GRANT_NOT_FOUND", "This account has no offered access.");
+    }
 
     private static async Task<Results<NoContent, ProblemHttpResult>> InviteAsync(
         InvitationRequest request,
@@ -165,6 +228,136 @@ public static class AdminEndpoints
         await invitationService.DeleteAsync(id, cancellationToken)
             ? TypedResults.NoContent()
             : ApiProblems.WithCode(StatusCodes.Status404NotFound, "INVITATION_NOT_FOUND", "This invitation does not exist.");
+
+    // ── User management ───────────────────────────────────────────────────
+
+    private static async Task<Ok<AdminUserPageResponse>> SearchUsersAsync(
+        string? search,
+        string? plan,
+        string? banned,
+        int? page,
+        int? pageSize,
+        AdminService admin,
+        CancellationToken cancellationToken)
+    {
+        var planFilter = Enum.TryParse<Plan>(plan, ignoreCase: true, out var p) ? p : (Plan?)null;
+        var bannedFilter = bool.TryParse(banned, out var b) ? b : (bool?)null;
+        var result = await admin.SearchUsersAsync(search, planFilter, bannedFilter, page ?? 1, Math.Clamp(pageSize ?? 20, 1, 100), cancellationToken);
+        return TypedResults.Ok(new AdminUserPageResponse(
+            [.. result.Items.Select(u => new AdminUserSummaryResponse(
+                u.UserId, u.DisplayName, u.Email,
+                u.Plan.ToString().ToLowerInvariant(),
+                u.PlanSource.ToString(),
+                u.CreatedAt, u.LastLoginAt, u.IsBanned))],
+            result.Page,
+            result.PageSize,
+            result.TotalCount));
+    }
+
+    private static async Task<Results<Ok<AdminUserDetailResponse>, ProblemHttpResult>> GetUserDetailAsync(
+        Guid userId,
+        AdminService admin,
+        CancellationToken cancellationToken)
+    {
+        var detail = await admin.GetUserDetailAsync(userId, cancellationToken);
+        if (detail is null)
+        {
+            return ApiProblems.WithCode(StatusCodes.Status404NotFound, "USER_NOT_FOUND", "This account does not exist.");
+        }
+
+        var adjustments = await admin.ListCreditAdjustmentsAsync(userId, cancellationToken);
+        SubscriberResponse? subResponse = detail.Subscription is { } sub
+            ? new SubscriberResponse(
+                sub.UserId, sub.DisplayName, sub.Email, sub.Status, sub.Tier, sub.Interval, sub.CurrentPeriodEnd, sub.CancelAtPeriodEnd,
+                new Uri($"https://dashboard.stripe.com/customers/{Uri.EscapeDataString(sub.CustomerId)}"))
+            : null;
+        GrantResponse? grantResponse = detail.Grant is { } g
+            ? new GrantResponse(g.UserId, g.DisplayName, g.Email, g.Plan, g.Reason, g.EndsAt, g.GrantedAt)
+            : null;
+
+        return TypedResults.Ok(new AdminUserDetailResponse(
+            detail.UserId, detail.DisplayName, detail.Email,
+            detail.Plan.ToString().ToLowerInvariant(),
+            detail.PlanSource.ToString(),
+            detail.CreatedAt, detail.LastLoginAt, detail.IsBanned,
+            detail.CreditsUsedThisMonth, detail.MonthlyCredits,
+            detail.PurchasedCreditsBalance, detail.ManualCreditsBalance,
+            grantResponse, subResponse,
+            [.. adjustments.Select(a => new CreditAdjustmentResponse(a.Id, a.Amount, a.Reason, a.AdjustedBy, a.AdjustedAt))]));
+    }
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> AdjustCreditsAsync(
+        Guid userId,
+        CreditAdjustmentRequest request,
+        HttpContext context,
+        AdminService admin,
+        CancellationToken cancellationToken)
+    {
+        context.User.TryGetUserId(out var adminId);
+        var result = await admin.AdjustCreditsAsync(adminId, userId, request.Amount ?? 0, request.Reason ?? string.Empty, cancellationToken);
+        return result switch
+        {
+            CreditAdjustmentResult.Adjusted => TypedResults.NoContent(),
+            CreditAdjustmentResult.UserNotFound => ApiProblems.WithCode(StatusCodes.Status404NotFound, "USER_NOT_FOUND", "This account does not exist."),
+            CreditAdjustmentResult.InvalidAmount => ApiProblems.WithCode(StatusCodes.Status400BadRequest, "INVALID_AMOUNT", "Amount must not be zero."),
+            CreditAdjustmentResult.WouldGoNegative => ApiProblems.WithCode(StatusCodes.Status400BadRequest, "WOULD_GO_NEGATIVE", "This adjustment would bring the manual credit balance below zero."),
+            _ => ApiProblems.Validation("reason", "Required."),
+        };
+    }
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> BanUserAsync(
+        Guid userId,
+        HttpContext context,
+        AdminService admin,
+        CancellationToken cancellationToken)
+    {
+        context.User.TryGetUserId(out var adminId);
+        var result = await admin.BanUserAsync(adminId, userId, cancellationToken);
+        return result switch
+        {
+            BanResult.Banned => TypedResults.NoContent(),
+            BanResult.UserNotFound => ApiProblems.WithCode(StatusCodes.Status404NotFound, "USER_NOT_FOUND", "This account does not exist."),
+            _ => ApiProblems.WithCode(StatusCodes.Status409Conflict, "ALREADY_BANNED", "This account is already banned."),
+        };
+    }
+
+    private static async Task<Results<NoContent, ProblemHttpResult>> UnbanUserAsync(
+        Guid userId,
+        HttpContext context,
+        AdminService admin,
+        CancellationToken cancellationToken)
+    {
+        context.User.TryGetUserId(out var adminId);
+        var result = await admin.UnbanUserAsync(adminId, userId, cancellationToken);
+        return result switch
+        {
+            UnbanResult.Unbanned => TypedResults.NoContent(),
+            UnbanResult.UserNotFound => ApiProblems.WithCode(StatusCodes.Status404NotFound, "USER_NOT_FOUND", "This account does not exist."),
+            _ => ApiProblems.WithCode(StatusCodes.Status409Conflict, "NOT_BANNED", "This account is not banned."),
+        };
+    }
+
+    // ── Audit log ────────────────────────────────────────────────────────
+
+    private static async Task<Ok<AuditLogPageResponse>> GetAuditLogAsync(
+        int? page,
+        int? pageSize,
+        string? action,
+        AdminService admin,
+        CancellationToken cancellationToken)
+    {
+        var actionFilter = Enum.TryParse<AdminAction>(action, ignoreCase: true, out var a) ? a : (AdminAction?)null;
+        var result = await admin.ListAuditLogAsync(page ?? 1, Math.Clamp(pageSize ?? 20, 1, 100), actionFilter, cancellationToken);
+        return TypedResults.Ok(new AuditLogPageResponse(
+            [.. result.Items.Select(e => new AuditLogEntryResponse(
+                e.Id, e.AdminUserId, e.AdminEmail,
+                e.Action.ToString(),
+                e.TargetUserId, e.TargetEmail,
+                e.Payload, e.Timestamp))],
+            result.Page,
+            result.PageSize,
+            result.TotalCount));
+    }
 
     /// <summary>Signed in (fallback policy) and listed as administrator.</summary>
     private sealed class AdminOnlyFilter(PlanAccess plans) : IEndpointFilter

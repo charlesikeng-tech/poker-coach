@@ -2759,7 +2759,11 @@
         "network": "Cannot connect. Check your network.",
         "unknown": "Something unexpected went wrong.",
         "ALREADY_REGISTERED": "This email already has an account. Use \"Grant access\" instead.",
-        "INVITATION_NOT_FOUND": "This invitation does not exist."
+        "INVITATION_NOT_FOUND": "This invitation does not exist.",
+        "ALREADY_BANNED": "This account is already banned.",
+        "NOT_BANNED": "This account is not banned.",
+        "INVALID_AMOUNT": "Amount must not be zero.",
+        "WOULD_GO_NEGATIVE": "This adjustment would bring the manual credit balance below zero."
       },
       "plans": {
         "pro": "Pro",
@@ -2826,6 +2830,97 @@
         "expired": "Expired",
         "delete": "Delete",
         "confirm": "Confirm"
+      },
+      "users": {
+        "title": "Users",
+        "description": "Search, view details, and manage user accounts.",
+        "search": "Search by name or email…",
+        "filters": {
+          "allPlans": "All plans",
+          "allStatuses": "All statuses",
+          "active": "Active",
+          "banned": "Banned"
+        },
+        "columns": {
+          "account": "Account",
+          "plan": "Plan",
+          "joined": "Joined",
+          "lastSeen": "Last seen",
+          "status": "Status"
+        },
+        "empty": "No users match your search.",
+        "detail": {
+          "title": "User details",
+          "plan": "Current plan",
+          "planSource": "Source",
+          "credits": "Credits",
+          "creditsUsed": "{{used}} / {{total}} used this month",
+          "purchased": "{{count}} purchased",
+          "manual": "{{count}} manual",
+          "grant": "Offered access",
+          "subscription": "Subscription",
+          "noSubscription": "No subscription",
+          "noGrant": "No offered access",
+          "adjustCredits": "Adjust credits",
+          "ban": "Ban account",
+          "unban": "Unban account",
+          "confirmBan": "Confirm ban",
+          "confirmUnban": "Confirm unban"
+        },
+        "status": {
+          "active": "Active",
+          "banned": "Banned"
+        },
+        "planSource": {
+          "billingOff": "Billing off",
+          "starter": "Free",
+          "subscription": "Subscription",
+          "grant": "Offered",
+          "admin": "Admin"
+        },
+        "pagination": {
+          "previous": "Previous",
+          "next": "Next",
+          "page": "Page {{page}} of {{pages}}"
+        }
+      },
+      "credits": {
+        "title": "Adjust credits",
+        "amount": "Amount",
+        "amountHint": "Positive: add credits. Negative: remove credits.",
+        "reason": "Reason",
+        "reasonPlaceholder": "Support gesture, compensation, test",
+        "action": "Apply",
+        "done": "{{amount}} credits adjusted.",
+        "history": "Credit adjustments",
+        "columns": {
+          "date": "Date",
+          "amount": "Amount",
+          "reason": "Reason"
+        },
+        "empty": "No manual adjustments yet."
+      },
+      "audit": {
+        "title": "Audit log",
+        "description": "All administrator actions, most recent first.",
+        "columns": {
+          "date": "Date",
+          "admin": "Admin",
+          "action": "Action",
+          "target": "Target",
+          "details": "Details"
+        },
+        "actions": {
+          "grantCreated": "Grant created",
+          "grantRevoked": "Grant revoked",
+          "invitationSent": "Invitation sent",
+          "invitationDeleted": "Invitation deleted",
+          "creditAdjusted": "Credits adjusted",
+          "userBanned": "User banned",
+          "userUnbanned": "User unbanned"
+        },
+        "allActions": "All actions",
+        "empty": "No audit entries yet."
       }
     },
     "cashSessions": {

@@ -4,4 +4,5 @@ namespace PokerCoach.Domain.Identity;
 public enum UserStatus
 {
     Active = 1,
+    Banned = 2,
 }

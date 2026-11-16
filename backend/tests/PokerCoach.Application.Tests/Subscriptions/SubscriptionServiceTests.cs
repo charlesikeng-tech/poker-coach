@@ -338,8 +338,8 @@ public sealed class SubscriptionServiceTests
         Assert.Equal(new PlanGrant(Plan.Pro, PlanSource.Grant), await Plans().GetAccessAsync(jo.Id, Ct));
         Assert.Equal("Prolongé", Assert.Single(await admin.ListGrantsAsync(Ct)).Reason);
 
-        Assert.True(await admin.RevokeAsync(jo.Id, Ct));
-        Assert.False(await admin.RevokeAsync(jo.Id, Ct));
+        Assert.True(await admin.RevokeAsync(Guid.NewGuid(), jo.Id, Ct));
+        Assert.False(await admin.RevokeAsync(Guid.NewGuid(), jo.Id, Ct));
         Assert.Equal(Plan.Starter, await Plans().GetPlanAsync(jo.Id, Ct));
     }
 
@@ -368,7 +368,15 @@ public sealed class SubscriptionServiceTests
         Assert.Equal(PlanSource.Subscription, (await Service().GetAsync(jo.Id, Ct)).Source);
     }
 
-    private AdminService Admin() => new(store, new InMemoryLocalAccountStore(users), time);
+    private AdminService Admin() => new(
+        store,
+        new InMemoryLocalAccountStore(users),
+        new NullAdminUserStore(),
+        new NullCreditAdjustmentStore(),
+        new NullAuditLogStore(),
+        new AiUsageGuard(new InMemoryAiUsageLedger(), new ScriptedModel(), new CoachingOptions(), Plans(), time),
+        Plans(),
+        time);
 
     private async Task SubscribeAsync(SubscriptionStatus status, Plan? tier = Plan.Pro)
     {

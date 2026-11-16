@@ -113,6 +113,22 @@ public sealed class User
 
     public void DismissOnboarding() => OnboardingDismissed = true;
 
+    // ── Moderation ────────────────────────────────────────────────────────
+
+    public bool IsBanned => Status == UserStatus.Banned;
+
+    public void Ban()
+    {
+        if (Status == UserStatus.Banned) throw new InvalidOperationException("Already banned.");
+        Status = UserStatus.Banned;
+    }
+
+    public void Unban()
+    {
+        if (Status != UserStatus.Banned) throw new InvalidOperationException("Not banned.");
+        Status = UserStatus.Active;
+    }
+
     /// <summary>All defined steps, for enumeration.</summary>
     public static readonly IReadOnlyList<OnboardingStep> AllOnboardingSteps =
         [OnboardingStep.ImportHands, OnboardingStep.ViewLeaks, OnboardingStep.GetCoaching, OnboardingStep.TryDrill, OnboardingStep.CheckOpponent];

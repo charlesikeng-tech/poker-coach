@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Maintenance
+
+- Add Codex agent definitions and AGENTS.md
+
 ## [2026.11.15-03cfe98] — 2026-11-15
 
 ### Fonctionnalités

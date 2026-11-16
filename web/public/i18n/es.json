@@ -2759,7 +2759,11 @@
         "network": "No hay conexión. Revisa tu red.",
         "unknown": "Ha ocurrido un error inesperado.",
         "ALREADY_REGISTERED": "Este correo ya tiene cuenta. Usa « Ofrecer acceso » en su lugar.",
-        "INVITATION_NOT_FOUND": "Esta invitación no existe."
+        "INVITATION_NOT_FOUND": "Esta invitación no existe.",
+        "ALREADY_BANNED": "Esta cuenta ya está bloqueada.",
+        "NOT_BANNED": "Esta cuenta no está bloqueada.",
+        "INVALID_AMOUNT": "La cantidad no puede ser cero.",
+        "WOULD_GO_NEGATIVE": "Este ajuste haría el saldo de créditos manuales negativo."
       },
       "plans": {
         "pro": "Pro",
@@ -2826,6 +2830,97 @@
         "expired": "Caducada",
         "delete": "Eliminar",
         "confirm": "Confirmar"
+      },
+      "users": {
+        "title": "Usuarios",
+        "description": "Buscar, ver detalles y gestionar cuentas.",
+        "search": "Buscar por nombre o email…",
+        "filters": {
+          "allPlans": "Todos los planes",
+          "allStatuses": "Todos los estados",
+          "active": "Activo",
+          "banned": "Bloqueado"
+        },
+        "columns": {
+          "account": "Cuenta",
+          "plan": "Plan",
+          "joined": "Registro",
+          "lastSeen": "Última visita",
+          "status": "Estado"
+        },
+        "empty": "Ningún usuario coincide con tu búsqueda.",
+        "detail": {
+          "title": "Detalles del usuario",
+          "plan": "Plan actual",
+          "planSource": "Origen",
+          "credits": "Créditos",
+          "creditsUsed": "{{used}} / {{total}} usados este mes",
+          "purchased": "{{count}} comprados",
+          "manual": "{{count}} manuales",
+          "grant": "Acceso otorgado",
+          "subscription": "Suscripción",
+          "noSubscription": "Sin suscripción",
+          "noGrant": "Sin acceso otorgado",
+          "adjustCredits": "Ajustar créditos",
+          "ban": "Bloquear cuenta",
+          "unban": "Desbloquear cuenta",
+          "confirmBan": "Confirmar bloqueo",
+          "confirmUnban": "Confirmar desbloqueo"
+        },
+        "status": {
+          "active": "Activo",
+          "banned": "Bloqueado"
+        },
+        "planSource": {
+          "billingOff": "Facturación desactivada",
+          "starter": "Gratis",
+          "subscription": "Suscripción",
+          "grant": "Otorgado",
+          "admin": "Admin"
+        },
+        "pagination": {
+          "previous": "Anterior",
+          "next": "Siguiente",
+          "page": "Página {{page}} de {{pages}}"
+        }
+      },
+      "credits": {
+        "title": "Ajustar créditos",
+        "amount": "Cantidad",
+        "amountHint": "Positivo: añadir créditos. Negativo: quitar créditos.",
+        "reason": "Motivo",
+        "reasonPlaceholder": "Gesto comercial, compensación, prueba",
+        "action": "Aplicar",
+        "done": "{{amount}} créditos ajustados.",
+        "history": "Ajustes de créditos",
+        "columns": {
+          "date": "Fecha",
+          "amount": "Cantidad",
+          "reason": "Motivo"
+        },
+        "empty": "Ningún ajuste manual."
+      },
+      "audit": {
+        "title": "Registro de auditoría",
+        "description": "Todas las acciones de administrador, las más recientes primero.",
+        "columns": {
+          "date": "Fecha",
+          "admin": "Admin",
+          "action": "Acción",
+          "target": "Objetivo",
+          "details": "Detalles"
+        },
+        "actions": {
+          "grantCreated": "Acceso otorgado",
+          "grantRevoked": "Acceso revocado",
+          "invitationSent": "Invitación enviada",
+          "invitationDeleted": "Invitación eliminada",
+          "creditAdjusted": "Créditos ajustados",
+          "userBanned": "Usuario bloqueado",
+          "userUnbanned": "Usuario desbloqueado"
+        },
+        "allActions": "Todas las acciones",
+        "empty": "Sin entradas de auditoría."
       }
     },
     "cashSessions": {
