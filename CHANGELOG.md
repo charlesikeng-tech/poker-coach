@@ -5,6 +5,7 @@
 ### Correctifs
 
 - **site**: SEO quick wins — 404 page, og:url, WebP demo, cache screenshots, GDPR fonts
+- **site**: SEO quick wins — image dimensions, blog schema, cross-links, sitemap
 
 ## [2026.11.16-aadd89a] — 2026-11-16
 

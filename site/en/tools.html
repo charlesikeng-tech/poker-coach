@@ -408,6 +408,41 @@
         color: var(--bad);
       }
 
+      /* Guides */
+      .guides {
+        margin-top: 3rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--line);
+      }
+      .guides h2 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        margin-bottom: 1rem;
+      }
+      .guides-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+        gap: 0.5rem 2rem;
+      }
+      .guides-grid a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.35rem 0;
+        color: var(--ink-2);
+        font-size: 0.92rem;
+        text-decoration: none;
+        transition: color 140ms;
+      }
+      .guides-grid a:hover {
+        color: var(--gold);
+      }
+      .guides-grid a::before {
+        content: "→";
+        color: var(--ink-3);
+        font-size: 0.8rem;
+      }
+
       /* CTA */
       .final {
         padding-block: clamp(3rem, 7vw, 5rem);
@@ -1162,6 +1197,24 @@
               </div>
             </div>
           </a>
+        </div>
+
+        <div class="guides">
+          <h2>Detailed guides</h2>
+          <div class="guides-grid">
+            <a href="/en/tools/variance-cash-game.html">Cash Game Variance</a>
+            <a href="/en/tools/variance-mtt.html">MTT Variance</a>
+            <a href="/en/tools/icm.html">ICM Calculator</a>
+            <a href="/en/tools/bubble-factor.html">Bubble Factor</a>
+            <a href="/en/tools/drill-cbet.html">C-bet Drill</a>
+            <a href="/en/tools/equity.html">Equity Calculator</a>
+            <a href="/en/tools/push-fold.html">Push/Fold Ranges</a>
+            <a href="/en/tools/pot-odds.html">Pot Odds</a>
+            <a href="/en/tools/ev.html">Expected Value (EV)</a>
+            <a href="/en/tools/m-ratio.html">M-Ratio (Harrington)</a>
+            <a href="/en/tools/bounty.html">Bounty Calculator PKO</a>
+            <a href="/en/tools/risk-of-ruin.html">Risk of Ruin & Kelly</a>
+          </div>
         </div>
       </section>
 
