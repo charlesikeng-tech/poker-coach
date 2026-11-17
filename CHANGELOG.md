@@ -1,11 +1,15 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.16-aadd89a] — 2026-11-16
 
 ### Fonctionnalités
 
 - **hand-histories**: Add PokerStars tournament hand history parser
 - **web**: Announce PokerStars MTT & Spin support
+
+### Maintenance
+
+- **site**: Update EN, ES, partners & blog for PokerStars availability
 
 ## [2026.11.16-41fccef] — 2026-11-16
 

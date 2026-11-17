@@ -4,9 +4,34 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>NutsIQ — Kit Partenaire Clubs &amp; Associations Poker</title>
+    <link
+      rel="preload"
+      href="/fonts/sora-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/ibm-plex-sans-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <style>
-      /* ── Fonts (self-hosted fallback chain) ── */
-      @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+      /* ── Fonts (self-hosted: no third-party font request — GDPR) ── */
+      @font-face {
+        font-family: "Sora Variable";
+        src: url("/fonts/sora-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "IBM Plex Sans Variable";
+        src: url("/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 700;
+        font-display: swap;
+      }
 
       /* ── Tokens — "Tapis de nuit" ── */
       :root {
@@ -19,26 +44,40 @@
         --gold: #e9b949;
         --gold-hi: #f3ca68;
         --on-gold: #1a1405;
-        --line: rgb(214 236 224 / 0.10);
+        --line: rgb(214 236 224 / 0.1);
         --line-strong: rgb(214 236 224 / 0.18);
         --gold-wash: rgb(233 185 73 / 0.12);
         --gold-glow: rgb(233 185 73 / 0.35);
         --good: #3ddc97;
         --bad: #ff6b6b;
         --info: #5fb3e6;
-        --display: 'Space Grotesk', system-ui, sans-serif;
-        --body: 'Inter', system-ui, -apple-system, sans-serif;
+        --display: "Sora Variable", "Sora", system-ui, sans-serif;
+        --body:
+          "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system,
+          sans-serif;
         --radius-sm: 6px;
         --radius-md: 10px;
         --radius-lg: 16px;
       }
 
-      * { box-sizing: border-box; margin: 0; padding: 0; }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
 
-      html { scroll-behavior: smooth; }
+      html {
+        scroll-behavior: smooth;
+      }
 
       body {
-        background: radial-gradient(900px 520px at 70% -120px, rgb(31 77 56 / 0.55), transparent 70%), var(--felt);
+        background:
+          radial-gradient(
+            900px 520px at 70% -120px,
+            rgb(31 77 56 / 0.55),
+            transparent 70%
+          ),
+          var(--felt);
         color: var(--ink);
         font: 400 1.0625rem/1.6 var(--body);
         -webkit-font-smoothing: antialiased;
@@ -74,8 +113,14 @@
         text-decoration: none;
         color: var(--ink);
       }
-      .brand b { color: var(--gold); font-weight: inherit; }
-      .brand svg { width: 1.35rem; height: 1.35rem; }
+      .brand b {
+        color: var(--gold);
+        font-weight: inherit;
+      }
+      .brand svg {
+        width: 1.35rem;
+        height: 1.35rem;
+      }
       .badge {
         display: inline-block;
         padding: 0.25rem 0.65rem;
@@ -148,7 +193,8 @@
         font: 600 1.15rem/1.3 var(--display);
         margin-bottom: 0.5rem;
       }
-      .card p, .card li {
+      .card p,
+      .card li {
         color: var(--ink-2);
         font-size: 0.95rem;
         line-height: 1.6;
@@ -168,7 +214,11 @@
 
       /* ── Offer highlight ── */
       .offer-highlight {
-        background: linear-gradient(135deg, rgb(233 185 73 / 0.10), rgb(233 185 73 / 0.04));
+        background: linear-gradient(
+          135deg,
+          rgb(233 185 73 / 0.1),
+          rgb(233 185 73 / 0.04)
+        );
         border: 1px solid rgb(233 185 73 / 0.25);
         border-radius: var(--radius-lg);
         padding: 2rem;
@@ -215,7 +265,9 @@
       }
       .plan-card.featured {
         border-color: var(--gold);
-        box-shadow: 0 0 0 1px var(--gold-wash), 0 8px 32px rgb(233 185 73 / 0.10);
+        box-shadow:
+          0 0 0 1px var(--gold-wash),
+          0 8px 32px rgb(233 185 73 / 0.1);
       }
       .plan-name {
         font: 600 1rem/1 var(--display);
@@ -223,7 +275,9 @@
         letter-spacing: 0.06em;
         margin-bottom: 0.5rem;
       }
-      .plan-card.featured .plan-name { color: var(--gold); }
+      .plan-card.featured .plan-name {
+        color: var(--gold);
+      }
       .plan-price {
         font: 700 2rem/1 var(--display);
         margin-bottom: 0.25rem;
@@ -249,7 +303,9 @@
         color: var(--ink-2);
         border-bottom: 1px solid var(--line);
       }
-      .plan-features li:last-child { border-bottom: none; }
+      .plan-features li:last-child {
+        border-bottom: none;
+      }
       .plan-badge {
         display: inline-block;
         background: var(--gold);
@@ -376,15 +432,23 @@
         font: 600 0.95rem/1 var(--body);
         text-decoration: none;
         cursor: pointer;
-        transition: box-shadow 240ms cubic-bezier(0.2, 0, 0, 1), border-color 140ms, background-color 140ms;
+        transition:
+          box-shadow 240ms cubic-bezier(0.2, 0, 0, 1),
+          border-color 140ms,
+          background-color 140ms;
       }
       .btn--gold {
         background: linear-gradient(180deg, var(--gold-hi), var(--gold));
         color: var(--on-gold);
-        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 1px 2px rgb(0 0 0 / 0.3);
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.3),
+          0 1px 2px rgb(0 0 0 / 0.3);
       }
       .btn--gold:hover {
-        box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 1px var(--gold-glow), 0 8px 28px var(--gold-glow);
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.3),
+          0 0 0 1px var(--gold-glow),
+          0 8px 28px var(--gold-glow);
       }
       .btn--ghost {
         border-color: var(--line-strong);
@@ -427,7 +491,8 @@
         background: #eef3ef;
       }
       .logo-item .preview.checker-bg {
-        background: repeating-conic-gradient(#ccc 0% 25%, #fff 0% 50%) 50% / 16px 16px;
+        background: repeating-conic-gradient(#ccc 0% 25%, #fff 0% 50%) 50% /
+          16px 16px;
       }
       .logo-item .preview svg {
         max-width: 100%;
@@ -479,32 +544,80 @@
 
       /* ── Responsive ── */
       @media (max-width: 640px) {
-        .hero h1 { font-size: 2rem; }
-        .step { padding-left: 2.75rem; }
-        .step::before { width: 1.75rem; height: 1.75rem; font-size: 0.8rem; }
+        .hero h1 {
+          font-size: 2rem;
+        }
+        .step {
+          padding-left: 2.75rem;
+        }
+        .step::before {
+          width: 1.75rem;
+          height: 1.75rem;
+          font-size: 0.8rem;
+        }
       }
 
       /* ── Print ── */
       @media print {
-        body { background: white; color: #1a1a1a; }
-        .card, .plan-card, .offer-highlight { border-color: #ddd; background: #f8f8f8; }
-        .card p, .card li, .check-list li, .step p, .plan-features li, .format-table td, .section-subtitle { color: #444; }
-        .hero h1 em, .offer-highlight h3, .plan-card.featured .plan-name, .stat .value, .step::before, .badge, .eyebrow { color: #8a6400; }
-        .check-list li::before { color: #12764d; }
-        .btn--gold { background: #e9b949; }
-        a { color: #8a6400; }
+        body {
+          background: white;
+          color: #1a1a1a;
+        }
+        .card,
+        .plan-card,
+        .offer-highlight {
+          border-color: #ddd;
+          background: #f8f8f8;
+        }
+        .card p,
+        .card li,
+        .check-list li,
+        .step p,
+        .plan-features li,
+        .format-table td,
+        .section-subtitle {
+          color: #444;
+        }
+        .hero h1 em,
+        .offer-highlight h3,
+        .plan-card.featured .plan-name,
+        .stat .value,
+        .step::before,
+        .badge,
+        .eyebrow {
+          color: #8a6400;
+        }
+        .check-list li::before {
+          color: #12764d;
+        }
+        .btn--gold {
+          background: #e9b949;
+        }
+        a {
+          color: #8a6400;
+        }
       }
     </style>
   </head>
   <body>
-
     <!-- ━━ Header ━━ -->
     <header class="top">
       <div class="wrap">
         <a class="brand" href="https://nutsiq.com">
           <svg viewBox="-3 -3 28 28" fill="none">
-            <g fill="#e9b949"><rect x="16" y="0" width="6" height="6" rx="1.25"/><rect x="8" y="8" width="6" height="6" rx="1.25"/><rect x="16" y="8" width="6" height="6" rx="1.25"/><rect x="0" y="16" width="6" height="6" rx="1.25"/><rect x="8" y="16" width="6" height="6" rx="1.25"/><rect x="16" y="16" width="6" height="6" rx="1.25"/></g>
-            <g fill="#ecf2ee" fill-opacity="0.14"><rect x="0" y="0" width="6" height="6" rx="1.25"/><rect x="8" y="0" width="6" height="6" rx="1.25"/><rect x="0" y="8" width="6" height="6" rx="1.25"/></g>
+            <g fill="#e9b949">
+              <rect x="16" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="8" width="6" height="6" rx="1.25" />
+              <rect x="16" y="8" width="6" height="6" rx="1.25" />
+              <rect x="0" y="16" width="6" height="6" rx="1.25" />
+              <rect x="8" y="16" width="6" height="6" rx="1.25" />
+              <rect x="16" y="16" width="6" height="6" rx="1.25" />
+            </g>
+            <g fill="#ecf2ee" fill-opacity="0.14">
+              <rect x="0" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="0" width="6" height="6" rx="1.25" />
+              <rect x="0" y="8" width="6" height="6" rx="1.25" />
+            </g>
           </svg>
           Nuts<b>IQ</b>
         </a>
@@ -516,11 +629,13 @@
     <div class="hero">
       <div class="wrap">
         <p class="eyebrow">Programme partenaire — Clubs &amp; Associations</p>
-        <h1>Offrez à vos membres<br>un <em>coach IA</em> personnel</h1>
+        <h1>Offrez à vos membres<br />un <em>coach IA</em> personnel</h1>
         <p class="lede">
-          NutsIQ analyse les historiques de mains, détecte les leaks et délivre un coaching personnalisé par intelligence artificielle. Proposez à votre club un outil pédagogique qui fait progresser chaque joueur.
+          NutsIQ analyse les historiques de mains, détecte les leaks et délivre
+          un coaching personnalisé par intelligence artificielle. Proposez à
+          votre club un outil pédagogique qui fait progresser chaque joueur.
         </p>
-        <div class="stats-row" style="justify-content: center;">
+        <div class="stats-row" style="justify-content: center">
           <div class="stat">
             <div class="value">50+</div>
             <div class="label">statistiques trackées</div>
@@ -546,32 +661,57 @@
       <div class="wrap">
         <h2 class="section-title">Qu'est-ce que NutsIQ ?</h2>
         <p class="section-subtitle">
-          Coach IA pour joueurs de MTT et cash game. NutsIQ lit vos historiques de mains, trouve les leaks qui coûtent des chips et dit quoi travailler — pour chaque joueur, à son niveau.
+          Coach IA pour joueurs de MTT et cash game. NutsIQ lit vos historiques
+          de mains, trouve les leaks qui coûtent des chips et dit quoi
+          travailler — pour chaque joueur, à son niveau.
         </p>
         <div class="grid-3">
           <div class="card">
             <h3>📊 Statistiques complètes</h3>
-            <p>VPIP, PFR, 3-bet, C-bet, fold to 3-bet, WTSD, aggression… par position, phase et profondeur de tapis. Identifiez vos forces et faiblesses.</p>
+            <p>
+              VPIP, PFR, 3-bet, C-bet, fold to 3-bet, WTSD, aggression… par
+              position, phase et profondeur de tapis. Identifiez vos forces et
+              faiblesses.
+            </p>
           </div>
           <div class="card">
             <h3>🔍 Détection de leaks</h3>
-            <p>Comparaison automatique avec les références du champ. L'IA explique chaque leak en citant vos mains réelles et propose un plan de travail.</p>
+            <p>
+              Comparaison automatique avec les références du champ. L'IA
+              explique chaque leak en citant vos mains réelles et propose un
+              plan de travail.
+            </p>
           </div>
           <div class="card">
             <h3>🤖 Coaching IA personnalisé</h3>
-            <p>Débrief après chaque tournoi, revue hebdomadaire, rapport mensuel, classification de profil (NIT/TAG/LAG/Shark…) et plan stratégique adapté.</p>
+            <p>
+              Débrief après chaque tournoi, revue hebdomadaire, rapport mensuel,
+              classification de profil (NIT/TAG/LAG/Shark…) et plan stratégique
+              adapté.
+            </p>
           </div>
           <div class="card">
             <h3>🎯 Training Room</h3>
-            <p>Drills sur les openings, défense, push/fold, sizing, C-bet. Quiz sur vos propres mains. Répétition espacée et suivi de progression par position.</p>
+            <p>
+              Drills sur les openings, défense, push/fold, sizing, C-bet. Quiz
+              sur vos propres mains. Répétition espacée et suivi de progression
+              par position.
+            </p>
           </div>
           <div class="card">
             <h3>📈 Replayer de mains</h3>
-            <p>Revivez chaque main street par street avec les positions, les all-in run-outs et la navigation entre mains clés.</p>
+            <p>
+              Revivez chaque main street par street avec les positions, les
+              all-in run-outs et la navigation entre mains clés.
+            </p>
           </div>
           <div class="card">
             <h3>💰 Bankroll &amp; Performance</h3>
-            <p>Suivi de bankroll, simulation de risque de ruine Monte Carlo, courbe de profit, analyse par buy-in, type, vitesse et créneau horaire.</p>
+            <p>
+              Suivi de bankroll, simulation de risque de ruine Monte Carlo,
+              courbe de profit, analyse par buy-in, type, vitesse et créneau
+              horaire.
+            </p>
           </div>
         </div>
       </div>
@@ -581,28 +721,55 @@
     <section>
       <div class="wrap">
         <h2 class="section-title">Pourquoi un partenariat avec NutsIQ ?</h2>
-        <p class="section-subtitle">Un outil pédagogique qui renforce votre club et fidélise vos membres.</p>
+        <p class="section-subtitle">
+          Un outil pédagogique qui renforce votre club et fidélise vos membres.
+        </p>
         <div class="grid-2">
           <div class="card">
             <h3>Pour votre club</h3>
             <ul class="check-list">
-              <li>Progression mesurable de vos membres grâce au coaching IA et aux drills</li>
-              <li>Outil de formation complémentaire pour vos cours et ateliers</li>
+              <li>
+                Progression mesurable de vos membres grâce au coaching IA et aux
+                drills
+              </li>
+              <li>
+                Outil de formation complémentaire pour vos cours et ateliers
+              </li>
               <li>Avantage exclusif qui valorise l'adhésion au club</li>
-              <li>Visibilité de votre club sur NutsIQ (page partenaires, réseaux sociaux)</li>
-              <li>Accès prioritaire aux nouvelles fonctionnalités et au Discord communautaire</li>
+              <li>
+                Visibilité de votre club sur NutsIQ (page partenaires, réseaux
+                sociaux)
+              </li>
+              <li>
+                Accès prioritaire aux nouvelles fonctionnalités et au Discord
+                communautaire
+              </li>
               <li>Un interlocuteur dédié pour vos retours et suggestions</li>
             </ul>
           </div>
           <div class="card">
             <h3>Pour vos membres</h3>
             <ul class="check-list">
-              <li><strong>3 mois offerts</strong> sur l'abonnement Pro grâce au code club</li>
+              <li>
+                <strong>3 mois offerts</strong> sur l'abonnement Pro grâce au
+                code club
+              </li>
               <li>Coaching IA personnalisé basé sur leurs propres mains</li>
-              <li>Calculateurs gratuits (ICM, pot odds, équité, push/fold Nash…) — sans abonnement</li>
-              <li>Progression structurée avec un plan de travail hebdomadaire</li>
-              <li>Import simple des historiques Winamax, Betclic, PokerStars, Unibet, PMU</li>
-              <li>Données privées : chaque joueur voit uniquement ses propres stats</li>
+              <li>
+                Calculateurs gratuits (ICM, pot odds, équité, push/fold Nash…) —
+                sans abonnement
+              </li>
+              <li>
+                Progression structurée avec un plan de travail hebdomadaire
+              </li>
+              <li>
+                Import simple des historiques Winamax, Betclic, PokerStars,
+                Unibet, PMU
+              </li>
+              <li>
+                Données privées : chaque joueur voit uniquement ses propres
+                stats
+              </li>
             </ul>
           </div>
         </div>
@@ -613,130 +780,443 @@
     <section>
       <div class="wrap">
         <h2 class="section-title">L'offre partenaire club</h2>
-        <p class="section-subtitle">Ce que vous recevez en rejoignant le programme.</p>
+        <p class="section-subtitle">
+          Ce que vous recevez en rejoignant le programme.
+        </p>
         <div class="grid-2">
           <div class="offer-highlight">
             <h3>🏆 Pour le bureau du club</h3>
             <ul class="check-list">
-              <li><strong>Accès Elite gratuit</strong> pour le président et le responsable poker — leaks preflop + postflop, debriefs IA, revues hebdomadaires, 400 crédits IA/mois</li>
-              <li>Accès coach : vue lecture seule sur les stats des membres volontaires pour préparer vos cours</li>
-              <li>Voix sur la roadmap : vos retours influencent les prochaines fonctionnalités</li>
+              <li>
+                <strong>Accès Elite gratuit</strong> pour le président et le
+                responsable poker — leaks preflop + postflop, debriefs IA,
+                revues hebdomadaires, 400 crédits IA/mois
+              </li>
+              <li>
+                Accès coach : vue lecture seule sur les stats des membres
+                volontaires pour préparer vos cours
+              </li>
+              <li>
+                Voix sur la roadmap : vos retours influencent les prochaines
+                fonctionnalités
+              </li>
             </ul>
           </div>
           <div class="offer-highlight">
             <h3>🎁 Pour vos membres</h3>
             <ul class="check-list">
-              <li><strong>Code promo club — 3 mois offerts</strong> sur l'abonnement Pro (valeur 44,70 €)</li>
-              <li>Valable pour tout nouveau membre qui s'inscrit via le lien ou le code du club</li>
-              <li>Accès immédiat à toutes les fonctionnalités Pro : historique complet, 100 crédits IA/mois, ranges, drills, rapport mensuel, HUD desktop</li>
-              <li>Aucun engagement : abonnement résiliable à tout moment après la période offerte</li>
+              <li>
+                <strong>Code promo club — 3 mois offerts</strong> sur
+                l'abonnement Pro (valeur 44,70 €)
+              </li>
+              <li>
+                Valable pour tout nouveau membre qui s'inscrit via le lien ou le
+                code du club
+              </li>
+              <li>
+                Accès immédiat à toutes les fonctionnalités Pro : historique
+                complet, 100 crédits IA/mois, ranges, drills, rapport mensuel,
+                HUD desktop
+              </li>
+              <li>
+                Aucun engagement : abonnement résiliable à tout moment après la
+                période offerte
+              </li>
             </ul>
           </div>
         </div>
 
         <!-- Brand kit gallery -->
-        <div style="margin-top: 2.5rem;">
-          <h3 class="section-title" style="font-size: 1.3rem;">🎨 Logos à télécharger</h3>
-          <p class="section-subtitle">Clic droit → enregistrer, ou utilisez les boutons de téléchargement.</p>
+        <div style="margin-top: 2.5rem">
+          <h3 class="section-title" style="font-size: 1.3rem">
+            🎨 Logos à télécharger
+          </h3>
+          <p class="section-subtitle">
+            Clic droit → enregistrer, ou utilisez les boutons de téléchargement.
+          </p>
 
           <div class="logo-gallery">
-
             <!-- Horizontal dark -->
             <div class="logo-item">
               <div class="preview dark-bg">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" width="180" height="39">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 220 48"
+                  width="180"
+                  height="39"
+                >
                   <g transform="translate(0,4)">
-                    <rect x="0" y="0" width="12" height="12" rx="2.5" fill="#ecf2ee" fill-opacity="0.14"/>
-                    <rect x="14" y="0" width="12" height="12" rx="2.5" fill="#ecf2ee" fill-opacity="0.14"/>
-                    <rect x="28" y="0" width="12" height="12" rx="2.5" fill="#e9b949"/>
-                    <rect x="0" y="14" width="12" height="12" rx="2.5" fill="#ecf2ee" fill-opacity="0.14"/>
-                    <rect x="14" y="14" width="12" height="12" rx="2.5" fill="#e9b949"/>
-                    <rect x="28" y="14" width="12" height="12" rx="2.5" fill="#e9b949"/>
-                    <rect x="0" y="28" width="12" height="12" rx="2.5" fill="#e9b949"/>
-                    <rect x="14" y="28" width="12" height="12" rx="2.5" fill="#e9b949"/>
-                    <rect x="28" y="28" width="12" height="12" rx="2.5" fill="#e9b949"/>
+                    <rect
+                      x="0"
+                      y="0"
+                      width="12"
+                      height="12"
+                      rx="2.5"
+                      fill="#ecf2ee"
+                      fill-opacity="0.14"
+                    />
+                    <rect
+                      x="14"
+                      y="0"
+                      width="12"
+                      height="12"
+                      rx="2.5"
+                      fill="#ecf2ee"
+                      fill-opacity="0.14"
+                    />
+                    <rect
+                      x="28"
+                      y="0"
+                      width="12"
+                      height="12"
+                      rx="2.5"
+                      fill="#e9b949"
+                    />
+                    <rect
+                      x="0"
+                      y="14"
+                      width="12"
+                      height="12"
+                      rx="2.5"
+                      fill="#ecf2ee"
+                      fill-opacity="0.14"
+                    />
+                    <rect
+                      x="14"
+                      y="14"
+                      width="12"
+                      height="12"
+                      rx="2.5"
+                      fill="#e9b949"
+                    />
+                    <rect
+                      x="28"
+                      y="14"
+                      width="12"
+                      height="12"
+                      rx="2.5"
+                      fill="#e9b949"
+                    />
+                    <rect
+                      x="0"
+                      y="28"
+                      width="12"
+                      height="12"
+                      rx="2.5"
+                      fill="#e9b949"
+                    />
+                    <rect
+                      x="14"
+                      y="28"
+                      width="12"
+                      height="12"
+                      rx="2.5"
+                      fill="#e9b949"
+                    />
+                    <rect
+                      x="28"
+                      y="28"
+                      width="12"
+                      height="12"
+                      rx="2.5"
+                      fill="#e9b949"
+                    />
                   </g>
-                  <text x="52" y="36" font-family="'Space Grotesk',system-ui,sans-serif" font-size="32" font-weight="500" fill="#ecf2ee">Nuts</text>
-                  <text x="131" y="36" font-family="'Space Grotesk',system-ui,sans-serif" font-size="32" font-weight="700" fill="#e9b949">IQ</text>
+                  <text
+                    x="52"
+                    y="36"
+                    font-family="'Space Grotesk',system-ui,sans-serif"
+                    font-size="32"
+                    font-weight="500"
+                    fill="#ecf2ee"
+                  >
+                    Nuts
+                  </text>
+                  <text
+                    x="131"
+                    y="36"
+                    font-family="'Space Grotesk',system-ui,sans-serif"
+                    font-size="32"
+                    font-weight="700"
+                    fill="#e9b949"
+                  >
+                    IQ
+                  </text>
                 </svg>
               </div>
               <div class="name">Logo horizontal — fond sombre</div>
-              <a class="btn--dl" download="nutsiq-horizontal-dark.svg" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMjAgNDgiIHdpZHRoPSIyMjAiIGhlaWdodD0iNDgiPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAsNCkiPgogICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMi41IiBmaWxsPSIjZWNmMmVlIiBmaWxsLW9wYWNpdHk9IjAuMTQiLz4KICAgIDxyZWN0IHg9IjE0IiB5PSIwIiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSIyLjUiIGZpbGw9IiNlY2YyZWUiIGZpbGwtb3BhY2l0eT0iMC4xNCIvPgogICAgPHJlY3QgeD0iMjgiIHk9IjAiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIuNSIgZmlsbD0iI2U5Yjk0OSIvPgogICAgPHJlY3QgeD0iMCIgeT0iMTQiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIuNSIgZmlsbD0iI2VjZjJlZSIgZmlsbC1vcGFjaXR5PSIwLjE0Ii8+CiAgICA8cmVjdCB4PSIxNCIgeT0iMTQiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIuNSIgZmlsbD0iI2U5Yjk0OSIvPgogICAgPHJlY3QgeD0iMjgiIHk9IjE0IiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSIyLjUiIGZpbGw9IiNlOWI5NDkiLz4KICAgIDxyZWN0IHg9IjAiIHk9IjI4IiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSIyLjUiIGZpbGw9IiNlOWI5NDkiLz4KICAgIDxyZWN0IHg9IjE0IiB5PSIyOCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMi41IiBmaWxsPSIjZTliOTQ5Ii8+CiAgICA8cmVjdCB4PSIyOCIgeT0iMjgiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIuNSIgZmlsbD0iI2U5Yjk0OSIvPgogIDwvZz4KICA8dGV4dCB4PSI1MiIgeT0iMzYiIGZvbnQtZmFtaWx5PSInU3BhY2UgR3JvdGVzaycsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzMiIgZm9udC13ZWlnaHQ9IjUwMCIgZmlsbD0iI2VjZjJlZSI+TnV0czwvdGV4dD4KICA8dGV4dCB4PSIxMzEiIHk9IjM2IiBmb250LWZhbWlseT0iJ1NwYWNlIEdyb3Rlc2snLCBzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNlOWI5NDkiPklRPC90ZXh0Pgo8L3N2Zz4=">⬇ SVG</a>
+              <a
+                class="btn--dl"
+                download="nutsiq-horizontal-dark.svg"
+                href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMjAgNDgiIHdpZHRoPSIyMjAiIGhlaWdodD0iNDgiPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAsNCkiPgogICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMi41IiBmaWxsPSIjZWNmMmVlIiBmaWxsLW9wYWNpdHk9IjAuMTQiLz4KICAgIDxyZWN0IHg9IjE0IiB5PSIwIiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSIyLjUiIGZpbGw9IiNlY2YyZWUiIGZpbGwtb3BhY2l0eT0iMC4xNCIvPgogICAgPHJlY3QgeD0iMjgiIHk9IjAiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIuNSIgZmlsbD0iI2U5Yjk0OSIvPgogICAgPHJlY3QgeD0iMCIgeT0iMTQiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIuNSIgZmlsbD0iI2VjZjJlZSIgZmlsbC1vcGFjaXR5PSIwLjE0Ii8+CiAgICA8cmVjdCB4PSIxNCIgeT0iMTQiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIuNSIgZmlsbD0iI2U5Yjk0OSIvPgogICAgPHJlY3QgeD0iMjgiIHk9IjE0IiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSIyLjUiIGZpbGw9IiNlOWI5NDkiLz4KICAgIDxyZWN0IHg9IjAiIHk9IjI4IiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSIyLjUiIGZpbGw9IiNlOWI5NDkiLz4KICAgIDxyZWN0IHg9IjE0IiB5PSIyOCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMi41IiBmaWxsPSIjZTliOTQ5Ii8+CiAgICA8cmVjdCB4PSIyOCIgeT0iMjgiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIuNSIgZmlsbD0iI2U5Yjk0OSIvPgogIDwvZz4KICA8dGV4dCB4PSI1MiIgeT0iMzYiIGZvbnQtZmFtaWx5PSInU3BhY2UgR3JvdGVzaycsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzMiIgZm9udC13ZWlnaHQ9IjUwMCIgZmlsbD0iI2VjZjJlZSI+TnV0czwvdGV4dD4KICA8dGV4dCB4PSIxMzEiIHk9IjM2IiBmb250LWZhbWlseT0iJ1NwYWNlIEdyb3Rlc2snLCBzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiNlOWI5NDkiPklRPC90ZXh0Pgo8L3N2Zz4="
+                >⬇ SVG</a
+              >
             </div>
 
             <!-- Horizontal light -->
             <div class="logo-item">
               <div class="preview light-bg">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 48" width="180" height="39">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 220 48"
+                  width="180"
+                  height="39"
+                >
                   <g transform="translate(0,4)">
-                    <rect x="0" y="0" width="12" height="12" rx="2.5" fill="#10201a" fill-opacity="0.14"/>
-                    <rect x="14" y="0" width="12" height="12" rx="2.5" fill="#10201a" fill-opacity="0.14"/>
-                    <rect x="28" y="0" width="12" height="12" rx="2.5" fill="#8a6400"/>
-                    <rect x="0" y="14" width="12" height="12" rx="2.5" fill="#10201a" fill-opacity="0.14"/>
-                    <rect x="14" y="14" width="12" height="12" rx="2.5" fill="#8a6400"/>
-                    <rect x="28" y="14" width="12" height="12" rx="2.5" fill="#8a6400"/>
-                    <rect x="0" y="28" width="12" height="12" rx="2.5" fill="#8a6400"/>
-                    <rect x="14" y="28" width="12" height="12" rx="2.5" fill="#8a6400"/>
-                    <rect x="28" y="28" width="12" height="12" rx="2.5" fill="#8a6400"/>
+                    <rect
+                      x="0"
+                      y="0"
+                      width="12"
+                      height="12"
+                      rx="2.5"
+                      fill="#10201a"
+                      fill-opacity="0.14"
+                    />
+                    <rect
+                      x="14"
+                      y="0"
+                      width="12"
+                      height="12"
+                      rx="2.5"
+                      fill="#10201a"
+                      fill-opacity="0.14"
+                    />
+                    <rect
+                      x="28"
+                      y="0"
+                      width="12"
+                      height="12"
+                      rx="2.5"
+                      fill="#8a6400"
+                    />
+                    <rect
+                      x="0"
+                      y="14"
+                      width="12"
+                      height="12"
+                      rx="2.5"
+                      fill="#10201a"
+                      fill-opacity="0.14"
+                    />
+                    <rect
+                      x="14"
+                      y="14"
+                      width="12"
+                      height="12"
+                      rx="2.5"
+                      fill="#8a6400"
+                    />
+                    <rect
+                      x="28"
+                      y="14"
+                      width="12"
+                      height="12"
+                      rx="2.5"
+                      fill="#8a6400"
+                    />
+                    <rect
+                      x="0"
+                      y="28"
+                      width="12"
+                      height="12"
+                      rx="2.5"
+                      fill="#8a6400"
+                    />
+                    <rect
+                      x="14"
+                      y="28"
+                      width="12"
+                      height="12"
+                      rx="2.5"
+                      fill="#8a6400"
+                    />
+                    <rect
+                      x="28"
+                      y="28"
+                      width="12"
+                      height="12"
+                      rx="2.5"
+                      fill="#8a6400"
+                    />
                   </g>
-                  <text x="52" y="36" font-family="'Space Grotesk',system-ui,sans-serif" font-size="32" font-weight="500" fill="#10201a">Nuts</text>
-                  <text x="131" y="36" font-family="'Space Grotesk',system-ui,sans-serif" font-size="32" font-weight="700" fill="#8a6400">IQ</text>
+                  <text
+                    x="52"
+                    y="36"
+                    font-family="'Space Grotesk',system-ui,sans-serif"
+                    font-size="32"
+                    font-weight="500"
+                    fill="#10201a"
+                  >
+                    Nuts
+                  </text>
+                  <text
+                    x="131"
+                    y="36"
+                    font-family="'Space Grotesk',system-ui,sans-serif"
+                    font-size="32"
+                    font-weight="700"
+                    fill="#8a6400"
+                  >
+                    IQ
+                  </text>
                 </svg>
               </div>
               <div class="name">Logo horizontal — fond clair</div>
-              <a class="btn--dl" download="nutsiq-horizontal-light.svg" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMjAgNDgiIHdpZHRoPSIyMjAiIGhlaWdodD0iNDgiPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAsNCkiPgogICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMi41IiBmaWxsPSIjMTAyMDFhIiBmaWxsLW9wYWNpdHk9IjAuMTQiLz4KICAgIDxyZWN0IHg9IjE0IiB5PSIwIiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSIyLjUiIGZpbGw9IiMxMDIwMWEiIGZpbGwtb3BhY2l0eT0iMC4xNCIvPgogICAgPHJlY3QgeD0iMjgiIHk9IjAiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIuNSIgZmlsbD0iIzhhNjQwMCIvPgogICAgPHJlY3QgeD0iMCIgeT0iMTQiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIuNSIgZmlsbD0iIzEwMjAxYSIgZmlsbC1vcGFjaXR5PSIwLjE0Ii8+CiAgICA8cmVjdCB4PSIxNCIgeT0iMTQiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIuNSIgZmlsbD0iIzhhNjQwMCIvPgogICAgPHJlY3QgeD0iMjgiIHk9IjE0IiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSIyLjUiIGZpbGw9IiM4YTY0MDAiLz4KICAgIDxyZWN0IHg9IjAiIHk9IjI4IiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSIyLjUiIGZpbGw9IiM4YTY0MDAiLz4KICAgIDxyZWN0IHg9IjE0IiB5PSIyOCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMi41IiBmaWxsPSIjOGE2NDAwIi8+CiAgICA8cmVjdCB4PSIyOCIgeT0iMjgiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIuNSIgZmlsbD0iIzhhNjQwMCIvPgogIDwvZz4KICA8dGV4dCB4PSI1MiIgeT0iMzYiIGZvbnQtZmFtaWx5PSInU3BhY2UgR3JvdGVzaycsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzMiIgZm9udC13ZWlnaHQ9IjUwMCIgZmlsbD0iIzEwMjAxYSI+TnV0czwvdGV4dD4KICA8dGV4dCB4PSIxMzEiIHk9IjM2IiBmb250LWZhbWlseT0iJ1NwYWNlIEdyb3Rlc2snLCBzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiM4YTY0MDAiPklRPC90ZXh0Pgo8L3N2Zz4=">⬇ SVG</a>
+              <a
+                class="btn--dl"
+                download="nutsiq-horizontal-light.svg"
+                href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyMjAgNDgiIHdpZHRoPSIyMjAiIGhlaWdodD0iNDgiPgogIDxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAsNCkiPgogICAgPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMi41IiBmaWxsPSIjMTAyMDFhIiBmaWxsLW9wYWNpdHk9IjAuMTQiLz4KICAgIDxyZWN0IHg9IjE0IiB5PSIwIiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSIyLjUiIGZpbGw9IiMxMDIwMWEiIGZpbGwtb3BhY2l0eT0iMC4xNCIvPgogICAgPHJlY3QgeD0iMjgiIHk9IjAiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIuNSIgZmlsbD0iIzhhNjQwMCIvPgogICAgPHJlY3QgeD0iMCIgeT0iMTQiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIuNSIgZmlsbD0iIzEwMjAxYSIgZmlsbC1vcGFjaXR5PSIwLjE0Ii8+CiAgICA8cmVjdCB4PSIxNCIgeT0iMTQiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIuNSIgZmlsbD0iIzhhNjQwMCIvPgogICAgPHJlY3QgeD0iMjgiIHk9IjE0IiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSIyLjUiIGZpbGw9IiM4YTY0MDAiLz4KICAgIDxyZWN0IHg9IjAiIHk9IjI4IiB3aWR0aD0iMTIiIGhlaWdodD0iMTIiIHJ4PSIyLjUiIGZpbGw9IiM4YTY0MDAiLz4KICAgIDxyZWN0IHg9IjE0IiB5PSIyOCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEyIiByeD0iMi41IiBmaWxsPSIjOGE2NDAwIi8+CiAgICA8cmVjdCB4PSIyOCIgeT0iMjgiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIuNSIgZmlsbD0iIzhhNjQwMCIvPgogIDwvZz4KICA8dGV4dCB4PSI1MiIgeT0iMzYiIGZvbnQtZmFtaWx5PSInU3BhY2UgR3JvdGVzaycsIHN5c3RlbS11aSwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIzMiIgZm9udC13ZWlnaHQ9IjUwMCIgZmlsbD0iIzEwMjAxYSI+TnV0czwvdGV4dD4KICA8dGV4dCB4PSIxMzEiIHk9IjM2IiBmb250LWZhbWlseT0iJ1NwYWNlIEdyb3Rlc2snLCBzeXN0ZW0tdWksIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMzIiIGZvbnQtd2VpZ2h0PSI3MDAiIGZpbGw9IiM4YTY0MDAiPklRPC90ZXh0Pgo8L3N2Zz4="
+                >⬇ SVG</a
+              >
             </div>
 
             <!-- Icon dark -->
             <div class="logo-item">
               <div class="preview dark-bg">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 28 28" width="64" height="64">
-                  <rect x="-3" y="-3" width="28" height="28" rx="6" fill="#0f1a16"/>
-                  <g fill="#e9b949"><rect x="16" y="0" width="6" height="6" rx="1.25"/><rect x="8" y="8" width="6" height="6" rx="1.25"/><rect x="16" y="8" width="6" height="6" rx="1.25"/><rect x="0" y="16" width="6" height="6" rx="1.25"/><rect x="8" y="16" width="6" height="6" rx="1.25"/><rect x="16" y="16" width="6" height="6" rx="1.25"/></g>
-                  <g fill="#ecf2ee" fill-opacity="0.14"><rect x="0" y="0" width="6" height="6" rx="1.25"/><rect x="8" y="0" width="6" height="6" rx="1.25"/><rect x="0" y="8" width="6" height="6" rx="1.25"/></g>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="-3 -3 28 28"
+                  width="64"
+                  height="64"
+                >
+                  <rect
+                    x="-3"
+                    y="-3"
+                    width="28"
+                    height="28"
+                    rx="6"
+                    fill="#0f1a16"
+                  />
+                  <g fill="#e9b949">
+                    <rect x="16" y="0" width="6" height="6" rx="1.25" />
+                    <rect x="8" y="8" width="6" height="6" rx="1.25" />
+                    <rect x="16" y="8" width="6" height="6" rx="1.25" />
+                    <rect x="0" y="16" width="6" height="6" rx="1.25" />
+                    <rect x="8" y="16" width="6" height="6" rx="1.25" />
+                    <rect x="16" y="16" width="6" height="6" rx="1.25" />
+                  </g>
+                  <g fill="#ecf2ee" fill-opacity="0.14">
+                    <rect x="0" y="0" width="6" height="6" rx="1.25" />
+                    <rect x="8" y="0" width="6" height="6" rx="1.25" />
+                    <rect x="0" y="8" width="6" height="6" rx="1.25" />
+                  </g>
                 </svg>
               </div>
               <div class="name">Icône — fond sombre</div>
-              <a class="btn--dl" download="nutsiq-icon-dark.svg" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0zIC0zIDI4IDI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHJlY3QgeD0iLTMiIHk9Ii0zIiB3aWR0aD0iMjgiIGhlaWdodD0iMjgiIHJ4PSI2IiBmaWxsPSIjMGYxYTE2Ii8+CiAgPGcgZmlsbD0iI2U5Yjk0OSI+PHJlY3QgeD0iMTYiIHk9IjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PHJlY3QgeD0iOCIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIxNiIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIwIiB5PSIxNiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSI4IiB5PSIxNiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIxNiIgeT0iMTYiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PC9nPgogIDxnIGZpbGw9IiNlY2YyZWUiIGZpbGwtb3BhY2l0eT0iMC4xNCI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSI4IiB5PSIwIiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMS4yNSIvPjxyZWN0IHg9IjAiIHk9IjgiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PC9nPgo8L3N2Zz4=">⬇ SVG</a>
+              <a
+                class="btn--dl"
+                download="nutsiq-icon-dark.svg"
+                href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0zIC0zIDI4IDI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHJlY3QgeD0iLTMiIHk9Ii0zIiB3aWR0aD0iMjgiIGhlaWdodD0iMjgiIHJ4PSI2IiBmaWxsPSIjMGYxYTE2Ii8+CiAgPGcgZmlsbD0iI2U5Yjk0OSI+PHJlY3QgeD0iMTYiIHk9IjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PHJlY3QgeD0iOCIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIxNiIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIwIiB5PSIxNiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSI4IiB5PSIxNiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIxNiIgeT0iMTYiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PC9nPgogIDxnIGZpbGw9IiNlY2YyZWUiIGZpbGwtb3BhY2l0eT0iMC4xNCI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSI4IiB5PSIwIiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMS4yNSIvPjxyZWN0IHg9IjAiIHk9IjgiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PC9nPgo8L3N2Zz4="
+                >⬇ SVG</a
+              >
             </div>
 
             <!-- Icon light -->
             <div class="logo-item">
               <div class="preview light-bg">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 28 28" width="64" height="64">
-                  <rect x="-3" y="-3" width="28" height="28" rx="6" fill="#f6f9f7"/>
-                  <g fill="#8a6400"><rect x="16" y="0" width="6" height="6" rx="1.25"/><rect x="8" y="8" width="6" height="6" rx="1.25"/><rect x="16" y="8" width="6" height="6" rx="1.25"/><rect x="0" y="16" width="6" height="6" rx="1.25"/><rect x="8" y="16" width="6" height="6" rx="1.25"/><rect x="16" y="16" width="6" height="6" rx="1.25"/></g>
-                  <g fill="#10201a" fill-opacity="0.14"><rect x="0" y="0" width="6" height="6" rx="1.25"/><rect x="8" y="0" width="6" height="6" rx="1.25"/><rect x="0" y="8" width="6" height="6" rx="1.25"/></g>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="-3 -3 28 28"
+                  width="64"
+                  height="64"
+                >
+                  <rect
+                    x="-3"
+                    y="-3"
+                    width="28"
+                    height="28"
+                    rx="6"
+                    fill="#f6f9f7"
+                  />
+                  <g fill="#8a6400">
+                    <rect x="16" y="0" width="6" height="6" rx="1.25" />
+                    <rect x="8" y="8" width="6" height="6" rx="1.25" />
+                    <rect x="16" y="8" width="6" height="6" rx="1.25" />
+                    <rect x="0" y="16" width="6" height="6" rx="1.25" />
+                    <rect x="8" y="16" width="6" height="6" rx="1.25" />
+                    <rect x="16" y="16" width="6" height="6" rx="1.25" />
+                  </g>
+                  <g fill="#10201a" fill-opacity="0.14">
+                    <rect x="0" y="0" width="6" height="6" rx="1.25" />
+                    <rect x="8" y="0" width="6" height="6" rx="1.25" />
+                    <rect x="0" y="8" width="6" height="6" rx="1.25" />
+                  </g>
                 </svg>
               </div>
               <div class="name">Icône — fond clair</div>
-              <a class="btn--dl" download="nutsiq-icon-light.svg" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0zIC0zIDI4IDI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHJlY3QgeD0iLTMiIHk9Ii0zIiB3aWR0aD0iMjgiIGhlaWdodD0iMjgiIHJ4PSI2IiBmaWxsPSIjZjZmOWY3Ii8+CiAgPGcgZmlsbD0iIzhhNjQwMCI+PHJlY3QgeD0iMTYiIHk9IjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PHJlY3QgeD0iOCIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIxNiIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIwIiB5PSIxNiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSI4IiB5PSIxNiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIxNiIgeT0iMTYiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PC9nPgogIDxnIGZpbGw9IiMxMDIwMWEiIGZpbGwtb3BhY2l0eT0iMC4xNCI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSI4IiB5PSIwIiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMS4yNSIvPjxyZWN0IHg9IjAiIHk9IjgiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PC9nPgo8L3N2Zz4=">⬇ SVG</a>
+              <a
+                class="btn--dl"
+                download="nutsiq-icon-light.svg"
+                href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0zIC0zIDI4IDI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPHJlY3QgeD0iLTMiIHk9Ii0zIiB3aWR0aD0iMjgiIGhlaWdodD0iMjgiIHJ4PSI2IiBmaWxsPSIjZjZmOWY3Ii8+CiAgPGcgZmlsbD0iIzhhNjQwMCI+PHJlY3QgeD0iMTYiIHk9IjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PHJlY3QgeD0iOCIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIxNiIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIwIiB5PSIxNiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSI4IiB5PSIxNiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIxNiIgeT0iMTYiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PC9nPgogIDxnIGZpbGw9IiMxMDIwMWEiIGZpbGwtb3BhY2l0eT0iMC4xNCI+PHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSI4IiB5PSIwIiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMS4yNSIvPjxyZWN0IHg9IjAiIHk9IjgiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PC9nPgo8L3N2Zz4="
+                >⬇ SVG</a
+              >
             </div>
 
             <!-- Mono white -->
             <div class="logo-item">
               <div class="preview dark-bg">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 28 28" width="64" height="64">
-                  <g fill="#ffffff"><rect x="16" y="0" width="6" height="6" rx="1.25"/><rect x="8" y="8" width="6" height="6" rx="1.25"/><rect x="16" y="8" width="6" height="6" rx="1.25"/><rect x="0" y="16" width="6" height="6" rx="1.25"/><rect x="8" y="16" width="6" height="6" rx="1.25"/><rect x="16" y="16" width="6" height="6" rx="1.25"/></g>
-                  <g fill="#ffffff" fill-opacity="0.2"><rect x="0" y="0" width="6" height="6" rx="1.25"/><rect x="8" y="0" width="6" height="6" rx="1.25"/><rect x="0" y="8" width="6" height="6" rx="1.25"/></g>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="-3 -3 28 28"
+                  width="64"
+                  height="64"
+                >
+                  <g fill="#ffffff">
+                    <rect x="16" y="0" width="6" height="6" rx="1.25" />
+                    <rect x="8" y="8" width="6" height="6" rx="1.25" />
+                    <rect x="16" y="8" width="6" height="6" rx="1.25" />
+                    <rect x="0" y="16" width="6" height="6" rx="1.25" />
+                    <rect x="8" y="16" width="6" height="6" rx="1.25" />
+                    <rect x="16" y="16" width="6" height="6" rx="1.25" />
+                  </g>
+                  <g fill="#ffffff" fill-opacity="0.2">
+                    <rect x="0" y="0" width="6" height="6" rx="1.25" />
+                    <rect x="8" y="0" width="6" height="6" rx="1.25" />
+                    <rect x="0" y="8" width="6" height="6" rx="1.25" />
+                  </g>
                 </svg>
               </div>
               <div class="name">Icône mono — blanc (transparent)</div>
-              <a class="btn--dl" download="nutsiq-icon-mono-white.svg" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0zIC0zIDI4IDI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPGcgZmlsbD0iI2ZmZmZmZiI+PHJlY3QgeD0iMTYiIHk9IjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PHJlY3QgeD0iOCIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIxNiIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIwIiB5PSIxNiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSI4IiB5PSIxNiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIxNiIgeT0iMTYiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PC9nPgogIDxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4yIj48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMS4yNSIvPjxyZWN0IHg9IjgiIHk9IjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PHJlY3QgeD0iMCIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48L2c+Cjwvc3ZnPg==">⬇ SVG</a>
+              <a
+                class="btn--dl"
+                download="nutsiq-icon-mono-white.svg"
+                href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0zIC0zIDI4IDI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPGcgZmlsbD0iI2ZmZmZmZiI+PHJlY3QgeD0iMTYiIHk9IjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PHJlY3QgeD0iOCIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIxNiIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIwIiB5PSIxNiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSI4IiB5PSIxNiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIxNiIgeT0iMTYiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PC9nPgogIDxnIGZpbGw9IiNmZmZmZmYiIGZpbGwtb3BhY2l0eT0iMC4yIj48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMS4yNSIvPjxyZWN0IHg9IjgiIHk9IjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PHJlY3QgeD0iMCIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48L2c+Cjwvc3ZnPg=="
+                >⬇ SVG</a
+              >
             </div>
 
             <!-- Mono black -->
             <div class="logo-item">
               <div class="preview checker-bg">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -3 28 28" width="64" height="64">
-                  <g fill="#10201a"><rect x="16" y="0" width="6" height="6" rx="1.25"/><rect x="8" y="8" width="6" height="6" rx="1.25"/><rect x="16" y="8" width="6" height="6" rx="1.25"/><rect x="0" y="16" width="6" height="6" rx="1.25"/><rect x="8" y="16" width="6" height="6" rx="1.25"/><rect x="16" y="16" width="6" height="6" rx="1.25"/></g>
-                  <g fill="#10201a" fill-opacity="0.2"><rect x="0" y="0" width="6" height="6" rx="1.25"/><rect x="8" y="0" width="6" height="6" rx="1.25"/><rect x="0" y="8" width="6" height="6" rx="1.25"/></g>
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="-3 -3 28 28"
+                  width="64"
+                  height="64"
+                >
+                  <g fill="#10201a">
+                    <rect x="16" y="0" width="6" height="6" rx="1.25" />
+                    <rect x="8" y="8" width="6" height="6" rx="1.25" />
+                    <rect x="16" y="8" width="6" height="6" rx="1.25" />
+                    <rect x="0" y="16" width="6" height="6" rx="1.25" />
+                    <rect x="8" y="16" width="6" height="6" rx="1.25" />
+                    <rect x="16" y="16" width="6" height="6" rx="1.25" />
+                  </g>
+                  <g fill="#10201a" fill-opacity="0.2">
+                    <rect x="0" y="0" width="6" height="6" rx="1.25" />
+                    <rect x="8" y="0" width="6" height="6" rx="1.25" />
+                    <rect x="0" y="8" width="6" height="6" rx="1.25" />
+                  </g>
                 </svg>
               </div>
               <div class="name">Icône mono — noir (transparent)</div>
-              <a class="btn--dl" download="nutsiq-icon-mono-black.svg" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0zIC0zIDI4IDI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPGcgZmlsbD0iIzEwMjAxYSI+PHJlY3QgeD0iMTYiIHk9IjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PHJlY3QgeD0iOCIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIxNiIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIwIiB5PSIxNiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSI4IiB5PSIxNiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIxNiIgeT0iMTYiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PC9nPgogIDxnIGZpbGw9IiMxMDIwMWEiIGZpbGwtb3BhY2l0eT0iMC4yIj48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMS4yNSIvPjxyZWN0IHg9IjgiIHk9IjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PHJlY3QgeD0iMCIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48L2c+Cjwvc3ZnPg==">⬇ SVG</a>
+              <a
+                class="btn--dl"
+                download="nutsiq-icon-mono-black.svg"
+                href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0zIC0zIDI4IDI4IiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCI+CiAgPGcgZmlsbD0iIzEwMjAxYSI+PHJlY3QgeD0iMTYiIHk9IjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PHJlY3QgeD0iOCIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIxNiIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIwIiB5PSIxNiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSI4IiB5PSIxNiIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48cmVjdCB4PSIxNiIgeT0iMTYiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PC9nPgogIDxnIGZpbGw9IiMxMDIwMWEiIGZpbGwtb3BhY2l0eT0iMC4yIj48cmVjdCB4PSIwIiB5PSIwIiB3aWR0aD0iNiIgaGVpZ2h0PSI2IiByeD0iMS4yNSIvPjxyZWN0IHg9IjgiIHk9IjAiIHdpZHRoPSI2IiBoZWlnaHQ9IjYiIHJ4PSIxLjI1Ii8+PHJlY3QgeD0iMCIgeT0iOCIgd2lkdGg9IjYiIGhlaWdodD0iNiIgcng9IjEuMjUiLz48L2c+Cjwvc3ZnPg=="
+                >⬇ SVG</a
+              >
             </div>
-
           </div>
         </div>
       </div>
@@ -746,41 +1226,88 @@
     <section>
       <div class="wrap">
         <h2 class="section-title">Formats et rooms supportés</h2>
-        <p class="section-subtitle">NutsIQ couvre les formats les plus joués dans les clubs français.</p>
+        <p class="section-subtitle">
+          NutsIQ couvre les formats les plus joués dans les clubs français.
+        </p>
 
         <div class="grid-2">
           <div class="card">
             <h3>Rooms compatibles</h3>
-            <div class="room-badges" style="margin-top: 0.75rem;">
+            <div class="room-badges" style="margin-top: 0.75rem">
               <span class="room-badge"><span class="dot"></span> Winamax</span>
               <span class="room-badge"><span class="dot"></span> Betclic</span>
               <span class="room-badge"><span class="dot"></span> Unibet</span>
-              <span class="room-badge"><span class="dot"></span> PMU Poker</span>
-              <span class="room-badge"><span class="dot"></span> PokerStars</span>
+              <span class="room-badge"
+                ><span class="dot"></span> PMU Poker</span
+              >
+              <span class="room-badge"
+                ><span class="dot"></span> PokerStars</span
+              >
             </div>
-            <p style="margin-top: 0.75rem; font-size: 0.85rem; color: var(--ink-3);">
-              <span class="dot" style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--good); vertical-align: middle;"></span> Disponible
+            <p
+              style="
+                margin-top: 0.75rem;
+                font-size: 0.85rem;
+                color: var(--ink-3);
+              "
+            >
+              <span
+                class="dot"
+                style="
+                  display: inline-block;
+                  width: 6px;
+                  height: 6px;
+                  border-radius: 50%;
+                  background: var(--good);
+                  vertical-align: middle;
+                "
+              ></span>
+              Disponible
             </p>
           </div>
           <div class="card">
             <h3>Formats de table</h3>
-            <table class="format-table" style="margin-top: 0.5rem;">
+            <table class="format-table" style="margin-top: 0.5rem">
               <thead>
-                <tr><th>Format</th><th>Joueurs</th><th>Support</th></tr>
+                <tr>
+                  <th>Format</th>
+                  <th>Joueurs</th>
+                  <th>Support</th>
+                </tr>
               </thead>
               <tbody>
-                <tr><td>Heads-Up</td><td>2</td><td>Cash, Spin</td></tr>
-                <tr><td>3-max / 4-max</td><td>3–4</td><td>Spin, Expresso</td></tr>
-                <tr><td>6-max</td><td>5–6</td><td>MTT, Cash, PKO</td></tr>
-                <tr><td>Full Ring</td><td>7+</td><td>MTT, Cash</td></tr>
+                <tr>
+                  <td>Heads-Up</td>
+                  <td>2</td>
+                  <td>Cash, Spin</td>
+                </tr>
+                <tr>
+                  <td>3-max / 4-max</td>
+                  <td>3–4</td>
+                  <td>Spin, Expresso</td>
+                </tr>
+                <tr>
+                  <td>6-max</td>
+                  <td>5–6</td>
+                  <td>MTT, Cash, PKO</td>
+                </tr>
+                <tr>
+                  <td>Full Ring</td>
+                  <td>7+</td>
+                  <td>MTT, Cash</td>
+                </tr>
               </tbody>
             </table>
           </div>
         </div>
 
-        <div class="card" style="margin-top: 1.25rem;">
+        <div class="card" style="margin-top: 1.25rem">
           <h3>Types de tournois</h3>
-          <p>MTT classique, PKO/Knockout, Turbo, Hyper-turbo, Re-entry, Rebuy, Sit &amp; Go, Spin &amp; Go / Expresso. Tranches de buy-in : jusqu'à 5 €, 5–10 €, 10–20 €, 20–50 €, 50 €+.</p>
+          <p>
+            MTT classique, PKO/Knockout, Turbo, Hyper-turbo, Re-entry, Rebuy,
+            Sit &amp; Go, Spin &amp; Go / Expresso. Tranches de buy-in : jusqu'à
+            5 €, 5–10 €, 10–20 €, 20–50 €, 50 €+.
+          </p>
         </div>
       </div>
     </section>
@@ -789,11 +1316,17 @@
     <section>
       <div class="wrap">
         <h2 class="section-title">Calculateurs gratuits — sans abonnement</h2>
-        <p class="section-subtitle">Vos membres peuvent utiliser ces outils immédiatement, sans créer de compte payant.</p>
+        <p class="section-subtitle">
+          Vos membres peuvent utiliser ces outils immédiatement, sans créer de
+          compte payant.
+        </p>
         <div class="grid-3">
           <div class="card">
             <h3>🧮 ICM Calculator</h3>
-            <p>Équité ICM par tapis et prize pool — idéal pour les deals en fin de tournoi.</p>
+            <p>
+              Équité ICM par tapis et prize pool — idéal pour les deals en fin
+              de tournoi.
+            </p>
           </div>
           <div class="card">
             <h3>📐 Pot Odds / EV</h3>
@@ -801,11 +1334,16 @@
           </div>
           <div class="card">
             <h3>⚡ Push/Fold Nash</h3>
-            <p>Charts d'équilibre Nash pour les situations short-stack (≤15 BB).</p>
+            <p>
+              Charts d'équilibre Nash pour les situations short-stack (≤15 BB).
+            </p>
           </div>
           <div class="card">
             <h3>🎯 Range Equity</h3>
-            <p>Équité de votre range vs un range adverse par simulation Monte Carlo.</p>
+            <p>
+              Équité de votre range vs un range adverse par simulation Monte
+              Carlo.
+            </p>
           </div>
           <div class="card">
             <h3>💎 Bounty PKO</h3>
@@ -813,7 +1351,10 @@
           </div>
           <div class="card">
             <h3>📊 Variance Calculator</h3>
-            <p>Simulez la variance attendue sur N tournois ou N mains de cash game.</p>
+            <p>
+              Simulez la variance attendue sur N tournois ou N mains de cash
+              game.
+            </p>
           </div>
         </div>
       </div>
@@ -823,7 +1364,10 @@
     <section>
       <div class="wrap">
         <h2 class="section-title">Plans et tarifs</h2>
-        <p class="section-subtitle">Vos membres bénéficient de 3 mois offerts sur le plan Pro grâce au code partenaire du club.</p>
+        <p class="section-subtitle">
+          Vos membres bénéficient de 3 mois offerts sur le plan Pro grâce au
+          code partenaire du club.
+        </p>
         <div class="pricing-grid">
           <!-- Starter -->
           <div class="plan-card">
@@ -887,23 +1431,39 @@
     <section>
       <div class="wrap">
         <h2 class="section-title">Mise en place du partenariat</h2>
-        <p class="section-subtitle">4 étapes simples pour offrir NutsIQ à vos membres.</p>
+        <p class="section-subtitle">
+          4 étapes simples pour offrir NutsIQ à vos membres.
+        </p>
         <div class="steps">
           <div class="step">
             <h3>Contactez-nous</h3>
-            <p>Envoyez un email à <strong>contact@nutsiq.com</strong> avec le nom de votre club, le nombre de membres actifs et votre site/page Facebook. Réponse sous 48 h.</p>
+            <p>
+              Envoyez un email à <strong>contact@nutsiq.com</strong> avec le nom
+              de votre club, le nombre de membres actifs et votre site/page
+              Facebook. Réponse sous 48 h.
+            </p>
           </div>
           <div class="step">
             <h3>Activation du partenariat</h3>
-            <p>Nous créons votre code promo club (3 mois Pro offerts), activons les comptes Elite du bureau et vous envoyons le brand kit complet.</p>
+            <p>
+              Nous créons votre code promo club (3 mois Pro offerts), activons
+              les comptes Elite du bureau et vous envoyons le brand kit complet.
+            </p>
           </div>
           <div class="step">
             <h3>Communication aux membres</h3>
-            <p>Partagez le code promo et le lien d'inscription via vos canaux habituels (newsletter, groupe WhatsApp/Telegram, réseaux sociaux, affichage en salle).</p>
+            <p>
+              Partagez le code promo et le lien d'inscription via vos canaux
+              habituels (newsletter, groupe WhatsApp/Telegram, réseaux sociaux,
+              affichage en salle).
+            </p>
           </div>
           <div class="step">
             <h3>Suivi et évolution</h3>
-            <p>Échanges réguliers pour recueillir vos retours, adapter l'offre et vous donner de la visibilité sur les prochaines fonctionnalités.</p>
+            <p>
+              Échanges réguliers pour recueillir vos retours, adapter l'offre et
+              vous donner de la visibilité sur les prochaines fonctionnalités.
+            </p>
           </div>
         </div>
       </div>
@@ -913,45 +1473,82 @@
     <section>
       <div class="wrap">
         <h2 class="section-title">Questions fréquentes</h2>
-        <div class="grid-2" style="margin-top: 1.5rem;">
+        <div class="grid-2" style="margin-top: 1.5rem">
           <div class="card">
             <h3>Le code promo est-il cumulable avec d'autres offres ?</h3>
-            <p>Non, le code club remplace toute autre promotion en cours. Il est réservé aux membres de votre club/association.</p>
+            <p>
+              Non, le code club remplace toute autre promotion en cours. Il est
+              réservé aux membres de votre club/association.
+            </p>
           </div>
           <div class="card">
             <h3>Combien de membres peuvent utiliser le code ?</h3>
-            <p>Le code n'a pas de limite de nombre d'utilisations. Chaque membre du club peut l'utiliser une fois à l'inscription.</p>
+            <p>
+              Le code n'a pas de limite de nombre d'utilisations. Chaque membre
+              du club peut l'utiliser une fois à l'inscription.
+            </p>
           </div>
           <div class="card">
             <h3>Que se passe-t-il après les 3 mois offerts ?</h3>
-            <p>L'abonnement Pro se poursuit au tarif normal (14,90 €/mois ou 149 €/an). Le membre peut résilier à tout moment ou repasser au plan Starter gratuit sans perdre ses données.</p>
+            <p>
+              L'abonnement Pro se poursuit au tarif normal (14,90 €/mois ou 149
+              €/an). Le membre peut résilier à tout moment ou repasser au plan
+              Starter gratuit sans perdre ses données.
+            </p>
           </div>
           <div class="card">
             <h3>Les données des membres sont-elles partagées ?</h3>
-            <p>Non. Chaque joueur voit uniquement ses propres statistiques. L'accès coach (optionnel) nécessite une invitation acceptée par le joueur.</p>
+            <p>
+              Non. Chaque joueur voit uniquement ses propres statistiques.
+              L'accès coach (optionnel) nécessite une invitation acceptée par le
+              joueur.
+            </p>
           </div>
           <div class="card">
             <h3>Faut-il une taille minimum de club ?</h3>
-            <p>Non, le programme est ouvert à tous les clubs et associations, quelle que soit leur taille. Même un club de 10 joueurs actifs est le bienvenu.</p>
+            <p>
+              Non, le programme est ouvert à tous les clubs et associations,
+              quelle que soit leur taille. Même un club de 10 joueurs actifs est
+              le bienvenu.
+            </p>
           </div>
           <div class="card">
             <h3>Les calculateurs sont-ils vraiment gratuits ?</h3>
-            <p>Oui, les 8 calculateurs (ICM, pot odds, push/fold Nash, range equity, bounty PKO, bubble factor, variance, M-ratio) sont accessibles sans abonnement ni carte bancaire.</p>
+            <p>
+              Oui, les 8 calculateurs (ICM, pot odds, push/fold Nash, range
+              equity, bounty PKO, bubble factor, variance, M-ratio) sont
+              accessibles sans abonnement ni carte bancaire.
+            </p>
           </div>
         </div>
       </div>
     </section>
 
     <!-- ━━ CTA ━━ -->
-    <section style="text-align: center; padding-block: clamp(3rem, 8vw, 5rem);">
+    <section style="text-align: center; padding-block: clamp(3rem, 8vw, 5rem)">
       <div class="wrap">
-        <h2 class="section-title" style="margin-bottom: 0.8rem;">Prêt à faire progresser votre club ?</h2>
-        <p style="color: var(--ink-2); font-size: 1.05rem; margin-bottom: 2rem;">
+        <h2 class="section-title" style="margin-bottom: 0.8rem">
+          Prêt à faire progresser votre club ?
+        </h2>
+        <p style="color: var(--ink-2); font-size: 1.05rem; margin-bottom: 2rem">
           Contactez-nous pour activer votre partenariat. Réponse sous 48 h.
         </p>
-        <div style="display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center;">
-          <a href="mailto:contact@nutsiq.com?subject=Partenariat%20Club%20Poker%20—%20NutsIQ" class="btn btn--gold">✉️ contact@nutsiq.com</a>
-          <a href="https://discord.gg/jrjxm7h2q" class="btn btn--ghost">💬 Rejoindre le Discord</a>
+        <div
+          style="
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: center;
+          "
+        >
+          <a
+            href="mailto:contact@nutsiq.com?subject=Partenariat%20Club%20Poker%20—%20NutsIQ"
+            class="btn btn--gold"
+            >✉️ contact@nutsiq.com</a
+          >
+          <a href="https://discord.gg/jrjxm7h2q" class="btn btn--ghost"
+            >💬 Rejoindre le Discord</a
+          >
           <a href="https://nutsiq.com" class="btn btn--ghost">🌐 nutsiq.com</a>
         </div>
       </div>
@@ -961,13 +1558,14 @@
     <footer class="footer">
       <div class="wrap">
         <p>
-          <a href="https://nutsiq.com">NutsIQ</a> — Trouve tes leaks. Joue tes nuts.
+          <a href="https://nutsiq.com">NutsIQ</a> — Trouve tes leaks. Joue tes
+          nuts.
         </p>
-        <p style="margin-top: 0.5rem;">
-          © 2026 NutsIQ. Tous droits réservés. &nbsp;·&nbsp; <a href="mailto:contact@nutsiq.com">contact@nutsiq.com</a>
+        <p style="margin-top: 0.5rem">
+          © 2026 NutsIQ. Tous droits réservés. &nbsp;·&nbsp;
+          <a href="mailto:contact@nutsiq.com">contact@nutsiq.com</a>
         </p>
       </div>
     </footer>
-
   </body>
 </html>

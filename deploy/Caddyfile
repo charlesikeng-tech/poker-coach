@@ -22,6 +22,11 @@
 	try_files {path} {path}.html
 	file_server
 
+	handle_errors {
+		rewrite * /404.html
+		file_server
+	}
+
 	header {
 		Strict-Transport-Security "max-age=31536000"
 		X-Content-Type-Options "nosniff"
@@ -31,8 +36,8 @@
 		-Server
 	}
 
-	# Fonts and images keep their name across releases: a day of cache, then revalidated.
-	@static path /fonts/* /assets/* /favicon.svg
+	# Fonts, images and screenshots keep their name across releases: a day of cache, then revalidated.
+	@static path /fonts/* /assets/* /screenshots/* /favicon.svg
 	header @static Cache-Control "public, max-age=86400"
 }
 

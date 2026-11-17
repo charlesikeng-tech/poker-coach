@@ -2,7 +2,10 @@
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <title>Drill C-bet poker — entraînement flop gratuit | NutsIQ</title>
     <meta
       name="description"
@@ -14,195 +17,546 @@
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="NutsIQ" />
-    <meta property="og:title" content="Drill C-bet poker — entraînement flop gratuit | NutsIQ" />
-    <meta property="og:description" content="Entraîne-toi à lire les textures de flop et à choisir le bon sizing de c-bet. Feedback instantané et streak counter." />
-    <meta property="og:image" content="https://nutsiq.com/screenshots/cbet-drill.png" />
+    <meta
+      property="og:title"
+      content="Drill C-bet poker — entraînement flop gratuit | NutsIQ"
+    />
+    <meta
+      property="og:description"
+      content="Entraîne-toi à lire les textures de flop et à choisir le bon sizing de c-bet. Feedback instantané et streak counter."
+    />
+    <meta
+      property="og:image"
+      content="https://nutsiq.com/screenshots/cbet-drill.png"
+    />
     <meta property="og:locale" content="fr_FR" />
+    <meta
+      property="og:url"
+      content="https://nutsiq.com/outils/drill-cbet.html"
+    />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" href="/fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="/fonts/sora-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/ibm-plex-sans-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     <style>
-      @font-face { font-family: "Sora Variable"; src: url("/fonts/sora-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
-      @font-face { font-family: "IBM Plex Sans Variable"; src: url("/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 100 700; font-display: swap; }
+      @font-face {
+        font-family: "Sora Variable";
+        src: url("/fonts/sora-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "IBM Plex Sans Variable";
+        src: url("/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 700;
+        font-display: swap;
+      }
 
       :root {
         color-scheme: dark;
-        --felt: #0b1411; --felt-raised: #0f1a16; --felt-high: #1b2b24;
-        --ink: #ecf2ee; --ink-2: #a9b8b0; --ink-3: #87978e;
-        --gold: #e9b949; --gold-hi: #f3ca68; --on-gold: #1a1405;
-        --line: rgb(214 236 224 / 0.1); --line-strong: rgb(214 236 224 / 0.18);
-        --gold-wash: rgb(233 185 73 / 0.12); --gold-glow: rgb(233 185 73 / 0.35);
-        --good: #3ddc97; --bad: #ff6b6b;
+        --felt: #0b1411;
+        --felt-raised: #0f1a16;
+        --felt-high: #1b2b24;
+        --ink: #ecf2ee;
+        --ink-2: #a9b8b0;
+        --ink-3: #87978e;
+        --gold: #e9b949;
+        --gold-hi: #f3ca68;
+        --on-gold: #1a1405;
+        --line: rgb(214 236 224 / 0.1);
+        --line-strong: rgb(214 236 224 / 0.18);
+        --gold-wash: rgb(233 185 73 / 0.12);
+        --gold-glow: rgb(233 185 73 / 0.35);
+        --good: #3ddc97;
+        --bad: #ff6b6b;
         --felt-light: rgb(31 77 56 / 0.55);
-        --display: "Sora Variable", "Sora", "IBM Plex Sans Variable", system-ui, sans-serif;
-        --body: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-        --radius-sm: 6px; --radius-md: 10px; --radius-lg: 16px;
+        --display:
+          "Sora Variable", "Sora", "IBM Plex Sans Variable", system-ui,
+          sans-serif;
+        --body:
+          "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system,
+          "Segoe UI", sans-serif;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
       }
 
-      * { box-sizing: border-box; }
-      html { scroll-behavior: smooth; }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
       body {
         margin: 0;
-        background: radial-gradient(900px 520px at 70% -120px, var(--felt-light), transparent 70%), var(--felt);
+        background:
+          radial-gradient(
+            900px 520px at 70% -120px,
+            var(--felt-light),
+            transparent 70%
+          ),
+          var(--felt);
         color: var(--ink);
         font: 400 1.0625rem/1.6 var(--body);
         -webkit-font-smoothing: antialiased;
         overflow-x: clip;
       }
-      a { color: inherit; }
-      :focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
-      h1, h2, h3 { margin: 0; font-family: var(--display); line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
-      p { margin: 0; }
-      .wrap { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: max(16px, 4vw); }
-      .eyebrow { color: var(--gold); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+      a {
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--gold-hi);
+        outline-offset: 3px;
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        font-family: var(--display);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+      p {
+        margin: 0;
+      }
+      .wrap {
+        width: 100%;
+        max-width: 72rem;
+        margin-inline: auto;
+        padding-inline: max(16px, 4vw);
+      }
+      .eyebrow {
+        color: var(--gold);
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
 
       /* Buttons */
-      .btn { display: inline-flex; gap: 0.5rem; align-items: center; justify-content: center; min-height: 2.75rem; padding: 0 1.25rem; border: 1px solid transparent; border-radius: var(--radius-md); font: 600 0.95rem/1 var(--body); text-decoration: none; white-space: nowrap; cursor: pointer; transition: box-shadow 240ms cubic-bezier(0.2,0,0,1), border-color 140ms, background-color 140ms; }
-      .btn--gold { background: linear-gradient(180deg, var(--gold-hi), var(--gold)); color: var(--on-gold); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 1px 2px rgb(0 0 0 / 0.3); }
-      .btn--gold:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 0 0 1px var(--gold-glow), 0 8px 28px var(--gold-glow); }
-      .btn--ghost { border-color: var(--line-strong); background: rgb(22 36 30 / 0.55); color: var(--ink); }
-      .btn--ghost:hover { border-color: var(--gold-glow); }
+      .btn {
+        display: inline-flex;
+        gap: 0.5rem;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.75rem;
+        padding: 0 1.25rem;
+        border: 1px solid transparent;
+        border-radius: var(--radius-md);
+        font: 600 0.95rem/1 var(--body);
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+          box-shadow 240ms cubic-bezier(0.2, 0, 0, 1),
+          border-color 140ms,
+          background-color 140ms;
+      }
+      .btn--gold {
+        background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+        color: var(--on-gold);
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.3),
+          0 1px 2px rgb(0 0 0 / 0.3);
+      }
+      .btn--gold:hover {
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.3),
+          0 0 0 1px var(--gold-glow),
+          0 8px 28px var(--gold-glow);
+      }
+      .btn--ghost {
+        border-color: var(--line-strong);
+        background: rgb(22 36 30 / 0.55);
+        color: var(--ink);
+      }
+      .btn--ghost:hover {
+        border-color: var(--gold-glow);
+      }
 
       /* Header */
-      .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 10; border-bottom: 1px solid var(--line); background: rgb(11 20 17 / 0.78); backdrop-filter: blur(14px); }
-      .top .wrap { display: flex; gap: 1.5rem; align-items: center; min-height: 4rem; }
-      .top nav { display: flex; gap: 1.5rem; margin-left: auto; font-size: 0.95rem; }
-      .top nav a { color: var(--ink-2); text-decoration: none; }
-      .top nav a:hover { color: var(--ink); }
-      .brand { display: inline-flex; gap: 0.55rem; align-items: center; font: 700 1.35rem/1 var(--display); letter-spacing: -0.02em; text-decoration: none; }
-      .brand b { color: var(--gold); font-weight: inherit; }
-      .brand svg { width: 1.35rem; height: 1.35rem; }
-      .top .actions { display: flex; gap: 0.75rem; align-items: center; }
-      .signin { color: var(--ink-2); font-size: 0.95rem; text-decoration: none; }
+      .top {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 10;
+        border-bottom: 1px solid var(--line);
+        background: rgb(11 20 17 / 0.78);
+        backdrop-filter: blur(14px);
+      }
+      .top .wrap {
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+        min-height: 4rem;
+      }
+      .top nav {
+        display: flex;
+        gap: 1.5rem;
+        margin-left: auto;
+        font-size: 0.95rem;
+      }
+      .top nav a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      .top nav a:hover {
+        color: var(--ink);
+      }
+      .brand {
+        display: inline-flex;
+        gap: 0.55rem;
+        align-items: center;
+        font: 700 1.35rem/1 var(--display);
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+      .brand b {
+        color: var(--gold);
+        font-weight: inherit;
+      }
+      .brand svg {
+        width: 1.35rem;
+        height: 1.35rem;
+      }
+      .top .actions {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+      }
+      .signin {
+        color: var(--ink-2);
+        font-size: 0.95rem;
+        text-decoration: none;
+      }
 
       /* Breadcrumb */
-      .breadcrumb { padding-block: 1rem; font-size: 0.88rem; color: var(--ink-3); }
-      .breadcrumb a { color: var(--ink-2); text-decoration: none; }
-      .breadcrumb a:hover { color: var(--ink); text-decoration: underline; }
-      .breadcrumb span { margin-inline: 0.4rem; }
+      .breadcrumb {
+        padding-block: 1rem;
+        font-size: 0.88rem;
+        color: var(--ink-3);
+      }
+      .breadcrumb a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      .breadcrumb a:hover {
+        color: var(--ink);
+        text-decoration: underline;
+      }
+      .breadcrumb span {
+        margin-inline: 0.4rem;
+      }
 
       /* Hero */
-      .hero { padding-bottom: clamp(2rem, 5vw, 3rem); }
-      .hero h1 { font-size: clamp(1.8rem, 4.5vw, 3rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.035em; }
-      .hero h1 em { color: var(--gold); font-style: normal; }
-      .hero .lede { max-width: 42rem; margin-top: 1rem; color: var(--ink-2); font-size: 1.05rem; }
-      .hero .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+      .hero {
+        padding-bottom: clamp(2rem, 5vw, 3rem);
+      }
+      .hero h1 {
+        font-size: clamp(1.8rem, 4.5vw, 3rem);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+      }
+      .hero h1 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+      .hero .lede {
+        max-width: 42rem;
+        margin-top: 1rem;
+        color: var(--ink-2);
+        font-size: 1.05rem;
+      }
+      .hero .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+      }
 
       /* Screenshot */
-      .screenshot { margin-block: 2rem; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--line-strong); box-shadow: 0 16px 48px rgb(0 0 0 / 0.35); }
-      .screenshot img { display: block; width: 100%; height: auto; }
+      .screenshot {
+        margin-block: 2rem;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        border: 1px solid var(--line-strong);
+        box-shadow: 0 16px 48px rgb(0 0 0 / 0.35);
+      }
+      .screenshot img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
 
       /* Content */
-      .content { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: clamp(2rem, 4vw, 4rem); padding-block: clamp(2rem, 4vw, 3rem); align-items: start; }
-      .content h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 700; margin-bottom: 1rem; }
-      .content h2 em { color: var(--gold); font-style: normal; }
-      .prose { color: var(--ink-2); font-size: 1rem; line-height: 1.7; }
-      .prose p + p { margin-top: 1rem; }
-      .prose strong { color: var(--ink); font-weight: 600; }
+      .content {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+        gap: clamp(2rem, 4vw, 4rem);
+        padding-block: clamp(2rem, 4vw, 3rem);
+        align-items: start;
+      }
+      .content h2 {
+        font-size: clamp(1.4rem, 3vw, 1.8rem);
+        font-weight: 700;
+        margin-bottom: 1rem;
+      }
+      .content h2 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+      .prose {
+        color: var(--ink-2);
+        font-size: 1rem;
+        line-height: 1.7;
+      }
+      .prose p + p {
+        margin-top: 1rem;
+      }
+      .prose strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
 
       /* Sidebar */
-      .sidebar { position: sticky; top: 5rem; display: flex; flex-direction: column; gap: 1.5rem; }
-      .sidebar-card { padding: 1.25rem 1.5rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: rgb(22 36 30 / 0.5); }
-      .sidebar-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--gold); }
-      .sidebar-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-      .sidebar-card li a { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0; color: var(--ink-2); font-size: 0.92rem; text-decoration: none; transition: color 140ms; }
-      .sidebar-card li a:hover { color: var(--gold); }
-      .sidebar-card li a::before { content: "→"; color: var(--ink-3); font-size: 0.8rem; }
+      .sidebar {
+        position: sticky;
+        top: 5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+      .sidebar-card {
+        padding: 1.25rem 1.5rem;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-lg);
+        background: rgb(22 36 30 / 0.5);
+      }
+      .sidebar-card h3 {
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        color: var(--gold);
+      }
+      .sidebar-card ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .sidebar-card li a {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 0;
+        color: var(--ink-2);
+        font-size: 0.92rem;
+        text-decoration: none;
+        transition: color 140ms;
+      }
+      .sidebar-card li a:hover {
+        color: var(--gold);
+      }
+      .sidebar-card li a::before {
+        content: "→";
+        color: var(--ink-3);
+        font-size: 0.8rem;
+      }
 
       /* FAQ */
-      .faq { padding-block: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--line); }
-      .faq h2 { font-size: clamp(1.4rem, 3vw, 1.8rem); font-weight: 700; margin-bottom: 1.5rem; }
-      .faq-list { display: flex; flex-direction: column; gap: 1rem; max-width: 48rem; }
-      .faq-item { padding: 1.25rem 1.5rem; border: 1px solid var(--line-strong); border-radius: var(--radius-lg); background: rgb(22 36 30 / 0.35); }
-      .faq-item h3 { font-size: 1rem; font-weight: 600; margin-bottom: 0.5rem; color: var(--ink); }
-      .faq-item p { color: var(--ink-2); font-size: 0.95rem; line-height: 1.65; }
+      .faq {
+        padding-block: clamp(2rem, 4vw, 3rem);
+        border-top: 1px solid var(--line);
+      }
+      .faq h2 {
+        font-size: clamp(1.4rem, 3vw, 1.8rem);
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+      }
+      .faq-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        max-width: 48rem;
+      }
+      .faq-item {
+        padding: 1.25rem 1.5rem;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-lg);
+        background: rgb(22 36 30 / 0.35);
+      }
+      .faq-item h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--ink);
+      }
+      .faq-item p {
+        color: var(--ink-2);
+        font-size: 0.95rem;
+        line-height: 1.65;
+      }
 
       /* CTA */
-      .final { padding-block: clamp(3rem, 7vw, 5rem); text-align: left; }
-      .final .wrap { display: flex; flex-wrap: wrap; gap: 1.5rem 3rem; align-items: center; justify-content: space-between; }
-      .final h2 { font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 700; }
-      .final h2 em { color: var(--gold); font-style: normal; }
+      .final {
+        padding-block: clamp(3rem, 7vw, 5rem);
+        text-align: left;
+      }
+      .final .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem 3rem;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .final h2 {
+        font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+        font-weight: 700;
+      }
+      .final h2 em {
+        color: var(--gold);
+        font-style: normal;
+      }
 
       /* Footer */
-      footer { padding-block: 2.5rem 3rem; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 0.88rem; }
-      footer .wrap { display: grid; gap: 1.25rem; }
-      footer .links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
-      footer a { color: var(--ink-2); text-decoration: none; }
-      footer a:hover { color: var(--ink); }
-      .responsible { max-width: 60rem; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: var(--radius-md); }
+      footer {
+        padding-block: 2.5rem 3rem;
+        border-top: 1px solid var(--line);
+        color: var(--ink-3);
+        font-size: 0.88rem;
+      }
+      footer .wrap {
+        display: grid;
+        gap: 1.25rem;
+      }
+      footer .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+      }
+      footer a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      footer a:hover {
+        color: var(--ink);
+      }
+      .responsible {
+        max-width: 60rem;
+        padding: 0.8rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+      }
 
       @media (max-width: 860px) {
-        .content { grid-template-columns: minmax(0, 1fr); }
-        .sidebar { position: static; }
+        .content {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .sidebar {
+          position: static;
+        }
       }
       @media (max-width: 720px) {
-        .signin { display: none; }
+        .signin {
+          display: none;
+        }
       }
-      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        * {
+          transition: none !important;
+        }
+      }
     </style>
 
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "Drill C-bet NutsIQ",
-      "applicationCategory": "UtilitiesApplication",
-      "operatingSystem": "Web",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
-      "url": "https://app.nutsiq.com/training/cbet",
-      "description": "Drill C-bet gratuit : entraîne-toi à lire les textures de flop et à choisir le bon sizing avec feedback instantané et streak counter."
-    }
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Drill C-bet NutsIQ",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "url": "https://app.nutsiq.com/training/cbet",
+        "description": "Drill C-bet gratuit : entraîne-toi à lire les textures de flop et à choisir le bon sizing avec feedback instantané et streak counter."
+      }
     </script>
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "NutsIQ", "item": "https://nutsiq.com/" },
-        { "@type": "ListItem", "position": 2, "name": "Outils", "item": "https://nutsiq.com/outils.html" },
-        { "@type": "ListItem", "position": 3, "name": "Drill C-bet" }
-      ]
-    }
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "NutsIQ",
+            "item": "https://nutsiq.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Outils",
+            "item": "https://nutsiq.com/outils.html"
+          },
+          { "@type": "ListItem", "position": 3, "name": "Drill C-bet" }
+        ]
+      }
     </script>
     <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Qu'est-ce qu'un continuation bet ?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Le continuation bet (c-bet) est la mise effectuée au flop par le joueur qui a relancé pré-flop. En relançant pré-flop, tu as représenté une main forte ; le c-bet prolonge cette représentation après le flop. Cette mise est profitable parce qu'elle combine deux sources de gains : la fold equity (l'adversaire abandonne) et la valeur réelle quand tu touches le flop. La fréquence et le sizing optimaux dépendent de la texture du board, de ta position et du profil adverse."
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Qu'est-ce qu'un continuation bet ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Le continuation bet (c-bet) est la mise effectuée au flop par le joueur qui a relancé pré-flop. En relançant pré-flop, tu as représenté une main forte ; le c-bet prolonge cette représentation après le flop. Cette mise est profitable parce qu'elle combine deux sources de gains : la fold equity (l'adversaire abandonne) et la valeur réelle quand tu touches le flop. La fréquence et le sizing optimaux dépendent de la texture du board, de ta position et du profil adverse."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Comment lire les textures de flop ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Les textures de flop se classent en trois grandes catégories. Un board dry (ex. K72 rainbow) est peu connecté, avec peu de tirages possibles : le c-bet est efficace car peu de mains adverses s'améliorent. Un board wet (ex. J98 deux couleurs) offre de nombreux tirages flush et straight : le c-bet doit être plus gros pour facturer les draws ou se faire moins fréquemment. Un board monotone (trois cartes de la même couleur) inverse souvent l'avantage de range et peut nécessiter de checker même en position."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Quelle fréquence de c-bet optimale ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Il n'existe pas de fréquence universelle : la fréquence optimale dépend du board, de la position et du profil adverse. En position, une fréquence de c-bet de 50 à 70 % est courante sur les boards secs. Hors position, la fréquence baisse : checker permet de contrôler le pot et préserver l'équilibre de range. Un c-bet systématique à 100 % est exploitable ; un adversaire attentif adjustera en floating ou en check-raise plus souvent."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Quand ne pas c-bet ?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Checker au flop est souvent optimal dans trois situations : quand le board favorise la range adverse (ex. board bas pairé comme 744 contre un caller en position défensive), quand tu es hors position sur un board wet avec une main de valeur moyenne, et quand ton adversaire est un caller station qui ne fold jamais — dans ce cas, le c-bet bluff perd son fold equity et le c-bet pour valeur devient nécessaire. Le drill c-bet NutsIQ t'entraîne précisément à identifier ces spots et à calibrer ta réponse."
+            }
           }
-        },
-        {
-          "@type": "Question",
-          "name": "Comment lire les textures de flop ?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Les textures de flop se classent en trois grandes catégories. Un board dry (ex. K72 rainbow) est peu connecté, avec peu de tirages possibles : le c-bet est efficace car peu de mains adverses s'améliorent. Un board wet (ex. J98 deux couleurs) offre de nombreux tirages flush et straight : le c-bet doit être plus gros pour facturer les draws ou se faire moins fréquemment. Un board monotone (trois cartes de la même couleur) inverse souvent l'avantage de range et peut nécessiter de checker même en position."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Quelle fréquence de c-bet optimale ?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Il n'existe pas de fréquence universelle : la fréquence optimale dépend du board, de la position et du profil adverse. En position, une fréquence de c-bet de 50 à 70 % est courante sur les boards secs. Hors position, la fréquence baisse : checker permet de contrôler le pot et préserver l'équilibre de range. Un c-bet systématique à 100 % est exploitable ; un adversaire attentif adjustera en floating ou en check-raise plus souvent."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Quand ne pas c-bet ?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Checker au flop est souvent optimal dans trois situations : quand le board favorise la range adverse (ex. board bas pairé comme 744 contre un caller en position défensive), quand tu es hors position sur un board wet avec une main de valeur moyenne, et quand ton adversaire est un caller station qui ne fold jamais — dans ce cas, le c-bet bluff perd son fold equity et le c-bet pour valeur devient nécessaire. Le drill c-bet NutsIQ t'entraîne précisément à identifier ces spots et à calibrer ta réponse."
-          }
-        }
-      ]
-    }
+        ]
+      }
     </script>
   </head>
   <body>
@@ -231,8 +585,12 @@
           <a href="/outils.html">Outils</a>
         </nav>
         <div class="actions">
-          <a class="signin" href="https://app.nutsiq.com/sign-in">Se connecter</a>
-          <a class="btn btn--gold" href="https://app.nutsiq.com/sign-in">Essayer gratuitement</a>
+          <a class="signin" href="https://app.nutsiq.com/sign-in"
+            >Se connecter</a
+          >
+          <a class="btn btn--gold" href="https://app.nutsiq.com/sign-in"
+            >Essayer gratuitement</a
+          >
         </div>
       </div>
     </header>
@@ -240,7 +598,8 @@
     <main>
       <div class="wrap">
         <nav class="breadcrumb" aria-label="Fil d'Ariane">
-          <a href="/">NutsIQ</a><span>›</span><a href="/outils.html">Outils</a><span>›</span>Drill C-bet
+          <a href="/">NutsIQ</a><span>›</span><a href="/outils.html">Outils</a
+          ><span>›</span>Drill C-bet
         </nav>
       </div>
 
@@ -249,11 +608,18 @@
           <p class="eyebrow">Entraînement gratuit</p>
           <h1>Drill <em>C-bet</em> poker gratuit</h1>
           <p class="lede">
-            Entraîne-toi à lire les textures de flop et à choisir le bon sizing de continuation bet. Sur chaque spot, feedback instantané avec la fréquence de référence, le sizing optimal et l'explication. Le streak counter suit ta série de bonnes réponses.
+            Entraîne-toi à lire les textures de flop et à choisir le bon sizing
+            de continuation bet. Sur chaque spot, feedback instantané avec la
+            fréquence de référence, le sizing optimal et l'explication. Le
+            streak counter suit ta série de bonnes réponses.
           </p>
           <div class="actions">
-            <a class="btn btn--gold" href="https://app.nutsiq.com/training/cbet">Commencer le drill C-bet</a>
-            <a class="btn btn--ghost" href="/outils.html">Voir tous les outils</a>
+            <a class="btn btn--gold" href="https://app.nutsiq.com/training/cbet"
+              >Commencer le drill C-bet</a
+            >
+            <a class="btn btn--ghost" href="/outils.html"
+              >Voir tous les outils</a
+            >
           </div>
         </div>
       </section>
@@ -262,7 +628,12 @@
         <div class="screenshot">
           <picture>
             <source srcset="/screenshots/cbet-drill.webp" type="image/webp" />
-            <img src="/screenshots/cbet-drill.png" alt="Drill C-bet NutsIQ — entraînement flop avec feedback instantané, sizing optimal et streak counter" width="1440" height="900" />
+            <img
+              src="/screenshots/cbet-drill.png"
+              alt="Drill C-bet NutsIQ — entraînement flop avec feedback instantané, sizing optimal et streak counter"
+              width="1440"
+              height="900"
+            />
           </picture>
         </div>
       </section>
@@ -273,19 +644,58 @@
             <h2>Maîtriser le <em>c-bet</em> : lire le board avant de miser</h2>
             <div class="prose">
               <p>
-                Le <strong>continuation bet (c-bet)</strong> est la mise effectuée au flop par le relanceur pré-flop. C'est l'une des décisions les plus fréquentes au poker : en relançant pré-flop, tu as représenté une forte main ; le c-bet prolonge cette représentation et génère de la fold equity, même sans toucher le flop. Mais miser systématiquement est une erreur — la rentabilité du c-bet dépend avant tout de la texture du board.
+                Le <strong>continuation bet (c-bet)</strong> est la mise
+                effectuée au flop par le relanceur pré-flop. C'est l'une des
+                décisions les plus fréquentes au poker : en relançant pré-flop,
+                tu as représenté une forte main ; le c-bet prolonge cette
+                représentation et génère de la fold equity, même sans toucher le
+                flop. Mais miser systématiquement est une erreur — la
+                rentabilité du c-bet dépend avant tout de la texture du board.
               </p>
               <p>
-                Le drill C-bet de NutsIQ simule des spots réels : à chaque round, tu vois ta main, ta position, le nombre d'adversaires et le board. Tu choisis entre <strong>bet</strong> (petit, moyen ou gros sizing) ou <strong>check</strong>. Le feedback s'affiche immédiatement avec le sizing optimal, la fréquence de référence GTO et une explication concise du raisonnement. Le <strong>streak counter</strong> mesure ta série de bonnes réponses consécutives — un indicateur concret de progression.
+                Le drill C-bet de NutsIQ simule des spots réels : à chaque
+                round, tu vois ta main, ta position, le nombre d'adversaires et
+                le board. Tu choisis entre <strong>bet</strong> (petit, moyen ou
+                gros sizing) ou <strong>check</strong>. Le feedback s'affiche
+                immédiatement avec le sizing optimal, la fréquence de référence
+                GTO et une explication concise du raisonnement. Le
+                <strong>streak counter</strong> mesure ta série de bonnes
+                réponses consécutives — un indicateur concret de progression.
               </p>
               <p>
-                Les boards se classent en grandes catégories qui conditionnent la stratégie. Un board <strong>dry</strong> (ex. K72 rainbow) est peu connecté, avec peu de tirages : le c-bet est efficace car l'adversaire touche rarement, et un petit sizing suffit pour le faire abandonner ses mains sans paire. Un board <strong>wet</strong> (ex. J98 deux couleurs) regorge de flush draws et de straight draws : le c-bet doit être plus gros pour facturer les tirages, ou être abandonné hors position sur les boards qui avantagent la range adverse. Un board <strong>monotone</strong> inverse souvent l'avantage de range — le caller pré-flop a statistiquement plus de flush draws que le relanceur.
+                Les boards se classent en grandes catégories qui conditionnent
+                la stratégie. Un board <strong>dry</strong> (ex. K72 rainbow)
+                est peu connecté, avec peu de tirages : le c-bet est efficace
+                car l'adversaire touche rarement, et un petit sizing suffit pour
+                le faire abandonner ses mains sans paire. Un board
+                <strong>wet</strong> (ex. J98 deux couleurs) regorge de flush
+                draws et de straight draws : le c-bet doit être plus gros pour
+                facturer les tirages, ou être abandonné hors position sur les
+                boards qui avantagent la range adverse. Un board
+                <strong>monotone</strong> inverse souvent l'avantage de range —
+                le caller pré-flop a statistiquement plus de flush draws que le
+                relanceur.
               </p>
               <p>
-                La position change radicalement la décision. En position, le c-bet est plus libre : tu agiras en dernier sur les streets suivantes, ce qui réduit le coût d'une erreur. Hors position, checker permet de protéger ta range et de conserver de la flexibilité. Le drill couvre les deux configurations pour construire des réflexes adaptés à chaque situation.
+                La position change radicalement la décision. En position, le
+                c-bet est plus libre : tu agiras en dernier sur les streets
+                suivantes, ce qui réduit le coût d'une erreur. Hors position,
+                checker permet de protéger ta range et de conserver de la
+                flexibilité. Le drill couvre les deux configurations pour
+                construire des réflexes adaptés à chaque situation.
               </p>
               <p>
-                Pour aller plus loin, l'<a href="/outils/equity.html">equity de ta main</a> face à la range adverse et les <a href="/outils/pot-odds.html">pot odds</a> complètent l'analyse. Comprendre que le c-bet bluff requiert une <a href="/outils/ev.html">EV positive</a> — c'est-à-dire que la fold equity compense la perte quand tu es appelé — t'aide à calibrer tes fréquences de mise plutôt que de suivre des règles mécaniques. Avec suffisamment de répétitions dans le drill, les textures de board deviennent une lecture quasi automatique.
+                Pour aller plus loin, l'<a href="/outils/equity.html"
+                  >equity de ta main</a
+                >
+                face à la range adverse et les
+                <a href="/outils/pot-odds.html">pot odds</a> complètent
+                l'analyse. Comprendre que le c-bet bluff requiert une
+                <a href="/outils/ev.html">EV positive</a> — c'est-à-dire que la
+                fold equity compense la perte quand tu es appelé — t'aide à
+                calibrer tes fréquences de mise plutôt que de suivre des règles
+                mécaniques. Avec suffisamment de répétitions dans le drill, les
+                textures de board deviennent une lecture quasi automatique.
               </p>
             </div>
           </div>
@@ -294,15 +704,31 @@
               <h3>Outils liés</h3>
               <ul>
                 <li><a href="/outils/equity.html">Calculateur Equity</a></li>
-                <li><a href="/outils/pot-odds.html">Calculateur Pot Odds</a></li>
+                <li>
+                  <a href="/outils/pot-odds.html">Calculateur Pot Odds</a>
+                </li>
                 <li><a href="/outils/ev.html">Calculateur EV</a></li>
-                <li><a href="/outils/variance-cash-game.html">Variance Cash Game</a></li>
+                <li>
+                  <a href="/outils/variance-cash-game.html"
+                    >Variance Cash Game</a
+                  >
+                </li>
               </ul>
             </div>
             <div class="sidebar-card">
               <h3>Type d'outil</h3>
-              <p style="color: var(--ink-2); font-size: 0.92rem; margin: 0;">Drill — Cash Game, MTT</p>
-              <p style="color: var(--ink-3); font-size: 0.82rem; margin-top: 0.35rem;">Gratuit, sans inscription</p>
+              <p style="color: var(--ink-2); font-size: 0.92rem; margin: 0">
+                Drill — Cash Game, MTT
+              </p>
+              <p
+                style="
+                  color: var(--ink-3);
+                  font-size: 0.82rem;
+                  margin-top: 0.35rem;
+                "
+              >
+                Gratuit, sans inscription
+              </p>
             </div>
           </aside>
         </div>
@@ -313,19 +739,55 @@
         <div class="faq-list">
           <div class="faq-item">
             <h3>Qu'est-ce qu'un continuation bet ?</h3>
-            <p>Le continuation bet (c-bet) est la mise effectuée au flop par le joueur qui a relancé pré-flop. En relançant pré-flop, tu as représenté une main forte ; le c-bet prolonge cette représentation après le flop. Cette mise est profitable parce qu'elle combine deux sources de gains : la fold equity (l'adversaire abandonne) et la valeur réelle quand tu touches le flop. La fréquence et le sizing optimaux dépendent de la texture du board, de ta position et du profil adverse.</p>
+            <p>
+              Le continuation bet (c-bet) est la mise effectuée au flop par le
+              joueur qui a relancé pré-flop. En relançant pré-flop, tu as
+              représenté une main forte ; le c-bet prolonge cette représentation
+              après le flop. Cette mise est profitable parce qu'elle combine
+              deux sources de gains : la fold equity (l'adversaire abandonne) et
+              la valeur réelle quand tu touches le flop. La fréquence et le
+              sizing optimaux dépendent de la texture du board, de ta position
+              et du profil adverse.
+            </p>
           </div>
           <div class="faq-item">
             <h3>Comment lire les textures de flop ?</h3>
-            <p>Les textures de flop se classent en trois grandes catégories. Un board dry (ex. K72 rainbow) est peu connecté, avec peu de tirages possibles : le c-bet est efficace car peu de mains adverses s'améliorent. Un board wet (ex. J98 deux couleurs) offre de nombreux tirages flush et straight : le c-bet doit être plus gros pour facturer les draws ou se faire moins fréquemment. Un board monotone (trois cartes de la même couleur) inverse souvent l'avantage de range et peut nécessiter de checker même en position.</p>
+            <p>
+              Les textures de flop se classent en trois grandes catégories. Un
+              board dry (ex. K72 rainbow) est peu connecté, avec peu de tirages
+              possibles : le c-bet est efficace car peu de mains adverses
+              s'améliorent. Un board wet (ex. J98 deux couleurs) offre de
+              nombreux tirages flush et straight : le c-bet doit être plus gros
+              pour facturer les draws ou se faire moins fréquemment. Un board
+              monotone (trois cartes de la même couleur) inverse souvent
+              l'avantage de range et peut nécessiter de checker même en
+              position.
+            </p>
           </div>
           <div class="faq-item">
             <h3>Quelle fréquence de c-bet optimale ?</h3>
-            <p>Il n'existe pas de fréquence universelle : la fréquence optimale dépend du board, de la position et du profil adverse. En position, une fréquence de c-bet de 50 à 70 % est courante sur les boards secs. Hors position, la fréquence baisse : checker permet de contrôler le pot et préserver l'équilibre de range. Un c-bet systématique à 100 % est exploitable ; un adversaire attentif adjustera en floating ou en check-raise plus souvent.</p>
+            <p>
+              Il n'existe pas de fréquence universelle : la fréquence optimale
+              dépend du board, de la position et du profil adverse. En position,
+              une fréquence de c-bet de 50 à 70 % est courante sur les boards
+              secs. Hors position, la fréquence baisse : checker permet de
+              contrôler le pot et préserver l'équilibre de range. Un c-bet
+              systématique à 100 % est exploitable ; un adversaire attentif
+              adjustera en floating ou en check-raise plus souvent.
+            </p>
           </div>
           <div class="faq-item">
             <h3>Quand ne pas c-bet ?</h3>
-            <p>Checker au flop est souvent optimal dans trois situations : quand le board favorise la range adverse (ex. board bas pairé comme 744 contre un caller en position défensive), quand tu es hors position sur un board wet avec une main de valeur moyenne, et quand ton adversaire est un caller station qui ne fold jamais — dans ce cas, le c-bet bluff perd son fold equity et le c-bet pour valeur devient nécessaire. Le drill c-bet NutsIQ t'entraîne précisément à identifier ces spots et à calibrer ta réponse.</p>
+            <p>
+              Checker au flop est souvent optimal dans trois situations : quand
+              le board favorise la range adverse (ex. board bas pairé comme 744
+              contre un caller en position défensive), quand tu es hors position
+              sur un board wet avec une main de valeur moyenne, et quand ton
+              adversaire est un caller station qui ne fold jamais — dans ce cas,
+              le c-bet bluff perd son fold equity et le c-bet pour valeur
+              devient nécessaire. Le drill c-bet NutsIQ t'entraîne précisément à
+              identifier ces spots et à calibrer ta réponse.
+            </p>
           </div>
         </div>
       </section>
@@ -333,7 +795,9 @@
       <section class="final">
         <div class="wrap">
           <h2>Prêt à maîtriser les <em>textures de flop</em> ?</h2>
-          <a class="btn btn--gold" href="https://app.nutsiq.com/training/cbet">Commencer le drill C-bet</a>
+          <a class="btn btn--gold" href="https://app.nutsiq.com/training/cbet"
+            >Commencer le drill C-bet</a
+          >
         </div>
       </section>
     </main>

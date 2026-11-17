@@ -31,6 +31,7 @@
     />
     <meta property="og:image" content="https://nutsiq.com/assets/og.png" />
     <meta property="og:locale" content="es_ES" />
+    <meta property="og:url" content="https://nutsiq.com/es/" />
     <meta name="twitter:card" content="summary_large_image" />
     <link
       rel="preload"
@@ -660,7 +661,11 @@
         padding: 0.65rem 1.25rem;
         border: 1px solid var(--gold);
         border-radius: var(--radius-md);
-        background: linear-gradient(135deg, rgb(233 185 73 / 0.10), rgb(233 185 73 / 0.04));
+        background: linear-gradient(
+          135deg,
+          rgb(233 185 73 / 0.1),
+          rgb(233 185 73 / 0.04)
+        );
         color: var(--ink);
         font: 500 0.92rem/1.4 var(--body);
         box-shadow: 0 0 24px rgb(233 185 73 / 0.08);
@@ -671,16 +676,31 @@
         content: "";
         position: absolute;
         inset: 0;
-        background: linear-gradient(90deg, transparent 0%, rgb(233 185 73 / 0.08) 50%, transparent 100%);
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgb(233 185 73 / 0.08) 50%,
+          transparent 100%
+        );
         animation: promo-shimmer 3s ease-in-out infinite;
         pointer-events: none;
       }
       @keyframes promo-shimmer {
-        0%, 100% { transform: translateX(-100%); }
-        50% { transform: translateX(100%); }
+        0%,
+        100% {
+          transform: translateX(-100%);
+        }
+        50% {
+          transform: translateX(100%);
+        }
       }
-      .promo-banner svg { flex-shrink: 0; color: var(--gold); }
-      .promo-banner strong { color: var(--gold); }
+      .promo-banner svg {
+        flex-shrink: 0;
+        color: var(--gold);
+      }
+      .promo-banner strong {
+        color: var(--gold);
+      }
       .promo-code {
         display: inline-flex;
         align-items: center;
@@ -693,7 +713,9 @@
         font: 700 0.88rem/1.6 var(--body);
         letter-spacing: 0.06em;
         cursor: pointer;
-        transition: background-color 140ms, box-shadow 240ms;
+        transition:
+          background-color 140ms,
+          box-shadow 240ms;
         user-select: all;
       }
       .promo-code:hover {
@@ -706,7 +728,9 @@
         opacity: 0.7;
         transition: opacity 140ms;
       }
-      .promo-code:hover svg { opacity: 1; }
+      .promo-code:hover svg {
+        opacity: 1;
+      }
 
       /* Pricing */
       .billing-toggle {
@@ -1033,25 +1057,50 @@
 
       @media (prefers-reduced-motion: no-preference) {
         @keyframes fadeUp {
-          from { opacity: 0; transform: translateY(18px); }
-          to   { opacity: 1; transform: translateY(0); }
+          from {
+            opacity: 0;
+            transform: translateY(18px);
+          }
+          to {
+            opacity: 1;
+            transform: translateY(0);
+          }
         }
         @keyframes rangeReveal {
-          from { opacity: 0; transform: scale(0.6); }
-          to   { opacity: 0.85; transform: scale(1); }
+          from {
+            opacity: 0;
+            transform: scale(0.6);
+          }
+          to {
+            opacity: 0.85;
+            transform: scale(1);
+          }
         }
         @keyframes gaugeIn {
-          from { left: 0; }
+          from {
+            left: 0;
+          }
         }
 
-        .hero h1       { animation: fadeUp 0.65s cubic-bezier(0.2, 0, 0, 1) both; }
-        .hero .lede    { animation: fadeUp 0.65s 0.12s cubic-bezier(0.2, 0, 0, 1) both; }
-        .hero .ctas    { animation: fadeUp 0.65s 0.22s cubic-bezier(0.2, 0, 0, 1) both; }
-        .hero .reassure { animation: fadeUp 0.65s 0.32s cubic-bezier(0.2, 0, 0, 1) both; }
-        .hero .stage   { animation: fadeUp 0.75s 0.08s cubic-bezier(0.2, 0, 0, 1) both; }
+        .hero h1 {
+          animation: fadeUp 0.65s cubic-bezier(0.2, 0, 0, 1) both;
+        }
+        .hero .lede {
+          animation: fadeUp 0.65s 0.12s cubic-bezier(0.2, 0, 0, 1) both;
+        }
+        .hero .ctas {
+          animation: fadeUp 0.65s 0.22s cubic-bezier(0.2, 0, 0, 1) both;
+        }
+        .hero .reassure {
+          animation: fadeUp 0.65s 0.32s cubic-bezier(0.2, 0, 0, 1) both;
+        }
+        .hero .stage {
+          animation: fadeUp 0.75s 0.08s cubic-bezier(0.2, 0, 0, 1) both;
+        }
 
         .range i.on {
-          animation: rangeReveal 0.3s calc(var(--i, 0) * 14ms) cubic-bezier(0.2, 0, 0, 1) both;
+          animation: rangeReveal 0.3s calc(var(--i, 0) * 14ms)
+            cubic-bezier(0.2, 0, 0, 1) both;
         }
 
         .gauge-dot {
@@ -1148,7 +1197,9 @@
         color: var(--ink-2);
         font: 600 0.85rem/1 var(--body);
         cursor: pointer;
-        transition: border-color 140ms, color 140ms;
+        transition:
+          border-color 140ms,
+          color 140ms;
       }
       .lang-btn:hover {
         border-color: var(--gold-glow);
@@ -1190,7 +1241,9 @@
         color: var(--ink-2);
         font-size: 0.9rem;
         text-decoration: none;
-        transition: background-color 120ms, color 120ms;
+        transition:
+          background-color 120ms,
+          color 120ms;
       }
       .lang-menu a:hover {
         background: var(--felt-high);
@@ -1381,21 +1434,44 @@
             target="_blank"
             rel="noopener"
             aria-label="Únete al Discord de NutsIQ"
-            style="padding: 0 0.65rem; min-height: 2.75rem;"
+            style="padding: 0 0.65rem; min-height: 2.75rem"
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.031.056a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/>
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.031.056a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"
+              />
             </svg>
           </a>
           <div class="lang-switch">
-            <button class="lang-btn" aria-expanded="false" aria-haspopup="listbox" aria-label="Idioma">
+            <button
+              class="lang-btn"
+              aria-expanded="false"
+              aria-haspopup="listbox"
+              aria-label="Idioma"
+            >
               🇪🇸 ES
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
             </button>
             <ul class="lang-menu" role="listbox">
               <li><a href="/" hreflang="fr">🇫🇷 Français</a></li>
               <li><a href="/en/" hreflang="en">🇬🇧 English</a></li>
-              <li><a href="/es/" hreflang="es" aria-current="true">🇪🇸 Español</a></li>
+              <li>
+                <a href="/es/" hreflang="es" aria-current="true">🇪🇸 Español</a>
+              </li>
             </ul>
           </div>
           <a class="signin" href="https://app.nutsiq.com/sign-in"
@@ -1537,13 +1613,19 @@
               <ul>
                 <li class="room">
                   <div>
-                    <strong>Winamax</strong><span class="room-note">MTT · Cash game · Sit &amp; Go</span>
+                    <strong>Winamax</strong
+                    ><span class="room-note"
+                      >MTT · Cash game · Sit &amp; Go</span
+                    >
                   </div>
                   <span class="status status--live">Disponible</span>
                 </li>
                 <li class="room">
                   <div>
-                    <strong>Betclic</strong><span class="room-note">MTT · Cash game · Spin &amp; Rush</span>
+                    <strong>Betclic</strong
+                    ><span class="room-note"
+                      >MTT · Cash game · Spin &amp; Rush</span
+                    >
                   </div>
                   <span class="status status--live">Disponible</span>
                 </li>
@@ -1579,9 +1661,8 @@
                 tramo:
               </p>
               <div class="bands numeric">
-                <span>Hasta 5 €</span><span>5 a 10 €</span
-                ><span>10 a 20 €</span><span>20 a 50 €</span
-                ><span>50 € y más</span>
+                <span>Hasta 5 €</span><span>5 a 10 €</span><span>10 a 20 €</span
+                ><span>20 a 50 €</span><span>50 € y más</span>
               </div>
               <p class="note">
                 Las referencias (fugas, rangos) están escritas para micro y low
@@ -1759,8 +1840,8 @@
                 <b>ICM</b> (equidad monetaria según stacks y premios),
                 <b>Pot Odds&nbsp;/ EV</b> (rentabilidad de un call),
                 <b>M-Ratio</b> (autonomía de stack frente a las ciegas) y
-                <b>Equidad de rangos</b> (comparación de rangos en una cuadrícula
-                13×13, simulación Monte Carlo).
+                <b>Equidad de rangos</b> (comparación de rangos en una
+                cuadrícula 13×13, simulación Monte Carlo).
               </p>
             </div>
           </div>
@@ -1774,27 +1855,42 @@
             <h2>Tus stats en pantalla. <em>Mientras juegas.</em></h2>
             <p>
               El HUD de NutsIQ se superpone a tu mesa de Winamax y muestra tus
-              estadísticas en tiempo real: VPIP, PFR, 3-bet, c-bet y más,
-              sin salir de tu sesión.
+              estadísticas en tiempo real: VPIP, PFR, 3-bet, c-bet y más, sin
+              salir de tu sesión.
             </p>
           </div>
           <div class="hud-grid">
             <article>
               <h3>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                  <path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  aria-hidden="true"
+                >
+                  <path d="M3 3v18h18" />
+                  <path d="m7 15 4-4 3 3 5-6" />
                 </svg>
                 Stats en tiempo real
               </h3>
               <p>
-                VPIP, PFR, 3-bet, fold to 3-bet, c-bet… mostrados en tu
-                mesa, actualizados mano a mano.
+                VPIP, PFR, 3-bet, fold to 3-bet, c-bet… mostrados en tu mesa,
+                actualizados mano a mano.
               </p>
             </article>
             <article>
               <h3>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                  <path d="M12 3l1.9 5.8L20 10l-5 3.6L16.8 20 12 16.6 7.2 20 9 13.6 4 10l6.1-1.2z"/>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M12 3l1.9 5.8L20 10l-5 3.6L16.8 20 12 16.6 7.2 20 9 13.6 4 10l6.1-1.2z"
+                  />
                 </svg>
                 Coaching IA integrado
               </h3>
@@ -1805,9 +1901,15 @@
             </article>
             <article>
               <h3>
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                  <rect x="2" y="3" width="20" height="14" rx="2"/>
-                  <path d="M8 21h8M12 17v4"/>
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                  aria-hidden="true"
+                >
+                  <rect x="2" y="3" width="20" height="14" rx="2" />
+                  <path d="M8 21h8M12 17v4" />
                 </svg>
                 Overlay transparente
               </h3>
@@ -1819,10 +1921,12 @@
           </div>
           <div class="hud-footer">
             <p class="hud-specs">
-              macOS 13+ (Apple Silicon) · Windows 10+ (x64) · Incluido con
-              Pro, Elite y Ultimate.
+              macOS 13+ (Apple Silicon) · Windows 10+ (x64) · Incluido con Pro,
+              Elite y Ultimate.
             </p>
-            <a class="btn btn--gold" href="https://app.nutsiq.com/download">Descargar el HUD</a>
+            <a class="btn btn--gold" href="https://app.nutsiq.com/download"
+              >Descargar el HUD</a
+            >
           </div>
         </div>
       </section>
@@ -1835,8 +1939,8 @@
           </blockquote>
           <ul>
             <li>
-              Cada estadística la calcula NutsIQ sobre tus manos importadas,
-              con el número de spots detrás.
+              Cada estadística la calcula NutsIQ sobre tus manos importadas, con
+              el número de spots detrás.
             </li>
             <li>
               El coach IA recibe estos números y manos anonimizadas: nunca tu
@@ -1876,12 +1980,38 @@
           </div>
 
           <div class="promo-banner" role="status">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="m21.41 11.58-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .55.22 1.05.59 1.42l9 9a2 2 0 0 0 2.82 0l7-7a2 2 0 0 0 0-2.84Z"/><circle cx="7.5" cy="7.5" r="1.5"/>
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              aria-hidden="true"
+            >
+              <path
+                d="m21.41 11.58-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7c0 .55.22 1.05.59 1.42l9 9a2 2 0 0 0 2.82 0l7-7a2 2 0 0 0 0-2.84Z"
+              />
+              <circle cx="7.5" cy="7.5" r="1.5" />
             </svg>
             <span><strong>−10 %</strong> en tu primera suscripción con</span>
-            <code class="promo-code" onclick="navigator.clipboard.writeText('WELCOME10')" title="Copiar código">WELCOME10
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <code
+              class="promo-code"
+              onclick="navigator.clipboard.writeText('WELCOME10')"
+              title="Copiar código"
+              >WELCOME10
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <rect x="9" y="9" width="13" height="13" rx="2" />
+                <path
+                  d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+                />
+              </svg>
             </code>
           </div>
 
@@ -2146,8 +2276,8 @@
                   >
                     <path d="m5 12 5 5L20 7" /></svg
                   ><span
-                    ><b>Informes</b>: resumen semanal, debrief de cada torneo
-                    y de cada sesión cash</span
+                    ><b>Informes</b>: resumen semanal, debrief de cada torneo y
+                    de cada sesión cash</span
                   >
                 </li>
               </ul>
@@ -2243,9 +2373,7 @@
                     aria-hidden="true"
                   >
                     <path d="m5 12 5 5L20 7" /></svg
-                  ><span
-                    ><b>Informes</b>: balances y análisis ilimitados</span
-                  >
+                  ><span><b>Informes</b>: balances y análisis ilimitados</span>
                 </li>
               </ul>
               <a class="btn btn--ghost" href="https://app.nutsiq.com/sign-in"
@@ -2255,9 +2383,9 @@
           </div>
           <p class="fineprint">
             Precios con IVA incluido. Una explicación de fuga cuesta 1 crédito,
-            un informe 2, un debrief de torneo 5. Pago seguro con Stripe:
-            NutsIQ nunca ve tu tarjeta. Cambia de plan o cancela con un clic
-            desde tu cuenta; tus manos nunca se eliminan si vuelves a Starter.
+            un informe 2, un debrief de torneo 5. Pago seguro con Stripe: NutsIQ
+            nunca ve tu tarjeta. Cambia de plan o cancela con un clic desde tu
+            cuenta; tus manos nunca se eliminan si vuelves a Starter.
           </p>
         </div>
       </section>
@@ -2271,9 +2399,7 @@
               Buscamos algunos coaches y streamers para construir NutsIQ con
               nosotros y dar forma a sus próximas funciones.
             </p>
-            <p class="contact">
-              Escríbenos: <code>contact@nutsiq.com</code>
-            </p>
+            <p class="contact">Escríbenos: <code>contact@nutsiq.com</code></p>
           </div>
           <ul>
             <li>
@@ -2305,10 +2431,10 @@
             <details>
               <summary>¿Qué salas son compatibles?</summary>
               <p>
-                Winamax (MTT, cash game, Sit &amp; Go), Betclic (MTT, cash game, Spin &amp; Rush),
-                PokerStars (MTT, Spin), Unibet (Spin) y PMU Poker (cash game)
-                están disponibles hoy. NutsIQ está diseñado para admitir más
-                salas y formatos.
+                Winamax (MTT, cash game, Sit &amp; Go), Betclic (MTT, cash game,
+                Spin &amp; Rush), PokerStars (MTT, Spin), Unibet (Spin) y PMU
+                Poker (cash game) están disponibles hoy. NutsIQ está diseñado
+                para admitir más salas y formatos.
               </p>
             </details>
             <details>
@@ -2326,8 +2452,8 @@
               <p>
                 La app web funciona en el navegador, sin instalación. Para ver
                 tus stats en tiempo real mientras juegas, el
-                <a href="#hud">HUD Desktop</a> se descarga e instala en
-                segundos (macOS y Windows).
+                <a href="#hud">HUD Desktop</a> se descarga e instala en segundos
+                (macOS y Windows).
               </p>
             </details>
             <details>
@@ -2336,8 +2462,8 @@
               </summary>
               <p>
                 NutsIQ nunca juega por ti. La app web analiza tus manos entre
-                sesiones. El <a href="#hud">HUD Desktop</a> muestra tus stats
-                y coaching en tiempo real en tu mesa de Winamax — pero las
+                sesiones. El <a href="#hud">HUD Desktop</a> muestra tus stats y
+                coaching en tiempo real en tu mesa de Winamax — pero las
                 decisiones siempre son tuyas.
               </p>
             </details>
@@ -2345,9 +2471,9 @@
               <summary>¿Qué pasa con mis datos?</summary>
               <p>
                 Tus manos sirven únicamente para calcular tus estadísticas.
-                Puedes descargarlo todo o eliminar tu cuenta en cualquier momento
-                desde la página de Cuenta; la eliminación borra todo. El coach
-                IA solo recibe números y manos anonimizadas.
+                Puedes descargarlo todo o eliminar tu cuenta en cualquier
+                momento desde la página de Cuenta; la eliminación borra todo. El
+                coach IA solo recibe números y manos anonimizadas.
               </p>
             </details>
             <details>
@@ -2363,8 +2489,8 @@
               <p>
                 Cada texto del coach tiene un coste real, por eso cada plan
                 tiene créditos mensuales: una explicación de fuga cuesta 1
-                crédito, un informe 2, un debrief de torneo 5. Con Ultimate,
-                1 000 créditos y balances ilimitados para los grinders más
+                crédito, un informe 2, un debrief de torneo 5. Con Ultimate, 1
+                000 créditos y balances ilimitados para los grinders más
                 activos. Los créditos se reinician el 1 de cada mes.
               </p>
             </details>
@@ -2393,16 +2519,32 @@
           <a href="/blog/">Blog</a>
           <a href="https://app.nutsiq.com/download">HUD Desktop</a>
           <a href="#coachs">Socios</a>
-          <a href="https://discord.gg/jrjxm7h2q" target="_blank" rel="noopener" aria-label="Discord NutsIQ">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.031.056a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"/></svg>
+          <a
+            href="https://discord.gg/jrjxm7h2q"
+            target="_blank"
+            rel="noopener"
+            aria-label="Discord NutsIQ"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path
+                d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057c.002.022.015.043.031.056a19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03z"
+              />
+            </svg>
             Discord
           </a>
         </div>
         <p class="responsible">
-          Solo para mayores de 18 años. El juego conlleva riesgos: endeudamiento,
-          aislamiento, dependencia. Para recibir ayuda, llama al 09 74 75 13 13
-          (Francia, llamada gratuita). NutsIQ es una herramienta de análisis
-          independiente, sin vínculos con las salas de póker cuyos historiales lee.
+          Solo para mayores de 18 años. El juego conlleva riesgos:
+          endeudamiento, aislamiento, dependencia. Para recibir ayuda, llama al
+          09 74 75 13 13 (Francia, llamada gratuita). NutsIQ es una herramienta
+          de análisis independiente, sin vínculos con las salas de póker cuyos
+          historiales lee.
         </p>
       </div>
     </footer>
@@ -2417,7 +2559,7 @@
         for (var row = 0; row < 13; row++) {
           for (var col = 0; col < 13; col++) {
             if (col + row >= 13) {
-              html += '<i class="on" style="--i:' + (onIndex++) + '"></i>';
+              html += '<i class="on" style="--i:' + onIndex++ + '"></i>';
             } else {
               html += "<i></i>";
             }
@@ -2433,7 +2575,9 @@
         function show(yearly) {
           month.setAttribute("aria-pressed", String(!yearly));
           year.setAttribute("aria-pressed", String(yearly));
-          document.getElementById("tarifs").setAttribute("data-billing", yearly ? "year" : "month");
+          document
+            .getElementById("tarifs")
+            .setAttribute("data-billing", yearly ? "year" : "month");
           document.querySelectorAll("[data-month]").forEach(function (el) {
             el.textContent = yearly
               ? el.getAttribute("data-year")

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Page introuvable — NutsIQ</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0b1411" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link
+      rel="preload"
+      href="/fonts/sora-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/ibm-plex-sans-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <style>
+      @font-face {
+        font-family: "Sora Variable";
+        src: url("/fonts/sora-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "IBM Plex Sans Variable";
+        src: url("/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 700;
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: dark;
+        --felt: #0b1411;
+        --ink: #ecf2ee;
+        --ink-2: #a9b8b0;
+        --ink-3: #87978e;
+        --gold: #e9b949;
+        --gold-hi: #f3ca68;
+        --on-gold: #1a1405;
+        --line: rgb(214 236 224 / 0.1);
+        --gold-wash: rgb(233 185 73 / 0.12);
+        --gold-glow: rgb(233 185 73 / 0.35);
+        --display: "Sora Variable", "Sora", system-ui, sans-serif;
+        --body:
+          "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system,
+          sans-serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: var(--felt);
+        color: var(--ink);
+        font: 400 1rem/1.5 var(--body);
+        -webkit-font-smoothing: antialiased;
+        text-align: center;
+        padding: 2rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        gap: 0.5rem;
+        align-items: center;
+        font: 700 1.2rem/1 var(--display);
+        letter-spacing: -0.02em;
+        text-decoration: none;
+        color: var(--ink);
+        margin-bottom: 3rem;
+      }
+      .brand b {
+        color: var(--gold);
+        font-weight: inherit;
+      }
+      .brand svg {
+        width: 1.2rem;
+        height: 1.2rem;
+      }
+
+      .code {
+        font: 700 5rem/1 var(--display);
+        letter-spacing: -0.04em;
+        color: var(--gold);
+        opacity: 0.25;
+      }
+
+      h1 {
+        font: 600 1.6rem/1.2 var(--display);
+        letter-spacing: -0.02em;
+        margin-top: 1rem;
+      }
+
+      .desc {
+        color: var(--ink-2);
+        margin-top: 0.75rem;
+        max-width: 36ch;
+      }
+
+      .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 2rem;
+        justify-content: center;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        height: 2.6rem;
+        padding: 0 1.25rem;
+        border-radius: 8px;
+        border: none;
+        font: 600 0.92rem/1 var(--body);
+        text-decoration: none;
+        cursor: pointer;
+        transition: box-shadow 200ms;
+      }
+      .btn--gold {
+        background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+        color: var(--on-gold);
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.3),
+          0 1px 3px rgb(0 0 0 / 0.3);
+      }
+      .btn--gold:hover {
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.3),
+          0 0 0 1px var(--gold-glow),
+          0 6px 20px var(--gold-glow);
+      }
+      .btn--ghost {
+        border: 1px solid rgb(214 236 224 / 0.18);
+        background: rgb(22 36 30 / 0.55);
+        color: var(--ink);
+      }
+      .btn--ghost:hover {
+        border-color: var(--gold-glow);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="brand" href="/" aria-label="NutsIQ, accueil">
+      <svg viewBox="0 0 22 22" aria-hidden="true">
+        <g fill="#e9b949">
+          <rect x="16" y="0" width="6" height="6" rx="1.25" />
+          <rect x="8" y="8" width="6" height="6" rx="1.25" />
+          <rect x="16" y="8" width="6" height="6" rx="1.25" />
+          <rect x="0" y="16" width="6" height="6" rx="1.25" />
+          <rect x="8" y="16" width="6" height="6" rx="1.25" />
+          <rect x="16" y="16" width="6" height="6" rx="1.25" />
+        </g>
+        <g fill="#ecf2ee" fill-opacity="0.14">
+          <rect x="0" y="0" width="6" height="6" rx="1.25" />
+          <rect x="8" y="0" width="6" height="6" rx="1.25" />
+          <rect x="0" y="8" width="6" height="6" rx="1.25" />
+        </g>
+      </svg>
+      <span>Nuts<b>IQ</b></span>
+    </a>
+
+    <div class="code">404</div>
+    <h1>Page introuvable</h1>
+    <p class="desc">Cette page n'existe pas ou a été déplacée.</p>
+
+    <div class="links">
+      <a class="btn btn--gold" href="/">Accueil</a>
+      <a class="btn btn--ghost" href="/outils.html">Outils gratuits</a>
+      <a class="btn btn--ghost" href="/blog/">Blog</a>
+    </div>
+  </body>
+</html>
