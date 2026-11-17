@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.17-2683c62] — 2026-11-17
+
+### Fonctionnalités
+
+- **site**: Web manifest, RSS feed, preconnect, AI crawl block, 2 ES blog articles
+
 ## [2026.11.17-1774a94] — 2026-11-17
 
 ### Fonctionnalités
