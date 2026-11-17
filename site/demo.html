@@ -224,6 +224,42 @@
         display: block;
       }
 
+      /* ---- CTA slide ---- */
+      .slide-cta {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1.25rem;
+        text-align: center;
+        padding: 2rem;
+      }
+      .slide-cta .cta-eyebrow {
+        font: 600 0.72rem/1 var(--body);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+      .slide-cta h2 {
+        font: 700 clamp(1.4rem, 3.5vw, 2.2rem) / 1.15 var(--display);
+        letter-spacing: -0.025em;
+        color: var(--ink);
+        margin: 0;
+        text-wrap: balance;
+      }
+      .slide-cta h2 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+      .slide-cta .cta-sub {
+        font-size: 1rem;
+        color: var(--ink-2);
+        max-width: 38ch;
+      }
+      .slide-cta .btn {
+        margin-top: 0.5rem;
+      }
+
       /* ---- Caption ---- */
       .caption {
         flex: none;
@@ -514,6 +550,12 @@
           desc: "Les doublons sont ignorés automatiquement — tu peux importer le même dossier chaque semaine.",
           img: "import",
         },
+        {
+          section: "",
+          title: "",
+          desc: "",
+          cta: true,
+        },
       ];
 
       var INTERVAL = 4500;
@@ -539,20 +581,31 @@
         var el = document.createElement("div");
         el.className = "slide";
         el.setAttribute("role", "tabpanel");
-        el.setAttribute("aria-label", s.title);
-        var picture = document.createElement("picture");
-        var source = document.createElement("source");
-        source.srcset = "/screenshots/" + s.img + ".webp";
-        source.type = "image/webp";
-        picture.appendChild(source);
-        var img = document.createElement("img");
-        img.src = "/screenshots/" + s.img + ".png";
-        img.alt = s.title;
-        img.width = 1440;
-        img.height = 900;
-        img.loading = i === 0 ? "eager" : "lazy";
-        picture.appendChild(img);
-        el.appendChild(picture);
+        el.setAttribute("aria-label", s.cta ? "Essayer NutsIQ" : s.title);
+        if (s.cta) {
+          var cta = document.createElement("div");
+          cta.className = "slide-cta";
+          cta.innerHTML =
+            '<span class="cta-eyebrow">Prêt à jouer tes nuts ?</span>' +
+            "<h2>Importe tes mains.<br/>Découvre tes <em>leaks</em>.</h2>" +
+            '<p class="cta-sub">Gratuit, sans carte bancaire. Tes premiers résultats en 2 minutes.</p>' +
+            '<a class="btn btn--gold" href="https://app.nutsiq.com/sign-in">Essayer gratuitement</a>';
+          el.appendChild(cta);
+        } else {
+          var picture = document.createElement("picture");
+          var source = document.createElement("source");
+          source.srcset = "/screenshots/" + s.img + ".webp";
+          source.type = "image/webp";
+          picture.appendChild(source);
+          var img = document.createElement("img");
+          img.src = "/screenshots/" + s.img + ".png";
+          img.alt = s.title;
+          img.width = 1440;
+          img.height = 900;
+          img.loading = i === 0 ? "eager" : "lazy";
+          picture.appendChild(img);
+          el.appendChild(picture);
+        }
         showEl.appendChild(el);
         return el;
       });
@@ -580,9 +633,16 @@
         dotEls[current].classList.add("active");
         dotEls[current].setAttribute("aria-selected", "true");
         var s = SLIDES[current];
-        capSection.textContent = s.section;
-        capTitle.textContent = s.title;
-        capDesc.textContent = s.desc;
+        var captionEl = document.getElementById("caption");
+        if (s.cta) {
+          captionEl.style.display = "none";
+          stopPlay();
+        } else {
+          captionEl.style.display = "";
+          capSection.textContent = s.section;
+          capTitle.textContent = s.title;
+          capDesc.textContent = s.desc;
+        }
         elapsed = 0;
         tickStart = Date.now();
         progressEl.style.width = "0%";

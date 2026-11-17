@@ -1,11 +1,15 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.17-03d1936] — 2026-11-17
 
 ### Correctifs
 
 - **site**: SEO quick wins — 404 page, og:url, WebP demo, cache screenshots, GDPR fonts
 - **site**: SEO quick wins — image dimensions, blog schema, cross-links, sitemap
+
+### Fonctionnalités
+
+- **site**: Add EN translations for 12 tool guide pages with hreflang & sitemap
 
 ## [2026.11.16-aadd89a] — 2026-11-16
 
