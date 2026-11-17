@@ -102,11 +102,64 @@ const indexHtml = buildIndex(posts);
 fs.writeFileSync(INDEX_PATH, indexHtml, "utf-8");
 console.log(`  ✓ blog/index.html (${posts.length} articles)`);
 
+// ── Generate RSS feed ──
+const rssFeed = buildRss(posts);
+const RSS_PATH = path.join(OUTPUT_DIR, "feed.xml");
+fs.writeFileSync(RSS_PATH, rssFeed, "utf-8");
+console.log(`  ✓ blog/feed.xml (${posts.length} items)`);
+
 console.log("✅ Blog built successfully");
 
 // ────────────────────────────────────────────
 // Helpers
 // ────────────────────────────────────────────
+
+/**
+ * Build RSS 2.0 feed.
+ * @param {{ title: string, description: string, date: Date, slug: string }[]} posts
+ * @returns {string}
+ */
+function buildRss(posts) {
+  const items = posts
+    .map((post) => {
+      const isoDate = post.date.toUTCString();
+      return `    <item>
+      <title>${escXml(post.title)}</title>
+      <link>https://nutsiq.com/blog/${post.slug}</link>
+      <guid isPermaLink="true">https://nutsiq.com/blog/${post.slug}</guid>
+      <description>${escXml(post.description)}</description>
+      <pubDate>${isoDate}</pubDate>
+    </item>`;
+    })
+    .join("\n");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Blog NutsIQ — Stratégie poker et analyse de leaks</title>
+    <link>https://nutsiq.com/blog/</link>
+    <description>Articles de stratégie poker : analyse de leaks, push/fold, cotes du pot, profiling adversaires.</description>
+    <language>fr</language>
+    <atom:link href="https://nutsiq.com/blog/feed.xml" rel="self" type="application/rss+xml" />
+    <image>
+      <url>https://nutsiq.com/assets/og.png</url>
+      <title>Blog NutsIQ</title>
+      <link>https://nutsiq.com/blog/</link>
+    </image>
+${items}
+  </channel>
+</rss>`;
+}
+
+/** @param {string} s */
+function escXml(s) {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
+}
 
 /**
  * Build hreflang link tags for a blog article.
@@ -198,6 +251,8 @@ function buildIndex(posts) {
     <link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preconnect" href="https://app.nutsiq.com" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="NutsIQ" />
     <meta property="og:title" content="Blog NutsIQ — Stratégie poker et analyse de leaks" />
@@ -205,6 +260,7 @@ function buildIndex(posts) {
     <meta property="og:image" content="https://nutsiq.com/assets/og.png" />
     <meta property="og:locale" content="fr_FR" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="alternate" type="application/rss+xml" title="Blog NutsIQ" href="/blog/feed.xml" />
     ${jsonLdTag}
     <link rel="preload" href="/fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />

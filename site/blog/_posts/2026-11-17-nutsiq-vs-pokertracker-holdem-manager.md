@@ -4,7 +4,7 @@ description: "Comparatif honnête entre NutsIQ, PokerTracker 4 et Hold'em Manage
 date: 2026-11-17
 slug: nutsiq-vs-pokertracker-holdem-manager
 image: assets/og.png
-translations: [en]
+translations: [en, es]
 ---
 
 Tu joues sur Winamax, Betclic ou PokerStars et tu veux analyser ton jeu sérieusement. Tu tombes forcément sur les mêmes noms : **PokerTracker 4**, **Hold'em Manager 3** — et depuis peu, **NutsIQ**. Trois outils très différents, souvent présentés comme concurrents. La réalité est plus nuancée.

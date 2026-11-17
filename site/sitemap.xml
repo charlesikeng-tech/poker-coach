@@ -452,6 +452,7 @@
     <loc>https://nutsiq.com/blog/importer-mains-winamax</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/importer-mains-winamax" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/importer-mains-winamax" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/blog/importer-mains-winamax" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/importer-mains-winamax" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -460,6 +461,16 @@
     <loc>https://nutsiq.com/en/blog/importer-mains-winamax</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/importer-mains-winamax" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/importer-mains-winamax" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/blog/importer-mains-winamax" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/importer-mains-winamax" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/es/blog/importer-mains-winamax</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/importer-mains-winamax" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/importer-mains-winamax" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/blog/importer-mains-winamax" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/importer-mains-winamax" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -468,6 +479,7 @@
     <loc>https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/nutsiq-vs-pokertracker-holdem-manager" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/blog/nutsiq-vs-pokertracker-holdem-manager" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -476,6 +488,16 @@
     <loc>https://nutsiq.com/en/blog/nutsiq-vs-pokertracker-holdem-manager</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/nutsiq-vs-pokertracker-holdem-manager" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/blog/nutsiq-vs-pokertracker-holdem-manager" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/es/blog/nutsiq-vs-pokertracker-holdem-manager</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/nutsiq-vs-pokertracker-holdem-manager" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/blog/nutsiq-vs-pokertracker-holdem-manager" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

@@ -1,0 +1,987 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Cómo importar tus manos de Winamax en NutsIQ | Blog NutsIQ</title>
+    <meta
+      name="description"
+      content="Tutorial completo para exportar tu historial de manos Winamax e importarlo en NutsIQ. Encuentra tus archivos, crea el .zip y analiza tus leaks en 3 minutos."
+    />
+    <meta name="theme-color" content="#0b1411" />
+    <link
+      rel="canonical"
+      href="https://nutsiq.com/es/blog/importer-mains-winamax"
+    />
+    <link
+      rel="alternate"
+      hreflang="fr"
+      href="https://nutsiq.com/blog/importer-mains-winamax"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://nutsiq.com/en/blog/importer-mains-winamax"
+    />
+    <link
+      rel="alternate"
+      hreflang="es"
+      href="https://nutsiq.com/es/blog/importer-mains-winamax"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://nutsiq.com/blog/importer-mains-winamax"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preconnect" href="https://app.nutsiq.com" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="NutsIQ" />
+    <meta
+      property="og:title"
+      content="Cómo importar tus manos de Winamax en NutsIQ"
+    />
+    <meta
+      property="og:description"
+      content="Tutorial completo para exportar tu historial de manos Winamax e importarlo en NutsIQ. Encuentra tus archivos, crea el .zip y analiza tus leaks en 3 minutos."
+    />
+    <meta property="og:image" content="https://nutsiq.com/assets/og.png" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta
+      property="og:url"
+      content="https://nutsiq.com/es/blog/importer-mains-winamax"
+    />
+    <meta property="article:published_time" content="2026-11-17" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title="Blog NutsIQ"
+      href="/blog/feed.xml"
+    />
+    <link
+      rel="preload"
+      href="/fonts/sora-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/ibm-plex-sans-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <style>
+      @font-face {
+        font-family: "Sora Variable";
+        src: url("/fonts/sora-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "IBM Plex Sans Variable";
+        src: url("/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 700;
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: dark;
+        --felt: #0b1411;
+        --felt-raised: #0f1a16;
+        --felt-high: #1b2b24;
+        --ink: #ecf2ee;
+        --ink-2: #a9b8b0;
+        --ink-3: #87978e;
+        --gold: #e9b949;
+        --gold-hi: #f3ca68;
+        --on-gold: #1a1405;
+        --line: rgb(214 236 224 / 0.1);
+        --line-strong: rgb(214 236 224 / 0.18);
+        --gold-wash: rgb(233 185 73 / 0.12);
+        --gold-glow: rgb(233 185 73 / 0.35);
+        --good: #3ddc97;
+        --bad: #ff6b6b;
+        --felt-light: rgb(31 77 56 / 0.55);
+        --display:
+          "Sora Variable", "Sora", "IBM Plex Sans Variable", system-ui,
+          sans-serif;
+        --body:
+          "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system,
+          "Segoe UI", sans-serif;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(
+            900px 520px at 70% -120px,
+            var(--felt-light),
+            transparent 70%
+          ),
+          var(--felt);
+        color: var(--ink);
+        font: 400 1.0625rem/1.6 var(--body);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+      a {
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--gold-hi);
+        outline-offset: 3px;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 0;
+        font-family: var(--display);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+      p {
+        margin: 0;
+      }
+      .wrap {
+        width: 100%;
+        max-width: 72rem;
+        margin-inline: auto;
+        padding-inline: max(16px, 4vw);
+      }
+      .eyebrow {
+        color: var(--gold);
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        gap: 0.5rem;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.75rem;
+        padding: 0 1.25rem;
+        border: 1px solid transparent;
+        border-radius: var(--radius-md);
+        font: 600 0.95rem/1 var(--body);
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+          box-shadow 240ms cubic-bezier(0.2, 0, 0, 1),
+          border-color 140ms,
+          background-color 140ms;
+      }
+      .btn--gold {
+        background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+        color: var(--on-gold);
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.3),
+          0 1px 2px rgb(0 0 0 / 0.3);
+      }
+      .btn--gold:hover {
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.3),
+          0 0 0 1px var(--gold-glow),
+          0 8px 28px var(--gold-glow);
+      }
+      .btn--ghost {
+        border-color: var(--line-strong);
+        background: rgb(22 36 30 / 0.55);
+        color: var(--ink);
+      }
+      .btn--ghost:hover {
+        border-color: var(--gold-glow);
+      }
+
+      /* Header */
+      .top {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 10;
+        border-bottom: 1px solid var(--line);
+        background: rgb(11 20 17 / 0.78);
+        backdrop-filter: blur(14px);
+      }
+      .top .wrap {
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+        min-height: 4rem;
+      }
+      .top nav {
+        display: flex;
+        gap: 1.5rem;
+        margin-left: auto;
+        font-size: 0.95rem;
+      }
+      .top nav a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      .top nav a:hover {
+        color: var(--ink);
+      }
+      .brand {
+        display: inline-flex;
+        gap: 0.55rem;
+        align-items: center;
+        font: 700 1.35rem/1 var(--display);
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+      .brand b {
+        color: var(--gold);
+        font-weight: inherit;
+      }
+      .brand svg {
+        width: 1.35rem;
+        height: 1.35rem;
+      }
+      .top .actions {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+      }
+      .signin {
+        color: var(--ink-2);
+        font-size: 0.95rem;
+        text-decoration: none;
+      }
+
+      /* Breadcrumb */
+      .breadcrumb {
+        padding-block: 1rem;
+        font-size: 0.88rem;
+        color: var(--ink-3);
+      }
+      .breadcrumb a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      .breadcrumb a:hover {
+        color: var(--ink);
+        text-decoration: underline;
+      }
+      .breadcrumb span {
+        margin-inline: 0.4rem;
+      }
+
+      /* Article hero */
+      .hero {
+        padding-bottom: clamp(2rem, 5vw, 3rem);
+      }
+      .hero h1 {
+        font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.035em;
+      }
+      .hero h1 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+      .hero .meta {
+        display: flex;
+        gap: 1rem;
+        margin-top: 0.75rem;
+        color: var(--ink-3);
+        font-size: 0.92rem;
+      }
+
+      /* Article body */
+      .article {
+        max-width: 48rem;
+        padding-bottom: clamp(2rem, 5vw, 4rem);
+      }
+      .article h2 {
+        font-size: clamp(1.3rem, 2.5vw, 1.6rem);
+        font-weight: 700;
+        margin-top: 2.5rem;
+        margin-bottom: 0.75rem;
+      }
+      .article h2 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+      .article h3 {
+        font-size: 1.15rem;
+        font-weight: 600;
+        margin-top: 2rem;
+        margin-bottom: 0.5rem;
+      }
+      .article p {
+        color: var(--ink-2);
+        line-height: 1.75;
+        margin-top: 0.75rem;
+      }
+      .article strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .article a {
+        color: var(--gold);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .article a:hover {
+        color: var(--gold-hi);
+      }
+      .article ul,
+      .article ol {
+        color: var(--ink-2);
+        line-height: 1.75;
+        margin-top: 0.75rem;
+        padding-left: 1.5rem;
+      }
+      .article li {
+        margin-top: 0.35rem;
+      }
+      .article blockquote {
+        margin: 1.5rem 0;
+        padding: 1rem 1.25rem;
+        border-left: 3px solid var(--gold);
+        background: var(--gold-wash);
+        border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        color: var(--ink-2);
+        font-style: italic;
+      }
+      .article blockquote p {
+        margin-top: 0;
+      }
+      .article code {
+        font-size: 0.9em;
+        padding: 0.15em 0.4em;
+        border-radius: 4px;
+        background: rgb(22 36 30 / 0.7);
+        color: var(--gold);
+      }
+      .article hr {
+        border: none;
+        border-top: 1px solid var(--line);
+        margin: 2.5rem 0;
+      }
+      .article img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--line-strong);
+        margin: 1.5rem 0;
+      }
+
+      /* CTA box */
+      .cta-box {
+        margin-top: 2.5rem;
+        padding: 1.5rem 2rem;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-lg);
+        background: rgb(22 36 30 / 0.5);
+      }
+      .cta-box h3 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+      .cta-box p {
+        color: var(--ink-2);
+        font-size: 0.95rem;
+        margin-bottom: 1rem;
+      }
+
+      /* CTA */
+      .final {
+        padding-block: clamp(3rem, 7vw, 5rem);
+        text-align: left;
+      }
+      .final .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem 3rem;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .final h2 {
+        font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+        font-weight: 700;
+      }
+      .final h2 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+
+      /* Footer */
+      footer {
+        padding-block: 2.5rem 3rem;
+        border-top: 1px solid var(--line);
+        color: var(--ink-3);
+        font-size: 0.88rem;
+      }
+      footer .wrap {
+        display: grid;
+        gap: 1.25rem;
+      }
+      footer .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+      }
+      footer a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      footer a:hover {
+        color: var(--ink);
+      }
+      .responsible {
+        max-width: 60rem;
+        padding: 0.8rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+      }
+
+      @media (max-width: 720px) {
+        .signin {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "Cómo importar tus manos de Winamax en NutsIQ",
+        "description": "Tutorial completo para exportar tu historial de manos Winamax e importarlo en NutsIQ. Encuentra tus archivos, crea el .zip y analiza tus leaks en 3 minutos.",
+        "datePublished": "2026-11-17",
+        "inLanguage": "es",
+        "author": {
+          "@type": "Organization",
+          "name": "NutsIQ",
+          "url": "https://nutsiq.com"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "NutsIQ",
+          "url": "https://nutsiq.com"
+        },
+        "image": "https://nutsiq.com/assets/og.png",
+        "mainEntityOfPage": "https://nutsiq.com/es/blog/importer-mains-winamax"
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "NutsIQ",
+            "item": "https://nutsiq.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://nutsiq.com/es/blog/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Cómo importar tus manos de Winamax en NutsIQ"
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="/es/" aria-label="NutsIQ, inicio">
+          <svg viewBox="0 0 22 22" aria-hidden="true">
+            <g fill="#e9b949">
+              <rect x="16" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="8" width="6" height="6" rx="1.25" />
+              <rect x="16" y="8" width="6" height="6" rx="1.25" />
+              <rect x="0" y="16" width="6" height="6" rx="1.25" />
+              <rect x="8" y="16" width="6" height="6" rx="1.25" />
+              <rect x="16" y="16" width="6" height="6" rx="1.25" />
+            </g>
+            <g fill="#ecf2ee" fill-opacity="0.14">
+              <rect x="0" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="0" width="6" height="6" rx="1.25" />
+              <rect x="0" y="8" width="6" height="6" rx="1.25" />
+            </g>
+          </svg>
+          <span>Nuts<b>IQ</b></span>
+        </a>
+        <nav>
+          <a href="/es/">Inicio</a>
+          <a href="/es/herramientas.html">Herramientas</a>
+          <a href="/es/blog/">Blog</a>
+        </nav>
+        <div class="actions">
+          <a class="signin" href="https://app.nutsiq.com/sign-in"
+            >Iniciar sesi&#243;n</a
+          >
+          <a class="btn btn--gold" href="https://app.nutsiq.com/sign-in"
+            >Probar gratis</a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Ruta de navegación">
+          <a href="/es/">NutsIQ</a><span>›</span><a href="/es/blog/">Blog</a
+          ><span>›</span>Cómo importar tus manos de Winamax en NutsIQ
+        </nav>
+      </div>
+
+      <section class="hero">
+        <div class="wrap">
+          <p class="eyebrow">Blog</p>
+          <h1>Cómo importar tus manos de Winamax en NutsIQ</h1>
+          <div class="meta">
+            <time datetime="2026-11-17">17 de noviembre de 2026</time>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <article class="article">
+          <p>
+            ¿Juegas en Winamax y quieres saber de una vez qué revelan tus manos
+            sobre tu juego? Este tutorial te guía paso a paso: dónde encontrar
+            tus archivos de historial en tu PC, cómo prepararlos y cómo
+            cargarlos en NutsIQ para obtener un análisis completo de tus leaks
+            en pocos minutos.
+          </p>
+          <h2>¿Por qué importar tus manos?</h2>
+          <p>
+            Cuando juegas en línea, cada mano queda registrada automáticamente
+            por el cliente de poker. Estos archivos — los
+            <strong>hand histories</strong> — contienen todo: tus cartas, tus
+            apuestas, las acciones de tus rivales y el resultado de cada bote.
+          </p>
+          <p>
+            Importados en una herramienta de análisis, te permiten hacer lo que
+            es imposible a la mesa: dar un paso atrás, medir cientos de
+            situaciones e identificar tus
+            <strong>errores recurrentes</strong> (leaks) con datos fiables.
+          </p>
+          <p>
+            Sin este análisis, trabajas a ciegas. Crees que estás corrigiendo tu
+            c-bet porque recuerdas una mano en la que te hicieron float — pero
+            no sabes si es un problema sistemático real o solo un sesgo de
+            memoria.
+          </p>
+          <h2>Paso 1: encontrar tu historial de manos Winamax en tu PC</h2>
+          <p>
+            Winamax almacena automáticamente tus manos en una carpeta dedicada
+            en tu ordenador. En Windows, la ruta por defecto es:
+          </p>
+          <pre><code>C:\Users\[tu-nombre-de-usuario]\Documents\Winamax\accounts\[tu-nick]\history\
+</code></pre>
+          <p>
+            En esta carpeta encontrarás subcarpetas organizadas por tipo de
+            juego:
+          </p>
+          <ul>
+            <li>
+              <strong>tournaments/</strong> — tus torneos MTT y Spin &amp; Go
+            </li>
+            <li><strong>cash-game/</strong> — tus partidas de cash game</li>
+          </ul>
+          <p>
+            Cada archivo es un <code>.txt</code> cuyo nombre corresponde a una
+            sesión de juego. Por ejemplo:
+          </p>
+          <pre><code>20261105_CashGame_no-limit-hold-em_1-2.txt
+20261106_Tournament_no-limit-hold-em_id8273641.txt
+</code></pre>
+          <p>
+            <strong>En Mac</strong>, la ruta es diferente si usas Winamax a
+            través de Wine o CrossOver — consulta la documentación de tu
+            emulador para localizar la carpeta <code>Documents\Winamax</code>.
+          </p>
+          <p>
+            <strong>Truco</strong>: si no encuentras la carpeta, abre el cliente
+            Winamax, ve a
+            <strong
+              >Ajustes &#8594; General &#8594; Carpeta de historial</strong
+            >
+            para ver la ruta exacta configurada en tu máquina.
+          </p>
+          <h2>Paso 2: seleccionar los archivos a importar</h2>
+          <p>
+            No es necesario importar todas las manos de golpe. Algunas
+            recomendaciones:
+          </p>
+          <p>
+            <strong>Volumen mínimo útil</strong>: de 500 a 1.000 manos para
+            obtener estadísticas fiables sobre tu VPIP, PFR y c-bet. Por debajo,
+            los números son demasiado volátiles para sacar conclusiones.
+          </p>
+          <p>
+            <strong>Volumen ideal</strong>: entre 2.000 y 10.000 manos. Por
+            encima, el análisis sigue siendo pertinente pero las mejoras
+            marginales de estadísticas disminuyen.
+          </p>
+          <p>
+            <strong>Por formato</strong>: importa por separado tus manos de
+            torneo y de cash game. Mezclarlas distorsionaría las referencias (un
+            stack de 20 BB al final de un torneo no tiene nada que ver con un
+            stack de 100 BB en cash).
+          </p>
+          <p>
+            Selecciona todos los archivos <code>.txt</code> de la carpeta que te
+            interese y comprimelos en un único archivo <code>.zip</code>.
+          </p>
+          <p>
+            En Windows: selección múltiple &#8594; clic derecho &#8594;
+            <strong>Comprimir en archivo ZIP</strong>. En Mac: selección
+            múltiple &#8594; clic derecho &#8594;
+            <strong>Comprimir elementos</strong>.
+          </p>
+          <h2>Paso 3: importar el .zip en NutsIQ</h2>
+          <p>
+            Una vez listo tu <code>.zip</code>, la importación en NutsIQ lleva
+            menos de un minuto.
+          </p>
+          <ol>
+            <li>
+              <strong>Inicia sesión</strong> en
+              <a href="https://app.nutsiq.com/sign-in">app.nutsiq.com</a>
+            </li>
+            <li>
+              Desde el panel, haz clic en
+              <strong>Importar manos</strong> (o ve a la sección Torneos / Cash
+              Game según tu formato)
+            </li>
+            <li>
+              <strong>Arrastra tu .zip</strong> a la zona de depósito, o haz
+              clic para buscar tus archivos
+            </li>
+            <li>
+              NutsIQ analiza automáticamente todos los archivos del zip y
+              confirma el número de manos importadas
+            </li>
+            <li>El análisis está disponible de inmediato</li>
+          </ol>
+          <p>
+            La importación es incremental: si importas el mismo archivo dos
+            veces, las manos duplicadas no se contabilizan el doble. Puedes
+            importar todas las veces que quieras sin riesgo.
+          </p>
+          <hr />
+          <p><strong>¿Listo para analizar tus primeras manos?</strong></p>
+          <p>
+            <a href="https://app.nutsiq.com/sign-in"
+              >Prueba NutsIQ gratis — analiza tus primeras 500 manos sin tarjeta
+              bancaria</a
+            >
+          </p>
+          <hr />
+          <h2>Qué hace NutsIQ con tus manos</h2>
+          <p>
+            Una vez importadas, NutsIQ calcula automáticamente un amplio panel
+            de estadísticas y las compara con los benchmarks de tu nivel.
+          </p>
+          <h3>Detección de leaks</h3>
+          <p>
+            El análisis de leaks es la función principal. NutsIQ identifica las
+            <strong>desviaciones significativas</strong> entre tus estadísticas
+            y los benchmarks:
+          </p>
+          <ul>
+            <li>
+              <strong>VPIP / PFR demasiado alto o bajo</strong> por posición
+              (BTN, CO, MP, EP, SB, BB)
+            </li>
+            <li>
+              <strong>Fold to 3-bet excesivo</strong> — si foldeas más del 65%
+              ante los 3-bets, los buenos jugadores te robarán sistemáticamente
+            </li>
+            <li>
+              <strong>C-bet flop mecánico</strong> — hacer c-bet el 90% de las
+              veces da información gratuita a tus rivales
+            </li>
+            <li>
+              <strong>Limp preflop</strong> — detectado cuando tu VPIP supera tu
+              PFR en más de 8 puntos
+            </li>
+            <li>
+              <strong>Defensa insuficiente de la ciega grande</strong> — dejas
+              steals rentables sin defender
+            </li>
+          </ul>
+          <p>
+            Cada leak se presenta con su gravedad, el número de oportunidades en
+            tu muestra y los spots exactos donde aparece.
+          </p>
+          <h3>Estadísticas por formato</h3>
+          <p>
+            Si juegas varios formatos (MTT, Spin &amp; Go, cash game NL), NutsIQ
+            segmenta el análisis. Un fold-to-3-bet del 60% es aceptable en cash
+            game; se vuelve crítico en MTT cuando los blindes aumentan y los
+            stacks se acortan.
+          </p>
+          <p>
+            Para calibrar tu estrategia según la profundidad de tu stack,
+            nuestras herramientas de cálculo pueden ayudarte independientemente
+            de la importación:
+          </p>
+          <ul>
+            <li>
+              <a href="/es/herramientas/equity.html">Calculadora de equidad</a>
+              — evalúa la equidad de tu mano frente a un rango dado
+            </li>
+            <li>
+              <a href="/es/herramientas/pot-odds.html"
+                >Calculadora de pot odds</a
+              >
+              — comprueba si un call es matemáticamente correcto según el bote y
+              la apuesta
+            </li>
+            <li>
+              <a href="/es/herramientas/push-fold.html"
+                >Calculadora push/fold</a
+              >
+              — determina los rangos óptimos de push y fold según el tamaño de
+              tu stack
+            </li>
+          </ul>
+          <h3>Coaching IA personalizado</h3>
+          <p>
+            Cuando NutsIQ detecta un leak, puedes lanzar un
+            <strong>debrief IA</strong> para ese leak específico. El coach IA —
+            basado en Claude de Anthropic — no se limita a decirte "tu c-bet es
+            demasiado alto". Te explica:
+          </p>
+          <ul>
+            <li>
+              <strong>En qué spots</strong> debes reducir tu frecuencia (boards
+              multiway, textura seca vs húmeda)
+            </li>
+            <li>
+              <strong>Por qué</strong> este leak es costoso en tu contexto
+              (nivel de buy-in, formato, stacks habituales)
+            </li>
+            <li>
+              <strong>Ajustes concretos</strong>: apuntar al 55-65% de c-bet
+              flop en heads-up, alrededor del 35-40% en multiway
+            </li>
+          </ul>
+          <p>
+            El coaching se basa en tus estadísticas reales, no en un curso
+            genérico. Si haces demasiado c-bet en boards secos, el coach te lo
+            dirá. Si tu problema es específicamente en la ciega grande fuera de
+            posición, el análisis lo señalará.
+          </p>
+          <h2>
+            NutsIQ también es compatible con Betclic, PMU, PokerStars y Unibet
+          </h2>
+          <p>
+            Si juegas en varias salas, buenas noticias: NutsIQ lee los formatos
+            de historial de todas las principales plataformas francesas e
+            internacionales.
+          </p>
+          <p><strong>Salas compatibles:</strong></p>
+          <ul>
+            <li>
+              <strong>Winamax</strong> — MTT, Spin &amp; Go, cash game (NL
+              Hold&#39;em, PLO)
+            </li>
+            <li><strong>Betclic</strong> — MTT y cash game</li>
+            <li><strong>PMU Poker</strong> — MTT y cash game</li>
+            <li><strong>PokerStars</strong> — MTT (incluidos Spin &amp; Go)</li>
+            <li><strong>Unibet</strong> — MTT y cash game</li>
+          </ul>
+          <p>
+            El proceso de importación es idéntico para todas las salas: localiza
+            tu carpeta de historial, selecciona los archivos
+            <code>.txt</code>, comprimelos y deposita el <code>.zip</code> en
+            NutsIQ.
+          </p>
+          <p>
+            <strong>Para Betclic</strong>, la carpeta se encuentra generalmente
+            en:
+          </p>
+          <pre><code>C:\Users\[usuario]\Documents\Betclic\history\
+</code></pre>
+          <p><strong>Para PokerStars</strong>, busca en:</p>
+          <pre><code>C:\Users\[usuario]\AppData\Local\PokerStars\HandHistory\[tu-nick]\
+</code></pre>
+          <h2>Qué hacer después de la importación</h2>
+          <p>
+            Una vez disponible tu análisis, no te pierdas en los números. Aquí
+            tienes el método eficaz:
+          </p>
+          <h3>1. Empieza por los leaks clasificados por gravedad</h3>
+          <p>
+            NutsIQ clasifica tus leaks del más costoso al menos costoso. Empieza
+            por el primero de la lista. Es el que más chips te cuesta — es el
+            que debes corregir primero.
+          </p>
+          <h3>2. Lanza un debrief IA sobre ese leak</h3>
+          <p>
+            El debrief te dará recomendaciones concretas sobre cómo corregir ese
+            patrón específico en tu juego. Toma notas y trabaja ese ajuste
+            durante 2-3 semanas.
+          </p>
+          <h3>3. Importa tus nuevas manos regularmente</h3>
+          <p>
+            El análisis de leaks no es un evento puntual, es un ciclo. Importa
+            tus manos cada semana o tras cada sesión importante. NutsIQ conserva
+            el historial de tus estadísticas para mostrarte tu
+            <strong>progresión a lo largo del tiempo</strong>.
+          </p>
+          <p>
+            Un leak que corriges desaparece progresivamente de tus estadísticas
+            — es la mejor prueba de que tu trabajo da frutos.
+          </p>
+          <h3>4. Usa las herramientas complementarias</h3>
+          <p>
+            Después del coaching IA, los cálculos concretos ayudan a afianzar
+            los conceptos:
+          </p>
+          <ul>
+            <li>
+              Si tu leak es un
+              <strong>fold-to-3-bet excesivo</strong>, usa la
+              <a href="/es/herramientas/equity.html">calculadora de equidad</a>
+              para comprender hasta qué punto tus manos aguantan frente a un
+              rango de 3-bet estándar
+            </li>
+            <li>
+              Si tu leak es un <strong>mal call en el river</strong>, la
+              <a href="/es/herramientas/pot-odds.html"
+                >calculadora de pot odds</a
+              >
+              te ayudará a adquirir el hábito de calcular rápidamente el
+              break-even de tus calls
+            </li>
+          </ul>
+          <h2>Preguntas frecuentes</h2>
+          <p>
+            <strong>¿La importación sobreescribe mis datos anteriores?</strong>
+            No. NutsIQ fusiona las nuevas manos con las existentes. Las manos ya
+            importadas se detectan y se omiten para evitar duplicados. Puedes
+            importar todas las veces que quieras sin riesgo.
+          </p>
+          <p>
+            <strong>¿Winamax registra automáticamente todas mis manos?</strong>
+            Sí, por defecto. El registro se activa desde la instalación del
+            cliente. Si llevas varios años jugando, es posible que tengas miles
+            de manos en tu carpeta de historial — una mina de oro para un
+            análisis retrospectivo.
+          </p>
+          <p>
+            <strong
+              >¿Es necesario mantener el cliente Winamax abierto durante la
+              importación?</strong
+            >
+            No. Los archivos <code>.txt</code> se escriben en disco en tiempo
+            real durante tus sesiones y permanecen accesibles fuera del cliente.
+            Puedes cerrar Winamax, comprimir tus archivos e importarlos en
+            NutsIQ en cualquier momento.
+          </p>
+          <p>
+            <strong>¿Son privados mis datos?</strong> NutsIQ procesa tus hand
+            histories únicamente para proporcionarte tu análisis personal. Tus
+            datos no se comparten con terceros y las manos importadas no
+            permiten identificar a ningún rival por su nick completo.
+          </p>
+          <h2>Resumen: los 3 pasos</h2>
+          <ol>
+            <li>
+              <strong>Localiza</strong> tus archivos en
+              <code>Documents\Winamax\accounts\[nick]\history\</code>,
+              selecciona los <code>.txt</code> y crea un <code>.zip</code>
+            </li>
+            <li>
+              <strong>Importa</strong> el <code>.zip</code> en NutsIQ por drag
+              &amp; drop desde tu panel
+            </li>
+            <li>
+              <strong>Analiza</strong> tus leaks, lanza el coaching IA sobre el
+              más costoso y vuelve regularmente
+            </li>
+          </ol>
+          <p>
+            La importación lleva menos de 2 minutos. El análisis es inmediato.
+            Lo que lleva tiempo es corregir los leaks — pero al menos sabes en
+            qué trabajar.
+          </p>
+
+          <div class="cta-box">
+            <h3>&#127921; ¿Listo para encontrar tus leaks?</h3>
+            <p>
+              NutsIQ analiza tus historiales de manos y te dice exactamente qué
+              trabajar. Gratis para empezar.
+            </p>
+            <a class="btn btn--gold" href="https://app.nutsiq.com/sign-in"
+              >Prueba NutsIQ gratis</a
+            >
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="links">
+          <span>&#169; 2026 NutsIQ</span>
+          <a href="/es/">Inicio</a>
+          <a href="/es/herramientas.html">Herramientas</a>
+          <a href="/es/blog/">Blog</a>
+          <a href="/mentions-legales.html">Aviso legal</a>
+          <a href="/cgv.html">Condiciones de venta</a>
+          <a href="https://app.nutsiq.com/privacy">Privacidad</a>
+          <a href="/partners/kit-clubs-associations.html">Socios</a>
+        </div>
+        <p class="responsible">
+          Reservado a mayores de 18 a&#241;os. El juego conlleva riesgos:
+          endeudamiento, aislamiento, adicci&#243;n. NutsIQ es una herramienta
+          de an&#225;lisis independiente, sin v&#237;nculo con las salas de
+          poker cuyos historiales de manos lee.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

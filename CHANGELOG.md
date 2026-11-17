@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.17-1774a94] — 2026-11-17
+
+### Fonctionnalités
+
+- **site**: EN/ES blog, glass comparison table, JSON-LD blog build, hreflang i18n
+
 ## [2026.11.17-1c5d14a] — 2026-11-17
 
 ### Fonctionnalités

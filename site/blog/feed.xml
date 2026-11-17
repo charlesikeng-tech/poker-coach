@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Blog NutsIQ — Stratégie poker et analyse de leaks</title>
+    <link>https://nutsiq.com/blog/</link>
+    <description>Articles de stratégie poker : analyse de leaks, push/fold, cotes du pot, profiling adversaires.</description>
+    <language>fr</language>
+    <atom:link href="https://nutsiq.com/blog/feed.xml" rel="self" type="application/rss+xml" />
+    <image>
+      <url>https://nutsiq.com/assets/og.png</url>
+      <title>Blog NutsIQ</title>
+      <link>https://nutsiq.com/blog/</link>
+    </image>
+    <item>
+      <title>NutsIQ vs PokerTracker 4 et Hold&apos;em Manager 3 : quel outil d&apos;analyse poker choisir ?</title>
+      <link>https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager</link>
+      <guid isPermaLink="true">https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager</guid>
+      <description>Comparatif honnête entre NutsIQ, PokerTracker 4 et Hold&apos;em Manager 3. Prix, rooms supportées, HUD, coaching IA, facilité d&apos;usage : lequel est fait pour toi ?</description>
+      <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Comment importer ses mains Winamax dans NutsIQ</title>
+      <link>https://nutsiq.com/blog/importer-mains-winamax</link>
+      <guid isPermaLink="true">https://nutsiq.com/blog/importer-mains-winamax</guid>
+      <description>Tutoriel complet pour exporter ton historique de mains Winamax et l&apos;importer dans NutsIQ. Trouve tes fichiers, crée le .zip, analyse tes leaks en 3 minutes.</description>
+      <pubDate>Tue, 17 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Comment analyser ses leaks au poker : le guide complet</title>
+      <link>https://nutsiq.com/blog/analyser-ses-leaks-au-poker</link>
+      <guid isPermaLink="true">https://nutsiq.com/blog/analyser-ses-leaks-au-poker</guid>
+      <description>Découvre comment identifier et corriger tes leaks au poker. VPIP, PFR, c-bet, fold to 3-bet : les stats clés à surveiller et les erreurs les plus fréquentes en MTT et cash game.</description>
+      <pubDate>Fri, 06 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,21 @@
+{
+  "name": "NutsIQ",
+  "short_name": "NutsIQ",
+  "description": "AI poker coach — find your leaks, play your nuts.",
+  "start_url": "https://app.nutsiq.com/",
+  "display": "standalone",
+  "background_color": "#0b1411",
+  "theme_color": "#0b1411",
+  "icons": [
+    {
+      "src": "/assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
