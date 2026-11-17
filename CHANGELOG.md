@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.17-1c5d14a] — 2026-11-17
+
+### Fonctionnalités
+
+- **site**: PokerStars banner, 2 blog articles, EN blog, 12 ES tool guides, i18n 404
+
 ## [2026.11.17-c78c503] — 2026-11-17
 
 ### Correctifs

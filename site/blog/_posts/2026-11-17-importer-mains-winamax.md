@@ -4,6 +4,7 @@ description: "Tutoriel complet pour exporter ton historique de mains Winamax et 
 date: 2026-11-17
 slug: importer-mains-winamax
 image: assets/og.png
+translations: [en]
 ---
 
 Tu joues sur Winamax et tu veux enfin savoir ce que tes mains révèlent sur ton jeu ? Ce tutoriel te guide pas à pas : où trouver tes fichiers d'historique sur ton PC, comment les préparer, et comment les charger dans NutsIQ pour obtenir une analyse complète de tes leaks en quelques minutes.

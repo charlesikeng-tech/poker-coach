@@ -393,11 +393,12 @@
     <priority>0.7</priority>
   </url>
 
-  <!-- Blog (FR + EN) -->
+  <!-- Blog (FR + EN + ES) -->
   <url>
     <loc>https://nutsiq.com/blog/</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/blog/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/" />
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -406,6 +407,16 @@
     <loc>https://nutsiq.com/en/blog/</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/blog/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/es/blog/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/blog/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/" />
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -414,6 +425,7 @@
     <loc>https://nutsiq.com/blog/analyser-ses-leaks-au-poker</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/analyser-ses-leaks-au-poker" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/analyser-ses-leaks-au-poker" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/blog/analyser-ses-leaks-au-poker" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/analyser-ses-leaks-au-poker" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -422,17 +434,49 @@
     <loc>https://nutsiq.com/en/blog/analyser-ses-leaks-au-poker</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/analyser-ses-leaks-au-poker" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/analyser-ses-leaks-au-poker" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/blog/analyser-ses-leaks-au-poker" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/analyser-ses-leaks-au-poker" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/es/blog/analyser-ses-leaks-au-poker</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/analyser-ses-leaks-au-poker" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/analyser-ses-leaks-au-poker" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/blog/analyser-ses-leaks-au-poker" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/analyser-ses-leaks-au-poker" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://nutsiq.com/blog/importer-mains-winamax</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/importer-mains-winamax" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/importer-mains-winamax" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/importer-mains-winamax" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/en/blog/importer-mains-winamax</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/importer-mains-winamax" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/importer-mains-winamax" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/importer-mains-winamax" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
     <loc>https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/nutsiq-vs-pokertracker-holdem-manager" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/en/blog/nutsiq-vs-pokertracker-holdem-manager</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/nutsiq-vs-pokertracker-holdem-manager" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

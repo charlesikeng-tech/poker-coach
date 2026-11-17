@@ -4,6 +4,7 @@ description: "Découvre comment identifier et corriger tes leaks au poker. VPIP,
 date: 2026-11-06
 slug: analyser-ses-leaks-au-poker
 image: assets/og.png
+translations: [en, es]
 ---
 
 Tu joues régulièrement, tu connais les bases, mais tes résultats stagnent ? Il y a de fortes chances que tu aies des **leaks** — des erreurs systématiques qui te coûtent des jetons sans que tu t'en rendes compte.

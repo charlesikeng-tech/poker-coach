@@ -19,6 +19,22 @@
       rel="canonical"
       href="https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager"
     />
+
+    <link
+      rel="alternate"
+      hreflang="fr"
+      href="https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://nutsiq.com/en/blog/nutsiq-vs-pokertracker-holdem-manager"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager"
+    />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
     <meta property="og:type" content="article" />
@@ -367,6 +383,111 @@
         margin: 1.5rem 0;
       }
 
+      /* Comparison table — glass style */
+      .vs-table {
+        width: 100%;
+        margin: 2rem 0 2.5rem;
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-lg);
+        background: rgb(22 36 30 / 0.35);
+        overflow: hidden;
+        font-size: 0.92rem;
+      }
+      .vs-table thead th {
+        padding: 1rem 1rem 0.75rem;
+        font-family: var(--display);
+        font-weight: 700;
+        font-size: 0.95rem;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+        text-align: left;
+        border-bottom: 1px solid var(--line-strong);
+        background: rgb(15 26 22 / 0.8);
+      }
+      .vs-table thead th:first-child {
+        color: var(--ink-3);
+        font-weight: 600;
+        font-size: 0.82rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .vs-table thead th.col-highlight {
+        color: var(--gold);
+        position: relative;
+      }
+      .vs-table thead th.col-highlight::after {
+        content: "★";
+        margin-left: 0.4rem;
+        font-size: 0.7em;
+        vertical-align: super;
+      }
+      .vs-table tbody td {
+        padding: 0.7rem 1rem;
+        color: var(--ink-2);
+        border-bottom: 1px solid var(--line);
+        vertical-align: top;
+        line-height: 1.5;
+      }
+      .vs-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+      .vs-table tbody tr:hover {
+        background: rgb(233 185 73 / 0.04);
+      }
+      .vs-table tbody td:first-child {
+        color: var(--ink);
+        font-weight: 600;
+        font-size: 0.88rem;
+        white-space: nowrap;
+      }
+      .vs-table tbody td.col-highlight {
+        background: rgb(233 185 73 / 0.06);
+        color: var(--ink);
+      }
+      .vs-table .yes {
+        color: var(--good);
+        font-weight: 600;
+      }
+      .vs-table .no {
+        color: var(--bad);
+        opacity: 0.7;
+      }
+      .vs-table .badge-best {
+        display: inline-block;
+        padding: 0.1rem 0.45rem;
+        margin-left: 0.3rem;
+        border-radius: 4px;
+        background: var(--gold);
+        color: var(--on-gold);
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        vertical-align: middle;
+      }
+      @media (max-width: 600px) {
+        .vs-table {
+          font-size: 0.82rem;
+          display: block;
+          overflow-x: auto;
+          -webkit-overflow-scrolling: touch;
+        }
+        .vs-table thead th,
+        .vs-table tbody td {
+          padding: 0.6rem 0.7rem;
+          min-width: 110px;
+        }
+        .vs-table tbody td:first-child {
+          position: sticky;
+          left: 0;
+          background: rgb(15 26 22 / 0.95);
+          z-index: 1;
+          min-width: 120px;
+        }
+      }
+
       /* CTA box */
       .cta-box {
         margin-top: 2.5rem;
@@ -574,72 +695,94 @@
             ce qui correspond à ton niveau, ton budget et ta façon de jouer.
           </p>
           <h2>Comparatif en un coup d&#39;œil</h2>
-          <table>
+          <table class="vs-table">
             <thead>
               <tr>
                 <th>Critère</th>
                 <th>PokerTracker 4</th>
-                <th>Hold&#39;em Manager 3</th>
-                <th>NutsIQ</th>
+                <th>Hold'em Manager 3</th>
+                <th class="col-highlight">NutsIQ</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Prix</strong></td>
+                <td>Prix</td>
                 <td>~70 $ (achat unique)</td>
                 <td>~100 $ (achat unique)</td>
-                <td>Gratuit / 149 €/an (Pro)</td>
+                <td class="col-highlight">
+                  Gratuit / 149 €/an (Pro)
+                  <span class="badge-best">Free tier</span>
+                </td>
               </tr>
               <tr>
-                <td><strong>Plateforme</strong></td>
+                <td>Plateforme</td>
                 <td>Windows + Mac</td>
                 <td>Windows uniquement</td>
-                <td>Web (tous navigateurs)</td>
+                <td class="col-highlight">
+                  <span class="yes">Web (tous navigateurs)</span>
+                </td>
               </tr>
               <tr>
-                <td><strong>Installation</strong></td>
+                <td>Installation</td>
                 <td>Logiciel desktop</td>
                 <td>Logiciel desktop</td>
-                <td>Aucune</td>
+                <td class="col-highlight"><span class="yes">Aucune</span></td>
               </tr>
               <tr>
-                <td><strong>HUD en jeu</strong></td>
-                <td>Oui, avancé</td>
-                <td>Oui, avancé</td>
-                <td>Oui (HUD desktop séparé)</td>
+                <td>HUD en jeu</td>
+                <td><span class="yes">✓ Avancé</span></td>
+                <td><span class="yes">✓ Avancé</span></td>
+                <td class="col-highlight">
+                  <span class="yes">✓ HUD desktop séparé</span>
+                </td>
               </tr>
               <tr>
-                <td><strong>Rooms FR</strong></td>
+                <td>Rooms FR</td>
                 <td>Winamax, PokerStars</td>
                 <td>Winamax, PokerStars</td>
-                <td>Winamax, Betclic, PMU, PokerStars, Unibet</td>
+                <td class="col-highlight">
+                  <span class="yes"
+                    >Winamax, Betclic, PMU, PokerStars, Unibet</span
+                  >
+                  <span class="badge-best">5 rooms</span>
+                </td>
               </tr>
               <tr>
-                <td><strong>Coaching IA</strong></td>
-                <td>Non</td>
-                <td>Non</td>
-                <td>Oui (Claude Sonnet)</td>
+                <td>Coaching IA</td>
+                <td><span class="no">✗ Non</span></td>
+                <td><span class="no">✗ Non</span></td>
+                <td class="col-highlight">
+                  <span class="yes">✓ Claude Sonnet</span>
+                </td>
               </tr>
               <tr>
-                <td><strong>Analyse perso</strong></td>
+                <td>Analyse perso</td>
                 <td>Stats + filtres</td>
                 <td>Stats + filtres</td>
-                <td>Leaks, profiling, drills, debriefs</td>
+                <td class="col-highlight">
+                  <span class="yes">Leaks, profiling, drills, debriefs</span>
+                </td>
               </tr>
               <tr>
-                <td><strong>Outils gratuits</strong></td>
-                <td>Non</td>
-                <td>Non</td>
-                <td>12 calculateurs</td>
+                <td>Outils gratuits</td>
+                <td><span class="no">✗ Non</span></td>
+                <td><span class="no">✗ Non</span></td>
+                <td class="col-highlight">
+                  <span class="yes">✓ 12 calculateurs</span>
+                </td>
               </tr>
               <tr>
-                <td><strong>Courbe d&#39;apprentissage</strong></td>
+                <td>Courbe d'apprentissage</td>
                 <td>Élevée</td>
                 <td>Élevée</td>
-                <td>Faible</td>
+                <td class="col-highlight">
+                  <span class="yes">Faible</span>
+                  <span class="badge-best">Easy</span>
+                </td>
               </tr>
             </tbody>
           </table>
+
           <hr />
           <h2>PokerTracker 4 — le tracker de référence</h2>
           <p>

@@ -39,7 +39,7 @@ const mdFiles = fs
   .sort()
   .reverse(); // newest first by filename convention (YYYY-MM-DD-slug.md)
 
-/** @type {{ title: string, description: string, date: Date, slug: string, image: string, content: string }[]} */
+/** @type {{ title: string, description: string, date: Date, slug: string, image: string, content: string, translations: string[] }[]} */
 const posts = [];
 
 for (const file of mdFiles) {
@@ -62,10 +62,14 @@ for (const file of mdFiles) {
     slug: data.slug,
     image: data.image || "assets/og.png",
     content: /** @type {string} */ (htmlContent),
+    translations: Array.isArray(data.translations) ? data.translations : [],
   });
 }
 
 console.log(`📝 ${posts.length} article(s) found`);
+
+// ── Language prefixes for hreflang ──
+const LANG_PREFIXES = { en: "/en", es: "/es" };
 
 // ── Generate article pages ──
 for (const post of posts) {
@@ -76,6 +80,8 @@ for (const post of posts) {
     day: "numeric",
   });
 
+  const hreflangTags = buildHreflangTags(post.slug, post.translations);
+
   const html = template
     .replaceAll("{{title}}", escHtml(post.title))
     .replaceAll("{{description}}", escAttr(post.description))
@@ -83,7 +89,8 @@ for (const post of posts) {
     .replaceAll("{{image}}", post.image)
     .replaceAll("{{isoDate}}", isoDate)
     .replaceAll("{{displayDate}}", displayDate)
-    .replaceAll("{{content}}", post.content);
+    .replaceAll("{{content}}", post.content)
+    .replaceAll("{{hreflang}}", hreflangTags);
 
   const outPath = path.join(OUTPUT_DIR, `${post.slug}.html`);
   fs.writeFileSync(outPath, html, "utf-8");
@@ -101,6 +108,24 @@ console.log("✅ Blog built successfully");
 // Helpers
 // ────────────────────────────────────────────
 
+/**
+ * Build hreflang link tags for a blog article.
+ * @param {string} slug
+ * @param {string[]} translations - language codes (e.g. ["en", "es"])
+ * @returns {string}
+ */
+function buildHreflangTags(slug, translations) {
+  if (translations.length === 0) return "";
+  const base = `https://nutsiq.com/blog/${slug}`;
+  let tags = `\n    <link rel="alternate" hreflang="fr" href="${base}" />`;
+  for (const lang of translations) {
+    const prefix = LANG_PREFIXES[lang] || `/${lang}`;
+    tags += `\n    <link rel="alternate" hreflang="${lang}" href="https://nutsiq.com${prefix}/blog/${slug}" />`;
+  }
+  tags += `\n    <link rel="alternate" hreflang="x-default" href="${base}" />`;
+  return tags;
+}
+
 /** @param {string} s */
 function escHtml(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -117,6 +142,7 @@ function escAttr(s) {
  */
 function buildIndex(posts) {
   let cards = "";
+  const blogPosts = [];
   for (const post of posts) {
     const isoDate = post.date.toISOString().split("T")[0];
     const displayDate = post.date.toLocaleDateString("fr-FR", {
@@ -130,7 +156,27 @@ function buildIndex(posts) {
           <h2>${escHtml(post.title)}</h2>
           <p>${escHtml(post.description)}</p>
         </a>`;
+    blogPosts.push({
+      "@type": "BlogPosting",
+      headline: post.title,
+      url: `https://nutsiq.com/blog/${post.slug}`,
+      datePublished: isoDate,
+    });
   }
+
+  const jsonLd = JSON.stringify(
+    {
+      "@context": "https://schema.org",
+      "@type": "Blog",
+      name: "Blog NutsIQ — Stratégie poker et analyse de leaks",
+      url: "https://nutsiq.com/blog/",
+      publisher: { "@type": "Organization", name: "NutsIQ" },
+      blogPost: blogPosts,
+    },
+    null,
+    2,
+  );
+  const jsonLdTag = `<script type="application/ld+json">\n${jsonLd}\n    </script>`;
 
   const emptyState =
     posts.length === 0
@@ -146,6 +192,10 @@ function buildIndex(posts) {
     <meta name="description" content="Articles de stratégie poker : analyse de leaks, push/fold, cotes du pot, profiling adversaires. Conseils pour joueurs de MTT et cash game." />
     <meta name="theme-color" content="#0b1411" />
     <link rel="canonical" href="https://nutsiq.com/blog/" />
+    <link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/" />
+    <link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/" />
+    <link rel="alternate" hreflang="es" href="https://nutsiq.com/es/blog/" />
+    <link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
     <meta property="og:type" content="website" />
@@ -155,6 +205,7 @@ function buildIndex(posts) {
     <meta property="og:image" content="https://nutsiq.com/assets/og.png" />
     <meta property="og:locale" content="fr_FR" />
     <meta name="twitter:card" content="summary_large_image" />
+    ${jsonLdTag}
     <link rel="preload" href="/fonts/sora-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <style>
@@ -288,6 +339,7 @@ function buildIndex(posts) {
           <a href="/mentions-legales.html">Mentions légales</a>
           <a href="/cgv.html">Conditions de vente</a>
           <a href="https://app.nutsiq.com/privacy">Confidentialité</a>
+          <a href="/partners/kit-clubs-associations.html">Partenaires</a>
         </div>
         <p class="responsible">
           Réservé aux plus de 18 ans. Jouer comporte des risques : endettement,
