@@ -1,0 +1,915 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>
+      NutsIQ vs PokerTracker 4 et Hold'em Manager 3 : quel outil d'analyse poker
+      choisir ? | Blog NutsIQ
+    </title>
+    <meta
+      name="description"
+      content="Comparatif honnête entre NutsIQ, PokerTracker 4 et Hold'em Manager 3. Prix, rooms supportées, HUD, coaching IA, facilité d'usage : lequel est fait pour toi ?"
+    />
+    <meta name="theme-color" content="#0b1411" />
+    <link
+      rel="canonical"
+      href="https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="NutsIQ" />
+    <meta
+      property="og:title"
+      content="NutsIQ vs PokerTracker 4 et Hold'em Manager 3 : quel outil d'analyse poker choisir ?"
+    />
+    <meta
+      property="og:description"
+      content="Comparatif honnête entre NutsIQ, PokerTracker 4 et Hold'em Manager 3. Prix, rooms supportées, HUD, coaching IA, facilité d'usage : lequel est fait pour toi ?"
+    />
+    <meta property="og:image" content="https://nutsiq.com/assets/og.png" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta
+      property="og:url"
+      content="https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager"
+    />
+    <meta property="article:published_time" content="2026-11-17" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="preload"
+      href="/fonts/sora-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/ibm-plex-sans-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <style>
+      @font-face {
+        font-family: "Sora Variable";
+        src: url("/fonts/sora-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "IBM Plex Sans Variable";
+        src: url("/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 700;
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: dark;
+        --felt: #0b1411;
+        --felt-raised: #0f1a16;
+        --felt-high: #1b2b24;
+        --ink: #ecf2ee;
+        --ink-2: #a9b8b0;
+        --ink-3: #87978e;
+        --gold: #e9b949;
+        --gold-hi: #f3ca68;
+        --on-gold: #1a1405;
+        --line: rgb(214 236 224 / 0.1);
+        --line-strong: rgb(214 236 224 / 0.18);
+        --gold-wash: rgb(233 185 73 / 0.12);
+        --gold-glow: rgb(233 185 73 / 0.35);
+        --good: #3ddc97;
+        --bad: #ff6b6b;
+        --felt-light: rgb(31 77 56 / 0.55);
+        --display:
+          "Sora Variable", "Sora", "IBM Plex Sans Variable", system-ui,
+          sans-serif;
+        --body:
+          "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system,
+          "Segoe UI", sans-serif;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(
+            900px 520px at 70% -120px,
+            var(--felt-light),
+            transparent 70%
+          ),
+          var(--felt);
+        color: var(--ink);
+        font: 400 1.0625rem/1.6 var(--body);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+      a {
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--gold-hi);
+        outline-offset: 3px;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 0;
+        font-family: var(--display);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+      p {
+        margin: 0;
+      }
+      .wrap {
+        width: 100%;
+        max-width: 72rem;
+        margin-inline: auto;
+        padding-inline: max(16px, 4vw);
+      }
+      .eyebrow {
+        color: var(--gold);
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        gap: 0.5rem;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.75rem;
+        padding: 0 1.25rem;
+        border: 1px solid transparent;
+        border-radius: var(--radius-md);
+        font: 600 0.95rem/1 var(--body);
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+          box-shadow 240ms cubic-bezier(0.2, 0, 0, 1),
+          border-color 140ms,
+          background-color 140ms;
+      }
+      .btn--gold {
+        background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+        color: var(--on-gold);
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.3),
+          0 1px 2px rgb(0 0 0 / 0.3);
+      }
+      .btn--gold:hover {
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.3),
+          0 0 0 1px var(--gold-glow),
+          0 8px 28px var(--gold-glow);
+      }
+      .btn--ghost {
+        border-color: var(--line-strong);
+        background: rgb(22 36 30 / 0.55);
+        color: var(--ink);
+      }
+      .btn--ghost:hover {
+        border-color: var(--gold-glow);
+      }
+
+      /* Header */
+      .top {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 10;
+        border-bottom: 1px solid var(--line);
+        background: rgb(11 20 17 / 0.78);
+        backdrop-filter: blur(14px);
+      }
+      .top .wrap {
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+        min-height: 4rem;
+      }
+      .top nav {
+        display: flex;
+        gap: 1.5rem;
+        margin-left: auto;
+        font-size: 0.95rem;
+      }
+      .top nav a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      .top nav a:hover {
+        color: var(--ink);
+      }
+      .brand {
+        display: inline-flex;
+        gap: 0.55rem;
+        align-items: center;
+        font: 700 1.35rem/1 var(--display);
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+      .brand b {
+        color: var(--gold);
+        font-weight: inherit;
+      }
+      .brand svg {
+        width: 1.35rem;
+        height: 1.35rem;
+      }
+      .top .actions {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+      }
+      .signin {
+        color: var(--ink-2);
+        font-size: 0.95rem;
+        text-decoration: none;
+      }
+
+      /* Breadcrumb */
+      .breadcrumb {
+        padding-block: 1rem;
+        font-size: 0.88rem;
+        color: var(--ink-3);
+      }
+      .breadcrumb a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      .breadcrumb a:hover {
+        color: var(--ink);
+        text-decoration: underline;
+      }
+      .breadcrumb span {
+        margin-inline: 0.4rem;
+      }
+
+      /* Article hero */
+      .hero {
+        padding-bottom: clamp(2rem, 5vw, 3rem);
+      }
+      .hero h1 {
+        font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.035em;
+      }
+      .hero h1 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+      .hero .meta {
+        display: flex;
+        gap: 1rem;
+        margin-top: 0.75rem;
+        color: var(--ink-3);
+        font-size: 0.92rem;
+      }
+
+      /* Article body */
+      .article {
+        max-width: 48rem;
+        padding-bottom: clamp(2rem, 5vw, 4rem);
+      }
+      .article h2 {
+        font-size: clamp(1.3rem, 2.5vw, 1.6rem);
+        font-weight: 700;
+        margin-top: 2.5rem;
+        margin-bottom: 0.75rem;
+      }
+      .article h2 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+      .article h3 {
+        font-size: 1.15rem;
+        font-weight: 600;
+        margin-top: 2rem;
+        margin-bottom: 0.5rem;
+      }
+      .article p {
+        color: var(--ink-2);
+        line-height: 1.75;
+        margin-top: 0.75rem;
+      }
+      .article strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .article a {
+        color: var(--gold);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .article a:hover {
+        color: var(--gold-hi);
+      }
+      .article ul,
+      .article ol {
+        color: var(--ink-2);
+        line-height: 1.75;
+        margin-top: 0.75rem;
+        padding-left: 1.5rem;
+      }
+      .article li {
+        margin-top: 0.35rem;
+      }
+      .article blockquote {
+        margin: 1.5rem 0;
+        padding: 1rem 1.25rem;
+        border-left: 3px solid var(--gold);
+        background: var(--gold-wash);
+        border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        color: var(--ink-2);
+        font-style: italic;
+      }
+      .article blockquote p {
+        margin-top: 0;
+      }
+      .article code {
+        font-size: 0.9em;
+        padding: 0.15em 0.4em;
+        border-radius: 4px;
+        background: rgb(22 36 30 / 0.7);
+        color: var(--gold);
+      }
+      .article hr {
+        border: none;
+        border-top: 1px solid var(--line);
+        margin: 2.5rem 0;
+      }
+      .article img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--line-strong);
+        margin: 1.5rem 0;
+      }
+
+      /* CTA box */
+      .cta-box {
+        margin-top: 2.5rem;
+        padding: 1.5rem 2rem;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-lg);
+        background: rgb(22 36 30 / 0.5);
+      }
+      .cta-box h3 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+      .cta-box p {
+        color: var(--ink-2);
+        font-size: 0.95rem;
+        margin-bottom: 1rem;
+      }
+
+      /* CTA */
+      .final {
+        padding-block: clamp(3rem, 7vw, 5rem);
+        text-align: left;
+      }
+      .final .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem 3rem;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .final h2 {
+        font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+        font-weight: 700;
+      }
+      .final h2 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+
+      /* Footer */
+      footer {
+        padding-block: 2.5rem 3rem;
+        border-top: 1px solid var(--line);
+        color: var(--ink-3);
+        font-size: 0.88rem;
+      }
+      footer .wrap {
+        display: grid;
+        gap: 1.25rem;
+      }
+      footer .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+      }
+      footer a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      footer a:hover {
+        color: var(--ink);
+      }
+      .responsible {
+        max-width: 60rem;
+        padding: 0.8rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+      }
+
+      @media (max-width: 720px) {
+        .signin {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "NutsIQ vs PokerTracker 4 et Hold'em Manager 3 : quel outil d'analyse poker choisir ?",
+        "description": "Comparatif honnête entre NutsIQ, PokerTracker 4 et Hold'em Manager 3. Prix, rooms supportées, HUD, coaching IA, facilité d'usage : lequel est fait pour toi ?",
+        "datePublished": "2026-11-17",
+        "author": {
+          "@type": "Organization",
+          "name": "NutsIQ",
+          "url": "https://nutsiq.com"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "NutsIQ",
+          "url": "https://nutsiq.com"
+        },
+        "image": "https://nutsiq.com/assets/og.png",
+        "mainEntityOfPage": "https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager"
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "NutsIQ",
+            "item": "https://nutsiq.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://nutsiq.com/blog/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "NutsIQ vs PokerTracker 4 et Hold'em Manager 3 : quel outil d'analyse poker choisir ?"
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="/" aria-label="NutsIQ, accueil">
+          <svg viewBox="0 0 22 22" aria-hidden="true">
+            <g fill="#e9b949">
+              <rect x="16" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="8" width="6" height="6" rx="1.25" />
+              <rect x="16" y="8" width="6" height="6" rx="1.25" />
+              <rect x="0" y="16" width="6" height="6" rx="1.25" />
+              <rect x="8" y="16" width="6" height="6" rx="1.25" />
+              <rect x="16" y="16" width="6" height="6" rx="1.25" />
+            </g>
+            <g fill="#ecf2ee" fill-opacity="0.14">
+              <rect x="0" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="0" width="6" height="6" rx="1.25" />
+              <rect x="0" y="8" width="6" height="6" rx="1.25" />
+            </g>
+          </svg>
+          <span>Nuts<b>IQ</b></span>
+        </a>
+        <nav>
+          <a href="/">Accueil</a>
+          <a href="/outils.html">Outils</a>
+          <a href="/blog/">Blog</a>
+        </nav>
+        <div class="actions">
+          <a class="signin" href="https://app.nutsiq.com/sign-in"
+            >Se connecter</a
+          >
+          <a class="btn btn--gold" href="https://app.nutsiq.com/sign-in"
+            >Essayer gratuitement</a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Fil d'Ariane">
+          <a href="/">NutsIQ</a><span>›</span><a href="/blog/">Blog</a
+          ><span>›</span>NutsIQ vs PokerTracker 4 et Hold'em Manager 3 : quel
+          outil d'analyse poker choisir ?
+        </nav>
+      </div>
+
+      <section class="hero">
+        <div class="wrap">
+          <p class="eyebrow">Blog</p>
+          <h1>
+            NutsIQ vs PokerTracker 4 et Hold'em Manager 3 : quel outil d'analyse
+            poker choisir ?
+          </h1>
+          <div class="meta">
+            <time datetime="2026-11-17">17 novembre 2026</time>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <article class="article">
+          <p>
+            Tu joues sur Winamax, Betclic ou PokerStars et tu veux analyser ton
+            jeu sérieusement. Tu tombes forcément sur les mêmes noms :
+            <strong>PokerTracker 4</strong>,
+            <strong>Hold&#39;em Manager 3</strong> — et depuis peu,
+            <strong>NutsIQ</strong>. Trois outils très différents, souvent
+            présentés comme concurrents. La réalité est plus nuancée.
+          </p>
+          <p>
+            Cet article compare les trois honnêtement, sans chercher à dénigrer
+            les uns au profit des autres. L&#39;objectif : t&#39;aider à choisir
+            ce qui correspond à ton niveau, ton budget et ta façon de jouer.
+          </p>
+          <h2>Comparatif en un coup d&#39;œil</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Critère</th>
+                <th>PokerTracker 4</th>
+                <th>Hold&#39;em Manager 3</th>
+                <th>NutsIQ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Prix</strong></td>
+                <td>~70 $ (achat unique)</td>
+                <td>~100 $ (achat unique)</td>
+                <td>Gratuit / 149 €/an (Pro)</td>
+              </tr>
+              <tr>
+                <td><strong>Plateforme</strong></td>
+                <td>Windows + Mac</td>
+                <td>Windows uniquement</td>
+                <td>Web (tous navigateurs)</td>
+              </tr>
+              <tr>
+                <td><strong>Installation</strong></td>
+                <td>Logiciel desktop</td>
+                <td>Logiciel desktop</td>
+                <td>Aucune</td>
+              </tr>
+              <tr>
+                <td><strong>HUD en jeu</strong></td>
+                <td>Oui, avancé</td>
+                <td>Oui, avancé</td>
+                <td>Oui (HUD desktop séparé)</td>
+              </tr>
+              <tr>
+                <td><strong>Rooms FR</strong></td>
+                <td>Winamax, PokerStars</td>
+                <td>Winamax, PokerStars</td>
+                <td>Winamax, Betclic, PMU, PokerStars, Unibet</td>
+              </tr>
+              <tr>
+                <td><strong>Coaching IA</strong></td>
+                <td>Non</td>
+                <td>Non</td>
+                <td>Oui (Claude Sonnet)</td>
+              </tr>
+              <tr>
+                <td><strong>Analyse perso</strong></td>
+                <td>Stats + filtres</td>
+                <td>Stats + filtres</td>
+                <td>Leaks, profiling, drills, debriefs</td>
+              </tr>
+              <tr>
+                <td><strong>Outils gratuits</strong></td>
+                <td>Non</td>
+                <td>Non</td>
+                <td>12 calculateurs</td>
+              </tr>
+              <tr>
+                <td><strong>Courbe d&#39;apprentissage</strong></td>
+                <td>Élevée</td>
+                <td>Élevée</td>
+                <td>Faible</td>
+              </tr>
+            </tbody>
+          </table>
+          <hr />
+          <h2>PokerTracker 4 — le tracker de référence</h2>
+          <p>
+            PokerTracker 4 (PT4) est l&#39;outil que tu trouveras sur le bureau
+            de la majorité des réguliers. Développé depuis plus de 20 ans, il
+            s&#39;est imposé comme le standard de l&#39;analyse par base de
+            données.
+          </p>
+          <p><strong>Ce qu&#39;il fait bien :</strong></p>
+          <p>
+            PokerTracker 4 excelle dans le tracking des adversaires. Sur des
+            milliers de mains, tu accumules des statistiques sur chaque joueur
+            que tu as croisé à ta table. Son HUD est l&#39;un des plus
+            configurables du marché : tu choisis exactement quelles stats
+            afficher, à quel endroit, avec quels codes couleur. Les filtres
+            avancés permettent d&#39;isoler n&#39;importe quelle situation — par
+            position, par stack, par type de board, par phase de tournoi.
+          </p>
+          <p>
+            Pour analyser tes propres sessions en profondeur, les graphiques de
+            EV non réalisée (All-In EV), les filtres de situation et les
+            rapports de leak constituent une base solide.
+          </p>
+          <p><strong>Ses limites :</strong></p>
+          <p>
+            PT4 est un logiciel desktop : il s&#39;installe, il consomme de la
+            RAM, il capte les mains en temps réel via le dossier de hand
+            histories de ton client poker. La configuration initiale prend du
+            temps. L&#39;interface a peu évolué visuellement et peut dérouter
+            les débutants.
+          </p>
+          <p>
+            Surtout, <strong>PT4 ne t&#39;explique rien</strong>. Il te montre
+            que ton fold-to-3-bet est à 72%. À toi de comprendre pourquoi
+            c&#39;est un problème, dans quels spots le corriger, et comment
+            t&#39;entraîner.
+          </p>
+          <p>
+            <strong>Pour qui :</strong> les réguliers multi-tables qui veulent
+            tracker leurs adversaires sur le long terme, notamment sur
+            PokerStars ou en cash game.
+          </p>
+          <hr />
+          <h2>Hold&#39;em Manager 3 — l&#39;alternative Windows</h2>
+          <p>
+            Hold&#39;em Manager 3 (HEM3) partage la même philosophie que PT4 :
+            une base de données de mains, un HUD overlay, des rapports
+            statistiques. Les deux outils se font directement concurrence sur le
+            même segment.
+          </p>
+          <p><strong>Ce qu&#39;il fait bien :</strong></p>
+          <p>
+            HEM3 propose une interface plus moderne que PT4 et des rapports de
+            session bien construits. Son système de notes automatiques sur les
+            adversaires est apprécié. La mise à jour majeure vers HEM3 a apporté
+            une meilleure gestion des formats modernes (spin &amp; go, tournois
+            bounty).
+          </p>
+          <p><strong>Ses limites :</strong></p>
+          <p>
+            HEM3 est <strong>Windows uniquement</strong> — si tu joues sur Mac,
+            c&#39;est éliminatoire. Son prix est légèrement plus élevé que PT4
+            pour des fonctionnalités comparables. Comme PT4, il ne propose aucun
+            accompagnement IA ni outil pédagogique : c&#39;est un outil de
+            tracking, pas de coaching.
+          </p>
+          <p>
+            La courbe d&#39;apprentissage reste similaire à PT4. Paramétrer
+            correctement les filtres, construire un HUD pertinent, interpréter
+            les stats — tout ça demande un investissement en temps que beaucoup
+            de joueurs loisirs ne veulent pas faire.
+          </p>
+          <p>
+            <strong>Pour qui :</strong> les réguliers Windows qui préfèrent
+            l&#39;interface de HEM3, ou qui jouent sur des réseaux mieux
+            supportés par l&#39;un que par l&#39;autre.
+          </p>
+          <hr />
+          <h2>NutsIQ — le coach IA</h2>
+          <p>
+            NutsIQ part d&#39;une question différente : non pas &quot;quelles
+            sont les stats de mes adversaires ?&quot; mais
+            <strong
+              >&quot;quelles sont mes erreurs, et comment les corriger
+              ?&quot;</strong
+            >
+          </p>
+          <p><strong>Ce qu&#39;il fait bien :</strong></p>
+          <p>
+            Tu importes tes hand histories depuis Winamax, Betclic, PMU,
+            PokerStars ou Unibet. NutsIQ analyse automatiquement tes patterns
+            sur des centaines ou milliers de mains : VPIP, PFR, 3-bet,
+            fold-to-3-bet, c-bet flop/turn/river, défense des blindes, sizing
+            postflop. Il identifie tes <strong>leaks prioritaires</strong> — les
+            fuites les plus coûteuses — et génère un coaching IA personnalisé
+            via Claude Sonnet.
+          </p>
+          <p>
+            Le coaching ne se contente pas de te dire &quot;ton c-bet est à
+            78%&quot;. Il t&#39;explique dans quels spots précis tu dois
+            ajuster, pourquoi cette fuite te coûte des jetons dans ton contexte
+            (niveau de buy-in, format, adversaires), et quelle correction
+            appliquer en priorité.
+          </p>
+          <p>
+            NutsIQ propose aussi des <strong>drills interactifs</strong> pour
+            t&#39;entraîner sur les spots difficiles — notamment le
+            <a href="/outils/drill-cbet.html">drill c-bet et barreling</a> pour
+            ancrer les bonnes habitudes — ainsi que 12 calculateurs gratuits :
+            <a href="/outils/equity.html">calculateur d&#39;équité</a>,
+            <a href="/outils/push-fold.html">tables push/fold Nash</a>, ICM,
+            pot-odds, et plus encore.
+          </p>
+          <p>
+            L&#39;accès Starter est gratuit. Le plan Pro (149 €/an) débloque les
+            debriefs illimités, le profiling adversaires, les sessions de
+            Q&amp;A avec le coach IA et l&#39;accès à l&#39;historique complet.
+          </p>
+          <p><strong>Ses limites :</strong></p>
+          <p>
+            NutsIQ n&#39;a pas de base de données adversaires exhaustive sur des
+            centaines de milliers de mains. Son HUD desktop est disponible mais
+            moins configurable que PT4 ou HEM3. Si ton objectif principal est de
+            tracker tes adversaires pour exploiter leurs tendances à la table,
+            les trackers traditionnels ont une longueur d&#39;avance.
+          </p>
+          <p>
+            NutsIQ est aussi plus récent — les rooms supportées couvrent les
+            principales plateformes françaises, mais l&#39;ajout de nouveaux
+            parseurs est en cours.
+          </p>
+          <p>
+            <strong>Pour qui :</strong> les joueurs qui veulent comprendre et
+            corriger leur propre jeu, ceux qui jouent principalement sur les
+            rooms FR, les débutants intermédiaires qui n&#39;ont pas envie de
+            configurer un logiciel complexe, et ceux qui cherchent un coaching
+            structuré sans payer un coach humain.
+          </p>
+          <hr />
+          <h2>Et GTO Wizard ?</h2>
+          <p>
+            Une mention rapide pour GTO Wizard, souvent cité dans les
+            comparatifs. C&#39;est un outil de
+            <strong>résolution GTO</strong> (Game Theory Optimal) : il calcule
+            les stratégies théoriquement optimales pour des situations données.
+            Il est excellent pour étudier la théorie du poker et comprendre les
+            équilibres de range.
+          </p>
+          <p>
+            Mais GTO Wizard
+            <strong>n&#39;analyse pas tes propres mains</strong>. Il ne te dit
+            pas si tu joues bien ou mal — il te montre comment jouerait un
+            solver parfait. C&#39;est un outil pour l&#39;étude de la théorie,
+            pas pour le diagnostic de ton jeu réel. Les trois outils de ce
+            comparatif sont dans une catégorie différente.
+          </p>
+          <hr />
+          <h2>Pour qui est chaque outil ?</h2>
+          <p><strong>Choisis PokerTracker 4 si :</strong></p>
+          <ul>
+            <li>Tu joues en cash game ou MTT sur PokerStars régulièrement</li>
+            <li>Tu veux un HUD complet et configurable à la table</li>
+            <li>
+              Tu es à l&#39;aise avec les logiciels desktop et la configuration
+            </li>
+            <li>Tracker tes adversaires sur le long terme est ta priorité</li>
+          </ul>
+          <p><strong>Choisis Hold&#39;em Manager 3 si :</strong></p>
+          <ul>
+            <li>Tu es sur Windows et tu préfères son interface à PT4</li>
+            <li>Tu joues sur des rooms bien supportées par HEM3</li>
+            <li>
+              Tes besoins sont similaires à PT4 mais tu préfères son écosystème
+            </li>
+          </ul>
+          <p><strong>Choisis NutsIQ si :</strong></p>
+          <ul>
+            <li>Tu joues principalement sur Winamax, Betclic, PMU ou Unibet</li>
+            <li>
+              Tu veux comprendre tes propres erreurs et les corriger
+              concrètement
+            </li>
+            <li>
+              Tu cherches un coaching structuré sans complexité de configuration
+            </li>
+            <li>
+              Tu joues depuis Mac ou mobile sans vouloir installer un logiciel
+            </li>
+            <li>Tu démarres avec un budget limité (plan Starter gratuit)</li>
+          </ul>
+          <hr />
+          <h2>Peut-on les combiner ?</h2>
+          <p>
+            Oui — et c&#39;est d&#39;ailleurs l&#39;approche de beaucoup de
+            joueurs sérieux. PT4 ou HEM3 pour tracker les adversaires et avoir
+            un HUD riche pendant les sessions. NutsIQ pour l&#39;analyse de son
+            propre jeu, le coaching IA et les drills entre les sessions.
+          </p>
+          <p>
+            Les deux approches sont complémentaires : les trackers te disent
+            <strong>ce que font les autres</strong>, NutsIQ te dit
+            <strong>ce que tu fais toi</strong>, pourquoi c&#39;est un problème
+            et comment l&#39;améliorer.
+          </p>
+          <hr />
+          <h2>Conclusion</h2>
+          <p>
+            PT4 et HEM3 sont d&#39;excellents outils pour tracker les
+            adversaires et disposer d&#39;un HUD puissant à la table — c&#39;est
+            leur cœur de métier, et ils l&#39;exécutent très bien.
+            <strong>NutsIQ se concentre sur ton jeu</strong> : tes leaks, tes
+            patterns, tes progrès.
+          </p>
+          <p>
+            Si tu joues principalement sur les rooms françaises et que tu veux
+            progresser plus vite avec l&#39;aide d&#39;un coach IA, NutsIQ est
+            l&#39;outil le plus direct pour y arriver. Et comme le plan Starter
+            est gratuit, il n&#39;y a aucune raison de ne pas l&#39;essayer.
+          </p>
+          <p>
+            <strong
+              ><a href="https://app.nutsiq.com/sign-in"
+                >Importe tes premières mains et découvre tes leaks gratuitement
+                →</a
+              ></strong
+            >
+          </p>
+          <hr />
+          <p>
+            <em
+              >Tu veux aller plus loin sur l&#39;analyse de leaks ? Lis notre
+              guide :
+              <a href="/blog/analyser-ses-leaks-au-poker"
+                >Comment analyser ses leaks au poker</a
+              >.</em
+            >
+          </p>
+
+          <div class="cta-box">
+            <h3>🃏 Prêt à trouver tes leaks ?</h3>
+            <p>
+              NutsIQ analyse tes historiques de mains et te dit exactement quoi
+              travailler. Gratuit pour commencer.
+            </p>
+            <a class="btn btn--gold" href="https://app.nutsiq.com/sign-in"
+              >Essayer NutsIQ gratuitement</a
+            >
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="links">
+          <span>© 2026 NutsIQ</span>
+          <a href="/">Accueil</a>
+          <a href="/outils.html">Outils</a>
+          <a href="/blog/">Blog</a>
+          <a href="/mentions-legales.html">Mentions légales</a>
+          <a href="/cgv.html">Conditions de vente</a>
+          <a href="https://app.nutsiq.com/privacy">Confidentialité</a>
+        </div>
+        <p class="responsible">
+          Réservé aux plus de 18 ans. Jouer comporte des risques : endettement,
+          isolement, dépendance. Pour être aidé, appelle le 09 74 75 13 13
+          (appel non surtaxé). NutsIQ est un outil d'analyse indépendant, sans
+          lien avec les rooms de poker dont il lit les historiques.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

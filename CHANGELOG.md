@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.17-c78c503] — 2026-11-17
+
+### Correctifs
+
+- **site**: Plan UTM on pricing CTAs, demo CTA slide, partners footer links
+
 ## [2026.11.17-03d1936] — 2026-11-17
 
 ### Correctifs

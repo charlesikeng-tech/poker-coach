@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>
+      How to Analyze Your Poker Leaks: The Complete Guide | NutsIQ Blog
+    </title>
+    <meta
+      name="description"
+      content="Learn how to find and fix your poker leaks. VPIP, PFR, c-bet, fold to 3-bet: the key stats to track and the most common mistakes in MTT and cash game."
+    />
+    <meta name="theme-color" content="#0b1411" />
+    <link
+      rel="canonical"
+      href="https://nutsiq.com/en/blog/analyser-ses-leaks-au-poker"
+    />
+    <link
+      rel="alternate"
+      hreflang="fr"
+      href="https://nutsiq.com/blog/analyser-ses-leaks-au-poker"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://nutsiq.com/en/blog/analyser-ses-leaks-au-poker"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://nutsiq.com/blog/analyser-ses-leaks-au-poker"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="NutsIQ" />
+    <meta
+      property="og:title"
+      content="How to Analyze Your Poker Leaks: The Complete Guide"
+    />
+    <meta
+      property="og:description"
+      content="Learn how to find and fix your poker leaks. VPIP, PFR, c-bet, fold to 3-bet: the key stats to track and the most common mistakes in MTT and cash game."
+    />
+    <meta property="og:image" content="https://nutsiq.com/assets/og.png" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta
+      property="og:url"
+      content="https://nutsiq.com/en/blog/analyser-ses-leaks-au-poker"
+    />
+    <meta property="article:published_time" content="2026-11-06" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="preload"
+      href="/fonts/sora-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/ibm-plex-sans-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <style>
+      @font-face {
+        font-family: "Sora Variable";
+        src: url("/fonts/sora-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "IBM Plex Sans Variable";
+        src: url("/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 700;
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: dark;
+        --felt: #0b1411;
+        --felt-raised: #0f1a16;
+        --felt-high: #1b2b24;
+        --ink: #ecf2ee;
+        --ink-2: #a9b8b0;
+        --ink-3: #87978e;
+        --gold: #e9b949;
+        --gold-hi: #f3ca68;
+        --on-gold: #1a1405;
+        --line: rgb(214 236 224 / 0.1);
+        --line-strong: rgb(214 236 224 / 0.18);
+        --gold-wash: rgb(233 185 73 / 0.12);
+        --gold-glow: rgb(233 185 73 / 0.35);
+        --good: #3ddc97;
+        --bad: #ff6b6b;
+        --felt-light: rgb(31 77 56 / 0.55);
+        --display:
+          "Sora Variable", "Sora", "IBM Plex Sans Variable", system-ui,
+          sans-serif;
+        --body:
+          "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system,
+          "Segoe UI", sans-serif;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(
+            900px 520px at 70% -120px,
+            var(--felt-light),
+            transparent 70%
+          ),
+          var(--felt);
+        color: var(--ink);
+        font: 400 1.0625rem/1.6 var(--body);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+      a {
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--gold-hi);
+        outline-offset: 3px;
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        margin: 0;
+        font-family: var(--display);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+      p {
+        margin: 0;
+      }
+      .wrap {
+        width: 100%;
+        max-width: 72rem;
+        margin-inline: auto;
+        padding-inline: max(16px, 4vw);
+      }
+      .eyebrow {
+        color: var(--gold);
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        gap: 0.5rem;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.75rem;
+        padding: 0 1.25rem;
+        border: 1px solid transparent;
+        border-radius: var(--radius-md);
+        font: 600 0.95rem/1 var(--body);
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+          box-shadow 240ms cubic-bezier(0.2, 0, 0, 1),
+          border-color 140ms,
+          background-color 140ms;
+      }
+      .btn--gold {
+        background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+        color: var(--on-gold);
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.3),
+          0 1px 2px rgb(0 0 0 / 0.3);
+      }
+      .btn--gold:hover {
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.3),
+          0 0 0 1px var(--gold-glow),
+          0 8px 28px var(--gold-glow);
+      }
+      .btn--ghost {
+        border-color: var(--line-strong);
+        background: rgb(22 36 30 / 0.55);
+        color: var(--ink);
+      }
+      .btn--ghost:hover {
+        border-color: var(--gold-glow);
+      }
+
+      /* Header */
+      .top {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 10;
+        border-bottom: 1px solid var(--line);
+        background: rgb(11 20 17 / 0.78);
+        backdrop-filter: blur(14px);
+      }
+      .top .wrap {
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+        min-height: 4rem;
+      }
+      .top nav {
+        display: flex;
+        gap: 1.5rem;
+        margin-left: auto;
+        font-size: 0.95rem;
+      }
+      .top nav a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      .top nav a:hover {
+        color: var(--ink);
+      }
+      .brand {
+        display: inline-flex;
+        gap: 0.55rem;
+        align-items: center;
+        font: 700 1.35rem/1 var(--display);
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+      .brand b {
+        color: var(--gold);
+        font-weight: inherit;
+      }
+      .brand svg {
+        width: 1.35rem;
+        height: 1.35rem;
+      }
+      .top .actions {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+      }
+      .signin {
+        color: var(--ink-2);
+        font-size: 0.95rem;
+        text-decoration: none;
+      }
+
+      /* Breadcrumb */
+      .breadcrumb {
+        padding-block: 1rem;
+        font-size: 0.88rem;
+        color: var(--ink-3);
+      }
+      .breadcrumb a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      .breadcrumb a:hover {
+        color: var(--ink);
+        text-decoration: underline;
+      }
+      .breadcrumb span {
+        margin-inline: 0.4rem;
+      }
+
+      /* Article hero */
+      .hero {
+        padding-bottom: clamp(2rem, 5vw, 3rem);
+      }
+      .hero h1 {
+        font-size: clamp(1.8rem, 4.5vw, 2.6rem);
+        font-weight: 700;
+        line-height: 1.15;
+        letter-spacing: -0.035em;
+      }
+      .hero h1 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+      .hero .meta {
+        display: flex;
+        gap: 1rem;
+        margin-top: 0.75rem;
+        color: var(--ink-3);
+        font-size: 0.92rem;
+      }
+
+      /* Article body */
+      .article {
+        max-width: 48rem;
+        padding-bottom: clamp(2rem, 5vw, 4rem);
+      }
+      .article h2 {
+        font-size: clamp(1.3rem, 2.5vw, 1.6rem);
+        font-weight: 700;
+        margin-top: 2.5rem;
+        margin-bottom: 0.75rem;
+      }
+      .article h2 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+      .article h3 {
+        font-size: 1.15rem;
+        font-weight: 600;
+        margin-top: 2rem;
+        margin-bottom: 0.5rem;
+      }
+      .article p {
+        color: var(--ink-2);
+        line-height: 1.75;
+        margin-top: 0.75rem;
+      }
+      .article strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .article a {
+        color: var(--gold);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .article a:hover {
+        color: var(--gold-hi);
+      }
+      .article ul,
+      .article ol {
+        color: var(--ink-2);
+        line-height: 1.75;
+        margin-top: 0.75rem;
+        padding-left: 1.5rem;
+      }
+      .article li {
+        margin-top: 0.35rem;
+      }
+      .article blockquote {
+        margin: 1.5rem 0;
+        padding: 1rem 1.25rem;
+        border-left: 3px solid var(--gold);
+        background: var(--gold-wash);
+        border-radius: 0 var(--radius-md) var(--radius-md) 0;
+        color: var(--ink-2);
+        font-style: italic;
+      }
+      .article blockquote p {
+        margin-top: 0;
+      }
+      .article code {
+        font-size: 0.9em;
+        padding: 0.15em 0.4em;
+        border-radius: 4px;
+        background: rgb(22 36 30 / 0.7);
+        color: var(--gold);
+      }
+      .article hr {
+        border: none;
+        border-top: 1px solid var(--line);
+        margin: 2.5rem 0;
+      }
+      .article img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--line-strong);
+        margin: 1.5rem 0;
+      }
+
+      /* CTA box */
+      .cta-box {
+        margin-top: 2.5rem;
+        padding: 1.5rem 2rem;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-lg);
+        background: rgb(22 36 30 / 0.5);
+      }
+      .cta-box h3 {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+      .cta-box p {
+        color: var(--ink-2);
+        font-size: 0.95rem;
+        margin-bottom: 1rem;
+      }
+
+      /* CTA */
+      .final {
+        padding-block: clamp(3rem, 7vw, 5rem);
+        text-align: left;
+      }
+      .final .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem 3rem;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .final h2 {
+        font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+        font-weight: 700;
+      }
+      .final h2 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+
+      /* Footer */
+      footer {
+        padding-block: 2.5rem 3rem;
+        border-top: 1px solid var(--line);
+        color: var(--ink-3);
+        font-size: 0.88rem;
+      }
+      footer .wrap {
+        display: grid;
+        gap: 1.25rem;
+      }
+      footer .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+      }
+      footer a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      footer a:hover {
+        color: var(--ink);
+      }
+      .responsible {
+        max-width: 60rem;
+        padding: 0.8rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+      }
+
+      @media (max-width: 720px) {
+        .signin {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": "How to Analyze Your Poker Leaks: The Complete Guide",
+        "description": "Learn how to find and fix your poker leaks. VPIP, PFR, c-bet, fold to 3-bet: the key stats to track and the most common mistakes in MTT and cash game.",
+        "datePublished": "2026-11-06",
+        "inLanguage": "en",
+        "author": {
+          "@type": "Organization",
+          "name": "NutsIQ",
+          "url": "https://nutsiq.com"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "NutsIQ",
+          "url": "https://nutsiq.com"
+        },
+        "image": "https://nutsiq.com/assets/og.png",
+        "mainEntityOfPage": "https://nutsiq.com/en/blog/analyser-ses-leaks-au-poker"
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "NutsIQ",
+            "item": "https://nutsiq.com/en/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Blog",
+            "item": "https://nutsiq.com/en/blog/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "How to Analyze Your Poker Leaks: The Complete Guide"
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="/en/" aria-label="NutsIQ, home">
+          <svg viewBox="0 0 22 22" aria-hidden="true">
+            <g fill="#e9b949">
+              <rect x="16" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="8" width="6" height="6" rx="1.25" />
+              <rect x="16" y="8" width="6" height="6" rx="1.25" />
+              <rect x="0" y="16" width="6" height="6" rx="1.25" />
+              <rect x="8" y="16" width="6" height="6" rx="1.25" />
+              <rect x="16" y="16" width="6" height="6" rx="1.25" />
+            </g>
+            <g fill="#ecf2ee" fill-opacity="0.14">
+              <rect x="0" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="0" width="6" height="6" rx="1.25" />
+              <rect x="0" y="8" width="6" height="6" rx="1.25" />
+            </g>
+          </svg>
+          <span>Nuts<b>IQ</b></span>
+        </a>
+        <nav>
+          <a href="/en/">Home</a>
+          <a href="/en/tools.html">Tools</a>
+          <a href="/en/blog/">Blog</a>
+        </nav>
+        <div class="actions">
+          <a class="signin" href="https://app.nutsiq.com/sign-in">Sign in</a>
+          <a class="btn btn--gold" href="https://app.nutsiq.com/sign-in"
+            >Try for free</a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/en/">NutsIQ</a><span>›</span><a href="/en/blog/">Blog</a
+          ><span>›</span>How to Analyze Your Poker Leaks: The Complete Guide
+        </nav>
+      </div>
+
+      <section class="hero">
+        <div class="wrap">
+          <p class="eyebrow">Blog</p>
+          <h1>How to Analyze Your Poker Leaks: The Complete Guide</h1>
+          <div class="meta">
+            <time datetime="2026-11-06">November 6, 2026</time>
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <article class="article">
+          <p>
+            You play regularly, you know the basics, but your results have
+            stalled? There&#39;s a good chance you have
+            <strong>leaks</strong> — systematic mistakes that cost you chips
+            without you even realizing it.
+          </p>
+          <p>
+            Analyzing your leaks is the most effective way to improve. You
+            don&#39;t need to reinvent your game:
+            <strong>fixing 2 or 3 major leaks can transform your results</strong
+            >.
+          </p>
+          <h2>What is a poker leak?</h2>
+          <p>
+            A leak is a recurring deviation from optimal play. It&#39;s not a
+            bad beat or an isolated hand — it&#39;s a <strong>pattern</strong>
+            that repeats over hundreds of hands and costs you money in the long
+            run.
+          </p>
+          <p>Classic examples:</p>
+          <ul>
+            <li>Playing too many hands out of position (VPIP too high)</li>
+            <li>Never defending your blinds against steals</li>
+            <li>C-betting systematically without adjusting to the board</li>
+            <li>Folding too often to 3-bets (opponents steal your opens)</li>
+            <li>Calling too much on the river with mediocre hands</li>
+          </ul>
+          <h2>Key stats to track</h2>
+          <p>
+            To identify your leaks, you need reliable statistics over a
+            sufficient sample size. Here are the most important ones:
+          </p>
+          <h3>VPIP (Voluntarily Put in Pot)</h3>
+          <p>
+            The percentage of hands where you voluntarily put money into the pot
+            (excluding blinds). It&#39;s
+            <strong>the number-one stat</strong> for evaluating your style.
+          </p>
+          <ul>
+            <li>
+              <strong>Too high (&gt; 30%)</strong>: you play too many hands and
+              lose money with marginal holdings
+            </li>
+            <li>
+              <strong>Too low (&lt; 18%)</strong>: you&#39;re too tight, you
+              miss profitable spots and opponents can read you easily
+            </li>
+            <li><strong>MTT 6-max target range</strong>: 20–28%</li>
+          </ul>
+          <h3>PFR (Pre-Flop Raise)</h3>
+          <p>
+            The percentage of hands you raise preflop. The VPIP − PFR gap is
+            crucial:
+          </p>
+          <ul>
+            <li>
+              <strong>Gap &gt; 10 points</strong>: you limp or call too much →
+              sign of a passive preflop game
+            </li>
+            <li>
+              <strong>Gap &lt; 5 points</strong>: you are aggressive preflop,
+              which is good — as long as your VPIP is reasonable
+            </li>
+          </ul>
+          <h3>3-Bet</h3>
+          <p>The percentage of times you re-raise preflop.</p>
+          <ul>
+            <li>
+              <strong>&lt; 4%</strong>: you only 3-bet premiums → opponents fold
+              every time and steal your opens
+            </li>
+            <li>
+              <strong>&gt; 12%</strong>: you 3-bet too wide → you put yourself
+              in tough spots with weak hands in inflated pots
+            </li>
+          </ul>
+          <h3>Fold to 3-Bet</h3>
+          <p><strong>The most exploitable stat</strong> for your opponents.</p>
+          <ul>
+            <li>
+              <strong>&gt; 70%</strong>: you fold far too often → good players
+              will light 3-bet you constantly
+            </li>
+            <li>
+              <strong>&lt; 40%</strong>: you defend too much → you play pots out
+              of position with mediocre hands
+            </li>
+          </ul>
+          <h3>C-Bet Flop</h3>
+          <p>
+            The percentage of times you make a continuation bet on the flop
+            after being the preflop raiser.
+          </p>
+          <ul>
+            <li>
+              <strong>&gt; 80%</strong>: you c-bet mechanically → opponents will
+              float and raise you
+            </li>
+            <li>
+              <strong>&lt; 40%</strong>: you check too often → you lose value
+              and give free cards
+            </li>
+          </ul>
+          <h2>How to analyze your leaks in practice</h2>
+          <h3>1. Import your hands</h3>
+          <p>
+            The first step is to import your hand histories into an analysis
+            tool. On Winamax, Betclic, PokerStars, PMU, or Unibet, you can
+            download your hand histories from the client.
+          </p>
+          <h3>2. Review your global stats</h3>
+          <p>
+            Compare your stats to reference benchmarks. You don&#39;t need to
+            aim for perfection — look for
+            <strong>major deviations</strong> (&gt; 10 points from the target
+            range).
+          </p>
+          <h3>3. Analyze by position</h3>
+          <p>
+            Leaks are not uniform. You may be solid on the button but terrible
+            in the small blind. Position-based analysis reveals patterns that
+            are invisible in global stats.
+          </p>
+          <h3>4. Identify costly situations</h3>
+          <p>Look at the spots where you lose the most money:</p>
+          <ul>
+            <li>Which positions?</li>
+            <li>Which stack sizes?</li>
+            <li>Against which types of opponents?</li>
+            <li>At which stage of the tournament?</li>
+          </ul>
+          <h3>5. Fix one leak at a time</h3>
+          <p>
+            <strong>Don&#39;t change everything at once.</strong> Identify your
+            most costly leak, work on it for 2–3 weeks, then move on to the next
+            one. This is the most effective method.
+          </p>
+          <h2>The most common leaks in MTT</h2>
+          <h3>Limping preflop</h3>
+          <p>
+            Limping in MTT is almost always a mistake (except for a few very
+            specific spots in the SB). If your VPIP is significantly higher than
+            your PFR, you are limping too much.
+          </p>
+          <h3>Folding too much in the big blind</h3>
+          <p>
+            The BB has already invested money in the pot. The
+            <a href="/en/tools/pot-odds.html">pot odds</a>
+            are often favorable for defending with a wide range. A fold-to-steal
+            &gt; 75% is a massive leak.
+          </p>
+          <h3>Not adjusting late in the tournament</h3>
+          <p>
+            Short stacks radically change strategy. If you play the same range
+            at 15 BB as at 50 BB, you are leaving money on the table.
+            <a href="/en/tools/push-fold.html">Push/fold</a> becomes essential
+            below 12 BB.
+          </p>
+          <h3>C-betting too often multiway</h3>
+          <p>
+            C-betting on the flop is correct heads-up in many spots. But in a 3-
+            or 4-way pot, your c-bet frequency should
+            <strong>drop dramatically</strong> — you connect with the board less
+            often and opponents have stronger ranges.
+          </p>
+          <h2>Going further with AI</h2>
+          <p>
+            Statistics show you <strong>what</strong> to fix. AI can explain
+            <strong>why</strong> and <strong>how</strong>.
+          </p>
+          <p>
+            An AI coach analyzes your stats in context: your buy-in level, your
+            tournament stage, your opponents&#39; tendencies. It doesn&#39;t
+            just say "your c-bet is too high" — it explains in which spots you
+            should check instead of bet, and why. You can also measure the
+            <a href="/en/tools/ev.html">expected value (EV)</a>
+            of your decisions and compare the
+            <a href="/en/tools/equity.html">equity of your ranges</a>
+            against opponents.
+          </p>
+          <hr />
+          <p>
+            Leak analysis isn&#39;t glamorous, but it&#39;s what separates
+            players who improve from those who stagnate.
+            <strong
+              >Import your hands, review your stats, fix your leaks.</strong
+            >
+            Everything else will follow.
+          </p>
+
+          <div class="cta-box">
+            <h3>&#x1F0CF; Ready to find your leaks?</h3>
+            <p>
+              NutsIQ analyzes your hand histories and tells you exactly what to
+              work on. Free to get started.
+            </p>
+            <a class="btn btn--gold" href="https://app.nutsiq.com/sign-in"
+              >Try NutsIQ for free</a
+            >
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="links">
+          <span>&#169; 2026 NutsIQ</span>
+          <a href="/en/">Home</a>
+          <a href="/en/tools.html">Tools</a>
+          <a href="/en/blog/">Blog</a>
+          <a href="/mentions-legales.html">Legal notice</a>
+          <a href="/cgv.html">Terms of sale</a>
+          <a href="https://app.nutsiq.com/privacy">Privacy</a>
+          <a href="/partners/kit-clubs-associations.html">Partners</a>
+        </div>
+        <p class="responsible">
+          For players 18 and over. Gambling carries risks: debt, isolation,
+          addiction. For help, call the national gambling helpline. NutsIQ is an
+          independent analysis tool, unaffiliated with the poker rooms whose
+          hand histories it reads.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

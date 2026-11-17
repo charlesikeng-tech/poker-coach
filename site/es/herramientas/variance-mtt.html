@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Simulador de varianza poker MTT — torneos | NutsIQ</title>
+    <meta
+      name="description"
+      content="Simulador de varianza MTT gratuito: calcula la desviación típica por torneo, el ROI necesario para ser estadísticamente significativo y visualiza tus trayectorias de resultados en N torneos."
+    />
+    <meta name="theme-color" content="#0b1411" />
+    <link
+      rel="canonical"
+      href="https://nutsiq.com/es/herramientas/variance-mtt.html"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NutsIQ" />
+    <meta
+      property="og:title"
+      content="Simulador de varianza poker MTT — torneos | NutsIQ"
+    />
+    <meta
+      property="og:description"
+      content="Visualiza la varianza de tus torneos MTT y mide cuántos torneos necesitas para que tu ROI sea estadísticamente significativo."
+    />
+    <meta
+      property="og:image"
+      content="https://nutsiq.com/screenshots/variance.png"
+    />
+    <meta property="og:locale" content="es_ES" />
+    <meta
+      property="og:url"
+      content="https://nutsiq.com/es/herramientas/variance-mtt.html"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="alternate"
+      hreflang="fr"
+      href="https://nutsiq.com/outils/variance-mtt.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://nutsiq.com/en/tools/variance-mtt.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="es"
+      href="https://nutsiq.com/es/herramientas/variance-mtt.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://nutsiq.com/outils/variance-mtt.html"
+    />
+    <link
+      rel="preload"
+      href="/fonts/sora-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/ibm-plex-sans-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <style>
+      @font-face {
+        font-family: "Sora Variable";
+        src: url("/fonts/sora-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "IBM Plex Sans Variable";
+        src: url("/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 700;
+        font-display: swap;
+      }
+
+      :root {
+        color-scheme: dark;
+        --felt: #0b1411;
+        --felt-raised: #0f1a16;
+        --felt-high: #1b2b24;
+        --ink: #ecf2ee;
+        --ink-2: #a9b8b0;
+        --ink-3: #87978e;
+        --gold: #e9b949;
+        --gold-hi: #f3ca68;
+        --on-gold: #1a1405;
+        --line: rgb(214 236 224 / 0.1);
+        --line-strong: rgb(214 236 224 / 0.18);
+        --gold-wash: rgb(233 185 73 / 0.12);
+        --gold-glow: rgb(233 185 73 / 0.35);
+        --good: #3ddc97;
+        --bad: #ff6b6b;
+        --felt-light: rgb(31 77 56 / 0.55);
+        --display:
+          "Sora Variable", "Sora", "IBM Plex Sans Variable", system-ui,
+          sans-serif;
+        --body:
+          "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system,
+          "Segoe UI", sans-serif;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(
+            900px 520px at 70% -120px,
+            var(--felt-light),
+            transparent 70%
+          ),
+          var(--felt);
+        color: var(--ink);
+        font: 400 1.0625rem/1.6 var(--body);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+      a {
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--gold-hi);
+        outline-offset: 3px;
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        font-family: var(--display);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+      p {
+        margin: 0;
+      }
+      .wrap {
+        width: 100%;
+        max-width: 72rem;
+        margin-inline: auto;
+        padding-inline: max(16px, 4vw);
+      }
+      .eyebrow {
+        color: var(--gold);
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .btn {
+        display: inline-flex;
+        gap: 0.5rem;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.75rem;
+        padding: 0 1.25rem;
+        border: 1px solid transparent;
+        border-radius: var(--radius-md);
+        font: 600 0.95rem/1 var(--body);
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+          box-shadow 240ms cubic-bezier(0.2, 0, 0, 1),
+          border-color 140ms,
+          background-color 140ms;
+      }
+      .btn--gold {
+        background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+        color: var(--on-gold);
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.3),
+          0 1px 2px rgb(0 0 0 / 0.3);
+      }
+      .btn--gold:hover {
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.3),
+          0 0 0 1px var(--gold-glow),
+          0 8px 28px var(--gold-glow);
+      }
+      .btn--ghost {
+        border-color: var(--line-strong);
+        background: rgb(22 36 30 / 0.55);
+        color: var(--ink);
+      }
+      .btn--ghost:hover {
+        border-color: var(--gold-glow);
+      }
+
+      .top {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 10;
+        border-bottom: 1px solid var(--line);
+        background: rgb(11 20 17 / 0.78);
+        backdrop-filter: blur(14px);
+      }
+      .top .wrap {
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+        min-height: 4rem;
+      }
+      .top nav {
+        display: flex;
+        gap: 1.5rem;
+        margin-left: auto;
+        font-size: 0.95rem;
+      }
+      .top nav a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      .top nav a:hover {
+        color: var(--ink);
+      }
+      .brand {
+        display: inline-flex;
+        gap: 0.55rem;
+        align-items: center;
+        font: 700 1.35rem/1 var(--display);
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+      .brand b {
+        color: var(--gold);
+        font-weight: inherit;
+      }
+      .brand svg {
+        width: 1.35rem;
+        height: 1.35rem;
+      }
+      .top .actions {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+      }
+      .signin {
+        color: var(--ink-2);
+        font-size: 0.95rem;
+        text-decoration: none;
+      }
+
+      .breadcrumb {
+        padding-block: 1rem;
+        font-size: 0.88rem;
+        color: var(--ink-3);
+      }
+      .breadcrumb a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      .breadcrumb a:hover {
+        color: var(--ink);
+        text-decoration: underline;
+      }
+      .breadcrumb span {
+        margin-inline: 0.4rem;
+      }
+
+      .hero {
+        padding-bottom: clamp(2rem, 5vw, 3rem);
+      }
+      .hero h1 {
+        font-size: clamp(1.8rem, 4.5vw, 3rem);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+      }
+      .hero h1 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+      .hero .lede {
+        max-width: 42rem;
+        margin-top: 1rem;
+        color: var(--ink-2);
+        font-size: 1.05rem;
+      }
+      .hero .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+      }
+
+      .screenshot {
+        margin-block: 2rem;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        border: 1px solid var(--line-strong);
+        box-shadow: 0 16px 48px rgb(0 0 0 / 0.35);
+      }
+      .screenshot img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      .content {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+        gap: clamp(2rem, 4vw, 4rem);
+        padding-block: clamp(2rem, 4vw, 3rem);
+        align-items: start;
+      }
+      .content h2 {
+        font-size: clamp(1.4rem, 3vw, 1.8rem);
+        font-weight: 700;
+        margin-bottom: 1rem;
+      }
+      .content h2 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+      .prose {
+        color: var(--ink-2);
+        font-size: 1rem;
+        line-height: 1.7;
+      }
+      .prose p + p {
+        margin-top: 1rem;
+      }
+      .prose strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+
+      .sidebar {
+        position: sticky;
+        top: 5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+      .sidebar-card {
+        padding: 1.25rem 1.5rem;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-lg);
+        background: rgb(22 36 30 / 0.5);
+      }
+      .sidebar-card h3 {
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        color: var(--gold);
+      }
+      .sidebar-card ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .sidebar-card li a {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 0;
+        color: var(--ink-2);
+        font-size: 0.92rem;
+        text-decoration: none;
+        transition: color 140ms;
+      }
+      .sidebar-card li a:hover {
+        color: var(--gold);
+      }
+      .sidebar-card li a::before {
+        content: "→";
+        color: var(--ink-3);
+        font-size: 0.8rem;
+      }
+
+      .faq {
+        padding-block: clamp(2rem, 4vw, 3rem);
+        border-top: 1px solid var(--line);
+      }
+      .faq h2 {
+        font-size: clamp(1.4rem, 3vw, 1.8rem);
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+      }
+      .faq-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        max-width: 48rem;
+      }
+      .faq-item {
+        padding: 1.25rem 1.5rem;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-lg);
+        background: rgb(22 36 30 / 0.35);
+      }
+      .faq-item h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--ink);
+      }
+      .faq-item p {
+        color: var(--ink-2);
+        font-size: 0.95rem;
+        line-height: 1.65;
+      }
+
+      .final {
+        padding-block: clamp(3rem, 7vw, 5rem);
+        text-align: left;
+      }
+      .final .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem 3rem;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .final h2 {
+        font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+        font-weight: 700;
+      }
+      .final h2 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+
+      footer {
+        padding-block: 2.5rem 3rem;
+        border-top: 1px solid var(--line);
+        color: var(--ink-3);
+        font-size: 0.88rem;
+      }
+      footer .wrap {
+        display: grid;
+        gap: 1.25rem;
+      }
+      footer .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+      }
+      footer a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      footer a:hover {
+        color: var(--ink);
+      }
+      .responsible {
+        max-width: 60rem;
+        padding: 0.8rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+      }
+
+      @media (max-width: 860px) {
+        .content {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .sidebar {
+          position: static;
+        }
+      }
+      @media (max-width: 720px) {
+        .signin {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Simulador de varianza MTT NutsIQ",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "url": "https://app.nutsiq.com/tools/variance",
+        "description": "Simulador de varianza MTT gratuito: genera trayectorias de resultados en N torneos, calcula la desviación típica y el número mínimo de torneos para un ROI estadísticamente significativo."
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "NutsIQ",
+            "item": "https://nutsiq.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Herramientas",
+            "item": "https://nutsiq.com/es/herramientas.html"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Simulador varianza MTT"
+          }
+        ]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Por qué la varianza es más alta en MTT?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "En MTT, la estructura top-heavy de los pagos concentra la mayor parte de las ganancias en los primeros puestos. Un torneo de 1.000 jugadores puede pagar el 30 % del prize pool únicamente al primero. Esta asimetría genera una desviación típica por torneo mucho más alta que en cash game: incluso un jugador con un 30 % de ROI encadenará regularmente rachas de 50 a 100 torneos enteros sin beneficio visible."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cuántos torneos para una muestra significativa?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "La regla empírica es de 1.500 a 3.000 torneos mínimo para empezar a confiar en un ROI positivo. Con un ROI del 15 % y una desviación típica típica del 150 % por torneo (field de 300 jugadores), se necesitan aproximadamente 2.000 torneos para que el intervalo de confianza al 95 % excluya un ROI nulo. En 500 torneos, incluso un jugador regular puede mostrar un ROI negativo sin que eso signifique nada."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cómo calcular el ROI en MTT?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "El ROI (Return on Investment) en MTT se calcula así: ROI = (ganancias totales − buy-ins totales) ÷ buy-ins totales × 100. Un ROI del 20 % significa que ganas de media 20 € por cada 100 € invertidos en buy-ins. Atención: el ROI debe calcularse sobre un volumen suficiente y corregido por las tasas de la sala (rake) para ser representativo de tu verdadero edge."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Qué es el breakeven point en torneo?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "El breakeven point es el ROI al 0 %: recuperas exactamente tus buy-ins a largo plazo. Con las tasas de la sala (generalmente 10-15 % del buy-in), un jugador debe lograr un ROI bruto del 10-15 % solo para cubrir sus gastos. Alcanzar un ROI neto positivo requiere por tanto un edge significativo sobre el field, lo que el simulador ayuda a cuantificar distinguiendo suerte y skill sobre tu volumen real."
+            }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="/es/" aria-label="NutsIQ, inicio">
+          <svg viewBox="0 0 22 22" aria-hidden="true">
+            <g fill="#e9b949">
+              <rect x="16" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="8" width="6" height="6" rx="1.25" />
+              <rect x="16" y="8" width="6" height="6" rx="1.25" />
+              <rect x="0" y="16" width="6" height="6" rx="1.25" />
+              <rect x="8" y="16" width="6" height="6" rx="1.25" />
+              <rect x="16" y="16" width="6" height="6" rx="1.25" />
+            </g>
+            <g fill="#ecf2ee" fill-opacity="0.14">
+              <rect x="0" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="0" width="6" height="6" rx="1.25" />
+              <rect x="0" y="8" width="6" height="6" rx="1.25" />
+            </g>
+          </svg>
+          <span>Nuts<b>IQ</b></span>
+        </a>
+        <nav>
+          <a href="/es/">Inicio</a>
+          <a href="/es/herramientas.html">Herramientas</a>
+        </nav>
+        <div class="actions">
+          <a class="signin" href="https://app.nutsiq.com/sign-in"
+            >Iniciar sesión</a
+          >
+          <a class="btn btn--gold" href="https://app.nutsiq.com/sign-in"
+            >Probar gratis</a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Ruta de navegación">
+          <a href="/es/">NutsIQ</a><span>›</span
+          ><a href="/es/herramientas.html">Herramientas</a
+          ><span>›</span>Simulador varianza MTT
+        </nav>
+      </div>
+
+      <section class="hero">
+        <div class="wrap">
+          <p class="eyebrow">Herramienta gratuita · MTT</p>
+          <h1>Simulador de <em>varianza</em> poker MTT</h1>
+          <p class="lede">
+            Calcula la desviación típica de tus torneos, visualiza múltiples
+            trayectorias de resultados y descubre cuántos torneos necesitas para
+            que tu ROI sea estadísticamente significativo.
+          </p>
+          <div class="actions">
+            <a
+              class="btn btn--gold"
+              href="https://app.nutsiq.com/tools/variance"
+              >Simular mi varianza MTT</a
+            >
+            <a class="btn btn--ghost" href="/es/herramientas.html"
+              >Ver todas las herramientas</a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="screenshot">
+          <picture>
+            <source srcset="/screenshots/variance.webp" type="image/webp" />
+            <img
+              src="/screenshots/variance.png"
+              alt="Simulador de varianza MTT NutsIQ — trayectorias de resultados en torneos con intervalos de confianza"
+              width="1440"
+              height="900"
+            />
+          </picture>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="content">
+          <div>
+            <h2>
+              La <em>varianza MTT</em>: el desafío estadístico del torneo de
+              poker
+            </h2>
+            <div class="prose">
+              <p>
+                Si la varianza en cash game ya es difícil de comprender, la de
+                los torneos MTT es de una dimensión totalmente distinta. La
+                razón principal reside en la
+                <strong>estructura top-heavy de los pagos</strong>: en la
+                mayoría de torneos, el 50-70 % del prize pool se concentra en
+                los 3 primeros puestos. Esta asimetría extrema genera
+                desviaciones típicas por torneo que pueden superar el 200-300 %
+                del buy-in.
+              </p>
+              <p>
+                Concretamente, un jugador con un
+                <strong>ROI del 30 %</strong> — lo que representa un nivel
+                excelente, reservado a los mejores — puede perfectamente
+                encadenar 100 o incluso 150 torneos sin obtener beneficio neto.
+                No es señal de regresión en su juego: es la varianza haciendo su
+                papel. El simulador MTT de NutsIQ genera varias trayectorias
+                simultáneas para hacer este fenómeno visible y medible.
+              </p>
+              <p>
+                La herramienta tiene en cuenta el
+                <strong>field size</strong> (número de participantes), la
+                estructura de pagos y tu ROI estimado para calcular la
+                desviación típica por torneo correspondiente. Cuanto más grande
+                es el campo, mayor es la varianza: un torneo de 5.000 jugadores
+                produce fluctuaciones muy superiores a un sit-and-go de 9
+                jugadores, incluso con buy-in equivalente.
+              </p>
+              <p>
+                Para determinar si tu ROI positivo es estadísticamente
+                significativo, el simulador calcula el
+                <strong>número mínimo de torneos</strong> para que el intervalo
+                de confianza al 95 % excluya un ROI nulo. Antes de alcanzar ese
+                volumen, es imposible distinguir la suerte del skill con certeza
+                — una realidad que muchos jugadores de MTT ignoran o se niegan a
+                aceptar.
+              </p>
+              <p>
+                Para completar tu análisis de torneo, usa la
+                <a href="/es/herramientas/icm.html">calculadora ICM</a> para
+                cuantificar tus decisiones en las mesas finales, y los
+                <a href="/es/herramientas/push-fold.html">rangos push/fold</a>
+                para optimizar tus decisiones de shove al final del torneo.
+                Juntas, estas herramientas forman una suite completa para
+                analizar tu rendimiento en MTT.
+              </p>
+            </div>
+          </div>
+          <aside class="sidebar">
+            <div class="sidebar-card">
+              <h3>Herramientas relacionadas</h3>
+              <ul>
+                <li>
+                  <a href="/es/herramientas/variance-cash-game.html"
+                    >Varianza Cash Game</a
+                  >
+                </li>
+                <li>
+                  <a href="/es/herramientas/icm.html">Calculadora ICM</a>
+                </li>
+                <li>
+                  <a href="/es/herramientas/m-ratio.html">M-Ratio Harrington</a>
+                </li>
+                <li>
+                  <a href="/es/herramientas/push-fold.html">Rangos Push/Fold</a>
+                </li>
+              </ul>
+            </div>
+            <div class="sidebar-card">
+              <h3>Tipo de herramienta</h3>
+              <p style="color: var(--ink-2); font-size: 0.92rem; margin: 0">
+                Simulador — MTT
+              </p>
+              <p
+                style="
+                  color: var(--ink-3);
+                  font-size: 0.82rem;
+                  margin-top: 0.35rem;
+                "
+              >
+                Gratuito, sin registro
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="wrap faq">
+        <h2>Preguntas frecuentes</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3>¿Por qué la varianza es más alta en MTT?</h3>
+            <p>
+              En MTT, la estructura top-heavy de los pagos concentra la mayor
+              parte de las ganancias en los primeros puestos. Un torneo de 1.000
+              jugadores puede pagar el 30 % del prize pool únicamente al
+              primero. Esta asimetría genera una desviación típica por torneo
+              mucho más alta que en cash game: incluso un jugador con un 30 % de
+              ROI encadenará regularmente rachas de 50 a 100 torneos enteros sin
+              beneficio visible.
+            </p>
+          </div>
+          <div class="faq-item">
+            <h3>¿Cuántos torneos para una muestra significativa?</h3>
+            <p>
+              La regla empírica es de 1.500 a 3.000 torneos mínimo para empezar
+              a confiar en un ROI positivo. Con un ROI del 15 % y una desviación
+              típica típica del 150 % por torneo (field de 300 jugadores), se
+              necesitan aproximadamente 2.000 torneos para que el intervalo de
+              confianza al 95 % excluya un ROI nulo. En 500 torneos, incluso un
+              jugador regular puede mostrar un ROI negativo sin que eso
+              signifique nada.
+            </p>
+          </div>
+          <div class="faq-item">
+            <h3>¿Cómo calcular el ROI en MTT?</h3>
+            <p>
+              El ROI (Return on Investment) en MTT se calcula así: ROI =
+              (ganancias totales − buy-ins totales) ÷ buy-ins totales × 100. Un
+              ROI del 20 % significa que ganas de media 20 € por cada 100 €
+              invertidos en buy-ins. Atención: el ROI debe calcularse sobre un
+              volumen suficiente y corregido por las tasas de la sala (rake)
+              para ser representativo de tu verdadero edge.
+            </p>
+          </div>
+          <div class="faq-item">
+            <h3>¿Qué es el breakeven point en torneo?</h3>
+            <p>
+              El breakeven point es el ROI al 0 %: recuperas exactamente tus
+              buy-ins a largo plazo. Con las tasas de la sala (generalmente
+              10-15 % del buy-in), un jugador debe lograr un ROI bruto del 10-15
+              % solo para cubrir sus gastos. Alcanzar un ROI neto positivo
+              requiere por tanto un edge significativo sobre el field, lo que el
+              simulador ayuda a cuantificar distinguiendo suerte y skill sobre
+              tu volumen real.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="final">
+        <div class="wrap">
+          <h2>¿Listo para medir tu <em>varianza MTT</em>?</h2>
+          <a class="btn btn--gold" href="https://app.nutsiq.com/tools/variance"
+            >Abrir el simulador MTT</a
+          >
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="links">
+          <span>© 2026 NutsIQ</span>
+          <a href="/es/">Inicio</a>
+          <a href="/es/herramientas.html">Herramientas</a>
+          <a href="/mentions-legales.html">Aviso legal</a>
+          <a href="/cgv.html">Condiciones de venta</a>
+          <a href="https://app.nutsiq.com/privacy">Privacidad</a>
+        </div>
+        <p class="responsible">
+          Solo para mayores de 18 años. Jugar conlleva riesgos: endeudamiento,
+          aislamiento, adicción. NutsIQ es una herramienta de análisis
+          independiente, sin relación con las salas de poker cuyos historiales
+          analiza.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

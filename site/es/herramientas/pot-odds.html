@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>Calculadora de pot odds poker gratuita en línea | NutsIQ</title>
+    <meta
+      name="description"
+      content="Calculadora de pot odds poker gratuita: convierte el ratio bote/apuesta en porcentaje de equity requerida para un call rentable. Calcula también las implied odds y reverse implied odds."
+    />
+    <meta name="theme-color" content="#0b1411" />
+    <link
+      rel="canonical"
+      href="https://nutsiq.com/es/herramientas/pot-odds.html"
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="NutsIQ" />
+    <meta
+      property="og:title"
+      content="Calculadora de pot odds poker gratuita en línea | NutsIQ"
+    />
+    <meta
+      property="og:description"
+      content="Convierte el ratio bote/apuesta en equity requerida para un call rentable, con implied odds y reverse implied odds."
+    />
+    <meta
+      property="og:image"
+      content="https://nutsiq.com/screenshots/pot-odds.png"
+    />
+    <meta property="og:locale" content="es_ES" />
+    <meta
+      property="og:url"
+      content="https://nutsiq.com/es/herramientas/pot-odds.html"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="alternate"
+      hreflang="fr"
+      href="https://nutsiq.com/outils/pot-odds.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://nutsiq.com/en/tools/pot-odds.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="es"
+      href="https://nutsiq.com/es/herramientas/pot-odds.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://nutsiq.com/outils/pot-odds.html"
+    />
+    <link
+      rel="preload"
+      href="/fonts/sora-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/ibm-plex-sans-latin-wght-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <style>
+      @font-face {
+        font-family: "Sora Variable";
+        src: url("/fonts/sora-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "IBM Plex Sans Variable";
+        src: url("/fonts/ibm-plex-sans-latin-wght-normal.woff2") format("woff2");
+        font-weight: 100 700;
+        font-display: swap;
+      }
+      :root {
+        color-scheme: dark;
+        --felt: #0b1411;
+        --felt-raised: #0f1a16;
+        --felt-high: #1b2b24;
+        --ink: #ecf2ee;
+        --ink-2: #a9b8b0;
+        --ink-3: #87978e;
+        --gold: #e9b949;
+        --gold-hi: #f3ca68;
+        --on-gold: #1a1405;
+        --line: rgb(214 236 224 / 0.1);
+        --line-strong: rgb(214 236 224 / 0.18);
+        --gold-wash: rgb(233 185 73 / 0.12);
+        --gold-glow: rgb(233 185 73 / 0.35);
+        --good: #3ddc97;
+        --bad: #ff6b6b;
+        --felt-light: rgb(31 77 56 / 0.55);
+        --display:
+          "Sora Variable", "Sora", "IBM Plex Sans Variable", system-ui,
+          sans-serif;
+        --body:
+          "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, -apple-system,
+          "Segoe UI", sans-serif;
+        --radius-sm: 6px;
+        --radius-md: 10px;
+        --radius-lg: 16px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(
+            900px 520px at 70% -120px,
+            var(--felt-light),
+            transparent 70%
+          ),
+          var(--felt);
+        color: var(--ink);
+        font: 400 1.0625rem/1.6 var(--body);
+        -webkit-font-smoothing: antialiased;
+        overflow-x: clip;
+      }
+      a {
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--gold-hi);
+        outline-offset: 3px;
+      }
+      h1,
+      h2,
+      h3 {
+        margin: 0;
+        font-family: var(--display);
+        line-height: 1.15;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+      }
+      p {
+        margin: 0;
+      }
+      .wrap {
+        width: 100%;
+        max-width: 72rem;
+        margin-inline: auto;
+        padding-inline: max(16px, 4vw);
+      }
+      .eyebrow {
+        color: var(--gold);
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+      .btn {
+        display: inline-flex;
+        gap: 0.5rem;
+        align-items: center;
+        justify-content: center;
+        min-height: 2.75rem;
+        padding: 0 1.25rem;
+        border: 1px solid transparent;
+        border-radius: var(--radius-md);
+        font: 600 0.95rem/1 var(--body);
+        text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
+        transition:
+          box-shadow 240ms cubic-bezier(0.2, 0, 0, 1),
+          border-color 140ms,
+          background-color 140ms;
+      }
+      .btn--gold {
+        background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+        color: var(--on-gold);
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.3),
+          0 1px 2px rgb(0 0 0 / 0.3);
+      }
+      .btn--gold:hover {
+        box-shadow:
+          inset 0 1px 0 rgb(255 255 255 / 0.3),
+          0 0 0 1px var(--gold-glow),
+          0 8px 28px var(--gold-glow);
+      }
+      .btn--ghost {
+        border-color: var(--line-strong);
+        background: rgb(22 36 30 / 0.55);
+        color: var(--ink);
+      }
+      .btn--ghost:hover {
+        border-color: var(--gold-glow);
+      }
+      .top {
+        position: sticky;
+        top: env(safe-area-inset-top, 0px);
+        z-index: 10;
+        border-bottom: 1px solid var(--line);
+        background: rgb(11 20 17 / 0.78);
+        backdrop-filter: blur(14px);
+      }
+      .top .wrap {
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+        min-height: 4rem;
+      }
+      .top nav {
+        display: flex;
+        gap: 1.5rem;
+        margin-left: auto;
+        font-size: 0.95rem;
+      }
+      .top nav a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      .top nav a:hover {
+        color: var(--ink);
+      }
+      .brand {
+        display: inline-flex;
+        gap: 0.55rem;
+        align-items: center;
+        font: 700 1.35rem/1 var(--display);
+        letter-spacing: -0.02em;
+        text-decoration: none;
+      }
+      .brand b {
+        color: var(--gold);
+        font-weight: inherit;
+      }
+      .brand svg {
+        width: 1.35rem;
+        height: 1.35rem;
+      }
+      .top .actions {
+        display: flex;
+        gap: 0.75rem;
+        align-items: center;
+      }
+      .signin {
+        color: var(--ink-2);
+        font-size: 0.95rem;
+        text-decoration: none;
+      }
+      .breadcrumb {
+        padding-block: 1rem;
+        font-size: 0.88rem;
+        color: var(--ink-3);
+      }
+      .breadcrumb a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      .breadcrumb a:hover {
+        color: var(--ink);
+        text-decoration: underline;
+      }
+      .breadcrumb span {
+        margin-inline: 0.4rem;
+      }
+      .hero {
+        padding-bottom: clamp(2rem, 5vw, 3rem);
+      }
+      .hero h1 {
+        font-size: clamp(1.8rem, 4.5vw, 3rem);
+        font-weight: 700;
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+      }
+      .hero h1 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+      .hero .lede {
+        max-width: 42rem;
+        margin-top: 1rem;
+        color: var(--ink-2);
+        font-size: 1.05rem;
+      }
+      .hero .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 1.5rem;
+      }
+      .screenshot {
+        margin-block: 2rem;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        border: 1px solid var(--line-strong);
+        box-shadow: 0 16px 48px rgb(0 0 0 / 0.35);
+      }
+      .screenshot img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .content {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+        gap: clamp(2rem, 4vw, 4rem);
+        padding-block: clamp(2rem, 4vw, 3rem);
+        align-items: start;
+      }
+      .content h2 {
+        font-size: clamp(1.4rem, 3vw, 1.8rem);
+        font-weight: 700;
+        margin-bottom: 1rem;
+      }
+      .content h2 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+      .prose {
+        color: var(--ink-2);
+        font-size: 1rem;
+        line-height: 1.7;
+      }
+      .prose p + p {
+        margin-top: 1rem;
+      }
+      .prose strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .sidebar {
+        position: sticky;
+        top: 5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+      .sidebar-card {
+        padding: 1.25rem 1.5rem;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-lg);
+        background: rgb(22 36 30 / 0.5);
+      }
+      .sidebar-card h3 {
+        font-size: 0.95rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        color: var(--gold);
+      }
+      .sidebar-card ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      .sidebar-card li a {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.4rem 0;
+        color: var(--ink-2);
+        font-size: 0.92rem;
+        text-decoration: none;
+        transition: color 140ms;
+      }
+      .sidebar-card li a:hover {
+        color: var(--gold);
+      }
+      .sidebar-card li a::before {
+        content: "→";
+        color: var(--ink-3);
+        font-size: 0.8rem;
+      }
+      .faq {
+        padding-block: clamp(2rem, 4vw, 3rem);
+        border-top: 1px solid var(--line);
+      }
+      .faq h2 {
+        font-size: clamp(1.4rem, 3vw, 1.8rem);
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+      }
+      .faq-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        max-width: 48rem;
+      }
+      .faq-item {
+        padding: 1.25rem 1.5rem;
+        border: 1px solid var(--line-strong);
+        border-radius: var(--radius-lg);
+        background: rgb(22 36 30 / 0.35);
+      }
+      .faq-item h3 {
+        font-size: 1rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        color: var(--ink);
+      }
+      .faq-item p {
+        color: var(--ink-2);
+        font-size: 0.95rem;
+        line-height: 1.65;
+      }
+      .final {
+        padding-block: clamp(3rem, 7vw, 5rem);
+        text-align: left;
+      }
+      .final .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.5rem 3rem;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .final h2 {
+        font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+        font-weight: 700;
+      }
+      .final h2 em {
+        color: var(--gold);
+        font-style: normal;
+      }
+      footer {
+        padding-block: 2.5rem 3rem;
+        border-top: 1px solid var(--line);
+        color: var(--ink-3);
+        font-size: 0.88rem;
+      }
+      footer .wrap {
+        display: grid;
+        gap: 1.25rem;
+      }
+      footer .links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.5rem;
+      }
+      footer a {
+        color: var(--ink-2);
+        text-decoration: none;
+      }
+      footer a:hover {
+        color: var(--ink);
+      }
+      .responsible {
+        max-width: 60rem;
+        padding: 0.8rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+      }
+      @media (max-width: 860px) {
+        .content {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .sidebar {
+          position: static;
+        }
+      }
+      @media (max-width: 720px) {
+        .signin {
+          display: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Calculadora de pot odds NutsIQ",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Web",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "url": "https://app.nutsiq.com/tools/pot-odds",
+        "description": "Calculadora de pot odds poker gratuita: convierte el ratio bote/apuesta en porcentaje de equity requerida. Calcula implied odds y reverse implied odds."
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "NutsIQ",
+            "item": "https://nutsiq.com/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Herramientas",
+            "item": "https://nutsiq.com/es/herramientas.html"
+          },
+          { "@type": "ListItem", "position": 3, "name": "Calculadora Pot Odds" }
+        ]
+      }
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "¿Cómo calcular los pot odds?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Los pot odds se calculan así: equity requerida = apuesta / (bote + apuesta). Por ejemplo, si el bote es 100 € y tu oponente apuesta 50 €, debes pagar 50 € para ganar 150 €. La equity requerida es 50 / (100 + 50) = 33 %. Si tu equity real es mayor que el 33 %, el call es rentable a largo plazo. La calculadora NutsIQ automatiza este cálculo para cualquier configuración de bote."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Qué diferencia hay entre pot odds y equity?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Los pot odds definen cuánta equity necesitas para hacer un call rentable. La equity es tu probabilidad real de ganar el bote. Si tu equity (calculada con la calculadora de equity) es superior a la equity requerida por los pot odds, el call es +EV. Si es inferior, el fold es mejor. Los pot odds son la condición; la equity es tu respuesta a esa condición."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Qué son las implied odds?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Las implied odds representan las fichas adicionales que esperas ganar en las calles futuras si completas tu draw. Por ejemplo, si llamas un flop con un flush draw, las implied odds incluyen lo que esperas ganar en el turn y river cuando el flush llega. Las implied odds hacen que algunos calls sean rentables incluso cuando los pot odds inmediatos son insuficientes, especialmente con draws potentes en posición."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "¿Cómo influyen los pot odds en las decisiones?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Los pot odds son la base matemática de cada call. Una apuesta al bote completo (100 %) requiere el 50 % de equity para un call rentable. Una apuesta a medio bote (50 %) requiere el 33 %. Una apuesta pequeña (25 %) requiere el 20 %. Entender estos ratios de memoria permite tomar decisiones rápidas en mesa: combina los pot odds con tu equity estimada contra el rango del oponente para determinar la acción óptima."
+            }
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="/es/" aria-label="NutsIQ, inicio">
+          <svg viewBox="0 0 22 22" aria-hidden="true">
+            <g fill="#e9b949">
+              <rect x="16" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="8" width="6" height="6" rx="1.25" />
+              <rect x="16" y="8" width="6" height="6" rx="1.25" />
+              <rect x="0" y="16" width="6" height="6" rx="1.25" />
+              <rect x="8" y="16" width="6" height="6" rx="1.25" />
+              <rect x="16" y="16" width="6" height="6" rx="1.25" />
+            </g>
+            <g fill="#ecf2ee" fill-opacity="0.14">
+              <rect x="0" y="0" width="6" height="6" rx="1.25" />
+              <rect x="8" y="0" width="6" height="6" rx="1.25" />
+              <rect x="0" y="8" width="6" height="6" rx="1.25" />
+            </g>
+          </svg>
+          <span>Nuts<b>IQ</b></span>
+        </a>
+        <nav>
+          <a href="/es/">Inicio</a>
+          <a href="/es/herramientas.html">Herramientas</a>
+        </nav>
+        <div class="actions">
+          <a class="signin" href="https://app.nutsiq.com/sign-in"
+            >Iniciar sesión</a
+          >
+          <a class="btn btn--gold" href="https://app.nutsiq.com/sign-in"
+            >Probar gratis</a
+          >
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <nav class="breadcrumb" aria-label="Ruta de navegación">
+          <a href="/es/">NutsIQ</a><span>›</span
+          ><a href="/es/herramientas.html">Herramientas</a
+          ><span>›</span>Calculadora Pot Odds
+        </nav>
+      </div>
+
+      <section class="hero">
+        <div class="wrap">
+          <p class="eyebrow">Herramienta gratuita · Cash Game · MTT</p>
+          <h1>Calculadora de <em>pot odds</em> poker</h1>
+          <p class="lede">
+            Convierte el ratio bote/apuesta en porcentaje de equity requerida
+            para un call rentable. Calcula también las implied odds y reverse
+            implied odds para los spots con draws.
+          </p>
+          <div class="actions">
+            <a
+              class="btn btn--gold"
+              href="https://app.nutsiq.com/tools/pot-odds"
+              >Calcular mis pot odds</a
+            >
+            <a class="btn btn--ghost" href="/es/herramientas.html"
+              >Ver todas las herramientas</a
+            >
+          </div>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="screenshot">
+          <picture>
+            <source srcset="/screenshots/pot-odds.webp" type="image/webp" />
+            <img
+              src="/screenshots/pot-odds.png"
+              alt="Calculadora de pot odds NutsIQ — equity requerida, implied odds y reverse implied odds"
+              width="1440"
+              height="900"
+            />
+          </picture>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <div class="content">
+          <div>
+            <h2>Dominar los <em>pot odds</em>: la base matemática del call</h2>
+            <div class="prose">
+              <p>
+                Los pot odds son el concepto matemático más fundamental del
+                poker. Determinan la equity mínima que necesitas para hacer un
+                call rentable, independientemente de lo que pienses sobre el
+                estilo de juego de tu oponente. Dominarlos es una condición
+                necesaria (aunque no suficiente) para jugar de forma ganadora a
+                largo plazo.
+              </p>
+              <p>
+                La fórmula es simple:
+                <strong
+                  >equity requerida = apuesta / (bote total + apuesta)</strong
+                >. Si el bote es de 100 € y la apuesta de 50 €, necesitas el 50
+                / 150 = 33 % de equity para justificar un call. Comparas este
+                porcentaje con tu
+                <a href="/es/herramientas/equity.html">equity real</a> contra el
+                rango de tu oponente — y el resultado determina si el call es
+                +EV o no.
+              </p>
+              <p>
+                Más allá de los pot odds inmediatos, la calculadora te permite
+                integrar las <strong>implied odds</strong>: las fichas
+                adicionales que esperas ganar en las calles futuras si conectas
+                tu draw. Un flush draw con 35 % de equity puede ser un call
+                rentable con pot odds del 40 % si las implied odds son altas
+                (oponente con stack profundo, draw disimulado, oponente que paga
+                bien con sobrepareja o top pair). Las reverse implied odds
+                representan el riesgo inverso: que conectes tu draw pero pierdas
+                de todas formas (ej. flush mais flush plus fort du adversaire).
+              </p>
+              <p>
+                En la práctica, los jugadores fuertes internalizan una tabla de
+                pot odds de memoria:
+                <strong
+                  >apuesta al bote completo → 50 % requerido / mitad del bote →
+                  33 % / apuesta pequeña (25 %) → 20 %</strong
+                >. Con esta tabla y una estimación del rango del oponente, se
+                pueden tomar decisiones matemáticamente sólidas en segundos. La
+                calculadora NutsIQ te permite verificar y practicar estos
+                cálculos para diferentes configuraciones de bote.
+              </p>
+              <p>
+                Los pot odds están directamente vinculados al
+                <a href="/es/herramientas/ev.html">cálculo del EV</a>: una vez
+                que tienes el breakeven point de los pot odds, comparas con tu
+                equity real y calculas el EV de la acción. Integrados con la
+                gestión de bankroll y el análisis de spots postflop, los pot
+                odds son un pilar del juego ganador en todos los formatos.
+              </p>
+            </div>
+          </div>
+          <aside class="sidebar">
+            <div class="sidebar-card">
+              <h3>Herramientas relacionadas</h3>
+              <ul>
+                <li><a href="/es/herramientas/ev.html">Calculadora EV</a></li>
+                <li>
+                  <a href="/es/herramientas/equity.html"
+                    >Calculadora de Equity</a
+                  >
+                </li>
+                <li>
+                  <a href="/es/herramientas/variance-cash-game.html"
+                    >Varianza Cash Game</a
+                  >
+                </li>
+                <li>
+                  <a href="/es/herramientas/bounty.html">Calculadora Bounty</a>
+                </li>
+              </ul>
+            </div>
+            <div class="sidebar-card">
+              <h3>Tipo de herramienta</h3>
+              <p style="color: var(--ink-2); font-size: 0.92rem; margin: 0">
+                Calculadora — Cash Game, MTT
+              </p>
+              <p
+                style="
+                  color: var(--ink-3);
+                  font-size: 0.82rem;
+                  margin-top: 0.35rem;
+                "
+              >
+                Gratuito, sin registro
+              </p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="wrap faq">
+        <h2>Preguntas frecuentes</h2>
+        <div class="faq-list">
+          <div class="faq-item">
+            <h3>¿Cómo calcular los pot odds?</h3>
+            <p>
+              Los pot odds se calculan así: equity requerida = apuesta / (bote +
+              apuesta). Por ejemplo, si el bote es 100 € y tu oponente apuesta
+              50 €, debes pagar 50 € para ganar 150 €. La equity requerida es 50
+              / (100 + 50) = 33 %. Si tu equity real es mayor que el 33 %, el
+              call es rentable a largo plazo. La calculadora NutsIQ automatiza
+              este cálculo para cualquier configuración de bote.
+            </p>
+          </div>
+          <div class="faq-item">
+            <h3>¿Qué diferencia hay entre pot odds y equity?</h3>
+            <p>
+              Los pot odds definen cuánta equity necesitas para hacer un call
+              rentable. La equity es tu probabilidad real de ganar el bote. Si
+              tu equity (calculada con la calculadora de equity) es superior a
+              la equity requerida por los pot odds, el call es +EV. Si es
+              inferior, el fold es mejor. Los pot odds son la condición; la
+              equity es tu respuesta a esa condición.
+            </p>
+          </div>
+          <div class="faq-item">
+            <h3>¿Qué son las implied odds?</h3>
+            <p>
+              Las implied odds representan las fichas adicionales que esperas
+              ganar en las calles futuras si completas tu draw. Por ejemplo, si
+              llamas un flop con un flush draw, las implied odds incluyen lo que
+              esperas ganar en el turn y river cuando el flush llega. Las
+              implied odds hacen que algunos calls sean rentables incluso cuando
+              los pot odds inmediatos son insuficientes, especialmente con draws
+              potentes en posición.
+            </p>
+          </div>
+          <div class="faq-item">
+            <h3>¿Cómo influyen los pot odds en las decisiones?</h3>
+            <p>
+              Los pot odds son la base matemática de cada call. Una apuesta al
+              bote completo (100 %) requiere el 50 % de equity para un call
+              rentable. Una apuesta a medio bote (50 %) requiere el 33 %. Una
+              apuesta pequeña (25 %) requiere el 20 %. Entender estos ratios de
+              memoria permite tomar decisiones rápidas en mesa: combina los pot
+              odds con tu equity estimada contra el rango del oponente para
+              determinar la acción óptima.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="final">
+        <div class="wrap">
+          <h2>¿Listo para calcular tus <em>pot odds</em>?</h2>
+          <a class="btn btn--gold" href="https://app.nutsiq.com/tools/pot-odds"
+            >Abrir la calculadora de pot odds</a
+          >
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="links">
+          <span>© 2026 NutsIQ</span>
+          <a href="/es/">Inicio</a>
+          <a href="/es/herramientas.html">Herramientas</a>
+          <a href="/mentions-legales.html">Aviso legal</a>
+          <a href="/cgv.html">Condiciones de venta</a>
+          <a href="https://app.nutsiq.com/privacy">Privacidad</a>
+        </div>
+        <p class="responsible">
+          Solo para mayores de 18 años. Jugar conlleva riesgos: endeudamiento,
+          aislamiento, adicción. NutsIQ es una herramienta de análisis
+          independiente, sin relación con las salas de poker cuyos historiales
+          analiza.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -60,11 +60,12 @@
     <priority>0.8</priority>
   </url>
 
-  <!-- Individual tool pages (FR + EN) -->
+  <!-- Individual tool pages (FR + EN + ES) -->
   <url>
     <loc>https://nutsiq.com/outils/variance-cash-game.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/variance-cash-game.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/variance-cash-game.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/variance-cash-game.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/variance-cash-game.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -73,6 +74,16 @@
     <loc>https://nutsiq.com/en/tools/variance-cash-game.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/variance-cash-game.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/variance-cash-game.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/variance-cash-game.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/variance-cash-game.html" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/es/herramientas/variance-cash-game.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/variance-cash-game.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/variance-cash-game.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/variance-cash-game.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/variance-cash-game.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -81,6 +92,7 @@
     <loc>https://nutsiq.com/outils/variance-mtt.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/variance-mtt.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/variance-mtt.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/variance-mtt.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/variance-mtt.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -89,6 +101,16 @@
     <loc>https://nutsiq.com/en/tools/variance-mtt.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/variance-mtt.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/variance-mtt.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/variance-mtt.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/variance-mtt.html" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/es/herramientas/variance-mtt.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/variance-mtt.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/variance-mtt.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/variance-mtt.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/variance-mtt.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -97,6 +119,7 @@
     <loc>https://nutsiq.com/outils/icm.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/icm.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/icm.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/icm.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/icm.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -105,6 +128,16 @@
     <loc>https://nutsiq.com/en/tools/icm.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/icm.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/icm.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/icm.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/icm.html" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/es/herramientas/icm.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/icm.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/icm.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/icm.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/icm.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -113,6 +146,7 @@
     <loc>https://nutsiq.com/outils/bubble-factor.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/bubble-factor.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/bubble-factor.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/bubble-factor.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/bubble-factor.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -121,6 +155,16 @@
     <loc>https://nutsiq.com/en/tools/bubble-factor.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/bubble-factor.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/bubble-factor.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/bubble-factor.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/bubble-factor.html" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/es/herramientas/bubble-factor.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/bubble-factor.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/bubble-factor.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/bubble-factor.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/bubble-factor.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -129,6 +173,7 @@
     <loc>https://nutsiq.com/outils/drill-cbet.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/drill-cbet.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/drill-cbet.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/drill-cbet.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/drill-cbet.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -137,6 +182,16 @@
     <loc>https://nutsiq.com/en/tools/drill-cbet.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/drill-cbet.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/drill-cbet.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/drill-cbet.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/drill-cbet.html" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/es/herramientas/drill-cbet.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/drill-cbet.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/drill-cbet.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/drill-cbet.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/drill-cbet.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -145,6 +200,7 @@
     <loc>https://nutsiq.com/outils/equity.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/equity.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/equity.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/equity.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/equity.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -153,6 +209,16 @@
     <loc>https://nutsiq.com/en/tools/equity.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/equity.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/equity.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/equity.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/equity.html" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/es/herramientas/equity.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/equity.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/equity.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/equity.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/equity.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -161,6 +227,7 @@
     <loc>https://nutsiq.com/outils/push-fold.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/push-fold.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/push-fold.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/push-fold.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/push-fold.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -169,6 +236,16 @@
     <loc>https://nutsiq.com/en/tools/push-fold.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/push-fold.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/push-fold.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/push-fold.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/push-fold.html" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/es/herramientas/push-fold.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/push-fold.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/push-fold.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/push-fold.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/push-fold.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -177,6 +254,7 @@
     <loc>https://nutsiq.com/outils/pot-odds.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/pot-odds.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/pot-odds.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/pot-odds.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/pot-odds.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -185,6 +263,16 @@
     <loc>https://nutsiq.com/en/tools/pot-odds.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/pot-odds.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/pot-odds.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/pot-odds.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/pot-odds.html" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/es/herramientas/pot-odds.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/pot-odds.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/pot-odds.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/pot-odds.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/pot-odds.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -193,6 +281,7 @@
     <loc>https://nutsiq.com/outils/ev.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/ev.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/ev.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/ev.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/ev.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -201,6 +290,16 @@
     <loc>https://nutsiq.com/en/tools/ev.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/ev.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/ev.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/ev.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/ev.html" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/es/herramientas/ev.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/ev.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/ev.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/ev.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/ev.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -209,6 +308,7 @@
     <loc>https://nutsiq.com/outils/m-ratio.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/m-ratio.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/m-ratio.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/m-ratio.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/m-ratio.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -217,6 +317,16 @@
     <loc>https://nutsiq.com/en/tools/m-ratio.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/m-ratio.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/m-ratio.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/m-ratio.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/m-ratio.html" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/es/herramientas/m-ratio.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/m-ratio.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/m-ratio.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/m-ratio.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/m-ratio.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -225,6 +335,7 @@
     <loc>https://nutsiq.com/outils/bounty.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/bounty.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/bounty.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/bounty.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/bounty.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -233,6 +344,16 @@
     <loc>https://nutsiq.com/en/tools/bounty.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/bounty.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/bounty.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/bounty.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/bounty.html" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/es/herramientas/bounty.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/bounty.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/bounty.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/bounty.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/bounty.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -241,6 +362,7 @@
     <loc>https://nutsiq.com/outils/risk-of-ruin.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/risk-of-ruin.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/risk-of-ruin.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/risk-of-ruin.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/risk-of-ruin.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -249,6 +371,16 @@
     <loc>https://nutsiq.com/en/tools/risk-of-ruin.html</loc>
     <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/risk-of-ruin.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/risk-of-ruin.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/risk-of-ruin.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/risk-of-ruin.html" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/es/herramientas/risk-of-ruin.html</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/outils/risk-of-ruin.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/tools/risk-of-ruin.html" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://nutsiq.com/es/herramientas/risk-of-ruin.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/outils/risk-of-ruin.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -261,14 +393,46 @@
     <priority>0.7</priority>
   </url>
 
-  <!-- Blog -->
+  <!-- Blog (FR + EN) -->
   <url>
     <loc>https://nutsiq.com/blog/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/" />
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/en/blog/</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/" />
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nutsiq.com/blog/analyser-ses-leaks-au-poker</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/analyser-ses-leaks-au-poker" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/analyser-ses-leaks-au-poker" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/analyser-ses-leaks-au-poker" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/en/blog/analyser-ses-leaks-au-poker</loc>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://nutsiq.com/blog/analyser-ses-leaks-au-poker" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nutsiq.com/en/blog/analyser-ses-leaks-au-poker" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nutsiq.com/blog/analyser-ses-leaks-au-poker" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/blog/importer-mains-winamax</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://nutsiq.com/blog/nutsiq-vs-pokertracker-holdem-manager</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
