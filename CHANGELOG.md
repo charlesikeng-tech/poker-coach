@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **site**: SEO quick wins — 404 page, og:url, WebP demo, cache screenshots, GDPR fonts
+
 ## [2026.11.16-aadd89a] — 2026-11-16
 
 ### Fonctionnalités
