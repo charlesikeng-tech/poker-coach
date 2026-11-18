@@ -22,7 +22,7 @@ public sealed class PlanOptions
 {
     public const string SectionName = "Billing:Plans";
 
-    public PlanLimits Starter { get; set; } = new() { HistoryDays = 30, MonthlyCredits = 3 };
+    public PlanLimits Starter { get; set; } = new() { HistoryDays = 30, MonthlyCredits = 5 };
 
     public PlanLimits Pro { get; set; } = new() { MonthlyCredits = 100 };
 

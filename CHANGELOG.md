@@ -1,10 +1,11 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.18-b96cb69] — 2026-11-18
 
 ### Correctifs
 
 - **ci**: Add checkout step before paths-filter
+- **ci**: Add contents:read permission to changes job
 
 ### Fonctionnalités
 

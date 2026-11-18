@@ -169,13 +169,13 @@ public sealed class SubscriptionServiceTests
     }
 
     [Fact]
-    public async Task Starter_gets_three_credits_a_month_and_neither_review_nor_debrief()
+    public async Task Starter_gets_five_credits_a_month_and_neither_review_nor_debrief()
     {
         var guard = Guard(new InMemoryAiUsageLedger());
 
         Assert.Equal(CoachingFailure.PlanRequired, await RunAsync(guard, AiTask.TournamentDebrief));
         Assert.Equal(CoachingFailure.PlanRequired, await RunAsync(guard, AiTask.WeekReview));
-        for (var i = 0; i < 3; i++)
+        for (var i = 0; i < 5; i++)
         {
             Assert.Null(await RunAsync(guard, AiTask.LeakExplanation));
             time.Advance(TimeSpan.FromDays(1));
