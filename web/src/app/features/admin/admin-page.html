@@ -683,7 +683,6 @@
                 [value]="creditAmount()"
                 (input)="creditAmount.set(+value($event))"
               />
-              <small>{{ t('credits.amountHint') }}</small>
             </label>
             <label class="field">
               <span>{{ t('credits.reason') }}</span>
@@ -700,6 +699,7 @@
               {{ t('credits.action') }}
             </button>
           </form>
+          <small class="muted">{{ t('credits.amountHint') }}</small>
           @if (creditDone(); as amount) {
             <p class="notice" role="status">{{ t('credits.done', { amount }) }}</p>
           }

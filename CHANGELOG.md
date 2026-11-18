@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.17-e869e55] — 2026-11-17
+
+### Correctifs
+
+- **site**: Replace specific AI model name in blog comparison table
+
 ## [2026.11.17-2683c62] — 2026-11-17
 
 ### Fonctionnalités
