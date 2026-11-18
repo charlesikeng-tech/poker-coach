@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Correctifs
+
+- **ci**: Add checkout step before paths-filter
+
 ### Fonctionnalités
 
 - **api,web**: Weekly AI summary email with opt-out toggle
