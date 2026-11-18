@@ -93,6 +93,8 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IBankrollStore, BankrollStore>();
         services.AddScoped<IWeeklyPlanStore, WeeklyPlanStore>();
         services.AddScoped<IWeeklyNotificationStore, WeeklyNotificationStore>();
+        services.AddScoped<IWeeklySummaryStore, WeeklySummaryStore>();
+        services.AddScoped<IActiveUserStore, ActiveUserStore>();
         services.AddScoped<TournamentReadStore>();
         services.AddScoped<ITournamentReadStore>(sp => sp.GetRequiredService<TournamentReadStore>());
         services.AddScoped<ITournamentDetailStore>(sp => sp.GetRequiredService<TournamentReadStore>());

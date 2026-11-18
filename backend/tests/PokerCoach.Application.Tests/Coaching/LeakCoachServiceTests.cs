@@ -261,6 +261,9 @@ public sealed class LeakCoachServiceTests
 
         public Task<ModelAnswer<CoachingQaAnswer>> AnswerQuestionAsync(CoachingQaPrompt prompt, CancellationToken cancellationToken) =>
             throw new NotSupportedException();
+
+        public Task<ModelAnswer<WeeklySummaryInsight>> GenerateWeeklySummaryInsightAsync(WeeklySummaryInsightPrompt prompt, CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
     }
 
     private sealed class NullOpponentStatsReader : IOpponentStatsReader

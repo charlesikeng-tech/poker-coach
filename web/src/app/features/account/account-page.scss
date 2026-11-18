@@ -229,6 +229,36 @@
   }
 }
 
+// ── Toggle row (notifications) ────────────────────────────────────
+
+.toggle-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  cursor: pointer;
+
+  input[type='checkbox'] {
+    margin-top: 3px;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--accent-primary);
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+}
+
+.toggle-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  strong {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-primary);
+  }
+}
+
 // ── Auth methods ──────────────────────────────────────────────────
 
 .auth-methods {

@@ -44,6 +44,9 @@ public sealed class User
     /// <summary>True when the user permanently dismissed the onboarding checklist.</summary>
     public bool OnboardingDismissed { get; private set; }
 
+    /// <summary>True when the user wants to receive the weekly AI summary email (default: opted in).</summary>
+    public bool EmailWeeklySummary { get; private set; } = true;
+
     /// <summary>
     /// Rotated on every sign-in. The cookie carries this value; a mismatch means someone else has
     /// signed in since — the session is rejected, which prevents account sharing.
@@ -112,6 +115,8 @@ public sealed class User
     }
 
     public void DismissOnboarding() => OnboardingDismissed = true;
+
+    public void SetEmailWeeklySummary(bool enabled) => EmailWeeklySummary = enabled;
 
     // ── Moderation ────────────────────────────────────────────────────────
 

@@ -171,6 +171,13 @@ public sealed record CoachingQaPrompt(string Language, string ReportContext, str
 /// <summary>The model's answer to a follow-up question about a coaching report.</summary>
 public sealed record CoachingQaAnswer(string Answer);
 
+/// <summary>What the model is asked for a short weekly summary insight (email teaser, no credits). No player name or id.</summary>
+/// <param name="Facts">Compact stats: hands, BB/100, top leak name + rate vs reference.</param>
+public sealed record WeeklySummaryInsightPrompt(string Language, string Facts, StakesLevel StakesLevel = StakesLevel.Low, TableFormat Format = TableFormat.SixMax);
+
+/// <summary>A short AI-generated insight for the weekly summary email (2-3 sentences).</summary>
+public sealed record WeeklySummaryInsight(string Insight);
+
 /// <summary>Port to the language model (Infrastructure adapter per provider).</summary>
 public interface ICoachingModel
 {
@@ -233,6 +240,10 @@ public interface ICoachingModel
     /// <summary>Answers a follow-up question about an existing coaching report.</summary>
     /// <exception cref="CoachingModelException">The provider failed or answered outside the schema.</exception>
     Task<ModelAnswer<CoachingQaAnswer>> AnswerQuestionAsync(CoachingQaPrompt prompt, CancellationToken cancellationToken);
+
+    /// <summary>Generates a short insight for the weekly summary email. Uses a fast/cheap model (Haiku). No credits charged.</summary>
+    /// <exception cref="CoachingModelException">The provider failed.</exception>
+    Task<ModelAnswer<WeeklySummaryInsight>> GenerateWeeklySummaryInsightAsync(WeeklySummaryInsightPrompt prompt, CancellationToken cancellationToken);
 }
 
 /// <summary>The provider failed or answered outside the schema.</summary>

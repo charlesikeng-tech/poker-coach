@@ -20,6 +20,7 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.Property(u => u.LastLoginAt).IsRequired();
         builder.Property(u => u.OnboardingMask).HasDefaultValue(0);
         builder.Property(u => u.OnboardingDismissed).HasDefaultValue(false);
+        builder.Property(u => u.EmailWeeklySummary).HasDefaultValue(true);
         builder.Property(u => u.SessionSerial).IsRequired();
     }
 }

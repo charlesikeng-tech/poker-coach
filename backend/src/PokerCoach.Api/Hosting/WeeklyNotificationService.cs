@@ -59,6 +59,22 @@ internal sealed partial class WeeklyNotificationBackgroundService(
         {
             LogRunFailed(logger, ex);
         }
+
+        try
+        {
+            await using var scope = scopeFactory.CreateAsyncScope();
+            var summaryService = scope.ServiceProvider.GetRequiredService<WeeklySummaryService>();
+            var results = await summaryService.SendAsync(baseUrl, cancellationToken);
+            var sentCount = results.Count(r => r.Sent);
+            if (sentCount > 0)
+            {
+                LogSummarySent(logger, sentCount);
+            }
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            LogSummaryFailed(logger, ex);
+        }
     }
 
     private Uri? ResolveBaseUrl()
@@ -81,4 +97,10 @@ internal sealed partial class WeeklyNotificationBackgroundService(
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Weekly notification run failed.")]
     private static partial void LogRunFailed(ILogger logger, Exception ex);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Weekly summary: {Count} email(s) sent.")]
+    private static partial void LogSummarySent(ILogger logger, int count);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "Weekly summary run failed.")]
+    private static partial void LogSummaryFailed(ILogger logger, Exception ex);
 }

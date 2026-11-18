@@ -345,6 +345,12 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(320)")
                         .HasColumnName("email");
 
+                    b.Property<bool>("EmailWeeklySummary")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("email_weekly_summary");
+
                     b.Property<DateTimeOffset>("LastLoginAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_login_at");
@@ -405,6 +411,26 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .HasName("pk_weekly_notifications");
 
                     b.ToTable("weekly_notifications", "notifications");
+                });
+
+            modelBuilder.Entity("PokerCoach.Domain.Notifications.WeeklySummary", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateOnly>("WeekStart")
+                        .HasColumnType("date")
+                        .HasColumnName("week_start");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.HasKey("UserId", "WeekStart")
+                        .HasName("pk_weekly_summaries");
+
+                    b.ToTable("weekly_summaries", "notifications");
                 });
 
             modelBuilder.Entity("PokerCoach.Domain.Poker.Ranges.CustomDefenceRange", b =>
@@ -2859,6 +2885,16 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_weekly_notifications_users_user_id");
+                });
+
+            modelBuilder.Entity("PokerCoach.Domain.Notifications.WeeklySummary", b =>
+                {
+                    b.HasOne("PokerCoach.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_weekly_summaries_users_user_id");
                 });
 
             modelBuilder.Entity("PokerCoach.Domain.Poker.Ranges.CustomDefenceRange", b =>

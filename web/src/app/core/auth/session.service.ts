@@ -24,6 +24,7 @@ export interface CurrentUser {
   readonly isImpersonating?: boolean;
   /** Null when dismissed. */
   readonly onboarding?: OnboardingState | null;
+  readonly emailWeeklySummary?: boolean;
 }
 
 /**

@@ -191,6 +191,7 @@ builder.Services.AddOptions<AdminOptions>().BindConfiguration(AdminOptions.Secti
 builder.Services.AddOptions<CleanupOptions>().BindConfiguration(CleanupOptions.SectionName);
 builder.Services.AddHostedService<UnconfirmedAccountCleanupService>();
 builder.Services.AddScoped<WeeklyNotificationService>();
+builder.Services.AddScoped<WeeklySummaryService>();
 builder.Services.AddHostedService<WeeklyNotificationBackgroundService>();
 builder.Services.AddSingleton(sp => sp.GetRequiredService<IOptions<AdminOptions>>().Value);
 builder.Services.AddScoped<PlanAccess>();

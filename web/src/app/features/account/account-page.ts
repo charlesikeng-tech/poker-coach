@@ -1,9 +1,17 @@
 import { DatePipe, DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
+  Bell,
   Copy,
   Download,
   KeyRound,
@@ -42,18 +50,20 @@ import { PageHeader } from '../../shared/ui/page-header/page-header';
   templateUrl: './account-page.html',
   styleUrl: './account-page.scss',
 })
-export class AccountPage {
+export class AccountPage implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly document = inject(DOCUMENT);
   private readonly transloco = inject(TranslocoService);
   private readonly accounts = inject(AccountsApi);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   protected readonly session = inject(SessionService);
   protected readonly billing = inject(BillingService);
 
   private readonly coachApi = inject(CoachApi);
 
   protected readonly icons = {
+    Bell,
     Copy,
     Download,
     KeyRound,
@@ -96,8 +106,20 @@ export class AccountPage {
   protected readonly savingStakes = signal(false);
   protected readonly stakesSaved = signal(false);
 
+  // Notifications
+  protected readonly savingNotif = signal(false);
+  protected readonly notifSaved = signal(false);
+  protected readonly unsubscribed = signal(false);
+
   constructor() {
     void this.loadInvitations();
+  }
+
+  ngOnInit(): void {
+    const params = this.route.snapshot.queryParamMap;
+    if (params.get('unsubscribe') === 'weekly-summary') {
+      void this.toggleWeeklySummary(false, true);
+    }
   }
 
   // Change display name
@@ -194,6 +216,29 @@ export class AccountPage {
       setTimeout(() => this.stakesSaved.set(false), 2000);
     } finally {
       this.savingStakes.set(false);
+    }
+  }
+
+  protected async toggleWeeklySummary(enabled?: boolean, isUnsubscribe = false): Promise<void> {
+    if (this.savingNotif()) return;
+    const current = this.session.user()?.emailWeeklySummary ?? true;
+    const value = enabled ?? !current;
+    if (value === current && !isUnsubscribe) return;
+
+    this.savingNotif.set(true);
+    this.notifSaved.set(false);
+    this.unsubscribed.set(false);
+    try {
+      await firstValueFrom(this.http.put('/api/me/preferences', { emailWeeklySummary: value }));
+      await this.session.load();
+      if (isUnsubscribe && !value) {
+        this.unsubscribed.set(true);
+      } else {
+        this.notifSaved.set(true);
+        setTimeout(() => this.notifSaved.set(false), 2000);
+      }
+    } finally {
+      this.savingNotif.set(false);
     }
   }
 

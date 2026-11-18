@@ -2472,6 +2472,15 @@
           "mid": "€50–100",
           "high": "€200+"
         }
+      },
+      "notifications": {
+        "title": "Email notifications",
+        "weeklySummary": {
+          "label": "Weekly AI summary",
+          "description": "Every Monday, receive your stats and a personalized AI insight on your top leak.",
+          "saved": "Preference saved"
+        },
+        "unsubscribed": "You have been unsubscribed from the weekly summary."
       }
     },
     "privacy": {
@@ -2831,7 +2840,8 @@
           "phaseStrategy": "Phase Strategy",
           "hudNote": "HUD Note",
           "hudExploitTips": "HUD Exploit Tips",
-          "spinSessionDebrief": "Spin Session Debrief"
+          "spinSessionDebrief": "Spin Session Debrief",
+          "coachingQa": "Coaching Q&A"
         }
       },
       "invite": {

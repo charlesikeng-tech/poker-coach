@@ -113,6 +113,30 @@
       </section>
 
       <section class="card glass">
+        <h2><app-icon [icon]="icons.Bell" />{{ t('notifications.title') }}</h2>
+        @if (unsubscribed()) {
+          <p class="success" role="status">{{ t('notifications.unsubscribed') }}</p>
+        }
+        <label class="toggle-row">
+          <input
+            type="checkbox"
+            [checked]="user.emailWeeklySummary !== false"
+            [disabled]="savingNotif()"
+            (change)="toggleWeeklySummary()"
+          />
+          <span class="toggle-label">
+            <strong>{{ t('notifications.weeklySummary.label') }}</strong>
+            <span class="hint">{{ t('notifications.weeklySummary.description') }}</span>
+          </span>
+        </label>
+        @if (notifSaved()) {
+          <span class="stakes-saved" role="status">{{
+            t('notifications.weeklySummary.saved')
+          }}</span>
+        }
+      </section>
+
+      <section class="card glass">
         <h2>{{ t('security.title') }}</h2>
         <div class="auth-methods">
           @if (user.hasGoogle) {

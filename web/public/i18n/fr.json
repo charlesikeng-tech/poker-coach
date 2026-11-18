@@ -2472,6 +2472,15 @@
           "mid": "50–100 €",
           "high": "200 €+"
         }
+      },
+      "notifications": {
+        "title": "Notifications par email",
+        "weeklySummary": {
+          "label": "Résumé IA hebdomadaire",
+          "description": "Chaque lundi, recevez vos stats et un conseil IA personnalisé sur votre principale leak.",
+          "saved": "Préférence enregistrée"
+        },
+        "unsubscribed": "Vous êtes désinscrit du résumé hebdomadaire."
       }
     },
     "privacy": {
@@ -2831,7 +2840,8 @@
           "phaseStrategy": "Stratégie par phase",
           "hudNote": "Note HUD",
           "hudExploitTips": "Exploit tips HUD",
-          "spinSessionDebrief": "Débrief session Spin"
+          "spinSessionDebrief": "Débrief session Spin",
+          "coachingQa": "Q&R coaching"
         }
       },
       "invite": {

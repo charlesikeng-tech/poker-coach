@@ -38,13 +38,14 @@ public sealed record MeResponse(
     bool HasPassword,
     bool HasGoogle,
     OnboardingResponse? Onboarding = null,
-    bool IsImpersonating = false);
+    bool IsImpersonating = false,
+    bool EmailWeeklySummary = true);
 
 /// <param name="CompletedSteps">Step names already completed (camelCase).</param>
 public sealed record OnboardingResponse(IReadOnlyList<string> CompletedSteps);
 
 /// <param name="StakesLevel">low, mid or high; null leaves it unchanged.</param>
-public sealed record UpdatePreferencesRequest(string? Language, string? StakesLevel);
+public sealed record UpdatePreferencesRequest(string? Language, string? StakesLevel, bool? EmailWeeklySummary = null);
 
 public sealed record ChangeDisplayNameRequest(string? DisplayName);
 
@@ -122,7 +123,8 @@ public static class AccountEndpoints
             profile.HasPassword,
             profile.LinkedProviders.Contains(IdentityProviders.Google),
             onboarding,
-            isImpersonating));
+            isImpersonating,
+            profile.EmailWeeklySummary));
     }
 
     private static async Task<Results<NoContent, ProblemHttpResult, UnauthorizedHttpResult>> ChangePasswordAsync(
@@ -205,6 +207,11 @@ public static class AccountEndpoints
         }
 
         if (stakesLevel is not null && !await profiles.ChangeStakesLevelAsync(userId, stakesLevel.Value, cancellationToken))
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        if (request.EmailWeeklySummary is { } emailPref && !await profiles.ChangeEmailWeeklySummaryAsync(userId, emailPref, cancellationToken))
         {
             return TypedResults.Unauthorized();
         }
