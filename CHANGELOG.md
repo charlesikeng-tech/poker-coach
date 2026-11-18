@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **api**: Increase Starter plan from 3 to 5 monthly credits
+
 ## [2026.11.18-b96cb69] — 2026-11-18
 
 ### Correctifs

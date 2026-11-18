@@ -10,10 +10,10 @@ const FREE: BillingSummary = {
   source: 'starter',
   grantEndsAt: null,
   tier: null,
-  monthlyCredits: 3,
+  monthlyCredits: 5,
   creditsUsedThisMonth: 1,
   offers: [
-    { plan: 'starter', historyDays: 30, monthlyCredits: 3 },
+    { plan: 'starter', historyDays: 30, monthlyCredits: 5 },
     { plan: 'pro', historyDays: null, monthlyCredits: 100 },
     { plan: 'elite', historyDays: null, monthlyCredits: 400 },
   ],

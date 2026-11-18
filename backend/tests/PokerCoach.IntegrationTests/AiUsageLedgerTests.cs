@@ -16,21 +16,21 @@ public sealed class AiUsageLedgerTests(PostgresFixture fixture)
         var now = DateTimeOffset.UtcNow;
         var userId = await AddUserAsync(now);
 
-        // Twenty requests at once for a user with three credits: exactly three get through.
+        // Twenty requests at once for a user with five credits: exactly five get through.
         var results = await Task.WhenAll(Enumerable.Range(0, 20).Select(async _ =>
         {
             await using var scope = fixture.Services.CreateAsyncScope();
             var ledger = scope.ServiceProvider.GetRequiredService<IAiUsageLedger>();
             return await ledger.ReserveAsync(
                 Request(userId, AiTask.LeakExplanation, now),
-                usage => usage.CreditsUsedThisMonth + 1 > 3 ? CoachingFailure.PlanLimitReached : null,
+                usage => usage.CreditsUsedThisMonth + 1 > 5 ? CoachingFailure.PlanLimitReached : null,
                 Ct);
         }));
 
-        Assert.Equal(3, results.Count(r => r is null));
-        Assert.Equal(17, results.Count(r => r == CoachingFailure.PlanLimitReached));
+        Assert.Equal(5, results.Count(r => r is null));
+        Assert.Equal(15, results.Count(r => r == CoachingFailure.PlanLimitReached));
         await using var check = fixture.Services.CreateAsyncScope();
-        Assert.Equal(3, await check.ServiceProvider.GetRequiredService<IAiUsageLedger>().CreditsUsedAsync(userId, Month(now), now.AddMinutes(-10), Ct));
+        Assert.Equal(5, await check.ServiceProvider.GetRequiredService<IAiUsageLedger>().CreditsUsedAsync(userId, Month(now), now.AddMinutes(-10), Ct));
     }
 
     [Fact]
