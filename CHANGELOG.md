@@ -6,6 +6,10 @@
 
 - **api,web**: Weekly AI summary email with opt-out toggle
 
+### Maintenance
+
+- Codex agents, ci workflow and admin page pending changes
+
 ## [2026.11.18-1eeff7d] — 2026-11-18
 
 ### Correctifs
