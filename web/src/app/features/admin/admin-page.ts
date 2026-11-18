@@ -57,7 +57,23 @@ interface Subscriber {
   readonly stripeUrl: string;
 }
 
-type AiTask = 'leakExplanation' | 'weekReview' | 'tournamentDebrief';
+type AiTask =
+  | 'leakExplanation'
+  | 'weekReview'
+  | 'tournamentDebrief'
+  | 'cashDebrief'
+  | 'bankrollCoach'
+  | 'monthlyReport'
+  | 'tournamentSelection'
+  | 'strategyPlan'
+  | 'playerProfile'
+  | 'handCommentary'
+  | 'opponentCoaching'
+  | 'phaseStrategy'
+  | 'hudNote'
+  | 'hudExploitTips'
+  | 'spinSessionDebrief'
+  | 'coachingQa';
 
 interface AiTaskUsage {
   readonly task: AiTask;

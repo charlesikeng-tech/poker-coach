@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **api,web**: Weekly AI summary email with opt-out toggle
+
 ## [2026.11.18-1eeff7d] — 2026-11-18
 
 ### Correctifs
