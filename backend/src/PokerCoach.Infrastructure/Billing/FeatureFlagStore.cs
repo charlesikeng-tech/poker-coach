@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.Extensions.Caching.Memory;
 using PokerCoach.Application.Subscriptions;
 using PokerCoach.Domain.Identity;
 using PokerCoach.Domain.Subscriptions;
@@ -31,8 +32,13 @@ internal sealed class FeatureFlagOverrideConfiguration : IEntityTypeConfiguratio
     }
 }
 
-internal sealed class FeatureFlagStore(PokerCoachDbContext db) : IFeatureFlagStore
+internal sealed class FeatureFlagStore(PokerCoachDbContext db, IMemoryCache cache) : IFeatureFlagStore
 {
+    private static readonly TimeSpan CacheDuration = TimeSpan.FromSeconds(30);
+
+    /// <summary>Incremented on every mutation; cached lookups embed the generation so stale entries are never hit.</summary>
+    private static long _generation;
+
     public async Task<IReadOnlyList<FeatureFlagView>> ListAsync(CancellationToken cancellationToken) =>
         await (from f in db.Set<FeatureFlag>().AsNoTracking()
                let count = db.Set<FeatureFlagOverride>().Count(o => o.FlagName == f.Name)
@@ -48,6 +54,7 @@ internal sealed class FeatureFlagStore(PokerCoachDbContext db) : IFeatureFlagSto
         if (db.Entry(flag).State == EntityState.Detached)
             db.Add(flag);
         await db.SaveChangesAsync(cancellationToken);
+        Interlocked.Increment(ref _generation);
     }
 
     public async Task<bool> DeleteAsync(string name, CancellationToken cancellationToken)
@@ -56,6 +63,7 @@ internal sealed class FeatureFlagStore(PokerCoachDbContext db) : IFeatureFlagSto
         if (flag is null) return false;
         db.Remove(flag);
         await db.SaveChangesAsync(cancellationToken);
+        Interlocked.Increment(ref _generation);
         return true;
     }
 
@@ -78,6 +86,7 @@ internal sealed class FeatureFlagStore(PokerCoachDbContext db) : IFeatureFlagSto
         if (db.Entry(over).State == EntityState.Detached)
             db.Add(over);
         await db.SaveChangesAsync(cancellationToken);
+        Interlocked.Increment(ref _generation);
     }
 
     public async Task<bool> DeleteOverrideAsync(string flagName, Guid userId, CancellationToken cancellationToken)
@@ -87,18 +96,28 @@ internal sealed class FeatureFlagStore(PokerCoachDbContext db) : IFeatureFlagSto
         if (over is null) return false;
         db.Remove(over);
         await db.SaveChangesAsync(cancellationToken);
+        Interlocked.Increment(ref _generation);
         return true;
     }
 
     public async Task<bool> IsEnabledAsync(string flagName, Guid userId, CancellationToken cancellationToken)
     {
+        var gen = Interlocked.Read(ref _generation);
+        var key = $"flag:{gen}:{flagName}:{userId}";
+        if (cache.TryGetValue(key, out bool cached))
+            return cached;
+
         var overrideEnabled = await db.Set<FeatureFlagOverride>()
             .AsNoTracking()
             .Where(o => o.FlagName == flagName && o.UserId == userId)
             .Select(o => (bool?)o.Enabled)
             .FirstOrDefaultAsync(cancellationToken);
 
-        if (overrideEnabled is { } value) return value;
+        if (overrideEnabled is { } value)
+        {
+            cache.Set(key, value, CacheDuration);
+            return value;
+        }
 
         var globalEnabled = await db.Set<FeatureFlag>()
             .AsNoTracking()
@@ -106,6 +125,8 @@ internal sealed class FeatureFlagStore(PokerCoachDbContext db) : IFeatureFlagSto
             .Select(f => (bool?)f.EnabledGlobally)
             .FirstOrDefaultAsync(cancellationToken);
 
-        return globalEnabled ?? false;
+        var result = globalEnabled ?? false;
+        cache.Set(key, result, CacheDuration);
+        return result;
     }
 }

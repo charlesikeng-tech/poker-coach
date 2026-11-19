@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Microsoft.Extensions.Caching.Memory;
 using Npgsql;
 using PokerCoach.Application.Subscriptions;
 using PokerCoach.Domain.Identity;
@@ -45,10 +46,19 @@ internal sealed class ProGrantConfiguration : IEntityTypeConfiguration<ProGrant>
     }
 }
 
-internal sealed class SubscriptionStore(PokerCoachDbContext db) : ISubscriptionStore
+internal sealed class SubscriptionStore(PokerCoachDbContext db, IMemoryCache cache) : ISubscriptionStore
 {
-    public Task<Subscription?> FindByUserAsync(Guid userId, CancellationToken cancellationToken) =>
-        db.Set<Subscription>().FirstOrDefaultAsync(s => s.UserId == userId, cancellationToken);
+    private static readonly TimeSpan CacheDuration = TimeSpan.FromSeconds(30);
+
+    public async Task<Subscription?> FindByUserAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var key = $"sub:user:{userId}";
+        if (cache.TryGetValue(key, out Subscription? cached))
+            return cached;
+        var result = await db.Set<Subscription>().FirstOrDefaultAsync(s => s.UserId == userId, cancellationToken);
+        cache.Set(key, result, CacheDuration);
+        return result;
+    }
 
     public Task<Subscription?> FindByCustomerAsync(string customerId, CancellationToken cancellationToken) =>
         db.Set<Subscription>().FirstOrDefaultAsync(s => s.CustomerId == customerId, cancellationToken);
@@ -59,6 +69,7 @@ internal sealed class SubscriptionStore(PokerCoachDbContext db) : ISubscriptionS
         try
         {
             await db.SaveChangesAsync(cancellationToken);
+            InvalidateUser(subscription.UserId);
             return true;
         }
         catch (DbUpdateException exception) when (exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
@@ -68,15 +79,32 @@ internal sealed class SubscriptionStore(PokerCoachDbContext db) : ISubscriptionS
         }
     }
 
-    public Task SaveChangesAsync(CancellationToken cancellationToken) => db.SaveChangesAsync(cancellationToken);
+    public async Task SaveChangesAsync(CancellationToken cancellationToken)
+    {
+        // Collect tracked subscription user IDs before saving so we can invalidate their cache entries.
+        var changedUserIds = db.ChangeTracker.Entries<Subscription>()
+            .Where(e => e.State is EntityState.Modified or EntityState.Added)
+            .Select(e => e.Entity.UserId)
+            .ToList();
+        await db.SaveChangesAsync(cancellationToken);
+        foreach (var uid in changedUserIds)
+            InvalidateUser(uid);
+    }
 
-    public Task<ProGrant?> FindGrantAsync(Guid userId, CancellationToken cancellationToken) =>
-        db.Set<ProGrant>().FirstOrDefaultAsync(g => g.UserId == userId, cancellationToken);
+    public async Task<ProGrant?> FindGrantAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var key = $"sub:grant:{userId}";
+        if (cache.TryGetValue(key, out ProGrant? cached))
+            return cached;
+        var result = await db.Set<ProGrant>().FirstOrDefaultAsync(g => g.UserId == userId, cancellationToken);
+        cache.Set(key, result, CacheDuration);
+        return result;
+    }
 
     public async Task SaveGrantAsync(ProGrant grant, CancellationToken cancellationToken)
     {
         // Administrators act one at a time: a lost race between two grants for one user ends with one of them.
-        var current = await FindGrantAsync(grant.UserId, cancellationToken);
+        var current = await db.Set<ProGrant>().FirstOrDefaultAsync(g => g.UserId == grant.UserId, cancellationToken);
         if (current is null)
         {
             db.Add(grant);
@@ -87,10 +115,21 @@ internal sealed class SubscriptionStore(PokerCoachDbContext db) : ISubscriptionS
         }
 
         await db.SaveChangesAsync(cancellationToken);
+        InvalidateUser(grant.UserId);
     }
 
-    public async Task<bool> DeleteGrantAsync(Guid userId, CancellationToken cancellationToken) =>
-        await db.Set<ProGrant>().Where(g => g.UserId == userId).ExecuteDeleteAsync(cancellationToken) > 0;
+    public async Task<bool> DeleteGrantAsync(Guid userId, CancellationToken cancellationToken)
+    {
+        var deleted = await db.Set<ProGrant>().Where(g => g.UserId == userId).ExecuteDeleteAsync(cancellationToken) > 0;
+        if (deleted) InvalidateUser(userId);
+        return deleted;
+    }
+
+    private void InvalidateUser(Guid userId)
+    {
+        cache.Remove($"sub:user:{userId}");
+        cache.Remove($"sub:grant:{userId}");
+    }
 
     public async Task<IReadOnlyList<GrantView>> ListGrantsAsync(CancellationToken cancellationToken) =>
         await (from g in db.Set<ProGrant>().AsNoTracking()
