@@ -90,6 +90,12 @@ internal sealed class ScriptedModel : ICoachingModel
 
     public Task<ModelAnswer<WeeklySummaryInsight>> GenerateWeeklySummaryInsightAsync(WeeklySummaryInsightPrompt prompt, CancellationToken cancellationToken) =>
         throw new NotSupportedException();
+
+    public IAsyncEnumerable<CoachingStreamEvent> AnswerQuestionStreamAsync(CoachingQaPrompt prompt, CancellationToken cancellationToken) =>
+        throw new NotSupportedException();
+
+    public Task<IReadOnlyList<string>> ExtractMemoriesAsync(string question, string answer, string language, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<string>>([]);
 }
 
 /// <summary>The AI usage ledger in memory, with the same counting rules as the PostgreSQL one (ADR-0017).</summary>

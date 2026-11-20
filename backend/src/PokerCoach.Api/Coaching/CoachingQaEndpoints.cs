@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.AspNetCore.Http.HttpResults;
 using PokerCoach.Api.Authentication;
 using PokerCoach.Api.Errors;
@@ -23,13 +24,68 @@ public sealed record CoachingQaResponse(string Answer, string Model, DateTimeOff
 
 public static class CoachingQaEndpoints
 {
+    private static readonly JsonSerializerOptions SseJsonOptions = new(JsonSerializerDefaults.Web);
+
     public static IEndpointRouteBuilder MapCoachingQaEndpoints(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapPost("/api/coaching/qa", AskAsync)
             .WithTags("Coaching")
             .AddEndpointFilter<AntiforgeryValidationFilter>()
             .RequireRateLimiting(CoachingEndpoints.AiRateLimitPolicy);
+
+        endpoints.MapPost("/api/coaching/qa/stream", AskStreamAsync)
+            .WithTags("Coaching")
+            .AddEndpointFilter<AntiforgeryValidationFilter>()
+            .RequireRateLimiting(CoachingEndpoints.AiRateLimitPolicy);
+
         return endpoints;
+    }
+
+    private static async Task AskStreamAsync(
+        CoachingQaRequest request,
+        HttpContext context,
+        CoachingQaService qa,
+        UserProfileService profiles,
+        CancellationToken cancellationToken)
+    {
+        var (user, validationError) = await CoachingEndpoints.ResolveUserAsync(request.Language, context, profiles, cancellationToken);
+        if (validationError is not null)
+        {
+            context.Response.StatusCode = StatusCodes.Status400BadRequest;
+            return;
+        }
+
+        if (user is not { } u)
+        {
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(request.ReportContext)
+            || request.ReportKind is not { } kind || !CoachingQaService.ValidReportKinds.Contains(kind)
+            || string.IsNullOrWhiteSpace(request.Question)
+            || request.Question.Length > CoachingQaService.MaxQuestionLength)
+        {
+            context.Response.StatusCode = StatusCodes.Status400BadRequest;
+            return;
+        }
+
+        if (!TableFormatQuery.TryParse(request.Format ?? "sixMax", out var tableFormat) || tableFormat is not { } parsedFormat)
+        {
+            context.Response.StatusCode = StatusCodes.Status400BadRequest;
+            return;
+        }
+
+        context.Response.ContentType = "text/event-stream";
+        context.Response.Headers.CacheControl = "no-cache";
+        context.Response.Headers.Connection = "keep-alive";
+
+        await foreach (var evt in qa.AskStreamAsync(u.UserId, request.ReportContext, kind, request.Question, u.Language, u.StakesLevel, parsedFormat, cancellationToken))
+        {
+            var json = JsonSerializer.Serialize(evt, SseJsonOptions);
+            await context.Response.WriteAsync($"data: {json}\n\n", cancellationToken);
+            await context.Response.Body.FlushAsync(cancellationToken);
+        }
     }
 
     private static async Task<Results<Ok<CoachingQaResponse>, ProblemHttpResult, UnauthorizedHttpResult>> AskAsync(

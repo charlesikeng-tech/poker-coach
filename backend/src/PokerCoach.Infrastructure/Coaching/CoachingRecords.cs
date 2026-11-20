@@ -126,6 +126,36 @@ internal sealed class CreditPurchaseRecord
     public DateTimeOffset CreatedAt { get; set; }
 }
 
+/// <summary>A fact extracted from a coaching interaction, stored for future context injection.</summary>
+internal sealed class CoachingMemoryRecord
+{
+    public Guid Id { get; set; }
+
+    public Guid UserId { get; set; }
+
+    /// <summary>The extracted fact (1–2 sentences).</summary>
+    public string Fact { get; set; } = string.Empty;
+
+    /// <summary>Which coaching interaction produced it (e.g. "coaching-qa").</summary>
+    public string SourceKind { get; set; } = string.Empty;
+
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
+internal sealed class CoachingMemoryConfiguration : IEntityTypeConfiguration<CoachingMemoryRecord>
+{
+    public void Configure(EntityTypeBuilder<CoachingMemoryRecord> builder)
+    {
+        builder.ToTable("memories", CoachingSchema.Name);
+        builder.HasKey(m => m.Id);
+        builder.Property(m => m.Id).ValueGeneratedNever();
+        builder.Property(m => m.Fact).HasMaxLength(512).IsRequired();
+        builder.Property(m => m.SourceKind).HasMaxLength(32).IsRequired();
+        builder.HasIndex(m => new { m.UserId, m.CreatedAt });
+        builder.HasOne<User>().WithMany().HasForeignKey(m => m.UserId).OnDelete(DeleteBehavior.Cascade);
+    }
+}
+
 internal sealed class LeakExplanationConfiguration : IEntityTypeConfiguration<LeakExplanationRecord>
 {
     public void Configure(EntityTypeBuilder<LeakExplanationRecord> builder)

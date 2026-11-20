@@ -285,6 +285,100 @@ public sealed class AiUsageGuard(IAiUsageLedger ledger, ICoachingModel model, Co
         _ => options.DailyExplanationsPerUser,
     };
 
+    /// <summary>
+    /// Streaming variant: reserves credits, writes events from <paramref name="work"/> to a channel, and settles
+    /// when the done event (which carries the usage) arrives. Errors are settled as failures.
+    /// Uses a Channel to bridge between try/catch (where yield is not allowed in C#) and the consumer.
+    /// </summary>
+    public IAsyncEnumerable<CoachingStreamEvent> RunStreamAsync(
+        Guid userId,
+        AiTask task,
+        Func<ICoachingModel, CancellationToken, IAsyncEnumerable<CoachingStreamEvent>> work,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        var channel = System.Threading.Channels.Channel.CreateUnbounded<CoachingStreamEvent>();
+        _ = RunStreamCoreAsync(channel.Writer, userId, task, work, cancellationToken);
+        return channel.Reader.ReadAllAsync(cancellationToken);
+    }
+
+    private async Task RunStreamCoreAsync(
+        System.Threading.Channels.ChannelWriter<CoachingStreamEvent> writer,
+        Guid userId,
+        AiTask task,
+        Func<ICoachingModel, CancellationToken, IAsyncEnumerable<CoachingStreamEvent>> work,
+        CancellationToken cancellationToken)
+    {
+        if (!model.IsAvailable)
+        {
+            await writer.WriteAsync(CoachingStreamEvent.Error("UNAVAILABLE"), cancellationToken);
+            writer.Complete();
+            return;
+        }
+
+        var access = await plans.GetAccessAsync(userId, cancellationToken);
+        if (task.Feature() is { } feature && !access.Plan.Allows(feature))
+        {
+            await writer.WriteAsync(CoachingStreamEvent.Error("PLAN_REQUIRED"), cancellationToken);
+            writer.Complete();
+            return;
+        }
+
+        var now = time.GetUtcNow();
+        var ceiling = options.CostOf(model.Ceiling(task));
+        var monthlyCredits = access.Source == PlanSource.Admin ? (int?)null : plans.Limits.For(access.Plan).MonthlyCredits;
+        var request = new AiReservationRequest(
+            Guid.CreateVersion7(now),
+            userId,
+            task,
+            task.Credits(),
+            ceiling,
+            now,
+            MonthStart(now),
+            new DateTimeOffset(now.Date, TimeSpan.Zero),
+            now - ReservationLifetime,
+            options.MonthlyBudgetUsd * AlertShare,
+            monthlyCredits);
+
+        var refused = await ledger.ReserveAsync(request, usage => Decide(usage, task, access.Plan, monthlyCredits, ceiling), cancellationToken);
+        if (refused is { } failure)
+        {
+            await writer.WriteAsync(CoachingStreamEvent.Error(failure.ToString()), cancellationToken);
+            writer.Complete();
+            return;
+        }
+
+        ModelUsage? settleUsage = null;
+        var succeeded = false;
+        try
+        {
+            await foreach (var evt in work(model, cancellationToken))
+            {
+                if (evt.Type == "done" && evt.Usage is not null)
+                {
+                    settleUsage = evt.Usage;
+                    succeeded = true;
+                }
+
+                await writer.WriteAsync(evt, cancellationToken);
+            }
+        }
+        catch (CoachingModelException exception)
+        {
+            settleUsage = exception.Usage;
+            await writer.WriteAsync(CoachingStreamEvent.Error("MODEL_FAILED"), cancellationToken);
+        }
+        catch (Exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            await writer.WriteAsync(CoachingStreamEvent.Error("MODEL_FAILED"), cancellationToken);
+        }
+        finally
+        {
+            writer.Complete();
+            await SettleAsync(request, succeeded, settleUsage);
+        }
+    }
+
     /// <summary>Never cancelled with the request: once the provider is called, the cost must reach the ledger.</summary>
     private Task SettleAsync(AiReservationRequest request, bool succeeded, ModelUsage? usage) =>
         ledger.SettleAsync(

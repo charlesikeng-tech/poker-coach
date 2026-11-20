@@ -171,6 +171,35 @@ public sealed record CoachingQaPrompt(string Language, string ReportContext, str
 /// <summary>The model's answer to a follow-up question about a coaching report.</summary>
 public sealed record CoachingQaAnswer(string Answer);
 
+/// <summary>A streaming event sent over SSE during an AI coaching call.</summary>
+/// <param name="Type">Event kind: "thinking", "thinking_done", "delta", "done", or "error".</param>
+/// <param name="Text">Token text for "thinking" and "delta" events; null otherwise.</param>
+/// <param name="DurationMs">Thinking wall-clock time for "thinking_done"; null otherwise.</param>
+/// <param name="Answer">The complete answer text for the "done" event; null otherwise.</param>
+/// <param name="Model">Model used, on "done" events.</param>
+/// <param name="Usage">Token usage, on "done" events.</param>
+/// <param name="Message">Error description, on "error" events.</param>
+public sealed record CoachingStreamEvent(
+    string Type,
+    string? Text = null,
+    int? DurationMs = null,
+    string? Answer = null,
+    string? Model = null,
+    ModelUsage? Usage = null,
+    string? Message = null)
+{
+    public static CoachingStreamEvent Thinking(string text) => new("thinking", Text: text);
+
+    public static CoachingStreamEvent ThinkingDone(int durationMs) => new("thinking_done", DurationMs: durationMs);
+
+    public static CoachingStreamEvent Delta(string text) => new("delta", Text: text);
+
+    public static CoachingStreamEvent Done(string answer, string model, ModelUsage usage) =>
+        new("done", Answer: answer, Model: model, Usage: usage);
+
+    public static CoachingStreamEvent Error(string message) => new("error", Message: message);
+}
+
 /// <summary>What the model is asked for a short weekly summary insight (email teaser, no credits). No player name or id.</summary>
 /// <param name="Facts">Compact stats: hands, BB/100, top leak name + rate vs reference.</param>
 public sealed record WeeklySummaryInsightPrompt(string Language, string Facts, StakesLevel StakesLevel = StakesLevel.Low, TableFormat Format = TableFormat.SixMax);
@@ -244,6 +273,17 @@ public interface ICoachingModel
     /// <summary>Generates a short insight for the weekly summary email. Uses a fast/cheap model (Haiku). No credits charged.</summary>
     /// <exception cref="CoachingModelException">The provider failed.</exception>
     Task<ModelAnswer<WeeklySummaryInsight>> GenerateWeeklySummaryInsightAsync(WeeklySummaryInsightPrompt prompt, CancellationToken cancellationToken);
+
+    /// <summary>Streams the answer to a follow-up question as SSE events (thinking + text deltas + done).</summary>
+    /// <exception cref="CoachingModelException">The provider failed before the first event.</exception>
+    IAsyncEnumerable<CoachingStreamEvent> AnswerQuestionStreamAsync(CoachingQaPrompt prompt, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Extracts memorable facts from a Q&amp;A exchange using a fast/cheap model (Haiku). No credits charged.
+    /// Returns an empty list when there is nothing worth remembering.
+    /// </summary>
+    /// <exception cref="CoachingModelException">The provider failed.</exception>
+    Task<IReadOnlyList<string>> ExtractMemoriesAsync(string question, string answer, string language, CancellationToken cancellationToken);
 }
 
 /// <summary>The provider failed or answered outside the schema.</summary>
@@ -296,6 +336,26 @@ public sealed record StoredExplanation(LeakExplanation Explanation, IReadOnlyLis
 
 /// <summary>How the UI shows an example hand next to the model's note: our facts, not the model's.</summary>
 public sealed record ExampleHandLabel(string Ref, Guid HandId, DateTimeOffset StartedAt, int Level, PokerPosition? Position, string? HeroCards, decimal StackInBigBlinds);
+
+// ── Coaching Memory ────────────────────────────────────────────────────
+
+/// <summary>A fact the coach extracted from a previous conversation with this player.</summary>
+/// <param name="Fact">The extracted fact (1–2 sentences).</param>
+/// <param name="SourceKind">The coaching interaction that produced it (e.g. "coaching-qa").</param>
+public sealed record CoachingMemory(Guid Id, string Fact, string SourceKind, DateTimeOffset CreatedAt);
+
+/// <summary>Persists and retrieves coaching memories per user (PostgreSQL FTS).</summary>
+public interface ICoachingMemoryStore
+{
+    /// <summary>Full-text search for memories relevant to <paramref name="query"/>. Most relevant first, then most recent.</summary>
+    Task<IReadOnlyList<CoachingMemory>> SearchAsync(Guid userId, string query, int limit, CancellationToken cancellationToken);
+
+    /// <summary>Saves new facts, evicting the oldest when the per-user cap is reached.</summary>
+    Task SaveAsync(Guid userId, IReadOnlyList<string> facts, string sourceKind, CancellationToken cancellationToken);
+
+    /// <summary>Total memories stored for this user.</summary>
+    Task<int> CountAsync(Guid userId, CancellationToken cancellationToken);
+}
 
 public interface ICoachingStore
 {

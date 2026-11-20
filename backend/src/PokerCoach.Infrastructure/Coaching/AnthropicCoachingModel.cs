@@ -1204,6 +1204,175 @@ internal sealed partial class AnthropicCoachingModel(
     public Task<ModelAnswer<CoachingQaAnswer>> AnswerQuestionAsync(CoachingQaPrompt prompt, CancellationToken cancellationToken) =>
         LoggedAsync("coaching-qa", () => CoachingQaCoreAsync(prompt, ModelFor(AiTask.CoachingQa), cancellationToken));
 
+    public async IAsyncEnumerable<CoachingStreamEvent> AnswerQuestionStreamAsync(
+        CoachingQaPrompt prompt,
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(prompt);
+        var settings = options.Value;
+        var effectiveModel = ModelFor(AiTask.CoachingQa);
+        var instructions = CoachingQaInstructions(prompt.StakesLevel, prompt.Format);
+        var user = $"Answer language: {prompt.Language}.\n\n"
+            + $"--- Original report ({prompt.ReportKind}) ---\n{prompt.ReportContext}\n--- End of report ---\n\n"
+            + $"Player's question:\n{prompt.Question}";
+
+        // Build request body — plain text output (no JSON schema) for streaming.
+        var body = new JsonObject
+        {
+            ["model"] = effectiveModel,
+            ["max_tokens"] = MaxOutputTokensFor(AiTask.CoachingQa),
+            ["stream"] = true,
+            ["system"] = new JsonArray(new JsonObject
+            {
+                ["type"] = "text",
+                ["text"] = instructions + "\n\nAnswer the question directly as plain text. Do not wrap in JSON.",
+                ["cache_control"] = new JsonObject { ["type"] = "ephemeral" },
+            }),
+            ["messages"] = new JsonArray(new JsonObject { ["role"] = "user", ["content"] = user }),
+        };
+        if (settings.WritingThinking is { Length: > 0 } thinking)
+        {
+            body["thinking"] = new JsonObject { ["type"] = thinking };
+        }
+        else
+        {
+            body["thinking"] = new JsonObject { ["type"] = "between_tools" };
+        }
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(settings.BaseUrl, "v1/messages"))
+        {
+            Content = JsonContent.Create(body),
+        };
+        request.Headers.Add("x-api-key", settings.ApiKey);
+        request.Headers.Add("anthropic-version", "2023-06-01");
+
+        var started = TimeProvider.System.GetTimestamp();
+        HttpResponseMessage httpResponse;
+        try
+        {
+            httpResponse = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new CoachingModelException("The model provider could not be reached.", ex);
+        }
+        catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new CoachingModelException("The model provider timed out.", ex);
+        }
+
+        using (httpResponse)
+        {
+            if (!httpResponse.IsSuccessStatusCode)
+            {
+                var (type, message) = await ReadErrorAsync(httpResponse, cancellationToken);
+                throw new CoachingModelException($"The model provider answered {(int)httpResponse.StatusCode}: {type}: {message}.",
+                    new ModelUsage(effectiveModel, 0, 0, 0, 0));
+            }
+
+            var stream = await httpResponse.Content.ReadAsStreamAsync(cancellationToken);
+            using var reader = new System.IO.StreamReader(stream);
+
+            var answerBuffer = new System.Text.StringBuilder();
+            string? currentBlockType = null;
+            long thinkingStart = 0;
+            int inputTokens = 0, outputTokens = 0, cacheWriteTokens = 0, cacheReadTokens = 0;
+
+            string? line;
+            while ((line = await reader.ReadLineAsync(cancellationToken)) is not null)
+            {
+                if (!line.StartsWith("data: ", StringComparison.Ordinal)) continue;
+
+                var json = line.AsSpan(6);
+                if (json.SequenceEqual("[DONE]")) break;
+
+                JsonNode? node;
+                try { node = JsonNode.Parse(json.ToString()); }
+                catch { continue; }
+                if (node is null) continue;
+
+                var eventType = node["type"]?.GetValue<string>();
+
+                switch (eventType)
+                {
+                    case "content_block_start":
+                        currentBlockType = node["content_block"]?["type"]?.GetValue<string>();
+                        if (currentBlockType == "thinking")
+                        {
+                            thinkingStart = TimeProvider.System.GetTimestamp();
+                        }
+
+                        break;
+
+                    case "content_block_delta":
+                        {
+                            var deltaType = node["delta"]?["type"]?.GetValue<string>();
+                            if (deltaType == "thinking_delta")
+                            {
+                                var text = node["delta"]?["thinking"]?.GetValue<string>();
+                                if (!string.IsNullOrEmpty(text))
+                                {
+                                    yield return CoachingStreamEvent.Thinking(text);
+                                }
+                            }
+                            else if (deltaType == "text_delta")
+                            {
+                                var text = node["delta"]?["text"]?.GetValue<string>();
+                                if (!string.IsNullOrEmpty(text))
+                                {
+                                    answerBuffer.Append(text);
+                                    yield return CoachingStreamEvent.Delta(text);
+                                }
+                            }
+
+                            break;
+                        }
+
+                    case "content_block_stop":
+                        if (currentBlockType == "thinking" && thinkingStart > 0)
+                        {
+                            var durationMs = (int)TimeProvider.System.GetElapsedTime(thinkingStart).TotalMilliseconds;
+                            yield return CoachingStreamEvent.ThinkingDone(durationMs);
+                        }
+
+                        currentBlockType = null;
+                        break;
+
+                    case "message_delta":
+                        {
+                            var usageNode = node["usage"];
+                            if (usageNode is not null)
+                            {
+                                outputTokens = usageNode["output_tokens"]?.GetValue<int>() ?? outputTokens;
+                            }
+
+                            break;
+                        }
+
+                    case "message_start":
+                        {
+                            var usageNode = node["message"]?["usage"];
+                            if (usageNode is not null)
+                            {
+                                inputTokens = usageNode["input_tokens"]?.GetValue<int>() ?? 0;
+                                cacheWriteTokens = usageNode["cache_creation_input_tokens"]?.GetValue<int>() ?? 0;
+                                cacheReadTokens = usageNode["cache_read_input_tokens"]?.GetValue<int>() ?? 0;
+                            }
+
+                            break;
+                        }
+                }
+            }
+
+            var usage = new ModelUsage(effectiveModel, inputTokens, outputTokens, cacheWriteTokens, cacheReadTokens);
+            var elapsed = TimeProvider.System.GetElapsedTime(started);
+            LogCall(logger, effectiveModel, inputTokens, outputTokens, cacheReadTokens, elapsed.TotalMilliseconds);
+
+            var answer = ReplaceTranslatedPokerTerms(answerBuffer.ToString().Trim());
+            yield return CoachingStreamEvent.Done(answer, effectiveModel, usage);
+        }
+    }
+
     private static string HudNoteInstructions(string language) => $"""
         You are NutsIQ, a poker HUD assistant. You generate concise player notes from HUD statistics.
 
@@ -1457,6 +1626,89 @@ internal sealed partial class AnthropicCoachingModel(
         }
 
         return new ModelAnswer<WeeklySummaryInsight>(new WeeklySummaryInsight(text), usage);
+    }
+
+    // ── Memory extraction ───────────────────────────────────────────────
+
+    private const int MemoryExtractionMaxOutputTokens = 512;
+
+    private static string MemoryExtractionInstructions(string language) => $"""
+        You are NutsIQ, a poker coach. After answering a player's question, extract memorable facts about this player that would be useful in future coaching sessions.
+
+        Rules:
+        - Extract ONLY facts revealed by the player's question or confirmed by the exchange.
+        - Good facts: game preferences (stakes, format, style), specific leaks they're working on, goals, tilt tendencies, bankroll constraints, learning focus areas.
+        - Do NOT extract: generic poker knowledge, advice you gave, or facts already stated in the coaching report.
+        - Write each fact as one concise sentence in {language}.
+        - Return one fact per line. No numbering, no bullets, no empty lines.
+        - Return NOTHING (empty response) if there is nothing worth remembering.
+        - Maximum 3 facts per exchange.
+        """;
+
+    public async Task<IReadOnlyList<string>> ExtractMemoriesAsync(string question, string answer, string language, CancellationToken cancellationToken)
+    {
+        var settings = options.Value;
+        // Uses the same model as HUD notes (Haiku): fast and cheap.
+        var model = ModelFor(AiTask.HudNote);
+
+        var userContent = $"Player's question:\n{question}\n\nCoach's answer:\n{answer}";
+
+        var body = new JsonObject
+        {
+            ["model"] = model,
+            ["max_tokens"] = MemoryExtractionMaxOutputTokens,
+            ["system"] = new JsonArray(new JsonObject
+            {
+                ["type"] = "text",
+                ["text"] = MemoryExtractionInstructions(language),
+                ["cache_control"] = new JsonObject { ["type"] = "ephemeral" },
+            }),
+            ["messages"] = new JsonArray(new JsonObject { ["role"] = "user", ["content"] = userContent }),
+            ["thinking"] = new JsonObject { ["type"] = "between_tools" },
+        };
+
+        using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(settings.BaseUrl, "v1/messages"))
+        {
+            Content = JsonContent.Create(body),
+        };
+        request.Headers.Add("x-api-key", settings.ApiKey);
+        request.Headers.Add("anthropic-version", "2023-06-01");
+
+        MessagesResponse response;
+        try
+        {
+            using var httpResponse = await http.SendAsync(request, cancellationToken);
+            if (!httpResponse.IsSuccessStatusCode)
+            {
+                var (type, message) = await ReadErrorAsync(httpResponse, cancellationToken);
+                httpResponse.Headers.TryGetValues("request-id", out var requestIds);
+                LogFailure(logger, (int)httpResponse.StatusCode, type, message, requestIds?.FirstOrDefault() ?? "-");
+                throw new CoachingModelException($"The model provider answered {(int)httpResponse.StatusCode}.", new ModelUsage(model, 0, 0, 0, 0));
+            }
+
+            response = await httpResponse.Content.ReadFromJsonAsync<MessagesResponse>(JsonOptions, cancellationToken)
+                ?? throw new CoachingModelException("Empty answer from the model provider.");
+        }
+        catch (HttpRequestException exception)
+        {
+            throw new CoachingModelException("The model provider could not be reached.", exception);
+        }
+        catch (TaskCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new CoachingModelException("The model provider timed out.", exception);
+        }
+
+        var text = response.Content?.FirstOrDefault(c => c.Type == "text")?.Text?.Trim();
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return [];
+        }
+
+        // One fact per line, max 3, skip blanks.
+        return text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(line => line.Length > 5) // Skip trivially short lines
+            .Take(3)
+            .ToList();
     }
 
     /// <summary>Every rejected answer is logged with its reason: otherwise the player sees "try again" and nobody knows why.</summary>

@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.19-4d4be29] — 2026-11-19
+
+### Performance
+
+- **infra**: Add IMemoryCache to SubscriptionStore, LeaderboardStore and FeatureFlagStore
+
 ## [2026.11.18-4cece55] — 2026-11-18
 
 ### Fonctionnalités

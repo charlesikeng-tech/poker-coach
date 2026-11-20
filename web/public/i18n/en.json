@@ -4250,6 +4250,8 @@
     "placeholder": "Ask a follow-up question about this report…",
     "send": "Send question",
     "answerLabel": "Coach",
+    "thinking": "Thinking…",
+    "thinkingDone": "Thought",
     "errors": {
       "COACHING_DAILY_LIMIT": "Daily limit reached. Try again tomorrow.",
       "COACHING_BUDGET_EXHAUSTED": "The coach is paused until next month.",
@@ -4257,6 +4259,8 @@
       "COACHING_FAILED": "The coach could not answer. Try again.",
       "PLAN_REQUIRED": "This feature requires a subscription.",
       "PLAN_LIMIT_REACHED": "Your AI credits for this month are used up.",
+      "UNAVAILABLE": "The AI coach is not available right now.",
+      "MODEL_FAILED": "The coach could not answer. Try again.",
       "network": "Cannot connect. Check your network.",
       "unknown": "An unexpected error occurred."
     }

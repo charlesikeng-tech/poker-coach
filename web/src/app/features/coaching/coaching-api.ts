@@ -421,4 +421,81 @@ export class CoachingApi {
       }),
     );
   }
+
+  /**
+   * Streaming Q&A: yields SSE events as the coach answers. Costs 2 credits.
+   * Events: {type: "thinking", text}, {type: "thinking_done", durationMs},
+   *         {type: "delta", text}, {type: "done", answer, model, usage}, {type: "error", message}.
+   */
+  async *askQuestionStream(
+    reportContext: string,
+    reportKind: string,
+    question: string,
+    language: string,
+    format?: string,
+  ): AsyncGenerator<CoachingStreamEvent> {
+    const xsrf = document.cookie
+      .split('; ')
+      .find((c) => c.startsWith('XSRF-TOKEN='))
+      ?.split('=')[1];
+    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    if (xsrf) {
+      headers['X-XSRF-TOKEN'] = decodeURIComponent(xsrf);
+    }
+
+    const response = await fetch('/api/coaching/qa/stream', {
+      method: 'POST',
+      headers,
+      credentials: 'same-origin',
+      body: JSON.stringify({
+        reportContext,
+        reportKind,
+        question,
+        language,
+        ...(format ? { format } : {}),
+      }),
+    });
+
+    if (!response.ok || !response.body) {
+      throw new Error(`Stream failed: ${response.status}`);
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+
+        const lines = buffer.split('\n\n');
+        buffer = lines.pop() ?? '';
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith('data: ')) continue;
+          try {
+            yield JSON.parse(trimmed.slice(6)) as CoachingStreamEvent;
+          } catch {
+            // Skip malformed SSE lines.
+          }
+        }
+      }
+    } finally {
+      reader.releaseLock();
+    }
+  }
+}
+
+export interface CoachingStreamEvent {
+  readonly type: 'thinking' | 'thinking_done' | 'delta' | 'done' | 'error';
+  readonly text?: string;
+  readonly durationMs?: number;
+  readonly answer?: string;
+  readonly model?: string;
+  readonly usage?: { readonly inputTokens: number; readonly outputTokens: number };
+  readonly message?: string;
 }

@@ -8,7 +8,7 @@
 
     @if (expanded()) {
       <div class="qa__body">
-        @if (suggestions().length > 0 && !answer()) {
+        @if (suggestions().length > 0 && !answer() && !streamedAnswer()) {
           <div class="qa__suggestions">
             @for (s of suggestions(); track $index) {
               <button class="qa__chip" (click)="useSuggestion(s)">{{ s }}</button>
@@ -43,7 +43,36 @@
           </span>
         }
 
-        @if (answer(); as text) {
+        @if (hasThinking()) {
+          <div class="qa__thinking" [class.qa__thinking--collapsed]="!thinkingExpanded()">
+            <button class="qa__thinking-toggle" (click)="toggleThinking()">
+              <app-icon [icon]="icons.Brain" />
+              <span class="qa__thinking-label">
+                @if (thinkingDone() && thinkingDurationMs(); as ms) {
+                  {{ t('thinkingDone') }} · {{ formatDuration(ms) }}
+                } @else {
+                  <span class="qa__thinking-pulse">{{ t('thinking') }}</span>
+                }
+              </span>
+              <span class="qa__thinking-chevron">{{ thinkingExpanded() ? '▲' : '▼' }}</span>
+            </button>
+            @if (thinkingExpanded()) {
+              <div class="qa__thinking-content">{{ thinking() }}</div>
+            }
+          </div>
+        }
+
+        @if (streamedAnswer(); as text) {
+          <div class="qa__answer glass">
+            <span class="qa__answer-label">
+              <app-icon [icon]="icons.MessageCircle" />{{ t('answerLabel') }}
+            </span>
+            <p>{{ text }}</p>
+            @if (asking()) {
+              <span class="qa__cursor"></span>
+            }
+          </div>
+        } @else if (answer(); as text) {
           <div class="qa__answer glass">
             <span class="qa__answer-label">
               <app-icon [icon]="icons.MessageCircle" />{{ t('answerLabel') }}

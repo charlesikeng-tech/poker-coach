@@ -982,6 +982,41 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                     b.ToTable("settings", "bankroll");
                 });
 
+            modelBuilder.Entity("PokerCoach.Infrastructure.Coaching.CoachingMemoryRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Fact")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("fact");
+
+                    b.Property<string>("SourceKind")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("source_kind");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_memories");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_memories_user_id_created_at");
+
+                    b.ToTable("memories", "coaching");
+                });
+
             modelBuilder.Entity("PokerCoach.Infrastructure.Coaching.CoachingReportRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2999,6 +3034,16 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_settings_users_user_id");
+                });
+
+            modelBuilder.Entity("PokerCoach.Infrastructure.Coaching.CoachingMemoryRecord", b =>
+                {
+                    b.HasOne("PokerCoach.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_memories_users_user_id");
                 });
 
             modelBuilder.Entity("PokerCoach.Infrastructure.Coaching.CoachingReportRecord", b =>
