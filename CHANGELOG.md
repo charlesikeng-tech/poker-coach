@@ -5,6 +5,7 @@
 ### Fonctionnalités
 
 - **coaching**: Streaming SSE Q&A with persistent coaching memory
+- **web**: Reduced motion, credit gauge, reliability badges, command palette
 
 ## [2026.11.19-4d4be29] — 2026-11-19
 
