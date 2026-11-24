@@ -144,3 +144,14 @@
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --easing-emphasized: cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+// Reduced motion: zero out token-based durations so components that read them
+// get instant transitions even when they hardcode the token name instead of
+// an explicit duration. The global catch-all in styles.scss handles the rest.
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+  }
+}

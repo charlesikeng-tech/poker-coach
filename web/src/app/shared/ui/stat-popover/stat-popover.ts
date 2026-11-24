@@ -12,6 +12,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { wilson } from '../../stats/wilson';
+import { ReliabilityBadge } from '../reliability-badge/reliability-badge';
 import { RangeGauge } from '../../../features/leaks/range-gauge';
 import {
   PokerPosition,
@@ -23,7 +24,7 @@ export type DiagnosisDirection = 'inRange' | 'tooHigh' | 'tooLow';
 
 @Component({
   selector: 'app-stat-popover',
-  imports: [TranslocoDirective, RouterLink, RangeGauge],
+  imports: [TranslocoDirective, RouterLink, RangeGauge, ReliabilityBadge],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:keydown.escape)': 'closed.emit()',
@@ -42,6 +43,7 @@ export type DiagnosisDirection = 'inRange' | 'tooHigh' | 'tooLow';
 
           <p class="popover-figures numeric">
             {{ format()(rate().rate) }} · {{ rate().made }} / {{ rate().opportunities }}
+            <app-reliability-badge [opportunities]="rate().opportunities" />
           </p>
 
           <app-range-gauge
@@ -94,6 +96,12 @@ export type DiagnosisDirection = 'inRange' | 'tooHigh' | 'tooLow';
       from {
         opacity: 0;
         transform: translateY(-4px) scale(0.97);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .popover {
+        animation: none;
       }
     }
 

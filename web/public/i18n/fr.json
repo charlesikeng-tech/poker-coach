@@ -58,7 +58,8 @@
     "planWindowAction": "Tout voir avec Pro",
     "credits": "Crédits IA restants",
     "impersonating": "Vue comme {{name}} — lecture seule",
-    "stopImpersonation": "Arrêter"
+    "stopImpersonation": "Arrêter",
+    "creditsCount": "{{count}} crédits"
   },
   "pages": {
     "dashboard": {
@@ -4283,5 +4284,18 @@
   },
   "banners": {
     "dismiss": "Masquer"
+  },
+  "shared": {
+    "reliability": {
+      "low": "Peu fiable",
+      "medium": "Modéré",
+      "lowTooltip": "Seulement {{n}} observations — cette stat n’est peut-être pas encore fiable",
+      "mediumTooltip": "{{n}} observations — bientôt fiable (30+ recommandé)"
+    },
+    "palette": {
+      "title": "Palette de commandes",
+      "placeholder": "Rechercher une page…",
+      "noResults": "Aucun résultat"
+    }
   }
 }

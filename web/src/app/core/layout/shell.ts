@@ -53,6 +53,7 @@ import { Feature, MINIMUM_PLAN } from '../billing/billing.service';
 import { OnboardingService } from '../onboarding/onboarding.service';
 import { BannerService } from '../banners/banner.service';
 import { BannerBar } from '../../shared/ui/banner-bar/banner-bar';
+import { CommandPalette, PaletteEntry } from '../../shared/ui/command-palette/command-palette';
 import { WelcomeIntro } from './welcome-intro';
 
 const SIDEBAR_STORAGE_KEY = 'sidebar-collapsed';
@@ -75,11 +76,15 @@ const WINDOWED_PAGES = ['/statistics', '/leaks', '/ranges', '/tournaments', '/pe
     OnboardingChecklist,
     WelcomeIntro,
     BannerBar,
+    CommandPalette,
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '(document:keydown.escape)': 'closeMobileNavigation()' },
+  host: {
+    '(document:keydown.escape)': 'closeMobileNavigation()',
+    '(document:keydown)': 'onDocKeydown($event)',
+  },
 })
 export class Shell {
   private readonly store = inject(LocalPreferenceStore);
@@ -140,6 +145,57 @@ export class Shell {
     const s = this.billing.summary();
     if (!s) return null;
     return Math.max(0, s.monthlyCredits - s.creditsUsedThisMonth) + s.purchasedCreditsBalance;
+  });
+
+  /** Percentage of monthly credits still available (the bar fill). */
+  protected readonly creditBarPercent = computed(() => {
+    const s = this.billing.summary();
+    if (!s || s.monthlyCredits === 0) return 100;
+    return Math.round(
+      (Math.max(0, s.monthlyCredits - s.creditsUsedThisMonth) / s.monthlyCredits) * 100,
+    );
+  });
+
+  /** Visual state: matches the topbar thresholds (≤ 5 = low, 0 = empty). */
+  protected readonly creditLevel = computed<'normal' | 'low' | 'empty'>(() => {
+    const left = this.creditsLeft();
+    if (left === null) return 'normal';
+    if (left === 0) return 'empty';
+    if (left <= 5) return 'low';
+    return 'normal';
+  });
+
+  /** Command palette (⌘K / Ctrl+K). */
+  protected readonly paletteOpen = signal(false);
+
+  /** Flattened navigation entries for the command palette. */
+  protected readonly paletteEntries = computed<readonly PaletteEntry[]>(() => {
+    const entries: PaletteEntry[] = [];
+    for (const section of this.primaryNavigation()) {
+      for (const item of section.items) {
+        if (item.children) {
+          for (const child of item.children) {
+            entries.push({
+              path: child.path,
+              labelKey: child.labelKey,
+              icon: child.icon,
+              sectionKey: section.labelKey ?? undefined,
+            });
+          }
+        } else {
+          entries.push({
+            path: item.path,
+            labelKey: item.labelKey,
+            icon: item.icon,
+            sectionKey: section.labelKey ?? undefined,
+          });
+        }
+      }
+    }
+    for (const item of this.secondaryNavigation()) {
+      entries.push({ path: item.path, labelKey: item.labelKey, icon: item.icon });
+    }
+    return entries;
   });
 
   /** Desktop only: tablets always use the compact rail, phones the off-canvas drawer (see shell.scss). */
@@ -208,6 +264,19 @@ export class Shell {
 
   protected closeMobileNavigation(): void {
     this.mobileNavigationOpen.set(false);
+  }
+
+  protected onDocKeydown(event: KeyboardEvent): void {
+    if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
+      event.preventDefault();
+      this.paletteOpen.update((v) => !v);
+    }
+  }
+
+  protected paletteNavigate(path: string): void {
+    this.paletteOpen.set(false);
+    this.closeMobileNavigation();
+    void this.router.navigate([path]);
   }
 
   protected switchGameType(type: GameType): void {

@@ -127,6 +127,73 @@ ul {
   border-top: 1px solid var(--border-subtle);
 }
 
+// Credit gauge — sidebar footer -------------------------------------------------------------------
+
+.sidebar-credits {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--accent-primary);
+  text-decoration: none;
+  transition: background-color var(--motion-fast) var(--easing-standard);
+
+  app-icon {
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 6px var(--accent-glow));
+  }
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &[data-level='low'] {
+    color: var(--warning);
+    app-icon {
+      filter: none;
+    }
+  }
+
+  &[data-level='empty'] {
+    color: var(--danger);
+    app-icon {
+      filter: none;
+    }
+  }
+}
+
+.sidebar-credits__detail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.sidebar-credits__bar {
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.sidebar-credits__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  transition: width var(--motion-base) var(--easing-standard);
+}
+
+.sidebar-credits__count {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
 .nav-link {
   position: relative;
   display: flex;

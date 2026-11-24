@@ -102,6 +102,12 @@ import { Icon } from '../icon/icon';
         transform: translateY(0);
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .banner {
+        animation: none;
+      }
+    }
   `,
 })
 export class BannerBar {

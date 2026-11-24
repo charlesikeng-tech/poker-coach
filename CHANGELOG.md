@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **coaching**: Streaming SSE Q&A with persistent coaching memory
+
 ## [2026.11.19-4d4be29] — 2026-11-19
 
 ### Performance

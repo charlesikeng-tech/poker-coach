@@ -62,6 +62,12 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
         opacity: 0.4;
       }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sparkline__dot {
+        animation: none;
+      }
+    }
   `,
 })
 export class Sparkline {

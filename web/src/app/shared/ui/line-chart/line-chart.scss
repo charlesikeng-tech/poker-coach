@@ -86,6 +86,17 @@ svg {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  .area {
+    animation: none;
+  }
+}
+
 .marker-halo {
   fill: var(--accent-glow);
   opacity: 0.5;

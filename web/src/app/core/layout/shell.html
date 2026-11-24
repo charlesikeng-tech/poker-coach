@@ -109,6 +109,26 @@
             </li>
           }
         </ul>
+
+        @if (creditsLeft() !== null) {
+          <a
+            class="sidebar-credits"
+            routerLink="/subscription"
+            [attr.title]="t('shell.credits')"
+            [attr.data-level]="creditLevel()"
+          >
+            <app-icon [icon]="icons.Sparkles" />
+            <span class="sidebar-credits__detail rail-hidden">
+              <span class="sidebar-credits__bar">
+                <span class="sidebar-credits__fill" [style.width.%]="creditBarPercent()"></span>
+              </span>
+              <span class="sidebar-credits__count">
+                {{ t('shell.creditsCount', { count: creditsLeft() }) }}
+              </span>
+            </span>
+          </a>
+        }
+
         <button
           type="button"
           class="nav-link sidebar__collapse"
@@ -230,5 +250,13 @@
 
   @if (welcome()) {
     <app-welcome-intro [name]="firstName()" (done)="welcome.set(false)" />
+  }
+
+  @if (paletteOpen()) {
+    <app-command-palette
+      [entries]="paletteEntries()"
+      (closed)="paletteOpen.set(false)"
+      (navigate)="paletteNavigate($event)"
+    />
   }
 </ng-container>

@@ -291,3 +291,25 @@
     transform: rotate(360deg);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .qa__body,
+  .qa__answer,
+  .qa__thinking,
+  .qa__thinking-content {
+    animation: none;
+  }
+
+  .qa__thinking-pulse {
+    animation: none;
+  }
+
+  .qa__cursor {
+    animation: none;
+    opacity: 1;
+  }
+
+  .spin {
+    animation: spin 3s linear infinite; // keep spinner visible but slower
+  }
+}

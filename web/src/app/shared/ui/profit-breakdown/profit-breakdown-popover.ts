@@ -123,6 +123,12 @@ import { PerformanceFigures } from '../../../features/tournaments/tournaments-ap
       }
     }
 
+    @media (prefers-reduced-motion: reduce) {
+      .popover {
+        animation: none;
+      }
+    }
+
     .popover-title {
       font-weight: var(--font-weight-semibold);
       font-size: var(--font-size-base);
