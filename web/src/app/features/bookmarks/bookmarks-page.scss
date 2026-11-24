@@ -106,6 +106,126 @@ th {
   max-width: 20rem;
 }
 
+// Filter bar ──────────────────────────────────────────────────────────────────
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+// Inline note editing ────────────────────────────────────────────────────────
+
+.note-display {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-sm);
+
+  .note-icon {
+    --icon-size: 0.75rem;
+    opacity: 0;
+    color: var(--text-muted);
+    transition: opacity var(--motion-fast);
+  }
+
+  &:hover .note-icon {
+    opacity: 1;
+  }
+}
+
+.note--placeholder {
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  font-style: italic;
+}
+
+.note-edit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.note-input {
+  flex: 1;
+  min-width: 8rem;
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--accent-primary);
+  border-radius: var(--radius-sm);
+  background: var(--surface-elevated);
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+
+  &:focus {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+}
+
+.note-action {
+  --icon-size: 0.875rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--accent-primary);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// Tag chips ──────────────────────────────────────────────────────────────────
+
+.col-tags {
+  width: 14rem;
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.tag-chip {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+  transition:
+    background var(--motion-fast),
+    color var(--motion-fast),
+    border-color var(--motion-fast);
+
+  &:hover {
+    border-color: var(--accent-primary);
+    color: var(--text-primary);
+  }
+
+  &--active {
+    background: color-mix(in srgb, var(--accent-primary) 15%, transparent);
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+    font-weight: var(--font-weight-medium);
+  }
+}
+
 // Content ─────────────────────────────────────────────────────────────────────
 
 .cards {
@@ -154,7 +274,9 @@ th {
   .col-stakes,
   th.col-stakes,
   .col-date,
-  th.col-date {
+  th.col-date,
+  .col-tags,
+  th.col-tags {
     display: none;
   }
 

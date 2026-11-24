@@ -1937,7 +1937,8 @@
         "tournament": "Tournoi",
         "stakes": "Blindes",
         "date": "Date",
-        "note": "Note"
+        "note": "Note",
+        "tags": "Tags"
       },
       "cash": "Cash game",
       "open": "Ouvrir",
@@ -1952,6 +1953,22 @@
         "previous": "Page précédente",
         "next": "Page suivante",
         "position": "Page {{page}} sur {{count}}"
+      },
+      "note": {
+        "edit": "Modifier la note",
+        "save": "Enregistrer la note",
+        "cancel": "Annuler",
+        "placeholder": "Ajouter une note…"
+      },
+      "tags": {
+        "bluff": "Bluff",
+        "hero-call": "Hero call",
+        "leak": "Leak",
+        "spot-study": "Spot à étudier",
+        "toggle": "Basculer le tag {{tag}}"
+      },
+      "filter": {
+        "all": "Tous"
       }
     },
     "ranges": {

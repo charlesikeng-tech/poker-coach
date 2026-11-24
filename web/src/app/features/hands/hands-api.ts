@@ -77,6 +77,7 @@ export interface HandCommentary {
 export interface BookmarkSummary {
   readonly handId: string;
   readonly note: string | null;
+  readonly tags: string[] | null;
   readonly createdAt: string;
   readonly handStartedAt: string;
   readonly tournamentName: string | null;
@@ -123,10 +124,11 @@ export class HandsApi {
     );
   }
 
-  addBookmark(id: string, note?: string): Promise<{ bookmarked: boolean }> {
+  addBookmark(id: string, note?: string, tags?: string[]): Promise<{ bookmarked: boolean }> {
     return firstValueFrom(
       this.http.put<{ bookmarked: boolean }>(`/api/hands/${encodeURIComponent(id)}/bookmark`, {
         note: note ?? null,
+        tags: tags ?? null,
       }),
     );
   }
@@ -137,11 +139,9 @@ export class HandsApi {
     );
   }
 
-  listBookmarks(page = 1, pageSize = 20): Promise<BookmarkListResponse> {
-    return firstValueFrom(
-      this.http.get<BookmarkListResponse>('/api/bookmarks', {
-        params: new HttpParams().set('page', page).set('pageSize', pageSize),
-      }),
-    );
+  listBookmarks(page = 1, pageSize = 20, tag?: string): Promise<BookmarkListResponse> {
+    let params = new HttpParams().set('page', page).set('pageSize', pageSize);
+    if (tag) params = params.set('tag', tag);
+    return firstValueFrom(this.http.get<BookmarkListResponse>('/api/bookmarks', { params }));
   }
 }

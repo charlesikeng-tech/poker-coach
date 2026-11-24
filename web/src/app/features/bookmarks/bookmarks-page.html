@@ -1,6 +1,29 @@
 <ng-container *transloco="let t; prefix: 'pages.bookmarks'">
   <app-page-header [heading]="t('title')" [description]="t('description')" />
 
+  @if (state() !== 'error' && (totalCount() > 0 || activeFilter() !== null)) {
+    <div class="filter-bar">
+      <button
+        appButton
+        [variant]="activeFilter() === null ? 'primary' : 'ghost'"
+        size="sm"
+        (click)="filterByTag(null)"
+      >
+        {{ t('filter.all') }}
+      </button>
+      @for (tag of TAGS; track tag) {
+        <button
+          appButton
+          [variant]="activeFilter() === tag ? 'primary' : 'ghost'"
+          size="sm"
+          (click)="filterByTag(tag)"
+        >
+          {{ t('tags.' + tag) }}
+        </button>
+      }
+    </div>
+  }
+
   @switch (state()) {
     @case ('error') {
       <app-empty-state
@@ -35,6 +58,7 @@
                 <th class="col-stakes">{{ t('table.stakes') }}</th>
                 <th class="col-date">{{ t('table.date') }}</th>
                 <th class="col-note">{{ t('table.note') }}</th>
+                <th class="col-tags">{{ t('table.tags') }}</th>
                 <th class="col-action"></th>
               </tr>
             </thead>
@@ -58,9 +82,59 @@
                     {{ formatDate(item.handStartedAt) }}
                   </td>
                   <td class="col-note">
-                    @if (item.note) {
-                      <span class="note">{{ item.note }}</span>
+                    @if (editingId() === item.handId) {
+                      <div class="note-edit">
+                        <input
+                          class="note-input"
+                          type="text"
+                          maxlength="500"
+                          [value]="editText()"
+                          (input)="editText.set($any($event.target).value)"
+                          (keydown.enter)="saveNote(item)"
+                          (keydown.escape)="cancelEdit()"
+                          [attr.aria-label]="t('note.edit')"
+                        />
+                        <button
+                          class="note-action"
+                          (click)="saveNote(item)"
+                          [disabled]="savingNote()"
+                          [attr.aria-label]="t('note.save')"
+                        >
+                          <app-icon [icon]="icons.Check" />
+                        </button>
+                        <button
+                          class="note-action"
+                          (click)="cancelEdit()"
+                          [attr.aria-label]="t('note.cancel')"
+                        >
+                          <app-icon [icon]="icons.X" />
+                        </button>
+                      </div>
+                    } @else {
+                      <div class="note-display" (click)="startEdit(item)">
+                        @if (item.note) {
+                          <span class="note">{{ item.note }}</span>
+                        } @else {
+                          <span class="note--placeholder">{{ t('note.placeholder') }}</span>
+                        }
+                        <app-icon [icon]="icons.Pencil" class="note-icon" />
+                      </div>
                     }
+                  </td>
+                  <td class="col-tags">
+                    <div class="tag-list">
+                      @for (tag of TAGS; track tag) {
+                        <button
+                          class="tag-chip"
+                          [class.tag-chip--active]="(item.tags ?? []).includes(tag)"
+                          (click)="toggleTag(item, tag)"
+                          [attr.aria-label]="t('tags.toggle', { tag: t('tags.' + tag) })"
+                          [attr.aria-pressed]="(item.tags ?? []).includes(tag)"
+                        >
+                          {{ t('tags.' + tag) }}
+                        </button>
+                      }
+                    </div>
                   </td>
                   <td class="col-action">
                     <a

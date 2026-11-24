@@ -1,7 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
-import { Bookmark, ChevronLeft, ChevronRight, CircleAlert, ExternalLink } from 'lucide';
+import {
+  Bookmark,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  CircleAlert,
+  ExternalLink,
+  Pencil,
+  Tag,
+  X,
+} from 'lucide';
 
 import { LanguageService } from '../../core/i18n/language.service';
 import { formatDateTime } from '../../shared/format/format';
@@ -30,8 +40,24 @@ export class BookmarksPage {
   protected readonly state = signal<LoadState>('loading');
   protected readonly data = signal<BookmarkListResponse | null>(null);
   protected readonly page = signal(1);
+  protected readonly editingId = signal<string | null>(null);
+  protected readonly editText = signal('');
+  protected readonly savingNote = signal(false);
+  protected readonly activeFilter = signal<string | null>(null);
 
-  protected readonly icons = { Bookmark, ChevronLeft, ChevronRight, CircleAlert, ExternalLink };
+  protected readonly TAGS = ['bluff', 'hero-call', 'leak', 'spot-study'] as const;
+
+  protected readonly icons = {
+    Bookmark,
+    Check,
+    ChevronLeft,
+    ChevronRight,
+    CircleAlert,
+    ExternalLink,
+    Pencil,
+    Tag,
+    X,
+  };
 
   private readonly locale = computed(() => this.language.current());
 
@@ -65,10 +91,63 @@ export class BookmarksPage {
     return `${item.smallBlind}/${item.bigBlind}`;
   }
 
+  protected startEdit(item: BookmarkSummary): void {
+    this.editingId.set(item.handId);
+    this.editText.set(item.note ?? '');
+  }
+
+  protected cancelEdit(): void {
+    this.editingId.set(null);
+    this.editText.set('');
+  }
+
+  protected async saveNote(item: BookmarkSummary): Promise<void> {
+    this.savingNote.set(true);
+    try {
+      const note = this.editText().trim() || null;
+      await this.api.addBookmark(item.handId, note ?? undefined, item.tags ?? undefined);
+      this.data.update((d) =>
+        d
+          ? {
+              ...d,
+              items: d.items.map((i) => (i.handId === item.handId ? { ...i, note } : i)),
+            }
+          : d,
+      );
+      this.editingId.set(null);
+    } catch {
+      // Keep editing state on error so the user can retry
+    } finally {
+      this.savingNote.set(false);
+    }
+  }
+
+  protected async toggleTag(item: BookmarkSummary, tag: string): Promise<void> {
+    const current = item.tags ?? [];
+    const updated = current.includes(tag) ? current.filter((t) => t !== tag) : [...current, tag];
+    const tags = updated.length > 0 ? updated : undefined;
+    await this.api.addBookmark(item.handId, item.note ?? undefined, tags);
+    this.data.update((d) =>
+      d
+        ? {
+            ...d,
+            items: d.items.map((i) =>
+              i.handId === item.handId ? { ...i, tags: tags ?? null } : i,
+            ),
+          }
+        : d,
+    );
+  }
+
+  protected filterByTag(tag: string | null): void {
+    this.activeFilter.set(tag);
+    void this.load(1);
+  }
+
   private async load(p: number): Promise<void> {
     this.state.set('loading');
     try {
-      const result = await this.api.listBookmarks(p, PAGE_SIZE);
+      const result = await this.api.listBookmarks(p, PAGE_SIZE, this.activeFilter() ?? undefined);
       this.page.set(result.page);
       this.data.set(result);
       this.state.set('ready');

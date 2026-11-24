@@ -1934,10 +1934,11 @@
       },
       "table": {
         "hand": "Hand",
-        "tournament": "Tournament",
+        "tournament": "Event",
         "stakes": "Stakes",
         "date": "Date",
-        "note": "Note"
+        "note": "Note",
+        "tags": "Tags"
       },
       "cash": "Cash game",
       "open": "Open",
@@ -1952,6 +1953,22 @@
         "previous": "Previous page",
         "next": "Next page",
         "position": "Page {{page}} of {{count}}"
+      },
+      "note": {
+        "edit": "Edit note",
+        "save": "Save note",
+        "cancel": "Cancel",
+        "placeholder": "Add a note…"
+      },
+      "tags": {
+        "bluff": "Bluff",
+        "hero-call": "Hero call",
+        "leak": "Leak",
+        "spot-study": "Spot study",
+        "toggle": "Toggle tag {{tag}}"
+      },
+      "filter": {
+        "all": "All"
       }
     },
     "ranges": {

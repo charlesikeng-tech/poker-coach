@@ -5,6 +5,7 @@
 ### Correctifs
 
 - **web**: Repair 33 pre-existing E2E failures across 6 test files
+- **web**: Defensive guards and drawer SCSS extraction
 
 ### Fonctionnalités
 

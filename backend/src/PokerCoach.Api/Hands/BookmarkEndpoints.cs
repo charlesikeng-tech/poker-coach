@@ -4,7 +4,7 @@ using PokerCoach.Application.Hands;
 
 namespace PokerCoach.Api.Hands;
 
-public sealed record BookmarkRequest(string? Note);
+public sealed record BookmarkRequest(string? Note, string[]? Tags);
 
 public sealed record BookmarkStatusResponse(bool Bookmarked);
 
@@ -49,9 +49,14 @@ public static class BookmarkEndpoints
             return TypedResults.Unauthorized();
 
         if (!await bookmarks.ExistsAsync(userId, id, cancellationToken))
-            await bookmarks.AddAsync(userId, id, request?.Note, cancellationToken);
-        else if (request?.Note is not null)
-            await bookmarks.UpdateNoteAsync(userId, id, request.Note, cancellationToken);
+            await bookmarks.AddAsync(userId, id, request?.Note, request?.Tags, cancellationToken);
+        else
+        {
+            if (request?.Note is not null)
+                await bookmarks.UpdateNoteAsync(userId, id, request.Note, cancellationToken);
+            if (request?.Tags is not null)
+                await bookmarks.UpdateTagsAsync(userId, id, request.Tags, cancellationToken);
+        }
 
         return TypedResults.Ok(new BookmarkStatusResponse(true));
     }
@@ -72,6 +77,7 @@ public static class BookmarkEndpoints
     private static async Task<Results<Ok<BookmarkListResponse>, UnauthorizedHttpResult>> ListAsync(
         int? page,
         int? pageSize,
+        string? tag,
         HttpContext context,
         IHandBookmarkStore bookmarks,
         CancellationToken cancellationToken)
@@ -81,8 +87,8 @@ public static class BookmarkEndpoints
 
         var p = Math.Max(1, page ?? 1);
         var ps = Math.Clamp(pageSize ?? 20, 1, 100);
-        var items = await bookmarks.ListAsync(userId, p, ps, cancellationToken);
-        var total = await bookmarks.CountAsync(userId, cancellationToken);
+        var items = await bookmarks.ListAsync(userId, p, ps, tag, cancellationToken);
+        var total = await bookmarks.CountAsync(userId, tag, cancellationToken);
         return TypedResults.Ok(new BookmarkListResponse(items, p, ps, total));
     }
 }

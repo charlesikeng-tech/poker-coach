@@ -1937,7 +1937,8 @@
         "tournament": "Torneo",
         "stakes": "Ciegas",
         "date": "Fecha",
-        "note": "Nota"
+        "note": "Nota",
+        "tags": "Tags"
       },
       "cash": "Cash game",
       "open": "Abrir",
@@ -1952,6 +1953,22 @@
         "previous": "Página anterior",
         "next": "Página siguiente",
         "position": "Página {{page}} de {{count}}"
+      },
+      "note": {
+        "edit": "Editar nota",
+        "save": "Guardar nota",
+        "cancel": "Cancelar",
+        "placeholder": "Añadir una nota…"
+      },
+      "tags": {
+        "bluff": "Farol",
+        "hero-call": "Hero call",
+        "leak": "Leak",
+        "spot-study": "Spot a estudiar",
+        "toggle": "Alternar etiqueta {{tag}}"
+      },
+      "filter": {
+        "all": "Todos"
       }
     },
     "ranges": {
