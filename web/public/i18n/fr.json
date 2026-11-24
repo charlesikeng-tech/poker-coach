@@ -3240,7 +3240,8 @@
             "steam": "Steam"
           }
         }
-      }
+      },
+      "close": "Fermer"
     },
     "spinSessions": {
       "title": "Sessions Spin",

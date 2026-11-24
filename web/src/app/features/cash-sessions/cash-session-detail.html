@@ -230,7 +230,8 @@
                   <a
                     class="moment"
                     [attr.data-sign]="sign(k.netBigBlinds)"
-                    [routerLink]="['/hands', k.handId]"
+                    [href]="'/hands/' + k.handId"
+                    (click)="openHand(k.handId, $event)"
                   >
                     <span class="moment__number">{{ m.number }}</span>
                     <div class="moment__body">
@@ -288,6 +289,13 @@
             <a routerLink="/leaks">{{ t('detail.session.leaks') }}</a>
           </p>
         </section>
+
+        <!-- AI Debrief -->
+        <app-cash-debrief-panel
+          #debriefPanel
+          [day]="sessionDay()"
+          [handsCount]="sessionHandsCount()"
+        />
       } @else {
         <div role="status" [attr.aria-label]="t('loading')" class="skeletons">
           <div class="glass skeleton-block">
@@ -303,4 +311,31 @@
       }
     }
   }
+
+  <!-- Hand replay drawer -->
+  <div
+    class="hand-drawer-backdrop"
+    [class.hand-drawer-backdrop--visible]="drawerOpen()"
+    (click)="closeDrawer()"
+    aria-hidden="true"
+  ></div>
+  <aside
+    class="hand-drawer-panel"
+    [class.hand-drawer-panel--open]="drawerOpen()"
+    [attr.aria-hidden]="!drawerOpen()"
+    role="dialog"
+    (transitionend)="onDrawerTransitionEnd($event)"
+  >
+    <button
+      type="button"
+      class="hand-drawer__close"
+      [attr.aria-label]="t('close')"
+      (click)="closeDrawer()"
+    >
+      <app-icon [icon]="icons.X" />
+    </button>
+    @if (drawerHandId(); as hid) {
+      <app-hand-replay-page [id]="hid" mode="drawer" />
+    }
+  </aside>
 </ng-container>

@@ -9,10 +9,11 @@ import {
   input,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { ArrowLeft, CircleAlert, LoaderCircle, Radar } from 'lucide';
+import { ArrowLeft, CircleAlert, LoaderCircle, Radar, X } from 'lucide';
 
 import { LanguageService } from '../../core/i18n/language.service';
 import { roomLogo, roomName } from '../../core/poker/rooms';
@@ -25,6 +26,8 @@ import { ChartMarker, LineChart, LinePoint } from '../../shared/ui/line-chart/li
 import { PlayingCard } from '../../shared/ui/playing-card/playing-card';
 import { StatRate } from '../statistics/statistics-api';
 import { TiltHeatmapComponent } from '../../shared/ui/tilt-heatmap/tilt-heatmap';
+import { CashDebriefPanel } from '../coaching/cash-debrief-panel';
+import { HandReplayPage } from '../hands/hand-replay-page';
 import {
   CashSessionDetail,
   CashSessionKeyMoment,
@@ -51,9 +54,11 @@ const SESSION_STATS = ['vpip', 'pfr', 'threeBet', 'steal', 'cbetFlop', 'wentToSh
     Spotlight,
     PlayingCard,
     TiltHeatmapComponent,
+    CashDebriefPanel,
+    HandReplayPage,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { class: 'page-enter' },
+  host: { class: 'page-enter', '(window:keydown)': 'onEscape($event)' },
   templateUrl: './cash-session-detail.html',
   styleUrl: './cash-session-detail.scss',
 })
@@ -67,9 +72,19 @@ export class CashSessionDetailPage {
   protected readonly state = signal<LoadState>('loading');
   protected readonly detail = signal<CashSessionDetail | null>(null);
   protected readonly tilt = signal<TiltAnalysis | null>(null);
-  protected readonly icons = { ArrowLeft, CircleAlert, LoaderCircle, Radar };
+  protected readonly icons = { ArrowLeft, CircleAlert, LoaderCircle, Radar, X };
+
+  // Hand replay drawer
+  protected readonly drawerHandId = signal<string | null>(null);
+  protected readonly drawerOpen = signal(false);
   protected readonly sessionStats = SESSION_STATS;
 
+  protected readonly sessionDay = computed(
+    () => this.detail()?.summary.startedAt.slice(0, 10) ?? '',
+  );
+  protected readonly sessionHandsCount = computed(() => this.detail()?.summary.hands ?? 0);
+
+  private readonly debriefPanel = viewChild<CashDebriefPanel>('debriefPanel');
   private readonly locale = computed(() => this.language.current());
   private request = 0;
   private refreshTimer: ReturnType<typeof setTimeout> | undefined;
@@ -124,6 +139,12 @@ export class CashSessionDetailPage {
     effect(() => {
       const id = this.id();
       untracked(() => void this.load(id));
+    });
+    effect(() => {
+      const panel = this.debriefPanel();
+      if (panel) {
+        untracked(() => void panel.load());
+      }
     });
     inject(DestroyRef).onDestroy(() => clearTimeout(this.refreshTimer));
   }
@@ -196,6 +217,34 @@ export class CashSessionDetailPage {
       maximumFractionDigits: 2,
       signDisplay: 'exceptZero',
     }).format(value)} BB/100`;
+  }
+
+  /** Open the replay drawer; Ctrl/Cmd+click falls through to browser navigation. */
+  protected openHand(handId: string, event: MouseEvent): void {
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    this.drawerHandId.set(handId);
+    this.drawerOpen.set(true);
+    document.documentElement.style.overflow = 'hidden';
+  }
+
+  protected closeDrawer(): void {
+    if (!this.drawerOpen()) return;
+    this.drawerOpen.set(false);
+    document.documentElement.style.overflow = '';
+  }
+
+  protected onDrawerTransitionEnd(event: TransitionEvent): void {
+    if (event.propertyName !== 'transform') return;
+    if (!this.drawerOpen()) {
+      this.drawerHandId.set(null);
+    }
+  }
+
+  protected onEscape(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.drawerOpen()) {
+      this.closeDrawer();
+    }
   }
 
   private async load(id: string): Promise<void> {

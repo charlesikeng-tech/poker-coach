@@ -33,6 +33,7 @@ import {
 import { LanguageService } from '../../core/i18n/language.service';
 import { formatDateTime } from '../../shared/format/format';
 import { Button } from '../../shared/ui/button/button';
+import { CoachingQa } from '../../shared/ui/coaching-qa/coaching-qa';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PokerTable, TableSeat, TableView } from '../../shared/ui/poker-table/poker-table';
@@ -80,7 +81,7 @@ const STREET_BUTTONS: readonly (Street | 'showdown')[] = [
 
 @Component({
   selector: 'app-hand-replay-page',
-  imports: [TranslocoDirective, RouterLink, Button, EmptyState, Icon, PokerTable],
+  imports: [TranslocoDirective, RouterLink, Button, CoachingQa, EmptyState, Icon, PokerTable],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.page-enter]': "mode() === 'page'", '(window:keydown)': 'onKey($event)' },
   templateUrl: './hand-replay-page.html',
@@ -142,6 +143,20 @@ export class HandReplayPage {
       return false;
     return true;
   });
+
+  protected readonly commentaryReportText = computed(() => {
+    const c = this.commentary();
+    if (!c) return '';
+    return [`Verdict: ${c.verdict}`, c.analysis, c.suggestion ? `Suggestion: ${c.suggestion}` : '']
+      .filter(Boolean)
+      .join('\n\n');
+  });
+
+  protected readonly handQaSuggestions = [
+    'Was there a better line here?',
+    'What range should I have in this spot?',
+    'How should I adjust against this opponent type?',
+  ];
 
   protected readonly icons = {
     ArrowLeft,

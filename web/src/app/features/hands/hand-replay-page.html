@@ -270,6 +270,11 @@
                 @if (c.suggestion) {
                   <p class="commentary__suggestion">💡 {{ c.suggestion }}</p>
                 }
+                <app-coaching-qa
+                  reportKind="hand-commentary"
+                  [reportContext]="commentaryReportText()"
+                  [suggestions]="handQaSuggestions"
+                />
               } @else if (commentaryLoading()) {
                 <div class="commentary__loading">
                   <app-icon [icon]="icons.Loader" />

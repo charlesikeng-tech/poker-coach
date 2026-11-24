@@ -13,6 +13,7 @@
 - **web**: Reduced motion, credit gauge, reliability badges, command palette
 - **web**: Keyboard shortcuts, stat tile sparklines, shortcut help dialog
 - **web,api**: Hand bookmarks with toggle, list page and E2E tests
+- **web,api**: Bookmark enrichment with inline notes and tags
 
 ### Maintenance
 
