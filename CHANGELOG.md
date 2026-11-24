@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Correctifs
+
+- **web**: Repair 33 pre-existing E2E failures across 6 test files
+
 ### Fonctionnalités
 
 - **coaching**: Streaming SSE Q&A with persistent coaching memory

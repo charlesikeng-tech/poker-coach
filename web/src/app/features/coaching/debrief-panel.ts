@@ -72,7 +72,9 @@ export class DebriefPanel {
   /** Only the moments the coach commented, in play order. */
   protected readonly comments = computed(() => {
     const state = this.state();
-    return state.kind === 'ready' ? state.debrief.moments.filter((m) => m.note !== null) : [];
+    if (state.kind !== 'ready') return [];
+    const moments = state.debrief.moments;
+    return Array.isArray(moments) ? moments.filter((m) => m.note !== null) : [];
   });
 
   /** Full report text sent as context for Q&A. */

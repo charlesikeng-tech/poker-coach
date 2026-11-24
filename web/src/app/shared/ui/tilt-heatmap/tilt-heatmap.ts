@@ -17,7 +17,7 @@ const ZONE_COLORS: Record<TiltZone, string> = {
   host: { role: 'img', '[attr.aria-label]': 'ariaLabel()' },
   template: `
     <svg
-      [attr.viewBox]="'0 0 ' + snapshots().length + ' 1'"
+      [attr.viewBox]="'0 0 ' + (snapshots() ?? []).length + ' 1'"
       preserveAspectRatio="none"
       class="heatmap"
     >
@@ -53,7 +53,7 @@ export class TiltHeatmapComponent {
 
   /** Merge consecutive same-zone snapshots into colored segments. */
   protected readonly segments = computed(() => {
-    const snaps = this.snapshots();
+    const snaps = this.snapshots() ?? [];
     if (snaps.length === 0) return [];
 
     const segs: { start: number; length: number; color: string }[] = [];
