@@ -259,4 +259,8 @@
       (navigate)="paletteNavigate($event)"
     />
   }
+
+  @if (shortcutHelpOpen()) {
+    <app-shortcut-help (closed)="shortcutHelpOpen.set(false)" />
+  }
 </ng-container>

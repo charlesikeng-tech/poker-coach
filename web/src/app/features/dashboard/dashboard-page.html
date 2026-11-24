@@ -59,6 +59,7 @@
             [value]="data.current.totals.profit"
             [format]="formats().signedMoney"
             [signed]="true"
+            [trend]="profitTrend()"
           >
             @if (profitDelta(); as delta) {
               <small class="delta" [attr.data-sign]="sign(delta)">
@@ -188,12 +189,14 @@
             [value]="data.cash.totals.bigBlindsPer100"
             [format]="formats().bb100"
             [signed]="true"
+            [trend]="cashBbTrend()"
           />
           <app-stat-tile
             [label]="t('cash.profit')"
             [value]="data.cash.totals.netMoney"
             [format]="formats().signedMoney"
             [signed]="true"
+            [trend]="cashProfitTrend()"
           />
           <app-stat-tile
             [label]="t('cash.hands')"

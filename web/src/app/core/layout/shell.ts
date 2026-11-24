@@ -54,9 +54,24 @@ import { OnboardingService } from '../onboarding/onboarding.service';
 import { BannerService } from '../banners/banner.service';
 import { BannerBar } from '../../shared/ui/banner-bar/banner-bar';
 import { CommandPalette, PaletteEntry } from '../../shared/ui/command-palette/command-palette';
+import { ShortcutHelp } from '../../shared/ui/shortcut-help/shortcut-help';
 import { WelcomeIntro } from './welcome-intro';
 
 const SIDEBAR_STORAGE_KEY = 'sidebar-collapsed';
+
+/** Two-key chord targets: press G then the letter to navigate. */
+const GO_SHORTCUTS: Record<string, string> = {
+  d: '/dashboard',
+  s: '/statistics',
+  l: '/leaks',
+  t: '/tournaments',
+  r: '/ranges',
+  i: '/import',
+  o: '/opponents',
+  p: '/progress',
+  b: '/bankroll',
+  k: '/training',
+};
 
 /** Pages whose figures a Starter account sees over its history window only (ADR-0014). */
 const WINDOWED_PAGES = ['/statistics', '/leaks', '/ranges', '/tournaments', '/performance'];
@@ -77,6 +92,7 @@ const WINDOWED_PAGES = ['/statistics', '/leaks', '/ranges', '/tournaments', '/pe
     WelcomeIntro,
     BannerBar,
     CommandPalette,
+    ShortcutHelp,
   ],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
@@ -121,6 +137,11 @@ export class Shell {
     Sun,
     X,
   };
+
+  protected readonly shortcutHelpOpen = signal(false);
+  /** Two-key chord: after pressing G, the next letter navigates. Resets after 800 ms. */
+  private gPending = false;
+  private gTimer: ReturnType<typeof setTimeout> | undefined;
 
   private readonly expandedGroups = signal<ReadonlySet<string>>(new Set());
   private readonly collapsedGroups = signal<ReadonlySet<string>>(new Set());
@@ -267,9 +288,42 @@ export class Shell {
   }
 
   protected onDocKeydown(event: KeyboardEvent): void {
+    // Ignore when typing in an input, textarea or contenteditable.
+    const tag = (event.target as HTMLElement).tagName;
+    const editable = (event.target as HTMLElement).isContentEditable;
+    const isInput = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || editable;
+
+    // ⌘K / Ctrl+K: command palette (always, even in inputs).
     if ((event.metaKey || event.ctrlKey) && event.key === 'k') {
       event.preventDefault();
       this.paletteOpen.update((v) => !v);
+      return;
+    }
+
+    // All other shortcuts are disabled when typing or when a modal is open.
+    if (isInput || this.paletteOpen() || this.shortcutHelpOpen()) return;
+
+    // "?" shows the shortcut help dialog.
+    if (event.key === '?' || (event.shiftKey && event.key === '/')) {
+      event.preventDefault();
+      this.shortcutHelpOpen.set(true);
+      return;
+    }
+
+    // Two-key chord: G → <letter> navigates to a page.
+    if (this.gPending) {
+      this.gPending = false;
+      clearTimeout(this.gTimer);
+      const dest = GO_SHORTCUTS[event.key.toLowerCase()];
+      if (dest) {
+        event.preventDefault();
+        void this.router.navigate([dest]);
+      }
+      return;
+    }
+    if (event.key === 'g' && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      this.gPending = true;
+      this.gTimer = setTimeout(() => (this.gPending = false), 800);
     }
   }
 

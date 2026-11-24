@@ -7,6 +7,10 @@
 - **coaching**: Streaming SSE Q&A with persistent coaching memory
 - **web**: Reduced motion, credit gauge, reliability badges, command palette
 
+### Maintenance
+
+- Add Claude agents and skill commands for dev workflow
+
 ## [2026.11.19-4d4be29] — 2026-11-19
 
 ### Performance

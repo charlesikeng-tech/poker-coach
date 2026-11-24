@@ -4296,6 +4296,22 @@
       "title": "Palette de commandes",
       "placeholder": "Rechercher une page…",
       "noResults": "Aucun résultat"
+    },
+    "shortcuts": {
+      "title": "Raccourcis clavier",
+      "navigation": "Navigation",
+      "general": "Général",
+      "gotoDashboard": "Aller au tableau de bord",
+      "gotoStatistics": "Aller aux statistiques",
+      "gotoLeaks": "Aller aux fuites",
+      "gotoTournaments": "Aller aux tournois",
+      "gotoRanges": "Aller aux ranges",
+      "gotoImport": "Aller à l'import",
+      "gotoOpponents": "Aller aux adversaires",
+      "gotoProgress": "Aller à la progression",
+      "commandPalette": "Palette de commandes",
+      "showHelp": "Afficher les raccourcis",
+      "close": "Fermer la fenêtre"
     }
   }
 }

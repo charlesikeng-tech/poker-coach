@@ -127,6 +127,27 @@ export class DashboardPage {
     return data ? profitDelta(data.current, data.previous) : null;
   });
 
+  /** Cumulative profit curve sampled for the sparkline. */
+  protected readonly profitTrend = computed<(number | null)[]>(() => {
+    const curve = this.data()?.current.curve;
+    if (!curve || curve.length < 2) return [];
+    return sampleCurve(curve.map((p) => p.cumulativeProfit));
+  });
+
+  /** Cash BB/100 cumulative curve sampled for the sparkline. */
+  protected readonly cashBbTrend = computed<(number | null)[]>(() => {
+    const curve = this.data()?.cash.curve;
+    if (!curve || curve.length < 2) return [];
+    return sampleCurve(curve.map((p) => p.cumulativeNetBigBlinds));
+  });
+
+  /** Cash money profit cumulative curve sampled for the sparkline. */
+  protected readonly cashProfitTrend = computed<(number | null)[]>(() => {
+    const curve = this.data()?.cash.curve;
+    if (!curve || curve.length < 2) return [];
+    return sampleCurve(curve.map((p) => p.cumulativeNetMoney));
+  });
+
   protected readonly missingSummaries = computed(() => {
     const totals = this.data()?.recent.totals;
     return totals ? totals.tournaments - totals.tournamentsWithResult : 0;
@@ -244,6 +265,20 @@ export class DashboardPage {
       // Non-blocking: the widget simply won't show.
     }
   }
+}
+
+/** Sample a numeric series down to ≤ 12 points for a sparkline. */
+function sampleCurve(values: readonly number[], maxPoints = 12): number[] {
+  if (values.length <= maxPoints) return [...values];
+  const step = Math.max(1, Math.floor(values.length / maxPoints));
+  const points: number[] = [];
+  for (let i = 0; i < values.length; i += step) {
+    points.push(values[i]);
+  }
+  if (points[points.length - 1] !== values[values.length - 1]) {
+    points.push(values[values.length - 1]);
+  }
+  return points;
 }
 
 export function profitDelta(

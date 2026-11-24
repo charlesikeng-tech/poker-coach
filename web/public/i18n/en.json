@@ -4296,6 +4296,22 @@
       "title": "Command palette",
       "placeholder": "Search pages…",
       "noResults": "No results found"
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "navigation": "Navigation",
+      "general": "General",
+      "gotoDashboard": "Go to Dashboard",
+      "gotoStatistics": "Go to Statistics",
+      "gotoLeaks": "Go to Leaks",
+      "gotoTournaments": "Go to Tournaments",
+      "gotoRanges": "Go to Ranges",
+      "gotoImport": "Go to Import",
+      "gotoOpponents": "Go to Opponents",
+      "gotoProgress": "Go to Progress",
+      "commandPalette": "Command palette",
+      "showHelp": "Show shortcuts",
+      "close": "Close dialog"
     }
   }
 }

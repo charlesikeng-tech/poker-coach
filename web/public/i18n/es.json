@@ -4292,6 +4292,22 @@
       "title": "Paleta de comandos",
       "placeholder": "Buscar páginas…",
       "noResults": "Sin resultados"
+    },
+    "shortcuts": {
+      "title": "Atajos de teclado",
+      "navigation": "Navegación",
+      "general": "General",
+      "gotoDashboard": "Ir al panel",
+      "gotoStatistics": "Ir a estadísticas",
+      "gotoLeaks": "Ir a fugas",
+      "gotoTournaments": "Ir a torneos",
+      "gotoRanges": "Ir a rangos",
+      "gotoImport": "Ir a importar",
+      "gotoOpponents": "Ir a oponentes",
+      "gotoProgress": "Ir a progreso",
+      "commandPalette": "Paleta de comandos",
+      "showHelp": "Mostrar atajos",
+      "close": "Cerrar diálogo"
     }
   }
 }
