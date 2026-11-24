@@ -2,25 +2,49 @@
   <app-page-header [heading]="t('title')" [description]="t('description')" />
 
   @if (state() !== 'error' && (totalCount() > 0 || activeFilter() !== null)) {
-    <div class="filter-bar">
-      <button
-        appButton
-        [variant]="activeFilter() === null ? 'primary' : 'ghost'"
-        size="sm"
-        (click)="filterByTag(null)"
-      >
-        {{ t('filter.all') }}
-      </button>
-      @for (tag of TAGS; track tag) {
+    <div class="toolbar">
+      <div class="filter-bar">
         <button
           appButton
-          [variant]="activeFilter() === tag ? 'primary' : 'ghost'"
+          [variant]="activeFilter() === null ? 'primary' : 'ghost'"
           size="sm"
-          (click)="filterByTag(tag)"
+          (click)="filterByTag(null)"
         >
-          {{ t('tags.' + tag) }}
+          {{ t('filter.all') }}
         </button>
-      }
+        @for (tag of TAGS; track tag) {
+          <button
+            appButton
+            [variant]="activeFilter() === tag ? 'primary' : 'ghost'"
+            size="sm"
+            (click)="filterByTag(tag)"
+          >
+            {{ t('tags.' + tag) }}
+          </button>
+        }
+      </div>
+      <div class="export-actions">
+        <button
+          appButton
+          variant="ghost"
+          size="sm"
+          (click)="exportCsv()"
+          [attr.aria-label]="t('export.csv')"
+        >
+          <app-icon [icon]="icons.Download" />
+          {{ t('export.csv') }}
+        </button>
+        <button
+          appButton
+          variant="ghost"
+          size="sm"
+          (click)="copyToClipboard()"
+          [attr.aria-label]="copied() ? t('export.copied') : t('export.copy')"
+        >
+          <app-icon [icon]="copied() ? icons.Check : icons.Copy" />
+          {{ copied() ? t('export.copied') : t('export.copy') }}
+        </button>
+      </div>
     </div>
   }
 

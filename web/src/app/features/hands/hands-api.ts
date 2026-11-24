@@ -144,4 +144,10 @@ export class HandsApi {
     if (tag) params = params.set('tag', tag);
     return firstValueFrom(this.http.get<BookmarkListResponse>('/api/bookmarks', { params }));
   }
+
+  getExportUrl(tag?: string): string {
+    let url = '/api/bookmarks/export';
+    if (tag) url += `?tag=${encodeURIComponent(tag)}`;
+    return url;
+  }
 }

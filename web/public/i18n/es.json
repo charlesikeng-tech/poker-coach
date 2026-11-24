@@ -1969,6 +1969,11 @@
       },
       "filter": {
         "all": "Todos"
+      },
+      "export": {
+        "csv": "Exportar CSV",
+        "copy": "Copiar",
+        "copied": "¡Copiado!"
       }
     },
     "ranges": {

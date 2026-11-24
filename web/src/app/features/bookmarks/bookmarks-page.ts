@@ -7,6 +7,8 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleAlert,
+  Copy,
+  Download,
   ExternalLink,
   Pencil,
   Tag,
@@ -53,11 +55,15 @@ export class BookmarksPage {
     ChevronLeft,
     ChevronRight,
     CircleAlert,
+    Copy,
+    Download,
     ExternalLink,
     Pencil,
     Tag,
     X,
   };
+
+  protected readonly copied = signal(false);
 
   private readonly locale = computed(() => this.language.current());
 
@@ -142,6 +148,37 @@ export class BookmarksPage {
   protected filterByTag(tag: string | null): void {
     this.activeFilter.set(tag);
     void this.load(1);
+  }
+
+  protected exportCsv(): void {
+    const url = this.api.getExportUrl(this.activeFilter() ?? undefined);
+    window.open(url, '_blank');
+  }
+
+  protected async copyToClipboard(): Promise<void> {
+    const items = this.items();
+    if (items.length === 0) return;
+
+    const lines = items.map((i) => {
+      const cards = i.heroCards ?? '??';
+      const event = i.tournamentName ?? 'Cash';
+      const stakes = `${i.smallBlind}/${i.bigBlind}`;
+      const tags = i.tags?.join(', ') ?? '';
+      const note = i.note ?? '';
+      return `${cards} | ${event} | ${stakes} | ${tags} | ${note}`;
+    });
+
+    const header = 'Hand | Event | Stakes | Tags | Note';
+    const separator = '---|---|---|---|---';
+    const text = [header, separator, ...lines].join('\n');
+
+    try {
+      await navigator.clipboard.writeText(text);
+      this.copied.set(true);
+      setTimeout(() => this.copied.set(false), 2000);
+    } catch {
+      // Fallback: ignore silently
+    }
   }
 
   private async load(p: number): Promise<void> {

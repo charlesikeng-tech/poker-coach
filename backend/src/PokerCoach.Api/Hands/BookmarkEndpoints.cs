@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using PokerCoach.Api.Admin;
 using PokerCoach.Api.Authentication;
 using PokerCoach.Application.Hands;
 
@@ -22,6 +23,7 @@ public static class BookmarkEndpoints
         endpoints.MapPut("/api/hands/{id:guid}/bookmark", AddAsync).WithTags("Bookmarks");
         endpoints.MapDelete("/api/hands/{id:guid}/bookmark", RemoveAsync).WithTags("Bookmarks");
         endpoints.MapGet("/api/bookmarks", ListAsync).WithTags("Bookmarks");
+        endpoints.MapGet("/api/bookmarks/export", ExportAsync).WithTags("Bookmarks");
         return endpoints;
     }
 
@@ -90,5 +92,31 @@ public static class BookmarkEndpoints
         var items = await bookmarks.ListAsync(userId, p, ps, tag, cancellationToken);
         var total = await bookmarks.CountAsync(userId, tag, cancellationToken);
         return TypedResults.Ok(new BookmarkListResponse(items, p, ps, total));
+    }
+
+    private static async Task<Results<FileContentHttpResult, UnauthorizedHttpResult>> ExportAsync(
+        string? tag,
+        HttpContext context,
+        IHandBookmarkStore bookmarks,
+        CancellationToken cancellationToken)
+    {
+        if (!context.User.TryGetUserId(out var userId))
+            return TypedResults.Unauthorized();
+
+        var items = await bookmarks.ListAsync(userId, 1, 1000, tag, cancellationToken);
+
+        var headers = new[] { "Hand", "Tournament", "Stakes", "Date", "Note", "Tags" };
+        var rows = items.Select(i => new[]
+        {
+            i.HeroCards ?? "",
+            i.TournamentName ?? "Cash",
+            $"{i.SmallBlind}/{i.BigBlind}",
+            i.HandStartedAt.ToString("yyyy-MM-dd HH:mm"),
+            i.Note ?? "",
+            i.Tags is { Length: > 0 } ? string.Join(", ", i.Tags) : "",
+        });
+
+        var csv = CsvExport.Build(headers, rows);
+        return TypedResults.File(csv, "text/csv", "bookmarks.csv");
     }
 }
