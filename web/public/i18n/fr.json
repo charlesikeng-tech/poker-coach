@@ -38,7 +38,8 @@
     "opponents": "Adversaires",
     "hud": "HUD Desktop",
     "postflopDrill": "Drill Barrel",
-    "leaderboard": "Classement"
+    "leaderboard": "Classement",
+    "bookmarks": "Favoris"
   },
   "shell": {
     "skipToContent": "Aller au contenu",
@@ -1918,6 +1919,39 @@
           "standard": "Standard",
           "routine": "Routine"
         }
+      },
+      "bookmark": {
+        "add": "Ajouter aux favoris",
+        "remove": "Retirer des favoris"
+      }
+    },
+    "bookmarks": {
+      "title": "Mains sauvegardées",
+      "description": "Les mains que vous avez mises de côté",
+      "empty": {
+        "title": "Aucun favori",
+        "description": "Ajoutez des mains intéressantes depuis le replayer pour les retrouver ici"
+      },
+      "table": {
+        "hand": "Main",
+        "tournament": "Tournoi",
+        "stakes": "Blindes",
+        "date": "Date",
+        "note": "Note"
+      },
+      "cash": "Cash game",
+      "open": "Ouvrir",
+      "loading": "Chargement de vos favoris…",
+      "error": {
+        "title": "Impossible de charger les favoris",
+        "description": "NutsIQ n'a pas pu répondre. Réessaie.",
+        "retry": "Réessayer"
+      },
+      "pager": {
+        "label": "Pages",
+        "previous": "Page précédente",
+        "next": "Page suivante",
+        "position": "Page {{page}} sur {{count}}"
       }
     },
     "ranges": {

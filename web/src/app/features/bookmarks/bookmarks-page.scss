@@ -1,0 +1,164 @@
+:host {
+  display: block;
+}
+
+// Loading skeleton ───────────────────────────────────────────────────────────
+
+.loading-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+}
+
+.skeleton-row {
+  height: 2.5rem;
+  border-radius: var(--radius-sm);
+}
+
+// Table ───────────────────────────────────────────────────────────────────────
+
+.bookmarks-table {
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead tr {
+  background: var(--surface-elevated);
+}
+
+th {
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-muted);
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+
+// Row animation ───────────────────────────────────────────────────────────────
+
+.row {
+  animation: row-enter 0.35s var(--easing-emphasized) both;
+  transition: background var(--motion-fast);
+
+  &:hover {
+    background: color-mix(in srgb, var(--accent-primary) 4%, transparent);
+  }
+
+  td {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
+    vertical-align: middle;
+    font-size: var(--font-size-sm);
+  }
+
+  &:last-child td {
+    border-bottom: none;
+  }
+}
+
+@keyframes row-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Columns ─────────────────────────────────────────────────────────────────────
+
+.col-hand {
+  width: 7rem;
+}
+
+.col-stakes {
+  width: 7rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-secondary);
+}
+
+.col-date {
+  width: 12rem;
+  color: var(--text-secondary);
+}
+
+.col-action {
+  --icon-size: 0.875rem;
+  width: 6rem;
+  text-align: right;
+}
+
+.col-note {
+  max-width: 20rem;
+}
+
+// Content ─────────────────────────────────────────────────────────────────────
+
+.cards {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--accent-primary);
+  letter-spacing: 0.02em;
+}
+
+.cards--unknown {
+  color: var(--text-muted);
+}
+
+.note {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-style: italic;
+  font-size: var(--font-size-sm);
+}
+
+// Pager ───────────────────────────────────────────────────────────────────────
+
+.pager {
+  --icon-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.pager__info {
+  min-width: 8rem;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+// Responsive ──────────────────────────────────────────────────────────────────
+
+@media (max-width: 767px) {
+  .col-stakes,
+  th.col-stakes,
+  .col-date,
+  th.col-date {
+    display: none;
+  }
+
+  .col-note {
+    max-width: 10rem;
+  }
+}

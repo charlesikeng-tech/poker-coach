@@ -74,6 +74,25 @@ export interface HandCommentary {
   readonly createdAt: string;
 }
 
+export interface BookmarkSummary {
+  readonly handId: string;
+  readonly note: string | null;
+  readonly createdAt: string;
+  readonly handStartedAt: string;
+  readonly tournamentName: string | null;
+  readonly heroCards: string | null;
+  readonly smallBlind: number;
+  readonly bigBlind: number;
+  readonly maxSeats: number;
+}
+
+export interface BookmarkListResponse {
+  readonly items: readonly BookmarkSummary[];
+  readonly page: number;
+  readonly pageSize: number;
+  readonly totalCount: number;
+}
+
 @Injectable({ providedIn: 'root' })
 export class HandsApi {
   private readonly http = inject(HttpClient);
@@ -94,6 +113,34 @@ export class HandsApi {
     return firstValueFrom(
       this.http.post<HandCommentary>(`/api/hands/${encodeURIComponent(id)}/commentary`, {
         language,
+      }),
+    );
+  }
+
+  getBookmarkStatus(id: string): Promise<{ bookmarked: boolean }> {
+    return firstValueFrom(
+      this.http.get<{ bookmarked: boolean }>(`/api/hands/${encodeURIComponent(id)}/bookmark`),
+    );
+  }
+
+  addBookmark(id: string, note?: string): Promise<{ bookmarked: boolean }> {
+    return firstValueFrom(
+      this.http.put<{ bookmarked: boolean }>(`/api/hands/${encodeURIComponent(id)}/bookmark`, {
+        note: note ?? null,
+      }),
+    );
+  }
+
+  removeBookmark(id: string): Promise<{ bookmarked: boolean }> {
+    return firstValueFrom(
+      this.http.delete<{ bookmarked: boolean }>(`/api/hands/${encodeURIComponent(id)}/bookmark`),
+    );
+  }
+
+  listBookmarks(page = 1, pageSize = 20): Promise<BookmarkListResponse> {
+    return firstValueFrom(
+      this.http.get<BookmarkListResponse>('/api/bookmarks', {
+        params: new HttpParams().set('page', page).set('pageSize', pageSize),
       }),
     );
   }

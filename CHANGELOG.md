@@ -6,6 +6,7 @@
 
 - **coaching**: Streaming SSE Q&A with persistent coaching memory
 - **web**: Reduced motion, credit gauge, reliability badges, command palette
+- **web**: Keyboard shortcuts, stat tile sparklines, shortcut help dialog
 
 ### Maintenance
 

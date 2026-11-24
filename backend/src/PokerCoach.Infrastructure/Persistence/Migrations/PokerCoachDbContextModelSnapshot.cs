@@ -1255,6 +1255,45 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                     b.ToTable("user_credit_balances", "coaching");
                 });
 
+            modelBuilder.Entity("PokerCoach.Infrastructure.Hands.HandBookmarkRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("HandId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hand_id");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_hand_bookmarks");
+
+                    b.HasIndex("HandId")
+                        .HasDatabaseName("ix_hand_bookmarks_hand_id");
+
+                    b.HasIndex("UserId", "CreatedAt")
+                        .HasDatabaseName("ix_hand_bookmarks_user_id_created_at");
+
+                    b.HasIndex("UserId", "HandId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_hand_bookmarks_user_id_hand_id");
+
+                    b.ToTable("hand_bookmarks", "poker");
+                });
+
             modelBuilder.Entity("PokerCoach.Infrastructure.Hud.HudOpponentStatsRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -3093,6 +3132,23 @@ namespace PokerCoach.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_user_credit_balances_users_user_id");
+                });
+
+            modelBuilder.Entity("PokerCoach.Infrastructure.Hands.HandBookmarkRecord", b =>
+                {
+                    b.HasOne("PokerCoach.Infrastructure.Poker.HandRecord", null)
+                        .WithMany()
+                        .HasForeignKey("HandId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_hand_bookmarks_hands_hand_id");
+
+                    b.HasOne("PokerCoach.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_hand_bookmarks_users_user_id");
                 });
 
             modelBuilder.Entity("PokerCoach.Infrastructure.Hud.HudOpponentStatsRecord", b =>

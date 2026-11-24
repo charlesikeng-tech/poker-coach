@@ -38,7 +38,8 @@
     "opponents": "Opponents",
     "hud": "HUD Desktop",
     "postflopDrill": "Barrel Drill",
-    "leaderboard": "Leaderboard"
+    "leaderboard": "Leaderboard",
+    "bookmarks": "Bookmarks"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -1918,6 +1919,39 @@
           "standard": "Standard",
           "routine": "Routine"
         }
+      },
+      "bookmark": {
+        "add": "Bookmark this hand",
+        "remove": "Remove bookmark"
+      }
+    },
+    "bookmarks": {
+      "title": "Bookmarked hands",
+      "description": "Hands you saved for review",
+      "empty": {
+        "title": "No bookmarks yet",
+        "description": "Bookmark interesting hands from the replayer to find them here"
+      },
+      "table": {
+        "hand": "Hand",
+        "tournament": "Tournament",
+        "stakes": "Stakes",
+        "date": "Date",
+        "note": "Note"
+      },
+      "cash": "Cash game",
+      "open": "Open",
+      "loading": "Loading your bookmarks…",
+      "error": {
+        "title": "Could not load bookmarks",
+        "description": "NutsIQ could not answer. Try again.",
+        "retry": "Try again"
+      },
+      "pager": {
+        "label": "Pages",
+        "previous": "Previous page",
+        "next": "Next page",
+        "position": "Page {{page}} of {{count}}"
       }
     },
     "ranges": {

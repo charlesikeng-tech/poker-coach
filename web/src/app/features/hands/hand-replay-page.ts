@@ -14,6 +14,8 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   ArrowLeft,
+  Bookmark,
+  BookmarkCheck,
   BotMessageSquare,
   ChevronFirst,
   ChevronLast,
@@ -112,6 +114,10 @@ export class HandReplayPage {
   protected readonly commentaryLoading = signal(false);
   protected readonly commentaryError = signal<string | null>(null);
 
+  /** Bookmark state. */
+  protected readonly bookmarked = signal(false);
+  protected readonly bookmarkLoading = signal(false);
+
   /** False when the hand is trivial (hero fold preflop or walk) — hides the generate button. */
   protected readonly commentaryAvailable = computed(() => {
     const hand = this.hand();
@@ -139,6 +145,8 @@ export class HandReplayPage {
 
   protected readonly icons = {
     ArrowLeft,
+    Bookmark,
+    BookmarkCheck,
     BotMessageSquare,
     ChevronFirst,
     ChevronLast,
@@ -475,6 +483,7 @@ export class HandReplayPage {
       this.frameIndex.set(0);
       this.state.set('ready');
       void this.loadCommentary(hand.handId);
+      void this.loadBookmarkStatus(hand.handId);
       if (hand.tournamentId) {
         void this.loadKeyMoments(hand.tournamentId);
       }
@@ -520,6 +529,40 @@ export class HandReplayPage {
       }
     } catch {
       // 404 = no commentary yet, that's normal.
+    }
+  }
+
+  /** Loads the saved bookmark status (free). Called after the hand loads. */
+  private async loadBookmarkStatus(handId: string): Promise<void> {
+    this.bookmarked.set(false);
+    try {
+      const result = await this.api.getBookmarkStatus(handId);
+      if (this.hand()?.handId === handId) {
+        this.bookmarked.set(result.bookmarked);
+      }
+    } catch {
+      // 404 = never bookmarked, that's normal.
+    }
+  }
+
+  /** Toggles the bookmark for the current hand. */
+  protected async toggleBookmark(): Promise<void> {
+    const hand = this.hand();
+    if (!hand || this.bookmarkLoading()) return;
+
+    this.bookmarkLoading.set(true);
+    const wasBookmarked = this.bookmarked();
+    try {
+      const result = wasBookmarked
+        ? await this.api.removeBookmark(hand.handId)
+        : await this.api.addBookmark(hand.handId);
+      if (this.hand()?.handId === hand.handId) {
+        this.bookmarked.set(result.bookmarked);
+      }
+    } catch {
+      // Keep the previous state on error.
+    } finally {
+      this.bookmarkLoading.set(false);
     }
   }
 

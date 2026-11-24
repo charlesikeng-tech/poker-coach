@@ -60,6 +60,17 @@
               </p>
             </div>
             @if (mode() === 'page') {
+              <button
+                type="button"
+                class="bookmark-btn"
+                [class.bookmarked]="bookmarked()"
+                [attr.aria-label]="bookmarked() ? t('bookmark.remove') : t('bookmark.add')"
+                [attr.aria-pressed]="bookmarked()"
+                [disabled]="bookmarkLoading()"
+                (click)="toggleBookmark()"
+              >
+                <app-icon [icon]="bookmarked() ? icons.BookmarkCheck : icons.Bookmark" />
+              </button>
               <nav class="hand-nav" [attr.aria-label]="t('navigation')">
                 @if (keyMoment(); as k) {
                   @if (k.number) {

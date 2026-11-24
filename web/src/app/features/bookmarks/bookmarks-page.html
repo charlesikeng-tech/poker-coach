@@ -1,0 +1,110 @@
+<ng-container *transloco="let t; prefix: 'pages.bookmarks'">
+  <app-page-header [heading]="t('title')" [description]="t('description')" />
+
+  @switch (state()) {
+    @case ('error') {
+      <app-empty-state
+        [icon]="icons.CircleAlert"
+        [heading]="t('error.title')"
+        [description]="t('error.description')"
+      >
+        <button appButton variant="secondary" (click)="retry()">{{ t('error.retry') }}</button>
+      </app-empty-state>
+    }
+    @case ('loading') {
+      <div class="loading-panel glass" role="status" [attr.aria-label]="t('loading')">
+        <div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+        <div class="skeleton-row"></div>
+      </div>
+    }
+    @default {
+      @if (items().length === 0) {
+        <app-empty-state
+          [icon]="icons.Bookmark"
+          [heading]="t('empty.title')"
+          [description]="t('empty.description')"
+        />
+      } @else {
+        <div class="bookmarks-table glass">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-hand">{{ t('table.hand') }}</th>
+                <th class="col-tournament">{{ t('table.tournament') }}</th>
+                <th class="col-stakes">{{ t('table.stakes') }}</th>
+                <th class="col-date">{{ t('table.date') }}</th>
+                <th class="col-note">{{ t('table.note') }}</th>
+                <th class="col-action"></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items(); track item.handId; let i = $index) {
+                <tr class="row" [style.animation-delay]="i * 30 + 'ms'">
+                  <td class="col-hand">
+                    @if (item.heroCards) {
+                      <span class="cards">{{ item.heroCards }}</span>
+                    } @else {
+                      <span class="cards--unknown">—</span>
+                    }
+                  </td>
+                  <td class="col-tournament">
+                    {{ item.tournamentName ?? t('cash') }}
+                  </td>
+                  <td class="col-stakes numeric">
+                    {{ stakes(item) }}
+                  </td>
+                  <td class="col-date">
+                    {{ formatDate(item.handStartedAt) }}
+                  </td>
+                  <td class="col-note">
+                    @if (item.note) {
+                      <span class="note">{{ item.note }}</span>
+                    }
+                  </td>
+                  <td class="col-action">
+                    <a
+                      appButton
+                      variant="ghost"
+                      [routerLink]="['/hands', item.handId]"
+                      [attr.aria-label]="t('open')"
+                    >
+                      {{ t('open') }}
+                      <app-icon [icon]="icons.ExternalLink" />
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (totalPages() > 1) {
+          <nav class="pager" [attr.aria-label]="t('pager.label')">
+            <button
+              appButton
+              variant="secondary"
+              [disabled]="!hasPrev()"
+              [attr.aria-label]="t('pager.previous')"
+              (click)="goTo(page() - 1)"
+            >
+              <app-icon [icon]="icons.ChevronLeft" />
+            </button>
+            <span class="pager__info">{{
+              t('pager.position', { page: page(), count: totalPages() })
+            }}</span>
+            <button
+              appButton
+              variant="secondary"
+              [disabled]="!hasNext()"
+              [attr.aria-label]="t('pager.next')"
+              (click)="goTo(page() + 1)"
+            >
+              <app-icon [icon]="icons.ChevronRight" />
+            </button>
+          </nav>
+        }
+      }
+    }
+  }
+</ng-container>

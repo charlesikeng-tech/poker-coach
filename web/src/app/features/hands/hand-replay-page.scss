@@ -63,6 +63,46 @@
   }
 }
 
+.bookmark-btn {
+  --icon-size: 1.125rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    color var(--motion-fast),
+    transform var(--motion-fast);
+  flex-shrink: 0;
+
+  &:hover {
+    color: var(--accent-primary);
+  }
+
+  &.bookmarked {
+    color: var(--warning);
+  }
+
+  &:active {
+    transform: scale(0.9);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
 .key-badge {
   padding: var(--space-1) var(--space-3);
   border: 1px solid var(--accent-primary);

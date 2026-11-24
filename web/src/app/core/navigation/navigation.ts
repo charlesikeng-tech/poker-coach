@@ -1,4 +1,5 @@
 import {
+  Bookmark,
   Calculator,
   ChartColumn,
   ChevronDown,
@@ -161,6 +162,7 @@ export const PRIMARY_NAVIGATION: readonly NavigationSection[] = [
 ];
 
 export const SECONDARY_NAVIGATION: readonly NavigationItem[] = [
+  { path: '/bookmarks', labelKey: 'nav.bookmarks', icon: Bookmark },
   { path: '/import', labelKey: 'nav.import', icon: Upload },
   { path: '/coach', labelKey: 'nav.coach', icon: GraduationCap },
   { path: '/subscription', labelKey: 'nav.subscription', icon: Crown },

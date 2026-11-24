@@ -89,6 +89,7 @@ export const routes: Routes = [
       {
         path: 'hands/:id',
         title: 'pages.hand.pageTitle',
+        data: { mode: 'page' },
         loadComponent: () =>
           import('./features/hands/hand-replay-page').then((m) => m.HandReplayPage),
       },
@@ -177,6 +178,12 @@ export const routes: Routes = [
         title: 'nav.leaderboard',
         loadComponent: () =>
           import('./features/leaderboard/leaderboard-page').then((m) => m.LeaderboardPage),
+      },
+      {
+        path: 'bookmarks',
+        title: 'pages.bookmarks.title',
+        loadComponent: () =>
+          import('./features/bookmarks/bookmarks-page').then((m) => m.BookmarksPage),
       },
       {
         path: 'leaks',

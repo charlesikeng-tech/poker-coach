@@ -1,0 +1,79 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { TranslocoDirective } from '@jsverse/transloco';
+import { Bookmark, ChevronLeft, ChevronRight, CircleAlert, ExternalLink } from 'lucide';
+
+import { LanguageService } from '../../core/i18n/language.service';
+import { formatDateTime } from '../../shared/format/format';
+import { Button } from '../../shared/ui/button/button';
+import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { Icon } from '../../shared/ui/icon/icon';
+import { PageHeader } from '../../shared/ui/page-header/page-header';
+import { BookmarkListResponse, BookmarkSummary, HandsApi } from '../hands/hands-api';
+
+type LoadState = 'loading' | 'ready' | 'error';
+
+const PAGE_SIZE = 20;
+
+@Component({
+  selector: 'app-bookmarks-page',
+  imports: [TranslocoDirective, RouterLink, Button, EmptyState, Icon, PageHeader],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { class: 'page-enter' },
+  templateUrl: './bookmarks-page.html',
+  styleUrl: './bookmarks-page.scss',
+})
+export class BookmarksPage {
+  private readonly api = inject(HandsApi);
+  private readonly language = inject(LanguageService);
+
+  protected readonly state = signal<LoadState>('loading');
+  protected readonly data = signal<BookmarkListResponse | null>(null);
+  protected readonly page = signal(1);
+
+  protected readonly icons = { Bookmark, ChevronLeft, ChevronRight, CircleAlert, ExternalLink };
+
+  private readonly locale = computed(() => this.language.current());
+
+  protected readonly items = computed(() => this.data()?.items ?? []);
+  protected readonly totalCount = computed(() => this.data()?.totalCount ?? 0);
+  protected readonly totalPages = computed(() =>
+    Math.max(1, Math.ceil(this.totalCount() / PAGE_SIZE)),
+  );
+  protected readonly hasPrev = computed(() => this.page() > 1);
+  protected readonly hasNext = computed(() => this.page() < this.totalPages());
+
+  constructor() {
+    void this.load(1);
+  }
+
+  protected goTo(p: number): void {
+    const clamped = Math.min(Math.max(1, p), this.totalPages());
+    if (clamped === this.page() && this.state() === 'ready') return;
+    void this.load(clamped);
+  }
+
+  protected retry(): void {
+    void this.load(this.page());
+  }
+
+  protected formatDate(iso: string): string {
+    return formatDateTime(iso, this.locale());
+  }
+
+  protected stakes(item: BookmarkSummary): string {
+    return `${item.smallBlind}/${item.bigBlind}`;
+  }
+
+  private async load(p: number): Promise<void> {
+    this.state.set('loading');
+    try {
+      const result = await this.api.listBookmarks(p, PAGE_SIZE);
+      this.page.set(result.page);
+      this.data.set(result);
+      this.state.set('ready');
+    } catch {
+      this.state.set('error');
+    }
+  }
+}

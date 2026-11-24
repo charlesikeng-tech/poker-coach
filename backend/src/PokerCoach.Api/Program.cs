@@ -279,6 +279,7 @@ app.MapPokerAccountEndpoints();
 app.MapTournamentEndpoints();
 app.MapTournamentReviewEndpoints();
 app.MapHandEndpoints();
+app.MapBookmarkEndpoints();
 app.MapStatisticsEndpoints();
 app.MapCashPerformanceEndpoints();
 app.MapCashSessionEndpoints();
