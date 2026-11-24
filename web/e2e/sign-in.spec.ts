@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test';
-import { mockAnonymous, mockAuthenticated, mockUnavailable, stubApiCalls } from './fixtures';
+import {
+  mockAnonymous,
+  mockAuthenticated,
+  mockTurnstile,
+  mockUnavailable,
+  stubApiCalls,
+} from './fixtures';
 
 test.describe('Sign-in page — public rendering', () => {
   test.beforeEach(async ({ page }) => {
@@ -55,6 +61,7 @@ test.describe('Sign-in page — public rendering', () => {
 test.describe('Sign-in page — mode switching', () => {
   test.beforeEach(async ({ page }) => {
     await mockAnonymous(page);
+    await mockTurnstile(page);
   });
 
   test('switches to sign-up mode', async ({ page }) => {
@@ -72,7 +79,9 @@ test.describe('Sign-in page — mode switching', () => {
   test('switches back to sign-in from sign-up mode', async ({ page }) => {
     await page.goto('/sign-in');
     await page.getByRole('button', { name: 'Create an account' }).click();
-    await page.getByRole('button', { name: 'Sign in' }).click();
+    // Wait for sign-up mode to render before clicking the switch-back button.
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Create your NutsIQ account');
+    await page.locator('button.link-button', { hasText: 'Sign in' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in to NutsIQ');
   });
 
@@ -86,10 +95,11 @@ test.describe('Sign-in page — mode switching', () => {
 test.describe('Sign-in page — form submission', () => {
   test.beforeEach(async ({ page }) => {
     await mockAnonymous(page);
+    await mockTurnstile(page);
   });
 
   test('shows INVALID_CREDENTIALS error on bad login', async ({ page }) => {
-    await page.route('**/api/auth/password/login', route =>
+    await page.route('**/api/auth/password/login', (route) =>
       route.fulfill({
         status: 401,
         contentType: 'application/json',
@@ -104,7 +114,7 @@ test.describe('Sign-in page — form submission', () => {
   });
 
   test('shows RATE_LIMITED error', async ({ page }) => {
-    await page.route('**/api/auth/password/login', route =>
+    await page.route('**/api/auth/password/login', (route) =>
       route.fulfill({
         status: 429,
         contentType: 'application/json',
@@ -119,7 +129,7 @@ test.describe('Sign-in page — form submission', () => {
   });
 
   test('shows network error when the server is unreachable', async ({ page }) => {
-    await page.route('**/api/auth/password/login', route => route.abort());
+    await page.route('**/api/auth/password/login', (route) => route.abort());
     await page.goto('/sign-in');
     await page.getByLabel('Email').fill('test@example.com');
     await page.getByLabel('Password').fill('somepassword');
@@ -128,7 +138,7 @@ test.describe('Sign-in page — form submission', () => {
   });
 
   test('shows EMAIL_NOT_CONFIRMED error and resend button', async ({ page }) => {
-    await page.route('**/api/auth/password/login', route =>
+    await page.route('**/api/auth/password/login', (route) =>
       route.fulfill({
         status: 403,
         contentType: 'application/json',
@@ -144,9 +154,7 @@ test.describe('Sign-in page — form submission', () => {
   });
 
   test('sign-up success shows confirmation message', async ({ page }) => {
-    await page.route('**/api/auth/register', route =>
-      route.fulfill({ status: 202, body: '' }),
-    );
+    await page.route('**/api/auth/register', (route) => route.fulfill({ status: 202, body: '' }));
     await page.goto('/sign-in');
     await page.getByRole('button', { name: 'Create an account' }).click();
     await page.getByLabel('Email').fill('new@example.com');

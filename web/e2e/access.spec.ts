@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { mockAnonymous } from './fixtures';
+import { mockAnonymous, mockTurnstile } from './fixtures';
 
 test.describe('Forgot-password page', () => {
   test.beforeEach(async ({ page }) => {
@@ -9,9 +9,7 @@ test.describe('Forgot-password page', () => {
   test('renders heading and lead text', async ({ page }) => {
     await page.goto('/forgot-password');
     await expect(page.getByLabel('Email')).toBeVisible();
-    await expect(
-      page.getByText(/send you a link to choose a new password/i),
-    ).toBeVisible();
+    await expect(page.getByText(/send you a link to choose a new password/i)).toBeVisible();
   });
 
   test('shows submit button', async ({ page }) => {
@@ -31,7 +29,8 @@ test.describe('Forgot-password page', () => {
   });
 
   test('shows confirmation after form submit', async ({ page }) => {
-    await page.route('**/api/auth/password/forgot', route =>
+    await mockTurnstile(page);
+    await page.route('**/api/auth/password/forgot', (route) =>
       route.fulfill({ status: 202, body: '' }),
     );
     await page.goto('/forgot-password');
@@ -41,7 +40,8 @@ test.describe('Forgot-password page', () => {
   });
 
   test('shows error on rate limit', async ({ page }) => {
-    await page.route('**/api/auth/password/forgot', route =>
+    await mockTurnstile(page);
+    await page.route('**/api/auth/password/forgot', (route) =>
       route.fulfill({
         status: 429,
         contentType: 'application/json',

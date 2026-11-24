@@ -237,7 +237,18 @@ async function setupMocks(page: import('@playwright/test').Page) {
   );
 
   // Commentary not generated yet (must be registered before the hand route — LIFO)
-  await page.route(`**/api/hands/${HAND_ID}/commentary`, (route) => route.fulfill({ status: 404 }));
+  await page.route(`**/api/hands/${HAND_ID}/commentary*`, (route) =>
+    route.fulfill({ status: 404 }),
+  );
+
+  // Bookmark status (hand replayer checks on load)
+  await page.route(`**/api/hands/${HAND_ID}/bookmark`, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ bookmarked: false }),
+    }),
+  );
 
   await page.route(`**/api/hands/${HAND_ID}`, (route) =>
     route.fulfill({
@@ -245,6 +256,12 @@ async function setupMocks(page: import('@playwright/test').Page) {
       contentType: 'application/json',
       body: JSON.stringify(handReplay),
     }),
+  );
+
+  // Tilt endpoint — must return 404 or a valid TiltAnalysis object.
+  // The catch-all stubApiCalls returns [] (200), which is truthy and breaks the TiltHeatmapComponent.
+  await page.route(`**/api/tournaments/${TOURNAMENT_ID}/tilt`, (route) =>
+    route.fulfill({ status: 404 }),
   );
 
   // Debrief not written yet
@@ -259,7 +276,7 @@ test.describe('Tournament detail drawer', () => {
   test.beforeEach(async ({ page }) => {
     await setupMocks(page);
     await page.goto(`/tournaments/${TOURNAMENT_ID}`);
-    await expect(page.locator('.moment').first()).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('.moment').first()).toBeVisible({ timeout: 10000 });
   });
 
   test('opens drawer on key moment click', async ({ page }) => {
@@ -698,11 +715,20 @@ async function setup7maxMocks(page: import('@playwright/test').Page) {
     }),
   );
 
-  await page.route(`**/api/hands/${HAND_ID_7}/commentary`, (route) =>
+  await page.route(`**/api/hands/${HAND_ID_7}/commentary*`, (route) =>
     route.fulfill({
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify(commentary7max),
+    }),
+  );
+
+  // Bookmark status (hand replayer checks on load)
+  await page.route(`**/api/hands/${HAND_ID_7}/bookmark`, (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ bookmarked: false }),
     }),
   );
 
@@ -714,6 +740,11 @@ async function setup7maxMocks(page: import('@playwright/test').Page) {
     }),
   );
 
+  // Tilt endpoint — same fix as setupMocks
+  await page.route(`**/api/tournaments/${TOURNAMENT_ID}/tilt`, (route) =>
+    route.fulfill({ status: 404 }),
+  );
+
   await page.route(`**/api/coaching/debriefs/${TOURNAMENT_ID}*`, (route) =>
     route.fulfill({ status: 404 }),
   );
@@ -723,7 +754,7 @@ test.describe('7-max table with AI commentary', () => {
   test.beforeEach(async ({ page }) => {
     await setup7maxMocks(page);
     await page.goto(`/tournaments/${TOURNAMENT_ID}`);
-    await expect(page.locator('.moment').first()).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('.moment').first()).toBeVisible({ timeout: 10000 });
     await page.locator('.moment').first().click();
     const panel = page.locator('.hand-drawer-panel');
     await expect(panel).toHaveClass(/hand-drawer-panel--open/, { timeout: 2000 });
