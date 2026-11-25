@@ -3245,7 +3245,8 @@
             "steam": "Steam"
           }
         }
-      }
+      },
+      "close": "Cerrar"
     },
     "spinSessions": {
       "title": "Sesiones Spin",
@@ -4314,9 +4315,13 @@
       "COACHING_FAILED": "El coach no pudo responder. Inténtalo de nuevo.",
       "PLAN_REQUIRED": "Esta función requiere una suscripción.",
       "PLAN_LIMIT_REACHED": "Tus créditos IA de este mes se han agotado.",
+      "UNAVAILABLE": "El coach IA no está disponible ahora.",
+      "MODEL_FAILED": "El coach no pudo responder. Inténtalo de nuevo.",
       "network": "No se puede conectar. Comprueba tu red.",
       "unknown": "Ha ocurrido un error inesperado."
-    }
+    },
+    "thinking": "Pensando…",
+    "thinkingDone": "Pensado"
   },
   "onboarding": {
     "title": "Primeros pasos",
