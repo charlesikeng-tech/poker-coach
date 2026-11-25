@@ -231,7 +231,7 @@
 // Commentary ------------------------------------------------------------------------------------
 
 .commentary {
-  grid-column: 1 / -1;
+  grid-column: 1;
   grid-row: 2;
   display: flex;
   flex-direction: column;
@@ -333,7 +333,7 @@
 
 .log {
   grid-column: 2;
-  grid-row: 1;
+  grid-row: 1 / -1;
   position: sticky;
   top: var(--space-4);
   display: flex;

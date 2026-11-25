@@ -1,5 +1,11 @@
 # Changelog
 
+## [2026.11.25-38e7ffe] — 2026-11-25
+
+### Tests
+
+- **web**: Add 18 E2E tests for bookmarks enrichment, cash session detail and hand commentary Q&A
+
 ## [2026.11.25-0c17a5e] — 2026-11-25
 
 ### Correctifs

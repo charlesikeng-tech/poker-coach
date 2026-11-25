@@ -191,4 +191,24 @@ test.describe('Hand commentary Q&A', () => {
     const textarea = page.locator('.qa__textarea');
     await expect(textarea).toHaveValue('Was there a better line here?');
   });
+
+  test('commentary stays in the left column, action log on the right', async ({ page }) => {
+    // Ensure we're at desktop width
+    await page.setViewportSize({ width: 1280, height: 900 });
+
+    const commentary = page.locator('.commentary');
+    const log = page.locator('.log');
+
+    await expect(commentary).toBeVisible();
+    await expect(log).toBeVisible();
+
+    const commentaryBox = await commentary.boundingBox();
+    const logBox = await log.boundingBox();
+
+    // Commentary must be to the LEFT of the action log (not spanning full width underneath)
+    expect(commentaryBox!.x + commentaryBox!.width).toBeLessThanOrEqual(logBox!.x + 2);
+
+    // Commentary must NOT extend to the right edge of the log
+    expect(commentaryBox!.x + commentaryBox!.width).toBeLessThan(logBox!.x + logBox!.width);
+  });
 });
