@@ -8,26 +8,30 @@ Import your hand histories, get detailed statistics, identify leaks, train with 
 
 ## Features
 
-- **Hand history import** — drag & drop `.txt` or `.zip` files (Winamax MTT, Betclic cash game); background processing with idempotent deduplication
+- **Hand history import** — drag & drop `.txt` or `.zip` files (Winamax, Betclic, PokerStars MTT + Spin, Unibet); background processing with idempotent deduplication
 - **Tournament tracking** — results, profit, buy-in filters, stack curves, key moments
 - **Hand replayer** — street-by-street replay with positions, all-in run-outs, and navigation
 - **Statistics** — VPIP, PFR, 3-bet, c-bet, WTSD and more, by position, phase, and month; all-in expected value with equity computation
 - **Leak detection** — reference-based analysis with AI explanations citing your actual hands
 - **Ranges** — opening, defence, vs 3-bet grids (169 hands) with reference comparison; push/fold equilibrium
 - **Training room** — drills on openings, defence, and sizing; spots from references and from your own history
-- **AI coach** — tournament debriefs, weekly reviews, personalized weekly plan with drill goals
+- **AI coach** — on-demand hand commentary, coaching Q&A on any report or individual hand, tournament and cash session debriefs, weekly reviews, personalized weekly plan with drill goals
+- **Hand bookmarks** — bookmark hands from the replayer with inline notes and quick-pick tags (Bluff, Hero-call, Leak, Spot-study); filter, export to CSV, or copy as Markdown
+- **Opponent profiling** — classify frequent opponents by playing style (7 archetypes), get exploit tips, and generate AI coaching notes per player
+- **Spin / Expresso sessions** — dedicated session view with ROI, ITM and profit grouped by buy-in and table size; AI debrief adapted for Spin strategy
+- **Tilt tracker** — per-session pressure and behaviour analysis for cash games and tournaments, with heatmap visualization and cost-of-tilt estimate
 - **Bankroll management** — balance tracking, risk of ruin simulation, ROI confidence intervals
 - **Subscriptions** — Starter / Pro / Elite tiers via Stripe; AI credit system with usage guard
 
 ## Tech stack
 
-| Layer | Technology |
-|-------|-----------|
-| Backend | .NET 10, ASP.NET Core, EF Core, PostgreSQL 18 |
-| Frontend | Angular 21, TypeScript 5.9, SCSS |
-| AI | Claude (Anthropic) with structured output |
-| Infra | Docker, Caddy, Scaleway, GitHub Actions CI/CD |
-| Monitoring | Sentry (frontend + backend) |
+| Layer      | Technology                                    |
+| ---------- | --------------------------------------------- |
+| Backend    | .NET 10, ASP.NET Core, EF Core, PostgreSQL 18 |
+| Frontend   | Angular 22, TypeScript 6.0, SCSS              |
+| AI         | Claude (Anthropic) with structured output     |
+| Infra      | Docker, Caddy, Scaleway, GitHub Actions CI/CD |
+| Monitoring | Sentry (frontend + backend)                   |
 
 ## Repository layout
 
@@ -36,7 +40,7 @@ backend/                 .NET 10 modular monolith
   src/
     PokerCoach.Domain          business core, BCL only
     PokerCoach.Application     use cases
-    PokerCoach.HandHistories   provider parsers (Winamax, Betclic)
+    PokerCoach.HandHistories   provider parsers (Winamax, Betclic, PokerStars, Unibet, PMU)
     PokerCoach.Infrastructure  EF Core / PostgreSQL, external systems
     PokerCoach.Api             ASP.NET Core host, composition root
   tests/
@@ -108,6 +112,7 @@ dotnet ef migrations add <Name> --project src/PokerCoach.Infrastructure \
 ```bash
 cd backend && dotnet format PokerCoach.slnx --verify-no-changes && dotnet build && dotnet test
 cd web && npx prettier --check "src/**/*.{ts,html,scss}" "public/i18n/*.json" && npm run build && npm test -- --watch=false
+cd web && npm run e2e    # 109 Playwright E2E scenarios (requires the dev server running)
 ```
 
 ### Production image
@@ -122,14 +127,14 @@ Production runs on Scaleway — see `deploy/scaleway/` and [`docs/runbooks/scale
 
 ## Conventions
 
-| Convention | Rule |
-|-----------|------|
-| Errors | RFC 9457 problem details with a stable `code` and `traceId`; clients branch on `code` only |
-| Secrets | Never in committed files; local: `dotnet user-secrets` and `.env` |
-| Poker data | Never guessed; missing information is `UNKNOWN`, not zero |
-| UI text | Translation keys only; `fr`, `en`, `es` must have identical key sets (enforced by test) |
-| Colors | Semantic tokens from `web/src/styles/_tokens.scss` only |
-| Hand histories | Raw files never committed; anonymized golden files added explicitly |
+| Convention     | Rule                                                                                       |
+| -------------- | ------------------------------------------------------------------------------------------ |
+| Errors         | RFC 9457 problem details with a stable `code` and `traceId`; clients branch on `code` only |
+| Secrets        | Never in committed files; local: `dotnet user-secrets` and `.env`                          |
+| Poker data     | Never guessed; missing information is `UNKNOWN`, not zero                                  |
+| UI text        | Translation keys only; `fr`, `en`, `es` must have identical key sets (enforced by test)    |
+| Colors         | Semantic tokens from `web/src/styles/_tokens.scss` only                                    |
+| Hand histories | Raw files never committed; anonymized golden files added explicitly                        |
 
 ## Architecture decisions
 

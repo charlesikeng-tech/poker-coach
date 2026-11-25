@@ -8,6 +8,7 @@
 - **web**: Defensive guards and drawer SCSS extraction
 - **web**: Remove leaked config key from admin AI usage description
 - **web**: Resolve 8 angular-eslint a11y errors
+- **web**: Add 5 missing i18n keys in es.json
 
 ### Fonctionnalités
 
