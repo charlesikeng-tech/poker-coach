@@ -927,6 +927,7 @@ internal sealed partial class AnthropicCoachingModel(
         - analysis: two to four sentences describing the key decision(s) street by street.
         - suggestion: one sentence on what to do differently; null when well played, routine or variance.
         - Be concrete and practical, for a recreational player who wants to improve.
+        - IMPORTANT: write your entire answer (analysis, suggestion) in the language specified in the user message. Only poker terms stay in English.
         """ + DebriefTone + Voice;
     }
 

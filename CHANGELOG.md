@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **web**: Keep AI commentary in left column beside action log
+
 ## [2026.11.25-38e7ffe] — 2026-11-25
 
 ### Tests
