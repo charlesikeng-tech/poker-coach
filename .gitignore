@@ -1,6 +1,9 @@
 # Secrets
 .env
 
+# Codex (duplicate of .claude/agents/)
+.codex/
+
 # .NET
 bin/
 obj/

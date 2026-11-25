@@ -6,6 +6,7 @@
 
 - **web**: Repair 33 pre-existing E2E failures across 6 test files
 - **web**: Defensive guards and drawer SCSS extraction
+- **web**: Remove leaked config key from admin AI usage description
 
 ### Fonctionnalités
 
