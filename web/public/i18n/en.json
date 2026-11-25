@@ -2866,7 +2866,7 @@
       },
       "ai": {
         "title": "AI usage — {{month}}",
-        "description": "This month's real spend against the global budget (Coaching:MonthlyBudgetUsd). Failed calls count: the provider bills them.",
+        "description": "This month's real spend against the global AI budget. Failed calls count: the provider bills them.",
         "spend": "{{spend}} spent of {{budget}}",
         "meter": "This month's AI budget",
         "open": "Including {{amount}} reserved for calls in progress.",

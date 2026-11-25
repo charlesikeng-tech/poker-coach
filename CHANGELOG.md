@@ -15,6 +15,7 @@
 - **web,api**: Hand bookmarks with toggle, list page and E2E tests
 - **web,api**: Bookmark enrichment with inline notes and tags
 - **web**: Coaching Q&A on hand replay, debrief and drawer on cash detail
+- **web,api**: Bookmark export with CSV download and clipboard copy
 
 ### Maintenance
 

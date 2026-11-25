@@ -2866,7 +2866,7 @@
       },
       "ai": {
         "title": "Usage IA — {{month}}",
-        "description": "Dépense réelle du mois face au budget global (Coaching:MonthlyBudgetUsd). Les appels échoués sont comptés : le fournisseur les facture.",
+        "description": "Dépense réelle du mois face au budget IA global. Les appels échoués sont comptés : le fournisseur les facture.",
         "spend": "{{spend}} dépensés sur {{budget}}",
         "meter": "Budget IA du mois",
         "open": "Dont {{amount}} réservés pour des appels en cours.",

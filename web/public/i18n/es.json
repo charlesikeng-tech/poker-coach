@@ -2866,7 +2866,7 @@
       },
       "ai": {
         "title": "Uso de IA — {{month}}",
-        "description": "Gasto real del mes frente al presupuesto global (Coaching:MonthlyBudgetUsd). Las llamadas fallidas cuentan: el proveedor las factura.",
+        "description": "Gasto real del mes frente al presupuesto global de IA. Las llamadas fallidas cuentan: el proveedor las factura.",
         "spend": "{{spend}} gastados de {{budget}}",
         "meter": "Presupuesto de IA del mes",
         "open": "De los cuales {{amount}} reservados para llamadas en curso.",
