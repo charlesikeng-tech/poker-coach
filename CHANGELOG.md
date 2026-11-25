@@ -1,6 +1,6 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.25-0c17a5e] — 2026-11-25
 
 ### Correctifs
 
@@ -9,6 +9,10 @@
 - **web**: Remove leaked config key from admin AI usage description
 - **web**: Resolve 8 angular-eslint a11y errors
 - **web**: Add 5 missing i18n keys in es.json
+
+### Documentation
+
+- Update CHANGELOG and README for 2026-11-25 release
 
 ### Fonctionnalités
 

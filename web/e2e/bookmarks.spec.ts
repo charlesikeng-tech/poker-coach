@@ -416,3 +416,90 @@ test.describe('Bookmarks page', () => {
     await expect(page).toHaveURL(/\/bookmarks/);
   });
 });
+
+// ---------- Bookmarks page — enrichment features ----------
+
+test.describe('Bookmarks page — enrichment features', () => {
+  test.beforeEach(async ({ page }) => {
+    await setupBookmarksPageMocks(page);
+    await page.goto('/bookmarks');
+    await expect(page.locator('.bookmarks-table')).toBeVisible({ timeout: 5000 });
+  });
+
+  test('filter bar renders with 5 buttons (All + 4 tags)', async ({ page }) => {
+    const filterBar = page.locator('.filter-bar');
+    await expect(filterBar).toBeVisible();
+    const buttons = filterBar.locator('button');
+    await expect(buttons).toHaveCount(5);
+    // "All" is first
+    await expect(buttons.first()).toContainText('All');
+    // The 4 tags
+    await expect(buttons.nth(1)).toContainText('Bluff');
+    await expect(buttons.nth(2)).toContainText('Hero call');
+    await expect(buttons.nth(3)).toContainText('Leak');
+    await expect(buttons.nth(4)).toContainText('Spot study');
+  });
+
+  test('clicking a tag filter button triggers API call with tag parameter', async ({ page }) => {
+    const tagRequest = page.waitForRequest(
+      (req) => req.url().includes('/api/bookmarks') && req.url().includes('tag=bluff'),
+    );
+
+    await page.locator('.filter-bar').getByRole('button', { name: 'Bluff' }).click();
+
+    await tagRequest;
+  });
+
+  test('clicking a note cell enters inline editing mode', async ({ page }) => {
+    const firstRow = page.locator('.bookmarks-table tbody tr').first();
+
+    // Click the note-display area to start editing
+    await firstRow.locator('.note-display').click();
+
+    // The note-input should appear pre-filled with the existing note
+    const noteInput = firstRow.locator('.note-input');
+    await expect(noteInput).toBeVisible({ timeout: 2000 });
+    await expect(noteInput).toHaveValue('Great 3bet spot');
+  });
+
+  test('saving a note calls PUT on the bookmark endpoint', async ({ page }) => {
+    const firstRow = page.locator('.bookmarks-table tbody tr').first();
+
+    // Start editing
+    await firstRow.locator('.note-display').click();
+    await expect(firstRow.locator('.note-input')).toBeVisible({ timeout: 2000 });
+
+    const putPromise = page.waitForRequest(
+      (req) => req.url().includes(`/api/hands/${HAND_ID}/bookmark`) && req.method() === 'PUT',
+    );
+
+    await firstRow.locator('.note-input').fill('Updated note');
+    await firstRow.getByRole('button', { name: 'Save note' }).click();
+
+    await putPromise;
+
+    // Editing mode should close after save
+    await expect(firstRow.locator('.note-input')).not.toBeVisible();
+  });
+
+  test('clicking a tag chip calls PUT on the bookmark endpoint', async ({ page }) => {
+    const firstRow = page.locator('.bookmarks-table tbody tr').first();
+
+    const putPromise = page.waitForRequest(
+      (req) => req.url().includes(`/api/hands/${HAND_ID}/bookmark`) && req.method() === 'PUT',
+    );
+
+    // Click the first tag chip (Bluff) in the first row
+    await firstRow.locator('.tag-chip').first().click();
+
+    await putPromise;
+  });
+
+  test('export CSV button is visible in the toolbar', async ({ page }) => {
+    await expect(page.getByRole('button', { name: 'Export CSV' })).toBeVisible();
+  });
+
+  test('copy to clipboard button is visible in the toolbar', async ({ page }) => {
+    await expect(page.getByRole('button', { name: 'Copy' })).toBeVisible();
+  });
+});
