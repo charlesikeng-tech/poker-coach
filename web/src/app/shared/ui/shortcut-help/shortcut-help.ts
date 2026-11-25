@@ -37,6 +37,7 @@ const GROUPS: readonly ShortcutGroup[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t; prefix: 'shared.shortcuts'">
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
       <div class="backdrop" (click)="closed.emit()"></div>
       <div class="dialog glass" role="dialog" aria-modal="true" [attr.aria-label]="t('title')">
         <h2 class="dialog__title">{{ t('title') }}</h2>

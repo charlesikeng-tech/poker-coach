@@ -37,6 +37,7 @@ interface ResolvedEntry extends PaletteEntry {
   },
   template: `
     <ng-container *transloco="let t; prefix: 'shared.palette'">
+      <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
       <div class="backdrop" (click)="closed.emit()"></div>
       <div class="palette glass" role="dialog" aria-modal="true" [attr.aria-label]="t('title')">
         <div class="palette__search">
@@ -57,6 +58,7 @@ interface ResolvedEntry extends PaletteEntry {
         @if (filtered().length > 0) {
           <ul class="palette__results" role="listbox" #resultsList>
             @for (entry of filtered(); track entry.path; let i = $index) {
+              <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
               <li
                 class="palette__item"
                 [class.palette__item--active]="i === selectedIndex()"

@@ -21,6 +21,7 @@
 ### Maintenance
 
 - Add Claude agents and skill commands for dev workflow
+- Gitignore .codex/ (duplicate agent definitions)
 
 ## [2026.11.19-4d4be29] — 2026-11-19
 

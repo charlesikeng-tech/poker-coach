@@ -135,7 +135,13 @@
                         </button>
                       </div>
                     } @else {
-                      <div class="note-display" (click)="startEdit(item)">
+                      <div
+                        class="note-display"
+                        tabindex="0"
+                        role="button"
+                        (click)="startEdit(item)"
+                        (keydown.enter)="startEdit(item)"
+                      >
                         @if (item.note) {
                           <span class="note">{{ item.note }}</span>
                         } @else {
