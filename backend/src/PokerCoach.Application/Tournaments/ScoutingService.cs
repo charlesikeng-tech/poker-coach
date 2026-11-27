@@ -28,24 +28,26 @@ public sealed record ScoutingReport(
     IReadOnlyList<ScoutedOpponent> Opponents,
     TableComposition Composition);
 
-/// <summary>Reads distinct opponent names for a tournament from the hand store.</summary>
+/// <summary>Reads tournament scouting data from the hand store.</summary>
 public interface IScoutingStore
 {
     /// <summary>Distinct non-hero player names from the hands of a tournament owned by the user.</summary>
     Task<IReadOnlyList<string>> GetTournamentOpponentNamesAsync(Guid userId, Guid tournamentId, CancellationToken cancellationToken);
+
+    /// <summary>Returns the dominant table format for a tournament, or null if the tournament doesn't belong to the user.</summary>
+    Task<TableFormat?> GetTournamentFormatAsync(Guid userId, Guid tournamentId, CancellationToken cancellationToken);
 }
 
 /// <summary>Builds a scouting report for a tournament: who was at the table, their tendencies, the table composition.</summary>
 public sealed class ScoutingService(
     IScoutingStore scoutingStore,
-    IOpponentStatsReader opponentStatsReader,
-    TournamentDetailService tournamentDetailService)
+    IOpponentStatsReader opponentStatsReader)
 {
     public async Task<ScoutingReport?> GetAsync(Guid userId, Guid tournamentId, CancellationToken cancellationToken)
     {
-        // Verify the tournament exists and belongs to the user.
-        var detail = await tournamentDetailService.GetAsync(userId, tournamentId, cancellationToken);
-        if (detail is null)
+        // Lightweight ownership check + format — no hand loading.
+        var format = await scoutingStore.GetTournamentFormatAsync(userId, tournamentId, cancellationToken);
+        if (format is null)
         {
             return null;
         }
@@ -57,13 +59,11 @@ public sealed class ScoutingService(
         }
 
         var stats = await opponentStatsReader.GetByUserAsync(userId, opponentNames, cancellationToken);
-
-        var format = detail.Format;
         var opponents = opponentNames
             .Select(name =>
             {
                 var s = stats.GetValueOrDefault(name);
-                var type = s?.Classify(format) ?? PlayerType.Unknown;
+                var type = s?.Classify(format.Value) ?? PlayerType.Unknown;
                 var confidence = s?.Confidence ?? ClassificationConfidence.None;
                 return new ScoutedOpponent(null, name, s ?? EmptyStats, type, confidence);
             })

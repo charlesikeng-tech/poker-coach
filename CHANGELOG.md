@@ -1,6 +1,6 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.27-87945e6] — 2026-11-27
 
 ### Correctifs
 
@@ -8,6 +8,7 @@
 - **web**: Expand skill radar viewBox to prevent label clipping
 - **web**: Fix leaderboard accuracy column misalignment on highlighted row
 - **web**: Remove unused imports flagged by lint
+- **web**: Add missing allInEquity to replay spec fixture
 
 ### Fonctionnalités
 

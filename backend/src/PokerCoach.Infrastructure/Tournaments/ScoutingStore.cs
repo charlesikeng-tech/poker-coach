@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PokerCoach.Application.Tournaments;
+using PokerCoach.Domain.Poker.Ranges;
 using PokerCoach.Infrastructure.Persistence;
 using PokerCoach.Infrastructure.Poker;
 
@@ -7,6 +8,40 @@ namespace PokerCoach.Infrastructure.Tournaments;
 
 internal sealed class ScoutingStore(PokerCoachDbContext db) : IScoutingStore
 {
+    /// <summary>
+    /// Lightweight ownership check that returns the dominant table format for a tournament.
+    /// Does NOT load hand details — only counts <c>max_seats</c> per hand row.
+    /// </summary>
+    public async Task<TableFormat?> GetTournamentFormatAsync(
+        Guid userId,
+        Guid tournamentId,
+        CancellationToken cancellationToken)
+    {
+        var exists = await db.Set<TournamentRecord>()
+            .AsNoTracking()
+            .AnyAsync(
+                t => t.Id == tournamentId
+                     && db.Set<PokerAccountRecord>()
+                         .Any(a => a.Id == t.PokerAccountId && a.UserId == userId && a.ConfirmedAt != null),
+                cancellationToken);
+
+        if (!exists)
+        {
+            return null;
+        }
+
+        // Dominant max_seats from indexed columns — no JSONB access.
+        var dominantMaxSeats = await db.Set<HandRecord>()
+            .AsNoTracking()
+            .Where(h => h.TournamentId == tournamentId && h.MaxSeats > 0)
+            .GroupBy(h => h.MaxSeats)
+            .OrderByDescending(g => g.Count())
+            .Select(g => (int?)g.Key)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return TableFormats.Of(dominantMaxSeats ?? 6);
+    }
+
     /// <summary>
     /// Extracts distinct non-hero player names from the JSONB <c>details</c> column of all hands
     /// in a tournament. Uses PostgreSQL <c>jsonb_array_elements</c> for efficient set extraction.
