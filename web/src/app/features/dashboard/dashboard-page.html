@@ -159,9 +159,9 @@
               <h2>{{ t('recent.title') }}</h2>
               <a routerLink="/tournaments">{{ t('recent.more') }}</a>
             </header>
-            <ul class="recent">
-              @for (tournament of data.recent.items; track tournament.id) {
-                <li>
+            <ul class="recent list-stagger">
+              @for (tournament of data.recent.items; track tournament.id; let i = $index) {
+                <li [style.--i]="i">
                   <span class="recent__name">{{ tournament.name }}</span>
                   <span class="recent__date">{{ formats().date(tournament.startedAt) }}</span>
                   @if (tournament.result.status === 'known') {

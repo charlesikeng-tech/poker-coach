@@ -90,9 +90,9 @@
           @if (data.totalCount === 0) {
             <p class="hint list__empty">{{ t('noMatch') }}</p>
           } @else {
-            <ul class="list__items" [class.stale]="state() === 'loading'">
-              @for (tournament of data.items; track track(tournament)) {
-                <li class="list__item">
+            <ul class="list__items list-stagger" [class.stale]="state() === 'loading'">
+              @for (tournament of data.items; track track(tournament); let i = $index) {
+                <li class="list__item" [style.--i]="i">
                   @if (pendingDeletion() === tournament.id) {
                     <div class="item item--confirm">
                       <span class="item__confirm-text">{{ t('delete.confirm') }}</span>

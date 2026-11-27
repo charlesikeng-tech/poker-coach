@@ -61,9 +61,9 @@
             @if (hData.totalCount === 0) {
               <p class="hint list__empty">{{ t('noMatch') }}</p>
             } @else {
-              <ul class="list__items" [class.stale]="state() === 'loading'">
-                @for (opponent of hData.items; track trackHud(opponent)) {
-                  <li>
+              <ul class="list__items list-stagger" [class.stale]="state() === 'loading'">
+                @for (opponent of hData.items; track trackHud(opponent); let i = $index) {
+                  <li [style.--i]="i">
                     <a
                       class="item"
                       [routerLink]="['hud', opponent.opponentName]"
@@ -200,9 +200,9 @@
           @if (data.totalCount === 0) {
             <p class="hint list__empty">{{ t('noMatch') }}</p>
           } @else {
-            <ul class="list__items" [class.stale]="state() === 'loading'">
-              @for (opponent of data.items; track track(opponent)) {
-                <li>
+            <ul class="list__items list-stagger" [class.stale]="state() === 'loading'">
+              @for (opponent of data.items; track track(opponent); let i = $index) {
+                <li [style.--i]="i">
                   <a
                     class="item"
                     [routerLink]="[opponent.id]"

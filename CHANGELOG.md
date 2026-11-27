@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **api**: Increase command timeout for backfill queries and add worker backoff
+
 ## [2026.11.25-cdfe5b5] — 2026-11-25
 
 ### Correctifs

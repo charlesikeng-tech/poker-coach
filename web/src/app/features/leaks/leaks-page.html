@@ -103,8 +103,8 @@
         @if (group.leaks.length > 0) {
           <h2 class="group-title">{{ t('groups.' + group.key) }}</h2>
           <p class="group-hint">{{ t('groups.' + group.key + 'Hint') }}</p>
-          <div class="leaks">
-            @for (leak of group.leaks; track leak.stat + (leak.position ?? '')) {
+          <div class="leaks list-stagger">
+            @for (leak of group.leaks; track leak.stat + (leak.position ?? ''); let i = $index) {
               @let p = params(leak, t);
               @let c = coach()[key(leak)];
               <article
@@ -112,6 +112,7 @@
                 appSpotlight
                 [class.leak--confirmed]="leak.confidence === 'confirmed'"
                 [class.leak--open]="c?.status === 'ready'"
+                [style.--i]="i"
               >
                 <div class="leak-main">
                   <header>
@@ -119,7 +120,7 @@
                     <span class="header-badges">
                       @if (leak.trendPp !== null && leak.trendPp !== undefined) {
                         <span
-                          class="trend"
+                          class="trend badge-pop"
                           [class.trend--improving]="leak.improving === true"
                           [class.trend--worsening]="leak.improving === false"
                           [class.trend--stable]="leak.improving === null"

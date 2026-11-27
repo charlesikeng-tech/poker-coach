@@ -42,9 +42,9 @@
           @if (data.totalCount === 0) {
             <p class="hint list__empty">{{ t('noMatch') }}</p>
           } @else {
-            <ul class="list__items" [class.stale]="state() === 'loading'">
-              @for (session of data.items; track session.id) {
-                <li>
+            <ul class="list__items list-stagger" [class.stale]="state() === 'loading'">
+              @for (session of data.items; track session.id; let i = $index) {
+                <li [style.--i]="i">
                   <a
                     class="item"
                     [routerLink]="[session.id]"

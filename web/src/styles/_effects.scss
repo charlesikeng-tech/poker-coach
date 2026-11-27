@@ -107,6 +107,41 @@ body::before {
   }
 }
 
+// List items cascade in one by one — apply `.list-stagger` on the container,
+// set `[style.--i]="$index"` on each item in the template.
+// Cap at 12 items to keep the total under 500 ms; later items appear without delay.
+.list-stagger > * {
+  animation: list-item-in var(--motion-base) var(--easing-emphasized) backwards;
+  animation-delay: calc(min(var(--i, 0), 12) * 40ms);
+}
+
+@keyframes list-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+// A subtle pop that calls attention when a badge appears (trend arrows, stat deltas).
+// Uses --motion-base → 0 ms under prefers-reduced-motion (see _tokens.scss).
+.badge-pop {
+  animation: badge-pop var(--motion-base) var(--easing-emphasized);
+}
+
+@keyframes badge-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  60% {
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
 // Gains and losses: color is a second channel, the sign is always printed.
 [data-sign='positive'] {
   color: var(--success);
