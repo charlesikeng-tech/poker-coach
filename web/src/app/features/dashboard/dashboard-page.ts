@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { CircleAlert, Dumbbell, FileWarning, Upload, UserRound } from 'lucide';
 
+import { AchievementService } from '../../core/achievements/achievement.service';
 import { GameTypeService } from '../../core/game-type/game-type.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import {
@@ -77,6 +78,7 @@ type LoadState = 'loading' | 'ready' | 'error';
   styleUrl: './dashboard-page.scss',
 })
 export class DashboardPage {
+  private readonly achievementsService = inject(AchievementService);
   private readonly tournamentsApi = inject(TournamentsApi);
   private readonly performanceApi = inject(PerformanceApi);
   private readonly statisticsApi = inject(StatisticsApi);
@@ -288,6 +290,25 @@ export class DashboardPage {
       }
     } catch {
       // Non-blocking: the radar simply won't show.
+    }
+
+    // Evaluate achievements from the data we already have.
+    const data = this.data();
+    if (data) {
+      this.achievementsService.evaluate({
+        tournaments: data.recent.totalCount,
+        hands: data.cash.totals.hands,
+        profit: data.current.totals.profit,
+        roi: data.current.totals.roi,
+        itmRate: data.current.totals.itmRate,
+        cashHands: data.cash.totals.hands,
+        cashBbPer100: data.cash.totals.bigBlindsPer100,
+        drillAttempts: 0,
+        drillCorrect: 0,
+        drillStreak: 0,
+        debriefCount: 0,
+        bookmarkCount: 0,
+      });
     }
   }
 }

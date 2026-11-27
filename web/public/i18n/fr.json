@@ -39,7 +39,8 @@
     "hud": "HUD Desktop",
     "postflopDrill": "Drill Barrel",
     "leaderboard": "Classement",
-    "bookmarks": "Favoris"
+    "bookmarks": "Favoris",
+    "achievements": "Succès"
   },
   "shell": {
     "skipToContent": "Aller au contenu",
@@ -4382,6 +4383,76 @@
       "commandPalette": "Palette de commandes",
       "showHelp": "Afficher les raccourcis",
       "close": "Fermer la fenêtre"
+    }
+  },
+  "achievements": {
+    "title": "Succès",
+    "description": "Vos jalons et badges poker",
+    "unlocked": "Succès débloqué !",
+    "progress": "{{ current }} / {{ total }} débloqués",
+    "firstImport": {
+      "name": "Premiers pas",
+      "desc": "Importez votre premier historique"
+    },
+    "fiftyHands": {
+      "name": "Bien parti",
+      "desc": "Analysez 50 mains"
+    },
+    "hundredHands": {
+      "name": "Collecteur",
+      "desc": "Analysez 100 mains"
+    },
+    "fiveHundredHands": {
+      "name": "Base solide",
+      "desc": "Analysez 500 mains"
+    },
+    "thirtyTournaments": {
+      "name": "Habitué",
+      "desc": "Jouez 30 tournois"
+    },
+    "firstProfit": {
+      "name": "Premier gain",
+      "desc": "Terminez une période en profit"
+    },
+    "positiveRoi": {
+      "name": "Joueur rentable",
+      "desc": "Obtenez un ROI positif"
+    },
+    "itmAbove20": {
+      "name": "Machine à ITM",
+      "desc": "Atteignez 20 % d’ITM"
+    },
+    "cashWinner": {
+      "name": "Cash crusher",
+      "desc": "BB/100 positif en cash game"
+    },
+    "firstDrill": {
+      "name": "Élève",
+      "desc": "Complétez votre premier drill"
+    },
+    "drillStreak5": {
+      "name": "En feu",
+      "desc": "5 bonnes réponses d’affilée"
+    },
+    "drillAccuracy80": {
+      "name": "Tireur d’élite",
+      "desc": "80 % de précision sur 20+ drills"
+    },
+    "firstDebrief": {
+      "name": "Élève IA",
+      "desc": "Générez votre premier debrief IA"
+    },
+    "fiveDebriefs": {
+      "name": "Coachable",
+      "desc": "Générez 5 debriefs IA"
+    },
+    "firstBookmark": {
+      "name": "Lecteur",
+      "desc": "Ajoutez votre premier favori"
+    },
+    "fiveBookmarks": {
+      "name": "Collectionneur",
+      "desc": "Ajoutez 5 mains en favoris"
     }
   }
 }

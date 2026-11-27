@@ -180,6 +180,12 @@ export const routes: Routes = [
           import('./features/leaderboard/leaderboard-page').then((m) => m.LeaderboardPage),
       },
       {
+        path: 'achievements',
+        title: 'achievements.title',
+        loadComponent: () =>
+          import('./features/achievements/achievements-page').then((m) => m.AchievementsPage),
+      },
+      {
         path: 'bookmarks',
         title: 'pages.bookmarks.title',
         loadComponent: () =>

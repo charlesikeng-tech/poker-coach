@@ -39,7 +39,8 @@
     "hud": "HUD Desktop",
     "postflopDrill": "Drill Barrel",
     "leaderboard": "Clasificación",
-    "bookmarks": "Favoritos"
+    "bookmarks": "Favoritos",
+    "achievements": "Logros"
   },
   "shell": {
     "skipToContent": "Ir al contenido",
@@ -4382,6 +4383,76 @@
       "commandPalette": "Paleta de comandos",
       "showHelp": "Mostrar atajos",
       "close": "Cerrar diálogo"
+    }
+  },
+  "achievements": {
+    "title": "Logros",
+    "description": "Tus hitos y medallas de póker",
+    "unlocked": "¡Logro desbloqueado!",
+    "progress": "{{ current }} / {{ total }} desbloqueados",
+    "firstImport": {
+      "name": "Primeros pasos",
+      "desc": "Importa tu primer historial"
+    },
+    "fiftyHands": {
+      "name": "Buen comienzo",
+      "desc": "Analiza 50 manos"
+    },
+    "hundredHands": {
+      "name": "Coleccionista",
+      "desc": "Analiza 100 manos"
+    },
+    "fiveHundredHands": {
+      "name": "Base sólida",
+      "desc": "Analiza 500 manos"
+    },
+    "thirtyTournaments": {
+      "name": "Habitual",
+      "desc": "Juega 30 torneos"
+    },
+    "firstProfit": {
+      "name": "Primera ganancia",
+      "desc": "Termina un período en beneficio"
+    },
+    "positiveRoi": {
+      "name": "Jugador rentable",
+      "desc": "Obtén un ROI positivo"
+    },
+    "itmAbove20": {
+      "name": "Máquina ITM",
+      "desc": "Alcanza 20%+ de ITM"
+    },
+    "cashWinner": {
+      "name": "Cash crusher",
+      "desc": "BB/100 positivo en cash game"
+    },
+    "firstDrill": {
+      "name": "Estudiante",
+      "desc": "Completa tu primer drill"
+    },
+    "drillStreak5": {
+      "name": "En racha",
+      "desc": "5 respuestas correctas seguidas"
+    },
+    "drillAccuracy80": {
+      "name": "Francotirador",
+      "desc": "80%+ de precisión en 20+ drills"
+    },
+    "firstDebrief": {
+      "name": "Alumno IA",
+      "desc": "Genera tu primer debrief IA"
+    },
+    "fiveDebriefs": {
+      "name": "Entrenable",
+      "desc": "Genera 5 debriefs IA"
+    },
+    "firstBookmark": {
+      "name": "Lector",
+      "desc": "Marca tu primera mano"
+    },
+    "fiveBookmarks": {
+      "name": "Coleccionista",
+      "desc": "Marca 5 manos"
     }
   }
 }

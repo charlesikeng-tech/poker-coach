@@ -157,6 +157,7 @@ export const PRIMARY_NAVIGATION: readonly NavigationSection[] = [
         requiredFeature: 'trainingDrills',
       },
       { path: '/leaderboard', labelKey: 'nav.leaderboard', icon: Medal },
+      { path: '/achievements', labelKey: 'nav.achievements', icon: Trophy },
     ],
   },
 ];

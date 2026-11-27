@@ -56,6 +56,7 @@ import { Feature, MINIMUM_PLAN } from '../billing/billing.service';
 import { OnboardingService } from '../onboarding/onboarding.service';
 import { BannerService } from '../banners/banner.service';
 import { BannerBar } from '../../shared/ui/banner-bar/banner-bar';
+import { AchievementToast } from '../../shared/ui/achievement-toast/achievement-toast';
 import { CommandPalette, PaletteEntry } from '../../shared/ui/command-palette/command-palette';
 import { ShortcutHelp } from '../../shared/ui/shortcut-help/shortcut-help';
 import { WelcomeIntro } from './welcome-intro';
@@ -94,6 +95,7 @@ const WINDOWED_PAGES = ['/statistics', '/leaks', '/ranges', '/tournaments', '/pe
     OnboardingChecklist,
     WelcomeIntro,
     BannerBar,
+    AchievementToast,
     CommandPalette,
     ShortcutHelp,
   ],

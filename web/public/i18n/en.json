@@ -39,7 +39,8 @@
     "hud": "HUD Desktop",
     "postflopDrill": "Barrel Drill",
     "leaderboard": "Leaderboard",
-    "bookmarks": "Bookmarks"
+    "bookmarks": "Bookmarks",
+    "achievements": "Achievements"
   },
   "shell": {
     "skipToContent": "Skip to content",
@@ -4382,6 +4383,76 @@
       "commandPalette": "Command palette",
       "showHelp": "Show shortcuts",
       "close": "Close dialog"
+    }
+  },
+  "achievements": {
+    "title": "Achievements",
+    "description": "Your poker milestones and badges",
+    "unlocked": "Achievement Unlocked!",
+    "progress": "{{ current }} / {{ total }} unlocked",
+    "firstImport": {
+      "name": "First Steps",
+      "desc": "Import your first hand history"
+    },
+    "fiftyHands": {
+      "name": "Getting Started",
+      "desc": "Analyse 50 hands"
+    },
+    "hundredHands": {
+      "name": "Data Collector",
+      "desc": "Analyse 100 hands"
+    },
+    "fiveHundredHands": {
+      "name": "Database Builder",
+      "desc": "Analyse 500 hands"
+    },
+    "thirtyTournaments": {
+      "name": "Tournament Regular",
+      "desc": "Play 30 tournaments"
+    },
+    "firstProfit": {
+      "name": "First Win",
+      "desc": "Finish a period in profit"
+    },
+    "positiveRoi": {
+      "name": "Profitable Player",
+      "desc": "Achieve a positive ROI"
+    },
+    "itmAbove20": {
+      "name": "Cash Machine",
+      "desc": "Reach 20%+ ITM rate"
+    },
+    "cashWinner": {
+      "name": "Cash Crusher",
+      "desc": "Positive BB/100 in cash games"
+    },
+    "firstDrill": {
+      "name": "Student",
+      "desc": "Complete your first training drill"
+    },
+    "drillStreak5": {
+      "name": "On Fire",
+      "desc": "Get 5 correct answers in a row"
+    },
+    "drillAccuracy80": {
+      "name": "Sharpshooter",
+      "desc": "80%+ accuracy over 20+ drills"
+    },
+    "firstDebrief": {
+      "name": "AI Student",
+      "desc": "Generate your first AI debrief"
+    },
+    "fiveDebriefs": {
+      "name": "Coachable",
+      "desc": "Generate 5 AI debriefs"
+    },
+    "firstBookmark": {
+      "name": "Bookworm",
+      "desc": "Bookmark your first hand"
+    },
+    "fiveBookmarks": {
+      "name": "Hand Collector",
+      "desc": "Bookmark 5 hands"
     }
   }
 }
