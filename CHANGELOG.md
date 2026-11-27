@@ -15,6 +15,7 @@
 - **web**: Add achievements system with badges, toast and dedicated page
 - **web**: Add replayer animations — card shimmer, pot pulse, all-in flash, winner burst and sounds
 - **web**: Add session highlights strip for key moments
+- **web,api**: Add equity visualizer bar in hand replayer
 
 ### Maintenance
 

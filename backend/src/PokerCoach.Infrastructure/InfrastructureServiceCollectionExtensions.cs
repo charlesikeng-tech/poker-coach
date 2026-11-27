@@ -105,6 +105,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IHandFactsStore, HandFactsStore>();
         services.AddScoped<IOpponentStatsBackfillStore, OpponentStatsBackfillStore>();
         services.AddScoped<IOpponentStore, OpponentStore>();
+        services.AddScoped<IScoutingStore, ScoutingStore>();
         services.AddScoped<StatisticsReadStore>();
         services.AddScoped<IStatisticsReadStore>(sp => sp.GetRequiredService<StatisticsReadStore>());
         services.AddScoped<IRangeReadStore>(sp => sp.GetRequiredService<StatisticsReadStore>());

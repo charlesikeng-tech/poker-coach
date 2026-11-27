@@ -155,6 +155,33 @@ public sealed record PerformanceResponse(
     IReadOnlyList<PerformanceGroupResponse> ByTimeSlot,
     IReadOnlyList<PokerRoom> Rooms);
 
+public sealed record ScoutedOpponentResponse(
+    Guid? Id,
+    string Name,
+    int Hands,
+    PlayerType Type,
+    ClassificationConfidence Confidence,
+    decimal VpipRate,
+    decimal PfrRate,
+    decimal AggressionFrequency,
+    decimal? CbetFlopRate,
+    decimal ThreeBetRate,
+    decimal WtsdRate);
+
+public sealed record TableCompositionResponse(
+    int Total,
+    int Nit,
+    int Tag,
+    int Lag,
+    int CallingStation,
+    int Maniac,
+    int Shark,
+    int Unknown);
+
+public sealed record ScoutingReportResponse(
+    IReadOnlyList<ScoutedOpponentResponse> Opponents,
+    TableCompositionResponse Composition);
+
 public static class TournamentEndpoints
 {
     private const int MaxPageSize = 100;
@@ -169,6 +196,7 @@ public static class TournamentEndpoints
         tournaments.MapGet("/", ListAsync);
         tournaments.MapGet("/{id:guid}", GetAsync);
         tournaments.MapGet("/{id:guid}/tilt", GetTiltAsync);
+        tournaments.MapGet("/{id:guid}/scouting", GetScoutingAsync);
         tournaments.MapDelete("/{id:guid}", DeleteAsync).AddEndpointFilter<AntiforgeryValidationFilter>();
         endpoints.MapGet("/api/performance", GetPerformanceAsync).WithTags("Performance");
         return endpoints;
@@ -371,4 +399,43 @@ public static class TournamentEndpoints
 
     private static List<PerformanceGroupResponse> Groups(IReadOnlyList<PerformanceGroup> groups) =>
         groups.Select(g => new PerformanceGroupResponse(g.Key, PerformanceFiguresResponse.From(g.Figures))).ToList();
+
+    /// <summary>Scouting report: opponents encountered in this tournament, stats and table composition.</summary>
+    private static async Task<Results<Ok<ScoutingReportResponse>, ProblemHttpResult, UnauthorizedHttpResult>> GetScoutingAsync(
+        Guid id,
+        HttpContext context,
+        ScoutingService scouting,
+        CancellationToken cancellationToken)
+    {
+        if (!context.User.TryGetUserId(out var userId))
+        {
+            return TypedResults.Unauthorized();
+        }
+
+        var report = await scouting.GetAsync(userId, id, cancellationToken);
+        if (report is null)
+        {
+            return ApiProblems.WithCode(StatusCodes.Status404NotFound, TournamentNotFound, "No such tournament.");
+        }
+
+        var opponents = report.Opponents
+            .Select(o => new ScoutedOpponentResponse(
+                o.Id,
+                o.Name,
+                o.Stats.Hands,
+                o.Type,
+                o.Confidence,
+                o.Stats.VpipRate,
+                o.Stats.PfrRate,
+                o.Stats.AggressionFrequency,
+                o.Stats.CbetFlopRate,
+                o.Stats.ThreeBetRate,
+                o.Stats.WtsdRate))
+            .ToList();
+
+        var c = report.Composition;
+        return TypedResults.Ok(new ScoutingReportResponse(
+            opponents,
+            new TableCompositionResponse(c.Total, c.Nit, c.Tag, c.Lag, c.CallingStation, c.Maniac, c.Shark, c.Unknown)));
+    }
 }

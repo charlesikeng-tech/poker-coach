@@ -147,6 +147,7 @@ builder.Services.AddScoped<ImportProcessor>();
 builder.Services.AddScoped<PokerAccountService>();
 builder.Services.AddScoped<TournamentListService>();
 builder.Services.AddScoped<TournamentDetailService>();
+builder.Services.AddScoped<ScoutingService>();
 builder.Services.AddScoped<HandReplayService>();
 builder.Services.AddScoped<RangeService>();
 builder.Services.AddScoped<DefenceRangeService>();

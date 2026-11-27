@@ -510,6 +510,25 @@
             "redZone": "Red Zone",
             "steam": "Steam"
           }
+        },
+        "scouting": {
+          "title": "Opponents scouted",
+          "hint": "Players you faced in this tournament and their overall stats.",
+          "types": {
+            "nit": "Nit",
+            "tag": "TAG",
+            "lag": "LAG",
+            "callingStation": "CS",
+            "maniac": "MAN",
+            "shark": "Shark",
+            "unknown": "?"
+          },
+          "confidence": {
+            "none": "No data",
+            "low": "Low",
+            "medium": "Medium",
+            "high": "High"
+          }
         }
       },
       "review": {

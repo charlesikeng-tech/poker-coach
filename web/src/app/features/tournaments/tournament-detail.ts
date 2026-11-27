@@ -10,7 +10,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { ArrowLeft, CircleAlert, LoaderCircle, Play, Radar, X } from 'lucide';
 
@@ -29,6 +29,11 @@ import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { Icon } from '../../shared/ui/icon/icon';
 import { ChartMarker, LineChart, LinePoint } from '../../shared/ui/line-chart/line-chart';
 import {
+  ScoutComposition,
+  ScoutOpponent,
+  ScoutingReportComponent,
+} from '../../shared/ui/scouting-report/scouting-report';
+import {
   HighlightMoment,
   SessionHighlights,
 } from '../../shared/ui/session-highlights/session-highlights';
@@ -37,7 +42,7 @@ import { TiltAnalysis, TiltZone } from '../cash-sessions/cash-sessions-api';
 import { DebriefPanel } from '../coaching/debrief-panel';
 import { HandReplayPage } from '../hands/hand-replay-page';
 import { StatRate } from '../statistics/statistics-api';
-import { KeyMoment, TournamentDetail, TournamentsApi } from './tournaments-api';
+import { KeyMoment, ScoutingReport, TournamentDetail, TournamentsApi } from './tournaments-api';
 
 type LoadState = 'loading' | 'ready' | 'notFound' | 'error';
 type StackUnit = 'bigBlinds' | 'chips';
@@ -59,6 +64,7 @@ const SESSION_STATS = ['vpip', 'pfr', 'threeBet', 'steal', 'cbetFlop', 'wentToSh
     LineChart,
     Spotlight,
     DebriefPanel,
+    ScoutingReportComponent,
     SessionHighlights,
     HandReplayPage,
     TiltHeatmapComponent,
@@ -70,6 +76,7 @@ const SESSION_STATS = ['vpip', 'pfr', 'threeBet', 'steal', 'cbetFlop', 'wentToSh
 })
 export class TournamentDetailPage {
   private readonly api = inject(TournamentsApi);
+  private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
   private readonly transloco = inject(TranslocoService);
 
@@ -86,6 +93,9 @@ export class TournamentDetailPage {
   // Hand replay drawer
   protected readonly drawerHandId = signal<string | null>(null);
   protected readonly drawerOpen = signal(false);
+
+  // Scouting report
+  protected readonly scoutingReport = signal<ScoutingReport | null>(null);
 
   private readonly locale = computed(() => this.language.current());
   private readonly currency = computed(() => this.detail()?.tournament.currency ?? 'EUR');
@@ -162,6 +172,47 @@ export class TournamentDetailPage {
       zone,
       percent: Math.round(((t.summary.handsByZone[zone] ?? 0) / total) * 100),
     }));
+  });
+
+  protected readonly scoutOpponents = computed<ScoutOpponent[]>(() => {
+    const report = this.scoutingReport();
+    if (!report) return [];
+    const t = (key: string) => this.transloco.translate(`pages.tournaments.detail.scouting.${key}`);
+    return report.opponents.map((o) => ({
+      id: o.id,
+      name: o.name,
+      hands: o.hands,
+      type: o.type,
+      confidence: o.confidence,
+      vpipRate: o.vpipRate,
+      pfrRate: o.pfrRate,
+      af: o.aggressionFrequency,
+      cbetFlopRate: o.cbetFlopRate,
+      threeBetRate: o.threeBetRate,
+      wtsdRate: o.wtsdRate,
+      typeLabel: t('types.' + o.type),
+      confidenceLabel: t('confidence.' + o.confidence),
+    }));
+  });
+
+  protected readonly scoutComposition = computed<ScoutComposition>(() => {
+    const report = this.scoutingReport();
+    if (!report) return { total: 0, segments: [] };
+    const c = report.composition;
+    const t = (key: string) =>
+      this.transloco.translate(`pages.tournaments.detail.scouting.types.${key}`);
+    return {
+      total: c.total,
+      segments: [
+        { type: 'shark' as const, count: c.shark, label: t('shark') },
+        { type: 'tag' as const, count: c.tag, label: t('tag') },
+        { type: 'lag' as const, count: c.lag, label: t('lag') },
+        { type: 'nit' as const, count: c.nit, label: t('nit') },
+        { type: 'callingStation' as const, count: c.callingStation, label: t('callingStation') },
+        { type: 'maniac' as const, count: c.maniac, label: t('maniac') },
+        { type: 'unknown' as const, count: c.unknown, label: t('unknown') },
+      ],
+    };
   });
 
   protected readonly chart = computed(() => {
@@ -340,6 +391,10 @@ export class TournamentDetailPage {
     return this.transloco.translate('pages.tournaments.detail.handTitle', { index, level });
   }
 
+  protected navigateToOpponent(opponentId: string): void {
+    void this.router.navigate(['/opponents', opponentId]);
+  }
+
   private async load(id: string): Promise<void> {
     clearTimeout(this.refreshTimer);
     const request = ++this.request;
@@ -349,15 +404,17 @@ export class TournamentDetailPage {
       this.state.set('loading');
     }
     try {
-      const [detail, tiltResult] = await Promise.all([
+      const [detail, tiltResult, scoutingResult] = await Promise.all([
         this.api.get(id),
         this.api.getTilt(id).catch(() => null),
+        this.api.getScouting(id).catch(() => null),
       ]);
       if (request !== this.request) {
         return;
       }
       this.detail.set(detail);
       this.tilt.set(tiltResult);
+      this.scoutingReport.set(scoutingResult);
       this.state.set('ready');
       if (detail.pendingHands > 0) {
         this.refreshTimer = setTimeout(() => void this.load(id), PENDING_REFRESH_MS);

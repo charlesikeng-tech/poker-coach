@@ -510,6 +510,25 @@
             "redZone": "Zone rouge",
             "steam": "Steam"
           }
+        },
+        "scouting": {
+          "title": "Adversaires analysés",
+          "hint": "Joueurs rencontrés dans ce tournoi et leurs statistiques globales.",
+          "types": {
+            "nit": "Nit",
+            "tag": "TAG",
+            "lag": "LAG",
+            "callingStation": "CS",
+            "maniac": "MAN",
+            "shark": "Shark",
+            "unknown": "?"
+          },
+          "confidence": {
+            "none": "Pas de données",
+            "low": "Faible",
+            "medium": "Moyenne",
+            "high": "Élevée"
+          }
         }
       },
       "review": {

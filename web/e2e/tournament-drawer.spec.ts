@@ -264,6 +264,11 @@ async function setupMocks(page: import('@playwright/test').Page) {
     route.fulfill({ status: 404 }),
   );
 
+  // Scouting endpoint — same rationale as tilt: catch-all returns [] which is not a valid ScoutingReport.
+  await page.route(`**/api/tournaments/${TOURNAMENT_ID}/scouting`, (route) =>
+    route.fulfill({ status: 404 }),
+  );
+
   // Debrief not written yet
   await page.route(`**/api/coaching/debriefs/${TOURNAMENT_ID}*`, (route) =>
     route.fulfill({ status: 404 }),
@@ -742,6 +747,10 @@ async function setup7maxMocks(page: import('@playwright/test').Page) {
 
   // Tilt endpoint — same fix as setupMocks
   await page.route(`**/api/tournaments/${TOURNAMENT_ID}/tilt`, (route) =>
+    route.fulfill({ status: 404 }),
+  );
+
+  await page.route(`**/api/tournaments/${TOURNAMENT_ID}/scouting`, (route) =>
     route.fulfill({ status: 404 }),
   );
 

@@ -141,6 +141,41 @@ export interface TournamentDetail {
   readonly firstHandId: string | null;
 }
 
+// Scouting report types
+
+export type PlayerType = 'unknown' | 'nit' | 'tag' | 'lag' | 'callingStation' | 'maniac' | 'shark';
+export type ClassificationConfidence = 'none' | 'low' | 'medium' | 'high';
+
+export interface ScoutedOpponent {
+  readonly id: string | null;
+  readonly name: string;
+  readonly hands: number;
+  readonly type: PlayerType;
+  readonly confidence: ClassificationConfidence;
+  readonly vpipRate: number;
+  readonly pfrRate: number;
+  readonly aggressionFrequency: number;
+  readonly cbetFlopRate: number | null;
+  readonly threeBetRate: number;
+  readonly wtsdRate: number;
+}
+
+export interface TableComposition {
+  readonly total: number;
+  readonly nit: number;
+  readonly tag: number;
+  readonly lag: number;
+  readonly callingStation: number;
+  readonly maniac: number;
+  readonly shark: number;
+  readonly unknown: number;
+}
+
+export interface ScoutingReport {
+  readonly opponents: readonly ScoutedOpponent[];
+  readonly composition: TableComposition;
+}
+
 @Injectable({ providedIn: 'root' })
 export class TournamentsApi {
   private readonly http = inject(HttpClient);
@@ -182,5 +217,11 @@ export class TournamentsApi {
 
   delete(id: string): Promise<void> {
     return firstValueFrom(this.http.delete<void>(`/api/tournaments/${encodeURIComponent(id)}`));
+  }
+
+  getScouting(id: string): Promise<ScoutingReport> {
+    return firstValueFrom(
+      this.http.get<ScoutingReport>(`/api/tournaments/${encodeURIComponent(id)}/scouting`),
+    );
   }
 }
