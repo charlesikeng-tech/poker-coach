@@ -139,6 +139,22 @@
               }"
             />
 
+            <!-- Equity bar -->
+            @if (equityPercent(); as eq) {
+              <div
+                class="equity-bar"
+                role="meter"
+                [attr.aria-label]="t('equity.label')"
+                [attr.aria-valuenow]="eq"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [style.--hero-eq.%]="eq"
+              >
+                <span class="equity-bar__hero">{{ eq }}%</span>
+                <span class="equity-bar__villain">{{ 100 - eq }}%</span>
+              </div>
+            }
+
             <!-- Timeline -->
             <div class="timeline">
               <input

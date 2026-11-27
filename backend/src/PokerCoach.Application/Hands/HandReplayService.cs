@@ -58,6 +58,7 @@ public sealed record ReplaySeat(
 /// <param name="Amount">Chips this action adds to the pot (a raise's increment, not its total).</param>
 public sealed record ReplayAction(Street Street, int SeatNumber, ActionKind Kind, long Amount, bool IsAllIn);
 
+/// <param name="AllInEquity">Hero's preflop all-in equity (0–1) when computed; null otherwise.</param>
 public sealed record HandReplay(
     Guid HandId,
     Guid? TournamentId,
@@ -75,7 +76,8 @@ public sealed record HandReplay(
     int Index,
     int HandCount,
     Guid? PreviousHandId,
-    Guid? NextHandId);
+    Guid? NextHandId,
+    decimal? AllInEquity = null);
 
 /// <summary>
 /// Turns a stored hand into the replayer's view: seats by number and position, actions by seat. Names are
@@ -180,7 +182,8 @@ public sealed class HandReplayService(IHandReplayStore store, IOpponentStatsRead
             source.Index,
             source.HandCount,
             source.PreviousHandId,
-            source.NextHandId);
+            source.NextHandId,
+            source.AllInEquity);
     }
 
     /// <summary>"AhKd" → [Ah, Kd]; anything unreadable is unknown, never guessed.</summary>

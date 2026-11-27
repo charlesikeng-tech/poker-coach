@@ -327,6 +327,17 @@ export class HandReplayPage {
 
   protected readonly isCashGame = computed(() => this.hand()?.tournamentId === null);
 
+  /** Hero equity bar: visible when allInEquity is available and at least one seat is all-in. */
+  protected readonly equityPercent = computed(() => {
+    const hand = this.hand();
+    if (!hand?.allInEquity) return null;
+    const table = this.table();
+    if (!table) return null;
+    const anyAllIn = [...table.seats.values()].some((s) => s.allIn);
+    if (!anyAllIn) return null;
+    return Math.round(hand.allInEquity * 100);
+  });
+
   /** Formatter for animated figures; rebuilt when the unit or language changes. */
   protected readonly chipsFormat = computed(() => {
     const locale = this.locale();

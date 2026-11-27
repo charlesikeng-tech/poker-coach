@@ -35,6 +35,7 @@ public sealed record ReplaySeatResponse(
 public sealed record ReplayActionResponse(Street Street, int SeatNumber, ActionKind Kind, long Amount, bool IsAllIn);
 
 /// <param name="Index">Position of the hand in its tournament, from 1, in play order.</param>
+/// <param name="AllInEquity">Hero's preflop all-in equity (0–1) when computed; null otherwise.</param>
 public sealed record HandReplayResponse(
     Guid HandId,
     Guid? TournamentId,
@@ -52,7 +53,8 @@ public sealed record HandReplayResponse(
     int Index,
     int HandCount,
     Guid? PreviousHandId,
-    Guid? NextHandId);
+    Guid? NextHandId,
+    decimal? AllInEquity);
 
 public sealed record HandCommentaryRequest(string? Language);
 
@@ -115,7 +117,8 @@ public static class HandEndpoints
             replay.Index,
             replay.HandCount,
             replay.PreviousHandId,
-            replay.NextHandId));
+            replay.NextHandId,
+            replay.AllInEquity));
     }
 
     /// <summary>Cached commentary for one hand; 404 when none exists yet.</summary>

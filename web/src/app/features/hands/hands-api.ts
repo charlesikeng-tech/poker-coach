@@ -62,6 +62,8 @@ export interface HandReplay {
   readonly handCount: number;
   readonly previousHandId: string | null;
   readonly nextHandId: string | null;
+  /** Hero's preflop all-in equity (0–1) when computed; null otherwise. */
+  readonly allInEquity: number | null;
 }
 
 export type CommentaryVerdict = 'well_played' | 'mistake' | 'variance' | 'standard' | 'routine';

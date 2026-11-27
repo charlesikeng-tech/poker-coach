@@ -1937,6 +1937,9 @@
       "bookmark": {
         "add": "Ajouter aux favoris",
         "remove": "Retirer des favoris"
+      },
+      "equity": {
+        "label": "Équité all-in"
       }
     },
     "bookmarks": {

@@ -16,6 +16,10 @@
 - **web**: Add replayer animations — card shimmer, pot pulse, all-in flash, winner burst and sounds
 - **web**: Add session highlights strip for key moments
 
+### Maintenance
+
+- Remove accidentally committed screenshot
+
 ## [2026.11.25-cdfe5b5] — 2026-11-25
 
 ### Correctifs

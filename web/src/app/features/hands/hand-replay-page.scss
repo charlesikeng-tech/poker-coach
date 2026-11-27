@@ -583,6 +583,55 @@
   }
 }
 
+// Equity bar ---------------------------------------------------------------------------------------
+
+.equity-bar {
+  position: relative;
+  display: flex;
+  height: 1.5rem;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  animation: equity-reveal 0.4s var(--easing-standard) both;
+}
+
+.equity-bar__hero {
+  display: grid;
+  place-items: center;
+  width: var(--hero-eq);
+  min-width: 2.5rem;
+  background: color-mix(in srgb, var(--success) 70%, transparent);
+  color: var(--success);
+  transition: width 0.5s var(--easing-standard);
+}
+
+.equity-bar__villain {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-width: 2.5rem;
+  background: color-mix(in srgb, var(--danger) 50%, transparent);
+  color: var(--danger);
+}
+
+@keyframes equity-reveal {
+  from {
+    opacity: 0;
+    transform: scaleX(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .equity-bar {
+    animation: none;
+  }
+
+  .equity-bar__hero {
+    transition: none;
+  }
+}
+
 // Timeline -----------------------------------------------------------------------------------------
 
 .timeline {
