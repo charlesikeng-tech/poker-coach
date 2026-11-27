@@ -13,6 +13,7 @@
 - **web**: Add skill radar chart and debrief reveal animations
 - **web**: Add achievements system with badges, toast and dedicated page
 - **web**: Add replayer animations — card shimmer, pot pulse, all-in flash, winner burst and sounds
+- **web**: Add session highlights strip for key moments
 
 ## [2026.11.25-cdfe5b5] — 2026-11-25
 

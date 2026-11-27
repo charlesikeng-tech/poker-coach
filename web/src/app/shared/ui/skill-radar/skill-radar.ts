@@ -6,11 +6,18 @@ export interface RadarAxis {
   readonly score: number;
 }
 
-const SIZE = 200;
-const CENTER = SIZE / 2;
+/** Internal coordinate space: the chart is drawn at center 100,100 with radius 80. */
+const CENTER = 100;
 const RADIUS = 80;
 const RINGS = 4;
 const LABEL_OFFSET = 16;
+
+/**
+ * The viewBox extends beyond the 200×200 grid to give room for axis labels and scores.
+ * -45 -20 → 45px left padding, 20px top padding.
+ * 290×245 → labels up to ~40px past the grid edge are visible on all sides.
+ */
+const VIEWBOX = '-45 -20 290 245';
 
 /**
  * SVG radar chart showing 5–8 skill dimensions as a filled polygon.
@@ -22,12 +29,7 @@ const LABEL_OFFSET = 16;
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'skill-radar' },
   template: `
-    <svg
-      [attr.viewBox]="'0 0 ' + size + ' ' + size"
-      [attr.aria-label]="ariaLabel()"
-      role="img"
-      class="radar-svg"
-    >
+    <svg [attr.viewBox]="viewbox" [attr.aria-label]="ariaLabel()" role="img" class="radar-svg">
       <!-- Grid rings -->
       @for (ring of rings; track ring) {
         <polygon [attr.points]="gridRing(ring)" class="radar-ring" />
@@ -127,7 +129,7 @@ export class SkillRadar {
   readonly axes = input.required<readonly RadarAxis[]>();
   readonly ariaLabel = input('Skill radar chart');
 
-  protected readonly size = SIZE;
+  protected readonly viewbox = VIEWBOX;
   protected readonly center = CENTER;
   protected readonly rings = Array.from({ length: RINGS }, (_, i) => (i + 1) / RINGS);
 
