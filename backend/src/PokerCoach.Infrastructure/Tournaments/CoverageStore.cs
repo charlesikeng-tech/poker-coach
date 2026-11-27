@@ -65,7 +65,11 @@ internal sealed class CoverageStore(PokerCoachDbContext db, TimeProvider time) :
         var stale = new List<(Guid Id, PokerRoom Room)>();
         var connection = (NpgsqlConnection)db.Database.GetDbConnection();
         await db.Database.OpenConnectionAsync(cancellationToken);
-        await using (var command = new NpgsqlCommand("""
+        await using (var command = new NpgsqlCommand
+        {
+            Connection = connection,
+            CommandTimeout = 120, // Background worker: allow more than the 30s default (see ADR-0006).
+            CommandText = """
             WITH tournament_readiness AS (
                 SELECT h.tournament_id,
                        count(*)         AS hand_count,
@@ -88,7 +92,8 @@ internal sealed class CoverageStore(PokerCoachDbContext db, TimeProvider time) :
                    OR (t.summary_imported_at IS NOT NULL AND c.computed_at < t.summary_imported_at))
             ORDER BY t.id
             LIMIT @batchSize
-            """, connection))
+            """
+        })
         {
             command.Parameters.AddWithValue("factsVersion", factsVersion);
             command.Parameters.AddWithValue("coverageVersion", coverageVersion);

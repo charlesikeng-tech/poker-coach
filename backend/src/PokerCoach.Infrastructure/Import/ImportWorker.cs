@@ -26,7 +26,8 @@ internal sealed partial class ImportWorker(
     ILogger<ImportWorker> logger) : BackgroundService
 {
     private static readonly TimeSpan IdleDelay = TimeSpan.FromSeconds(2);
-    private static readonly TimeSpan ErrorDelay = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan MinErrorDelay = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan MaxErrorDelay = TimeSpan.FromMinutes(5);
 
     // Once facts are up to date, look again only after an import or this long (cheap, but not free).
     private static readonly TimeSpan FactsRecheckInterval = TimeSpan.FromMinutes(1);
@@ -44,6 +45,7 @@ internal sealed partial class ImportWorker(
         var factsCheckedAt = DateTimeOffset.MinValue;
         var affectedUserIds = new HashSet<Guid>();
         var cacheInvalidated = false;
+        var consecutiveErrors = 0;
         while (!stoppingToken.IsCancellationRequested)
         {
             TimeSpan? delay;
@@ -100,6 +102,7 @@ internal sealed partial class ImportWorker(
                     }
                 }
 
+                consecutiveErrors = 0;
                 delay = imported || factsComputed > 0 ? null : IdleDelay;
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -109,8 +112,12 @@ internal sealed partial class ImportWorker(
             catch (Exception exception)
             {
                 // The worker must survive any failure: the file was released and will be retried.
+                // Exponential backoff on consecutive errors: 10s → 20s → 40s → … → 5min cap,
+                // so a persistent timeout (e.g. slow DB query) doesn't spin the loop for hours.
+                consecutiveErrors++;
+                var backoff = MinErrorDelay * Math.Pow(2, Math.Min(consecutiveErrors - 1, 5));
+                delay = backoff < MaxErrorDelay ? backoff : MaxErrorDelay;
                 LogProcessingFailed(logger, exception);
-                delay = ErrorDelay;
             }
 
             if (delay is { } wait)

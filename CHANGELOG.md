@@ -1,10 +1,11 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.25-cdfe5b5] — 2026-11-25
 
 ### Correctifs
 
 - **web**: Keep AI commentary in left column beside action log
+- **api**: Reinforce language instruction in hand commentary prompt
 
 ## [2026.11.25-38e7ffe] — 2026-11-25
 
