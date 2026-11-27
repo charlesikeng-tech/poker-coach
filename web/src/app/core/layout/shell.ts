@@ -18,6 +18,8 @@ import {
   History,
   LogOut,
   Menu,
+  Volume2,
+  VolumeOff,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -44,6 +46,7 @@ import {
   PRIMARY_NAVIGATION,
   SECONDARY_NAVIGATION,
 } from '../navigation/navigation';
+import { AudioService } from '../audio/audio.service';
 import { LocalPreferenceStore } from '../storage/local-preference-store';
 import { ThemeService } from '../theme/theme.service';
 import { GameTypeService } from '../game-type/game-type.service';
@@ -107,6 +110,7 @@ export class Shell {
   private readonly document = inject(DOCUMENT);
   private readonly http = inject(HttpClient);
   protected readonly theme = inject(ThemeService);
+  protected readonly audio = inject(AudioService);
   protected readonly ghost = inject(GhostModeService);
   protected readonly gameTypeService = inject(GameTypeService);
   protected readonly session = inject(SessionService);
@@ -135,6 +139,8 @@ export class Shell {
     PanelLeftOpen,
     Sparkles,
     Sun,
+    Volume2,
+    VolumeOff,
     X,
   };
 
@@ -285,6 +291,45 @@ export class Shell {
 
   protected closeMobileNavigation(): void {
     this.mobileNavigationOpen.set(false);
+  }
+
+  protected toggleTheme(event: MouseEvent): void {
+    // Circular reveal from the click point using View Transitions API when available.
+    // Falls back to an instant switch on browsers without the API or under reduced-motion.
+    const reduced =
+      this.document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? true;
+    if (reduced || !('startViewTransition' in this.document)) {
+      this.theme.toggle();
+      return;
+    }
+
+    const x = event.clientX;
+    const y = event.clientY;
+    const radius = Math.hypot(
+      Math.max(x, this.document.documentElement.clientWidth - x),
+      Math.max(y, this.document.documentElement.clientHeight - y),
+    );
+
+    const transition = (
+      this.document as Document & {
+        startViewTransition: (cb: () => void) => { ready: Promise<void> };
+      }
+    ).startViewTransition(() => {
+      this.theme.toggle();
+    });
+
+    transition.ready.then(() => {
+      this.document.documentElement.animate(
+        {
+          clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`],
+        },
+        {
+          duration: 500,
+          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        },
+      );
+    });
   }
 
   protected onDocKeydown(event: KeyboardEvent): void {

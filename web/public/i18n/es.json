@@ -53,6 +53,8 @@
     "ghostOn": "Modo demo: ocultar valores",
     "ghostOff": "Modo demo: mostrar valores",
     "themeToDark": "Cambiar al tema oscuro",
+    "soundOn": "Activar efectos de sonido",
+    "soundOff": "Desactivar efectos de sonido",
     "signOut": "Cerrar sesión",
     "account": "Mi cuenta",
     "planWindow": "Starter: ves los últimos {{days}} días. Todo tu historial se conserva.",

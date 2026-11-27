@@ -1,4 +1,6 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, input } from '@angular/core';
+
+import { AudioService } from '../../../core/audio/audio.service';
 
 const SUITS: Record<string, { symbol: string; name: string }> = {
   s: { symbol: '♠', name: 'spades' },
@@ -140,11 +142,25 @@ const SUITS: Record<string, { symbol: string; name: string }> = {
   `,
 })
 export class PlayingCard {
+  private readonly audio = inject(AudioService);
+
   /** "Ah", "Tc"…; null for a face-down card. */
   readonly card = input<string | null>(null);
   readonly size = input<'normal' | 'small'>('normal');
   /** Accessible name of a face-down card. */
   readonly hiddenLabel = input('?');
+
+  constructor() {
+    // Play the card-flip sound when a face-down card is revealed (null → non-null).
+    let previous: string | null = null;
+    effect(() => {
+      const current = this.card();
+      if (previous === null && current !== null) {
+        this.audio.play('cardFlip');
+      }
+      previous = current;
+    });
+  }
 
   protected readonly face = computed(() => {
     const card = this.card();

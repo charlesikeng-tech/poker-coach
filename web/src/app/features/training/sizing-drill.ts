@@ -13,6 +13,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { Check, CircleAlert, Flame, LoaderCircle, RotateCcw, Sparkles, X } from 'lucide';
 
+import { AudioService } from '../../core/audio/audio.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
@@ -58,6 +59,7 @@ const PENDING_REFRESH_MS = 4000;
 })
 export class SizingDrill {
   private readonly api = inject(SizingApi);
+  private readonly audio = inject(AudioService);
   private readonly transloco = inject(TranslocoService);
   private readonly language = inject(LanguageService);
 
@@ -208,6 +210,7 @@ export class SizingDrill {
         answered: s.answered + 1,
         correct: s.correct + (result.correct ? 1 : 0),
       }));
+      this.audio.play(result.correct ? 'correct' : 'incorrect');
       void this.loadProgress(spot.format);
     } catch {
       this.answer.set(null);

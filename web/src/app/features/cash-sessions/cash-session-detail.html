@@ -45,6 +45,7 @@
             </p>
           </div>
           <div class="head__result">
+            <app-confetti [trigger]="celebrate()" />
             <span class="head__profit numeric" [attr.data-sign]="sign(s.netMoney)">
               {{ signedMoney(s.netMoney) }}
             </span>

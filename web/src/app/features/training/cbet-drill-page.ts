@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Check, CircleAlert, Flame, History, X } from 'lucide';
 
+import { AudioService } from '../../core/audio/audio.service';
 import { BillingService, Feature } from '../../core/billing/billing.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
@@ -38,6 +39,7 @@ type LoadState = 'loading' | 'ready' | 'sizing' | 'answered' | 'error' | 'done';
 })
 export class CbetDrillPage {
   private readonly api = inject(CbetApi);
+  private readonly audio = inject(AudioService);
   protected readonly billing = inject(BillingService);
   private readonly language = inject(LanguageService);
   private readonly locale = computed(() => this.language.current());
@@ -96,6 +98,7 @@ export class CbetDrillPage {
         correct: s.correct + (result.correct ? 1 : 0),
       }));
       this.streak.update((s) => (result.correct ? s + 1 : 0));
+      this.audio.play(result.correct ? 'correct' : 'incorrect');
       // If the player chose "bet", ask for sizing before showing the full result.
       if (decision === 'bet') {
         this.state.set('sizing');

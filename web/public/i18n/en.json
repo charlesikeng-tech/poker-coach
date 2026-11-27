@@ -53,6 +53,8 @@
     "ghostOn": "Demo mode: hide values",
     "ghostOff": "Demo mode: show values",
     "themeToDark": "Switch to dark theme",
+    "soundOn": "Enable sound effects",
+    "soundOff": "Disable sound effects",
     "signOut": "Sign out",
     "account": "My account",
     "planWindow": "Starter: you see the last {{days}} days. Your whole history is kept.",

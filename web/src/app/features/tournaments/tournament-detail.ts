@@ -24,6 +24,7 @@ import {
 } from '../../shared/format/format';
 import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { Confetti } from '../../shared/ui/effects/confetti';
 import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { Icon } from '../../shared/ui/icon/icon';
 import { ChartMarker, LineChart, LinePoint } from '../../shared/ui/line-chart/line-chart';
@@ -49,6 +50,7 @@ const SESSION_STATS = ['vpip', 'pfr', 'threeBet', 'steal', 'cbetFlop', 'wentToSh
     TranslocoDirective,
     RouterLink,
     Button,
+    Confetti,
     EmptyState,
     Icon,
     LineChart,
@@ -92,6 +94,11 @@ export class TournamentDetailPage {
     return !result || result.prizeWinnings === null || result.bountyWinnings === null
       ? null
       : result.prizeWinnings + result.bountyWinnings;
+  });
+
+  protected readonly celebrate = computed(() => {
+    const result = this.detail()?.tournament.result;
+    return result?.status === 'known' && (result.profit ?? 0) > 0;
   });
 
   /** Key moments numbered in play order: the same number on the chart and in the list. */

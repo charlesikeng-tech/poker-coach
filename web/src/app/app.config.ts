@@ -26,6 +26,7 @@ import { TranslocoHttpLoader } from './core/i18n/transloco-http-loader';
 import { DeferredErrorHandler } from './core/error/deferred-error-handler';
 import { GhostModeService } from './core/ghost-mode/ghost-mode.service';
 import { ThemeService } from './core/theme/theme.service';
+import { AudioService } from './core/audio/audio.service';
 import { GameTypeService } from './core/game-type/game-type.service';
 import { OnboardingService } from './core/onboarding/onboarding.service';
 
@@ -55,6 +56,7 @@ export const appConfig: ApplicationConfig = {
       inject(ThemeService).initialize();
       inject(GhostModeService).initialize();
       inject(GameTypeService).initialize();
+      inject(AudioService).initialize();
       const session = inject(SessionService);
       const language = inject(LanguageService);
       const onboarding = inject(OnboardingService);

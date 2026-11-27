@@ -142,6 +142,21 @@ body::before {
   }
 }
 
+// Confetti particle flight path: used by the Confetti component's inline styles.
+@keyframes confetti-fly {
+  0% {
+    transform: translate(0, 0) rotate(0);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--tx), var(--ty)) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
 // Gains and losses: color is a second channel, the sign is always printed.
 [data-sign='positive'] {
   color: var(--success);

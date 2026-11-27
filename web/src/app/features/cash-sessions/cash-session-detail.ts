@@ -20,6 +20,7 @@ import { roomLogo, roomName } from '../../core/poker/rooms';
 import { formatDateTime, formatInteger, formatSignedMoney } from '../../shared/format/format';
 import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { Confetti } from '../../shared/ui/effects/confetti';
 import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { Icon } from '../../shared/ui/icon/icon';
 import { ChartMarker, LineChart, LinePoint } from '../../shared/ui/line-chart/line-chart';
@@ -48,6 +49,7 @@ const SESSION_STATS = ['vpip', 'pfr', 'threeBet', 'steal', 'cbetFlop', 'wentToSh
     TranslocoDirective,
     RouterLink,
     Button,
+    Confetti,
     EmptyState,
     Icon,
     LineChart,
@@ -83,6 +85,7 @@ export class CashSessionDetailPage {
     () => this.detail()?.summary.startedAt.slice(0, 10) ?? '',
   );
   protected readonly sessionHandsCount = computed(() => this.detail()?.summary.hands ?? 0);
+  protected readonly celebrate = computed(() => (this.detail()?.summary.netMoney ?? 0) > 0);
 
   private readonly debriefPanel = viewChild<CashDebriefPanel>('debriefPanel');
   private readonly locale = computed(() => this.language.current());

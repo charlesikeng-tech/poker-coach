@@ -4,6 +4,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Check, CircleAlert, Flame, History, X } from 'lucide';
 
+import { AudioService } from '../../core/audio/audio.service';
 import { BillingService, Feature } from '../../core/billing/billing.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
@@ -46,6 +47,7 @@ type StreetFilter = PostflopStreet | 'any';
 })
 export class PostflopDrillPage {
   private readonly api = inject(PostflopApi);
+  private readonly audio = inject(AudioService);
   protected readonly billing = inject(BillingService);
   private readonly language = inject(LanguageService);
   private readonly locale = computed(() => this.language.current());
@@ -113,6 +115,7 @@ export class PostflopDrillPage {
         correct: s.correct + (result.correct ? 1 : 0),
       }));
       this.streak.update((s) => (result.correct ? s + 1 : 0));
+      this.audio.play(result.correct ? 'correct' : 'incorrect');
       if (decision === 'bet') {
         this.state.set('sizing');
       } else {

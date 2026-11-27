@@ -67,6 +67,7 @@
             </div>
           }
           <div class="head__result">
+            <app-confetti [trigger]="celebrate()" />
             @if (r.status === 'known') {
               <span class="head__profit numeric" [attr.data-sign]="sign(r.profit)">
                 {{ signedMoney(r.profit) }}

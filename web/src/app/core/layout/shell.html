@@ -194,10 +194,21 @@
         <button
           type="button"
           class="icon-button"
+          [attr.aria-label]="audio.enabled() ? t('shell.soundOff') : t('shell.soundOn')"
+          [attr.title]="audio.enabled() ? t('shell.soundOff') : t('shell.soundOn')"
+          (click)="audio.toggle()"
+        >
+          <app-icon [icon]="audio.enabled() ? icons.Volume2 : icons.VolumeOff" />
+        </button>
+
+        <button
+          #themeBtn
+          type="button"
+          class="icon-button"
           [attr.aria-label]="
             theme.current() === 'dark' ? t('shell.themeToLight') : t('shell.themeToDark')
           "
-          (click)="theme.toggle()"
+          (click)="toggleTheme($event)"
         >
           <app-icon [icon]="theme.current() === 'dark' ? icons.Sun : icons.Moon" />
         </button>
