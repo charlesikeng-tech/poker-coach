@@ -20,8 +20,12 @@ import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../shared/ui/icon/icon';
 import { LineChart, LinePoint } from '../../shared/ui/line-chart/line-chart';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
+import { SkillRadar } from '../../shared/ui/skill-radar/skill-radar';
 import { SessionService } from '../../core/auth/session.service';
+import { RadarAxis } from '../../shared/ui/skill-radar/skill-radar';
+import { computeRadarAxes } from '../../shared/ui/skill-radar/compute-radar';
 import { ImportApi } from '../import/import-api';
+import { StatisticsApi, StatisticsReport } from '../statistics/statistics-api';
 import { TrainingApi } from '../training/training-api';
 import { OnboardingWizard } from './onboarding-wizard';
 import { VarianceApi, VarianceStats } from './variance-api';
@@ -64,6 +68,7 @@ type LoadState = 'loading' | 'ready' | 'error';
     StatTile,
     LineChart,
     Spotlight,
+    SkillRadar,
     OnboardingWizard,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -74,6 +79,7 @@ type LoadState = 'loading' | 'ready' | 'error';
 export class DashboardPage {
   private readonly tournamentsApi = inject(TournamentsApi);
   private readonly performanceApi = inject(PerformanceApi);
+  private readonly statisticsApi = inject(StatisticsApi);
   private readonly importApi = inject(ImportApi);
   private readonly trainingApi = inject(TrainingApi);
   private readonly varianceApi = inject(VarianceApi);
@@ -86,6 +92,7 @@ export class DashboardPage {
   protected readonly data = signal<DashboardData | null>(null);
   protected readonly dueReviews = signal(0);
   protected readonly variance = signal<VarianceStats | null>(null);
+  protected readonly radarAxes = signal<RadarAxis[] | null>(null);
   protected readonly icons = { CircleAlert, Dumbbell, FileWarning, Upload, UserRound };
   protected readonly isCashMode = computed(() => this.gameType.current() === 'cashGame');
   protected readonly windowDays = WINDOW_DAYS;
@@ -263,6 +270,24 @@ export class DashboardPage {
       this.variance.set(await this.varianceApi.get());
     } catch {
       // Non-blocking: the widget simply won't show.
+    }
+    // Skill radar: loaded separately so a failure doesn't block the dashboard.
+    try {
+      const gameType = this.gameType.current();
+      const stats = await this.statisticsApi.get({ gameType });
+      if (stats.overall.hands >= 50) {
+        const labels: Record<string, string> = {
+          preflop: this.transloco.translate('pages.dashboard.radar.preflop'),
+          aggression: this.transloco.translate('pages.dashboard.radar.aggression'),
+          position: this.transloco.translate('pages.dashboard.radar.position'),
+          continuation: this.transloco.translate('pages.dashboard.radar.continuation'),
+          showdown: this.transloco.translate('pages.dashboard.radar.showdown'),
+          defense: this.transloco.translate('pages.dashboard.radar.defense'),
+        };
+        this.radarAxes.set(computeRadarAxes(stats.overall, stats.references, labels));
+      }
+    } catch {
+      // Non-blocking: the radar simply won't show.
     }
   }
 }

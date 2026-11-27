@@ -233,6 +233,35 @@
   }
 }
 
+// ── Skill Radar ──────────────────────────────────────────────────────
+
+.radar-panel {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: var(--space-4);
+  border-left: 3px solid var(--accent-primary);
+  box-shadow:
+    0 0 30px color-mix(in srgb, var(--accent-primary) 10%, transparent),
+    inset 0 0 60px color-mix(in srgb, var(--accent-primary) 3%, transparent);
+  animation: tile-in var(--motion-base) var(--easing-emphasized) 360ms both;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse at 50% 50%,
+      color-mix(in srgb, var(--accent-primary) 6%, transparent),
+      transparent 70%
+    );
+    pointer-events: none;
+  }
+
+  app-skill-radar {
+    position: relative;
+  }
+}
+
 .panel {
   padding: var(--space-5);
 }

@@ -24,11 +24,11 @@
             </button>
           </p>
         }
-        <p class="headline">{{ d.headline }}</p>
-        <p class="story">{{ d.story }}</p>
+        <p class="headline reveal reveal-1">{{ d.headline }}</p>
+        <p class="story reveal reveal-2">{{ d.story }}</p>
 
         @if (comments().length > 0) {
-          <ol class="moment-notes">
+          <ol class="moment-notes reveal reveal-3">
             @for (m of comments(); track m.ref) {
               <li [attr.data-verdict]="m.verdict">
                 <a class="moment-note" [routerLink]="['/hands', m.handId]">
@@ -51,7 +51,7 @@
           </ol>
         }
 
-        <div class="columns">
+        <div class="columns reveal reveal-4">
           @if (d.strengths.length > 0) {
             <div>
               <h4>{{ t('debrief.strengths') }}</h4>
@@ -73,8 +73,9 @@
             </div>
           }
         </div>
-        <p class="disclaimer">{{ t('disclaimer', { date: date(d.createdAt) }) }}</p>
+        <p class="disclaimer reveal reveal-5">{{ t('disclaimer', { date: date(d.createdAt) }) }}</p>
         <app-coaching-qa
+          class="reveal reveal-6"
           reportKind="cash-debrief"
           [reportContext]="reportText()"
           [suggestions]="qaSuggestions()"

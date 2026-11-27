@@ -136,6 +136,16 @@
           </section>
         }
 
+        @if (radarAxes(); as axes) {
+          <section class="panel glass radar-panel">
+            <header class="panel__header">
+              <h2>{{ t('radar.title') }}</h2>
+              <a routerLink="/statistics">{{ t('radar.more') }}</a>
+            </header>
+            <app-skill-radar [axes]="axes" [ariaLabel]="t('radar.aria')" />
+          </section>
+        }
+
         <div class="columns">
           <section class="panel glass">
             <header class="panel__header">
@@ -204,6 +214,16 @@
             [format]="formats().integer"
           />
         </div>
+
+        @if (radarAxes(); as axes) {
+          <section class="panel glass radar-panel">
+            <header class="panel__header">
+              <h2>{{ t('radar.title') }}</h2>
+              <a routerLink="/statistics">{{ t('radar.more') }}</a>
+            </header>
+            <app-skill-radar [axes]="axes" [ariaLabel]="t('radar.aria')" />
+          </section>
+        }
 
         <section class="panel glass">
           <header class="panel__header">

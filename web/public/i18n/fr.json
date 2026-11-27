@@ -147,6 +147,17 @@
       },
       "mtt": {
         "title": "Tournois"
+      },
+      "radar": {
+        "title": "Profil de jeu",
+        "more": "Statistiques complètes",
+        "aria": "Radar montrant votre profil de jeu sur 6 dimensions",
+        "preflop": "Preflop",
+        "aggression": "Agression",
+        "position": "Position",
+        "continuation": "C-bet",
+        "showdown": "Showdown",
+        "defense": "Défense"
       }
     },
     "performance": {

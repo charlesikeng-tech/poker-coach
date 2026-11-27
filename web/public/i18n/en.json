@@ -147,6 +147,17 @@
       },
       "mtt": {
         "title": "Tournaments"
+      },
+      "radar": {
+        "title": "Skill Profile",
+        "more": "Full statistics",
+        "aria": "Radar chart showing your skill profile across 6 dimensions",
+        "preflop": "Preflop",
+        "aggression": "Aggression",
+        "position": "Position",
+        "continuation": "C-bet",
+        "showdown": "Showdown",
+        "defense": "Defense"
       }
     },
     "performance": {

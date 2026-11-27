@@ -9,6 +9,7 @@
 ### Fonctionnalités
 
 - **web**: Add list-stagger and badge-pop animations
+- **web**: Add confetti, dark mode circular reveal and sound effects
 
 ## [2026.11.25-cdfe5b5] — 2026-11-25
 

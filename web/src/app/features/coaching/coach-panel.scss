@@ -81,6 +81,25 @@
   }
 }
 
+// Progressive reveal: each section fades + slides in with staggered delay.
+.reveal {
+  animation: section-reveal var(--motion-base) var(--easing-emphasized) backwards;
+}
+
+@for $i from 1 through 6 {
+  .reveal-#{$i} {
+    animation-delay: #{$i * 120}ms;
+  }
+}
+
+@keyframes section-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(2px);
+  }
+}
+
 .headline {
   margin: 0;
   font-family: var(--font-display);
