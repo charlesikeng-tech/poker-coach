@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 export type ScoutPlayerType =
   'unknown' | 'nit' | 'tag' | 'lag' | 'callingStation' | 'maniac' | 'shark';

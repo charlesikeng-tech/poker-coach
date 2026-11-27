@@ -26,7 +26,7 @@ import { SessionService } from '../../core/auth/session.service';
 import { RadarAxis } from '../../shared/ui/skill-radar/skill-radar';
 import { computeRadarAxes } from '../../shared/ui/skill-radar/compute-radar';
 import { ImportApi } from '../import/import-api';
-import { StatisticsApi, StatisticsReport } from '../statistics/statistics-api';
+import { StatisticsApi } from '../statistics/statistics-api';
 import { TrainingApi } from '../training/training-api';
 import { OnboardingWizard } from './onboarding-wizard';
 import { VarianceApi, VarianceStats } from './variance-api';
