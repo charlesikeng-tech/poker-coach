@@ -70,6 +70,7 @@ const hand: HandReplay = {
   handCount: 80,
   previousHandId: null,
   nextHandId: null,
+  allInEquity: null,
 };
 
 describe('buildFrames', () => {

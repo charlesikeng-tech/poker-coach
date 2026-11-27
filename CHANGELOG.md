@@ -7,6 +7,7 @@
 - **api**: Increase command timeout for backfill queries and add worker backoff
 - **web**: Expand skill radar viewBox to prevent label clipping
 - **web**: Fix leaderboard accuracy column misalignment on highlighted row
+- **web**: Remove unused imports flagged by lint
 
 ### Fonctionnalités
 
