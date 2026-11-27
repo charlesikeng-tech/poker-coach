@@ -24,7 +24,10 @@ import { Confetti } from '../../shared/ui/effects/confetti';
 import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { Icon } from '../../shared/ui/icon/icon';
 import { ChartMarker, LineChart, LinePoint } from '../../shared/ui/line-chart/line-chart';
-import { PlayingCard } from '../../shared/ui/playing-card/playing-card';
+import {
+  HighlightMoment,
+  SessionHighlights,
+} from '../../shared/ui/session-highlights/session-highlights';
 import { StatRate } from '../statistics/statistics-api';
 import { TiltHeatmapComponent } from '../../shared/ui/tilt-heatmap/tilt-heatmap';
 import { CashDebriefPanel } from '../coaching/cash-debrief-panel';
@@ -54,7 +57,7 @@ const SESSION_STATS = ['vpip', 'pfr', 'threeBet', 'steal', 'cbetFlop', 'wentToSh
     Icon,
     LineChart,
     Spotlight,
-    PlayingCard,
+    SessionHighlights,
     TiltHeatmapComponent,
     CashDebriefPanel,
     HandReplayPage,
@@ -94,6 +97,20 @@ export class CashSessionDetailPage {
 
   protected readonly moments = computed(() =>
     (this.detail()?.keyMoments ?? []).map((moment, i) => ({ moment, number: i + 1 })),
+  );
+
+  protected readonly highlights = computed<HighlightMoment[]>(() =>
+    this.moments().map(({ moment: k, number }) => ({
+      number,
+      handId: k.handId,
+      heroCards: k.heroCards ? this.parseCards(k.heroCards) : [],
+      label: this.transloco.translate('pages.cashSessions.detail.handIndex', { index: k.index }),
+      netBb: this.signedBigBlinds(k.netBigBlinds),
+      positive: k.netBigBlinds > 0,
+      kindLabel: this.transloco.translate(
+        'pages.cashSessions.detail.moments.kinds.' + this.swingKind(k),
+      ),
+    })),
   );
 
   protected readonly chart = computed(() => {

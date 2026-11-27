@@ -28,7 +28,10 @@ import { Confetti } from '../../shared/ui/effects/confetti';
 import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { Icon } from '../../shared/ui/icon/icon';
 import { ChartMarker, LineChart, LinePoint } from '../../shared/ui/line-chart/line-chart';
-import { PlayingCard } from '../../shared/ui/playing-card/playing-card';
+import {
+  HighlightMoment,
+  SessionHighlights,
+} from '../../shared/ui/session-highlights/session-highlights';
 import { TiltHeatmapComponent } from '../../shared/ui/tilt-heatmap/tilt-heatmap';
 import { TiltAnalysis, TiltZone } from '../cash-sessions/cash-sessions-api';
 import { DebriefPanel } from '../coaching/debrief-panel';
@@ -56,7 +59,7 @@ const SESSION_STATS = ['vpip', 'pfr', 'threeBet', 'steal', 'cbetFlop', 'wentToSh
     LineChart,
     Spotlight,
     DebriefPanel,
-    PlayingCard,
+    SessionHighlights,
     HandReplayPage,
     TiltHeatmapComponent,
   ],
@@ -104,6 +107,26 @@ export class TournamentDetailPage {
   /** Key moments numbered in play order: the same number on the chart and in the list. */
   protected readonly moments = computed(() =>
     (this.detail()?.keyMoments ?? []).map((moment, i) => ({ moment, number: i + 1 })),
+  );
+
+  /** Same data, pre-formatted for the visual highlights strip. */
+  protected readonly highlights = computed<HighlightMoment[]>(() =>
+    this.moments().map(({ moment: k, number }) => ({
+      number,
+      handId: k.handId,
+      heroCards: k.heroCards ? this.parseCards(k.heroCards) : [],
+      label: this.transloco.translate('pages.tournaments.detail.handTitle', {
+        index: k.index,
+        level: k.level,
+      }),
+      netBb: this.signedBigBlinds(k.netBigBlinds),
+      positive: k.netChips > 0,
+      kindLabel: this.transloco.translate(
+        'pages.tournaments.detail.moments.kinds.' + this.swingKind(k),
+      ),
+      stageLabel: this.transloco.translate('pages.tournaments.detail.moments.stages.' + k.stage),
+      shareLabel: this.share(k),
+    })),
   );
 
   /** Number of entries visible in the hand attribution data. */
