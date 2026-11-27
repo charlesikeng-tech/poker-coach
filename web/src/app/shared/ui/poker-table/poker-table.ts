@@ -11,6 +11,7 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { AudioService } from '../../../core/audio/audio.service';
 import { AnimatedNumber } from '../effects/animated-number';
 import { PlayingCard } from '../playing-card/playing-card';
 
@@ -100,6 +101,10 @@ export class PokerTable {
   private readonly feltRef = viewChild<ElementRef<HTMLElement>>('felt');
   private readonly feltSize = signal({ width: 800, height: 500 });
   private resize: ResizeObserver | undefined;
+  private readonly audio = inject(AudioService);
+  protected readonly potReceived = signal(false);
+  protected readonly allInDrama = computed(() => this.view().bubble?.kind === 'allIn');
+  private potTimeout: ReturnType<typeof setTimeout> | undefined;
 
   protected readonly placed = computed<PlacedSeat[]>(() => {
     const view = this.view();
@@ -154,6 +159,33 @@ export class PokerTable {
       );
       this.resize.observe(felt);
     });
-    inject(DestroyRef).onDestroy(() => this.resize?.disconnect());
+
+    // Pot pulse when chips are swept in.
+    let prevPot = 0;
+    effect(() => {
+      const pot = this.view().pot;
+      if (pot > prevPot && prevPot > 0) {
+        clearTimeout(this.potTimeout);
+        this.potReceived.set(true);
+        this.audio.play('chipSlide');
+        this.potTimeout = setTimeout(() => this.potReceived.set(false), 600);
+      }
+      prevPot = pot;
+    });
+
+    // Winner sound when payouts appear.
+    let prevPayouts = 0;
+    effect(() => {
+      const count = this.view().payouts.length;
+      if (count > 0 && prevPayouts === 0) {
+        this.audio.play('potWin');
+      }
+      prevPayouts = count;
+    });
+
+    inject(DestroyRef).onDestroy(() => {
+      this.resize?.disconnect();
+      clearTimeout(this.potTimeout);
+    });
   }
 }

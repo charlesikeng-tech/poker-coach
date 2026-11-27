@@ -1,6 +1,6 @@
 @let v = view();
 @let l = labels();
-<div class="felt" #felt>
+<div class="felt" #felt [class.felt--allin]="allInDrama()">
   <div class="felt__rail" aria-hidden="true"></div>
   <div class="felt__glow" aria-hidden="true"></div>
 
@@ -16,7 +16,7 @@
           />
         }
       </div>
-      <p class="pot numeric" [class.pot--empty]="v.pot === 0">
+      <p class="pot numeric" [class.pot--empty]="v.pot === 0" [class.pot--received]="potReceived()">
         <span class="pot__chips" aria-hidden="true"><i></i><i></i><i></i></span>
         {{ l.pot }}
         <app-animated-number [value]="v.pot" [format]="format()" [countFromZero]="false" />

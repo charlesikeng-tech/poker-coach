@@ -561,8 +561,77 @@ $ease-in: cubic-bezier(0.55, 0, 0.75, 0.2);
   filter: grayscale(0.6);
 }
 
+// Pot receives chips: brief scale bounce.
+.pot--received {
+  animation: pot-receive 0.5s $ease-out;
+}
+
+@keyframes pot-receive {
+  30% {
+    transform: scale(1.12);
+    filter: brightness(1.15);
+  }
+}
+
+// All-in flash: red vignette on the felt edge.
+.felt--allin::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(ellipse at center, transparent 40%, rgb(220 38 38 / 0.18) 100%);
+  animation: allin-flash 0.7s ease-out both;
+  pointer-events: none;
+  z-index: 5;
+}
+
+@keyframes allin-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+// Winner burst: radial glow expanding from the payout origin.
+.payout::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5rem;
+  height: 5rem;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--accent-primary) 50%, transparent),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.payout-in::before {
+  animation: win-burst 1s $ease-out 0.35s both;
+}
+
+@keyframes win-burst {
+  from {
+    transform: translate(-50%, -50%) scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(3);
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .felt,
   .felt *,
+  .felt::after,
+  .felt *::before,
   .felt *::after,
   .felt__glow {
     animation-duration: 1ms !important;

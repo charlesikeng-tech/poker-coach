@@ -11,6 +11,7 @@
 - **web**: Add list-stagger and badge-pop animations
 - **web**: Add confetti, dark mode circular reveal and sound effects
 - **web**: Add skill radar chart and debrief reveal animations
+- **web**: Add achievements system with badges, toast and dedicated page
 
 ## [2026.11.25-cdfe5b5] — 2026-11-25
 

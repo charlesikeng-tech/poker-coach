@@ -72,11 +72,36 @@ const SUITS: Record<string, { symbol: string; name: string }> = {
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      overflow: hidden;
       background: linear-gradient(160deg, #fffdf6, #ece8da);
       font-family: var(--font-display);
       font-weight: var(--font-weight-semibold);
       line-height: 1;
       backface-visibility: hidden;
+    }
+    .face.flip-in::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: linear-gradient(
+        105deg,
+        transparent 30%,
+        rgb(233 185 73 / 0.4) 45%,
+        transparent 60%
+      );
+      animation: card-shimmer 0.5s ease-out 0.3s both;
+      pointer-events: none;
+    }
+    @keyframes card-shimmer {
+      from {
+        transform: translateX(-120%);
+        opacity: 1;
+      }
+      to {
+        transform: translateX(120%);
+        opacity: 0;
+      }
     }
     .rank {
       font-size: 1.15rem;
@@ -135,7 +160,8 @@ const SUITS: Record<string, { symbol: string; name: string }> = {
       }
     }
     @media (prefers-reduced-motion: reduce) {
-      .flip-in {
+      .flip-in,
+      .face.flip-in::after {
         animation: none;
       }
     }

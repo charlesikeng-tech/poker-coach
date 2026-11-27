@@ -5,7 +5,7 @@ import { LocalPreferenceStore } from '../storage/local-preference-store';
 
 const STORAGE_KEY = 'sound';
 
-type SoundName = 'cardFlip' | 'correct' | 'incorrect' | 'achieve';
+type SoundName = 'cardFlip' | 'correct' | 'incorrect' | 'achieve' | 'chipSlide' | 'potWin';
 
 /**
  * Lightweight sound effects: short audio cues for key interactions.
@@ -59,6 +59,12 @@ export class AudioService {
         break;
       case 'achieve':
         this.synthTone(ctx, [523, 659, 784], 0.18); // C5 → E5 → G5 triad
+        break;
+      case 'chipSlide':
+        this.synthClick(ctx, 2200, 0.05);
+        break;
+      case 'potWin':
+        this.synthTone(ctx, [587, 784, 988], 0.1); // D5 → G5 → B5 bright ascending
         break;
     }
   }
