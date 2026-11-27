@@ -65,10 +65,12 @@
                   }
                 </td>
                 <td class="col-accuracy">
-                  <span class="accuracy-bar">
-                    <span class="accuracy-fill" [style.width]="entry.accuracy + '%'"></span>
-                  </span>
-                  <span class="accuracy-value">{{ accuracy(entry) }}</span>
+                  <div class="accuracy-inner">
+                    <span class="accuracy-bar">
+                      <span class="accuracy-fill" [style.width]="entry.accuracy + '%'"></span>
+                    </span>
+                    <span class="accuracy-value">{{ accuracy(entry) }}</span>
+                  </div>
                 </td>
                 <td class="col-volume">{{ integer(entry.drillAttempts) }}</td>
               </tr>

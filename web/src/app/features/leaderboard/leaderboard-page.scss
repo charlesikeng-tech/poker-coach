@@ -209,7 +209,7 @@ td.col-accuracy {
   width: 12rem;
 }
 
-td.col-accuracy {
+.accuracy-inner {
   display: flex;
   align-items: center;
   gap: var(--space-3);
