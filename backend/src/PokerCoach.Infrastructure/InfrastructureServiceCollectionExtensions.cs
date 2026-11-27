@@ -36,7 +36,9 @@ using PokerCoach.Infrastructure.Platform;
 using PokerCoach.Infrastructure.Poker;
 using PokerCoach.Infrastructure.Progress;
 using PokerCoach.Infrastructure.Ranges;
+using PokerCoach.Application.Achievements;
 using PokerCoach.Application.Opponents;
+using PokerCoach.Infrastructure.Achievements;
 using PokerCoach.Infrastructure.Opponents;
 using PokerCoach.Infrastructure.Statistics;
 using PokerCoach.Infrastructure.Tournaments;
@@ -106,6 +108,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IOpponentStatsBackfillStore, OpponentStatsBackfillStore>();
         services.AddScoped<IOpponentStore, OpponentStore>();
         services.AddScoped<IScoutingStore, ScoutingStore>();
+        services.AddScoped<IAchievementReadStore, AchievementReadStore>();
         services.AddScoped<StatisticsReadStore>();
         services.AddScoped<IStatisticsReadStore>(sp => sp.GetRequiredService<StatisticsReadStore>());
         services.AddScoped<IRangeReadStore>(sp => sp.GetRequiredService<StatisticsReadStore>());

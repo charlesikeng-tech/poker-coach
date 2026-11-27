@@ -1,9 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 import { TranslocoDirective } from '@jsverse/transloco';
 import { Award } from 'lucide';
 
 import { AchievementService } from '../../core/achievements/achievement.service';
-import { ACHIEVEMENTS } from '../../core/achievements/achievements';
+import { ACHIEVEMENTS, AchievementSnapshot } from '../../core/achievements/achievements';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 
@@ -146,7 +148,8 @@ import { PageHeader } from '../../shared/ui/page-header/page-header';
     }
   `,
 })
-export class AchievementsPage {
+export class AchievementsPage implements OnInit {
+  private readonly http = inject(HttpClient);
   private readonly service = inject(AchievementService);
   protected readonly achievements = ACHIEVEMENTS;
   protected readonly total = ACHIEVEMENTS.length;
@@ -154,4 +157,15 @@ export class AchievementsPage {
   protected readonly icons = { Award };
 
   protected readonly progressPercent = computed(() => (this.unlocked().size / this.total) * 100);
+
+  async ngOnInit(): Promise<void> {
+    try {
+      const snapshot = await firstValueFrom(
+        this.http.get<AchievementSnapshot>('/api/achievements/snapshot'),
+      );
+      this.service.evaluate(snapshot);
+    } catch {
+      // Non-blocking: achievements just won't retroactively update.
+    }
+  }
 }

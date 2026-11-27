@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Correctifs
+
+- **api**: Replace heavy TournamentDetailService with lightweight format query in ScoutingService
+
 ## [2026.11.27-87945e6] — 2026-11-27
 
 ### Correctifs

@@ -1,10 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { firstValueFrom } from 'rxjs';
 import { CircleAlert, Dumbbell, FileWarning, Upload, UserRound } from 'lucide';
 
 import { AchievementService } from '../../core/achievements/achievement.service';
+import { AchievementSnapshot } from '../../core/achievements/achievements';
 import { GameTypeService } from '../../core/game-type/game-type.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import {
@@ -78,6 +81,7 @@ type LoadState = 'loading' | 'ready' | 'error';
   styleUrl: './dashboard-page.scss',
 })
 export class DashboardPage {
+  private readonly http = inject(HttpClient);
   private readonly achievementsService = inject(AchievementService);
   private readonly tournamentsApi = inject(TournamentsApi);
   private readonly performanceApi = inject(PerformanceApi);
@@ -292,23 +296,14 @@ export class DashboardPage {
       // Non-blocking: the radar simply won't show.
     }
 
-    // Evaluate achievements from the data we already have.
-    const data = this.data();
-    if (data) {
-      this.achievementsService.evaluate({
-        tournaments: data.recent.totalCount,
-        hands: data.cash.totals.hands,
-        profit: data.current.totals.profit,
-        roi: data.current.totals.roi,
-        itmRate: data.current.totals.itmRate,
-        cashHands: data.cash.totals.hands,
-        cashBbPer100: data.cash.totals.bigBlindsPer100,
-        drillAttempts: 0,
-        drillCorrect: 0,
-        drillStreak: 0,
-        debriefCount: 0,
-        bookmarkCount: 0,
-      });
+    // Evaluate achievements from the backend snapshot (retroactive).
+    try {
+      const snapshot = await firstValueFrom(
+        this.http.get<AchievementSnapshot>('/api/achievements/snapshot'),
+      );
+      this.achievementsService.evaluate(snapshot);
+    } catch {
+      // Non-blocking: achievements just won't update.
     }
   }
 }
