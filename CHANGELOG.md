@@ -5,6 +5,7 @@
 ### Correctifs
 
 - **api**: Increase command timeout for backfill queries and add worker backoff
+- **web**: Expand skill radar viewBox to prevent label clipping
 
 ### Fonctionnalités
 
