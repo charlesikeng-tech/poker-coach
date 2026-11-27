@@ -16,6 +16,7 @@
 - **web**: Add replayer animations — card shimmer, pot pulse, all-in flash, winner burst and sounds
 - **web**: Add session highlights strip for key moments
 - **web,api**: Add equity visualizer bar in hand replayer
+- **web,api**: Add scouting report — opponents and table composition per tournament
 
 ### Maintenance
 

@@ -171,10 +171,6 @@ th {
   text-align: center;
 }
 
-.col-accuracy {
-  width: 12rem;
-}
-
 .col-volume {
   width: 7rem;
   text-align: right;
@@ -208,7 +204,12 @@ th {
 
 // Accuracy mini-bar ──────────────────────────────────────────────────────────
 
-.col-accuracy {
+th.col-accuracy,
+td.col-accuracy {
+  width: 12rem;
+}
+
+td.col-accuracy {
   display: flex;
   align-items: center;
   gap: var(--space-3);
