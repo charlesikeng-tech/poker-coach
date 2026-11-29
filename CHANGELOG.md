@@ -12,6 +12,7 @@
 - **api,web**: Retroactive achievement evaluation via backend snapshot
 - **web**: Add comparison section to landing page (FR/EN/ES)
 - **api,web**: Marketing optimizations + live hands counter
+- **web**: Scroll-reveal animations, hero entrance on desktop, gold glow CTA
 
 ## [2026.11.27-87945e6] — 2026-11-27
 
