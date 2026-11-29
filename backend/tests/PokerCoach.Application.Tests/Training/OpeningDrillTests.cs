@@ -49,6 +49,57 @@ public sealed class OpeningDrillTests
     }
 
     [Fact]
+    public void Mixed_hands_are_outside_the_range_but_adjacent_to_it()
+    {
+        var range = ReferenceOpeningRanges.For(StackBand.Deep, TableFormat.SixMax, PokerPosition.Utg)!;
+        var mixed = OpeningDrill.MixedHands(range);
+
+        Assert.NotEmpty(mixed);
+        Assert.All(mixed, h => Assert.DoesNotContain(h, range));
+        // Every mixed hand must have a grid neighbour inside the range.
+        Assert.All(mixed, h =>
+        {
+            var (row, col) = h.GridCell;
+            var neighbours = new[] { (row - 1, col), (row + 1, col), (row, col - 1), (row, col + 1) }
+                .Where(n => n.Item1 is >= 0 and < 13 && n.Item2 is >= 0 and < 13);
+            Assert.Contains(neighbours, n => range.Contains(HandClass.All[(n.Item1 * 13) + n.Item2]));
+        });
+    }
+
+    [Fact]
+    public async Task Mixed_hands_are_always_marked_correct()
+    {
+        var store = new MemoryStore();
+        var service = new OpeningTrainingService(store, new LeakService(new NoStats(), DefaultReferences.Service()), new FakeTimeProvider(), new Random(1));
+        var range = ReferenceOpeningRanges.For(StackBand.Deep, TableFormat.SixMax, PokerPosition.Utg)!;
+        var mixed = OpeningDrill.MixedHands(range);
+        var mixedHand = mixed.First();
+        var item = new DrillItem(TableFormat.SixMax, StackBand.Deep, PokerPosition.Utg, mixedHand);
+
+        // The reference expects fold (the hand is out of range), but both answers should be correct.
+        var foldResult = await service.AnswerAsync(Guid.NewGuid(), item, DrillAnswer.Fold, StakesLevel.Low, TestContext.Current.CancellationToken);
+        var raiseResult = await service.AnswerAsync(Guid.NewGuid(), item, DrillAnswer.Raise, StakesLevel.Low, TestContext.Current.CancellationToken);
+
+        Assert.True(foldResult.Correct);
+        Assert.True(foldResult.IsMixed);
+        Assert.True(raiseResult.Correct);
+        Assert.True(raiseResult.IsMixed);
+    }
+
+    [Fact]
+    public async Task Push_fold_drills_have_no_mixed_hands()
+    {
+        var store = new MemoryStore();
+        var service = new OpeningTrainingService(store, new LeakService(new NoStats(), DefaultReferences.Service()), new FakeTimeProvider(), new Random(1));
+        var item = new DrillItem(TableFormat.SixMax, StackBand.Push, PokerPosition.Button, RangeNotation.Parse("72o").Single(), PushStack: 10);
+
+        var result = await service.AnswerAsync(Guid.NewGuid(), item, DrillAnswer.Fold, StakesLevel.Low, TestContext.Current.CancellationToken);
+
+        Assert.False(result.IsMixed);
+        Assert.Empty(result.MixedHands);
+    }
+
+    [Fact]
     public void A_missed_hand_is_due_until_answered_right()
     {
         var item = new DrillItem(TableFormat.SixMax, StackBand.Mid, PokerPosition.Button, RangeNotation.Parse("K8o").Single());

@@ -71,7 +71,9 @@ public sealed record DrillSpot(OpeningSpot Spot, bool Review, bool Focus);
 
 /// <param name="ReferenceNotation">Null for computed push/fold ranges.</param>
 /// <param name="ReferenceHands">The reference range of the seat (its call range in defence drills): shown with the answer.</param>
-public sealed record DrillResult(DrillAnswer Expected, bool Correct, string? ReferenceNotation, IReadOnlySet<HandClass> ReferenceHands, int ReferenceVersion);
+/// <param name="IsMixed">The hand is on the edge of the range: both answers are acceptable (solver frequency ~35–50 %).</param>
+/// <param name="MixedHands">Hands just outside the range where both answers are acceptable; empty for push/fold and defence.</param>
+public sealed record DrillResult(DrillAnswer Expected, bool Correct, bool IsMixed, string? ReferenceNotation, IReadOnlySet<HandClass> ReferenceHands, IReadOnlySet<HandClass> MixedHands, int ReferenceVersion);
 
 /// <param name="Position">The hero's seat in opening drills; the shover's in defence drills.</param>
 public sealed record SeatProgress(PokerPosition Position, int Attempts, int Correct);
@@ -195,31 +197,49 @@ public sealed class OpeningTrainingService(ITrainingStore store, ILeakService le
             missed.Count);
     }
 
+    private static readonly IReadOnlySet<HandClass> EmptyHands = new HashSet<HandClass>();
+
     /// <param name="sourceHandId">Set when the spot comes from the quiz on real hands.</param>
     public async Task<DrillResult> AnswerAsync(Guid userId, DrillItem item, DrillAnswer answer, StakesLevel stakesLevel, CancellationToken cancellationToken, Guid? sourceHandId = null)
     {
         ArgumentNullException.ThrowIfNull(item);
         var now = time.GetUtcNow();
         var expected = OpeningDrill.Expected(item, stakesLevel);
-        var correct = expected == answer;
+
+        // Mixed spots (opening, non-push): both answers are acceptable.
+        var isMixed = !item.IsDefence && item.Band != StackBand.Push && IsMixedSpot(item, stakesLevel);
+        var correct = expected == answer || isMixed;
 
         // Audit trail (unchanged).
         await store.RecordAsync(userId, new DrillAttempt(item, answer, correct, now, sourceHandId), ReferenceOpeningRanges.Version, cancellationToken);
 
-        // FSRS: update the card's memory state.
+        // FSRS: mixed spots always rate Good (no penalty for a borderline decision).
         var card = await store.LoadCardAsync(userId, item, cancellationToken) ?? FsrsCard.New;
         var rating = correct ? Rating.Good : Rating.Again;
         card = FsrsScheduler.Review(card, rating, now);
         await store.SaveCardAsync(userId, item, card, cancellationToken);
 
-        return item.IsDefence
-            ? new DrillResult(expected, correct, null, DefenceDrill.Range(item), ReferenceOpeningRanges.Version)
-            : new DrillResult(
-                expected,
-                correct,
-                ReferenceOpeningRanges.NotationFor(item.Band, item.Format, item.Position, stakesLevel),
-                ReferenceOpeningRanges.For(item.Band, item.Format, item.Position, item.PushStack, stakesLevel)!,
-                ReferenceOpeningRanges.Version);
+        if (item.IsDefence)
+        {
+            return new DrillResult(expected, correct, false, null, DefenceDrill.Range(item), EmptyHands, ReferenceOpeningRanges.Version);
+        }
+
+        var range = ReferenceOpeningRanges.For(item.Band, item.Format, item.Position, item.PushStack, stakesLevel)!;
+        var mixed = item.Band == StackBand.Push ? EmptyHands : OpeningDrill.MixedHands(range);
+        return new DrillResult(
+            expected,
+            correct,
+            isMixed,
+            ReferenceOpeningRanges.NotationFor(item.Band, item.Format, item.Position, stakesLevel),
+            range,
+            mixed,
+            ReferenceOpeningRanges.Version);
+    }
+
+    private static bool IsMixedSpot(DrillItem item, StakesLevel stakesLevel)
+    {
+        var range = ReferenceOpeningRanges.For(item.Band, item.Format, item.Position, item.PushStack, stakesLevel);
+        return range is not null && !range.Contains(item.Hand) && OpeningDrill.MixedHands(range).Contains(item.Hand);
     }
 
     public async Task<DrillProgress> ProgressAsync(Guid userId, TableFormat format, DrillMode mode, CancellationToken cancellationToken)

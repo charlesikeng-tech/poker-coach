@@ -6,6 +6,7 @@
 
 - **api**: Replace heavy TournamentDetailService with lightweight format query in ScoutingService
 - **web**: Fix leaderboard accuracy column misalignment
+- **api**: Sequentialize achievement snapshot queries to prevent DbContext concurrency
 
 ### Fonctionnalités
 

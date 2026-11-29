@@ -48,9 +48,13 @@ export interface DrillSpot {
 export interface DrillResult {
   readonly expected: DrillAnswer;
   readonly correct: boolean;
+  /** The hand is on the edge of the range: both answers are acceptable. */
+  readonly isMixed: boolean;
   /** Null for the computed push/fold range. */
   readonly referenceNotation: string | null;
   readonly referenceHands: readonly string[];
+  /** Hands just outside the range where both answers are acceptable. */
+  readonly mixedHands: readonly string[];
   readonly referenceVersion: number;
 }
 

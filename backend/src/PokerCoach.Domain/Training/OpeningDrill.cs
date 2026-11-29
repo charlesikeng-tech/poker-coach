@@ -95,6 +95,16 @@ public static class OpeningDrill
         return new OpeningSpot(item, first, second, item.PushStack ?? Stack(random, item.Band));
     }
 
+    /// <summary>
+    /// Hands just outside the reference range whose solver frequency is around the purification threshold
+    /// (~35–50 %): they neighbor in-range hands on the 13×13 grid. Both answers are acceptable in drills.
+    /// </summary>
+    public static IReadOnlySet<HandClass> MixedHands(IReadOnlySet<HandClass> range)
+    {
+        ArgumentNullException.ThrowIfNull(range);
+        return Boundary(range).Where(h => !range.Contains(h)).ToHashSet();
+    }
+
     /// <summary>Hands next to the edge of the range: in it with a neighbour out of it, or the reverse.</summary>
     public static IReadOnlyList<HandClass> Boundary(IReadOnlySet<HandClass> range)
     {

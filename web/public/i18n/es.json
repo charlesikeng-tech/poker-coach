@@ -2286,6 +2286,8 @@
       "verdict": {
         "right": "Bien jugado",
         "wrong": "Esta vez no",
+        "mixed": "Spot mixto",
+        "mixedExplain": "{{hand}} desde {{position}} está en el borde del rango: un solver lo sube aproximadamente la mitad del tiempo. Ambas respuestas son válidas.",
         "explain": {
           "raise": "La referencia sube {{hand}} desde {{position}} con {{band}}.",
           "fold": "La referencia tira {{hand}} desde {{position}} con {{band}}."

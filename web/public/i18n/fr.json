@@ -2286,6 +2286,8 @@
       "verdict": {
         "right": "Bien joué",
         "wrong": "Pas cette fois",
+        "mixed": "Spot mixte",
+        "mixedExplain": "{{hand}} depuis {{position}} est en bordure de range : un solver le raise environ la moitié du temps. Les deux réponses sont acceptées.",
         "explain": {
           "raise": "Le repère raise {{hand}} depuis {{position}} à {{band}}.",
           "fold": "Le repère fold {{hand}} depuis {{position}} à {{band}}."

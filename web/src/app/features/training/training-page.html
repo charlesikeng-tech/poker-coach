@@ -254,32 +254,43 @@
           @if (result(); as r) {
             <section
               class="card glass verdict"
-              [class.verdict--ok]="r.correct"
+              [class.verdict--ok]="r.correct && !r.isMixed"
               [class.verdict--ko]="!r.correct"
+              [class.verdict--mixed]="r.isMixed"
               animate.enter="verdict-in"
               aria-live="polite"
             >
               <p class="verdict__title">
-                <app-icon [icon]="r.correct ? icons.Check : icons.X" />
-                {{ r.correct ? t('verdict.right') : t('verdict.wrong') }}
+                <app-icon [icon]="r.isMixed ? icons.Minus : r.correct ? icons.Check : icons.X" />
+                {{
+                  r.isMixed
+                    ? t('verdict.mixed')
+                    : r.correct
+                      ? t('verdict.right')
+                      : t('verdict.wrong')
+                }}
               </p>
               <p>
-                {{
-                  t(
-                    (s.shover
-                      ? 'verdict.explainDefence.'
-                      : s.band === 'push'
-                        ? 'verdict.explainPush.'
-                        : 'verdict.explain.') + r.expected,
-                    {
-                      hand: s.hand,
-                      position: short(s.position),
-                      shover: s.shover ? short(s.shover) : '',
-                      band: t('bands.' + s.band),
-                      stack: s.pushStack,
-                    }
-                  )
-                }}
+                @if (r.isMixed) {
+                  {{ t('verdict.mixedExplain', { hand: s.hand, position: short(s.position) }) }}
+                } @else {
+                  {{
+                    t(
+                      (s.shover
+                        ? 'verdict.explainDefence.'
+                        : s.band === 'push'
+                          ? 'verdict.explainPush.'
+                          : 'verdict.explain.') + r.expected,
+                      {
+                        hand: s.hand,
+                        position: short(s.position),
+                        shover: s.shover ? short(s.shover) : '',
+                        band: t('bands.' + s.band),
+                        stack: s.pushStack,
+                      }
+                    )
+                  }}
+                }
               </p>
               @if (s.real; as real) {
                 <p class="real-then">
@@ -296,6 +307,7 @@
                   <span
                     class="mini-cell"
                     [class.in]="cell.inRange"
+                    [class.mixed]="cell.mixed"
                     [class.current]="cell.current"
                     >{{ cell.current ? cell.hand : '' }}</span
                   >

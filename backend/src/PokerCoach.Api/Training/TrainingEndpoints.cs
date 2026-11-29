@@ -44,11 +44,15 @@ public sealed record DrillAnswerRequest(TableFormat? Format, StackBand? Band, Po
 
 /// <param name="ReferenceNotation">Null for computed push/fold ranges.</param>
 /// <param name="ReferenceHands">The seat's reference range ("AA", "AKs"…), shown with the answer.</param>
+/// <param name="IsMixed">The hand is on the edge of the range: both answers are acceptable.</param>
+/// <param name="MixedHands">Hands just outside the range where both answers are acceptable.</param>
 public sealed record DrillResultResponse(
     DrillAnswer Expected,
     bool Correct,
+    bool IsMixed,
     string? ReferenceNotation,
     IReadOnlyList<string> ReferenceHands,
+    IReadOnlyList<string> MixedHands,
     int ReferenceVersion);
 
 public sealed record SeatProgressResponse(PokerPosition Position, int Attempts, int Correct);
@@ -245,8 +249,10 @@ public static class TrainingEndpoints
         return TypedResults.Ok(new DrillResultResponse(
             result.Expected,
             result.Correct,
+            result.IsMixed,
             result.ReferenceNotation,
             result.ReferenceHands.Select(h => h.ToString()).ToList(),
+            result.MixedHands.Select(h => h.ToString()).ToList(),
             result.ReferenceVersion));
     }
 

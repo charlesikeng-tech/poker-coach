@@ -10,7 +10,7 @@ import {
 import { HttpErrorResponse } from '@angular/common/http';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
-import { Check, CircleAlert, Flame, History, RotateCcw, Sparkles, Target, X } from 'lucide';
+import { Check, CircleAlert, Flame, History, Minus, RotateCcw, Sparkles, Target, X } from 'lucide';
 
 import { BillingService, Feature } from '../../core/billing/billing.service';
 import { SessionService } from '../../core/auth/session.service';
@@ -116,7 +116,17 @@ export class TrainingPage {
   protected readonly progress = signal<DrillProgress | null>(null);
   protected readonly session = signal({ answered: 0, correct: 0 });
   protected readonly busy = signal(false);
-  protected readonly icons = { Check, CircleAlert, Flame, History, RotateCcw, Sparkles, Target, X };
+  protected readonly icons = {
+    Check,
+    CircleAlert,
+    Flame,
+    History,
+    Minus,
+    RotateCcw,
+    Sparkles,
+    Target,
+    X,
+  };
   protected readonly short = positionShort;
   protected readonly ranks = RANKS.split('');
 
@@ -153,6 +163,7 @@ export class TrainingPage {
       return [];
     }
     const inRange = new Set(result.referenceHands);
+    const mixed = new Set(result.mixedHands ?? []);
     return Array.from({ length: 169 }, (_, i) => {
       const row = Math.floor(i / 13);
       const column = i % 13;
@@ -162,7 +173,12 @@ export class TrainingPage {
           : row < column
             ? RANKS[row] + RANKS[column] + 's'
             : RANKS[column] + RANKS[row] + 'o';
-      return { hand, inRange: inRange.has(hand), current: hand === spot.hand };
+      return {
+        hand,
+        inRange: inRange.has(hand),
+        mixed: mixed.has(hand),
+        current: hand === spot.hand,
+      };
     });
   });
 

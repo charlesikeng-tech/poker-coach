@@ -2286,6 +2286,8 @@
       "verdict": {
         "right": "Well played",
         "wrong": "Not this time",
+        "mixed": "Mixed spot",
+        "mixedExplain": "{{hand}} from {{position}} is on the edge of the range: a solver raises it about half the time. Both answers are acceptable.",
         "explain": {
           "raise": "The reference raises {{hand}} from {{position}} at {{band}}.",
           "fold": "The reference folds {{hand}} from {{position}} at {{band}}."

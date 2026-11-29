@@ -286,6 +286,11 @@
   box-shadow: 0 0 30px color-mix(in srgb, var(--danger) 15%, transparent);
 }
 
+.verdict--mixed {
+  border-color: color-mix(in srgb, var(--warning, #f59e0b) 60%, transparent);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--warning, #f59e0b) 15%, transparent);
+}
+
 .verdict__title {
   --icon-size: 1.25rem;
   display: flex;
@@ -302,6 +307,10 @@
 
 .verdict--ko .verdict__title {
   color: var(--danger);
+}
+
+.verdict--mixed .verdict__title {
+  color: var(--warning, #f59e0b);
 }
 
 .verdict-in {
@@ -334,6 +343,10 @@
 
 .mini-cell.in {
   background: var(--accent-primary);
+}
+
+.mini-cell.mixed {
+  background: color-mix(in srgb, var(--warning, #f59e0b) 45%, transparent);
 }
 
 .mini-cell.current {
