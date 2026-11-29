@@ -38,8 +38,10 @@ using PokerCoach.Infrastructure.Progress;
 using PokerCoach.Infrastructure.Ranges;
 using PokerCoach.Application.Achievements;
 using PokerCoach.Application.Opponents;
+using PokerCoach.Application.Public;
 using PokerCoach.Infrastructure.Achievements;
 using PokerCoach.Infrastructure.Opponents;
+using PokerCoach.Infrastructure.Public;
 using PokerCoach.Infrastructure.Statistics;
 using PokerCoach.Infrastructure.Tournaments;
 using PokerCoach.Infrastructure.Training;
@@ -139,6 +141,7 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddScoped<IFeatureFlagStore, FeatureFlagStore>();
         services.AddScoped<IBannerStore, BannerStore>();
         services.AddScoped<IDashboardStatsStore, DashboardStatsStore>();
+        services.AddScoped<IPublicStatsStore, PublicStatsStore>();
         services.AddScoped<IInvitationStore, InvitationStore>();
         services.AddOptions<StripeOptions>().BindConfiguration(StripeOptions.SectionName);
         services.AddHttpClient<IBillingGateway, StripeBillingGateway>(client => client.Timeout = TimeSpan.FromSeconds(20));

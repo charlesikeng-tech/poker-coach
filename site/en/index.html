@@ -9,7 +9,7 @@
     <title>NutsIQ — AI Coach for MTT and Cash Game Players</title>
     <meta
       name="description"
-      content="NutsIQ reads your hand histories, finds the leaks costing you chips and tells you what to work on. AI coach for MTT and cash game, with ICM, pot odds and range equity calculators included."
+      content="NutsIQ reads your hand histories, finds the leaks costing you chips and tells you what to work on. AI coach for MTT and cash game."
     />
     <meta name="theme-color" content="#0b1411" />
     <link rel="canonical" href="https://nutsiq.com/en/" />
@@ -35,6 +35,7 @@
     <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://nutsiq.com/en/" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://nutsiq.com/assets/og.png" />
     <link
       rel="preload"
       href="/fonts/sora-latin-wght-normal.woff2"
@@ -463,6 +464,20 @@
         color: #2364c4;
       }
 
+      .social-proof {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-top: 0.6rem;
+        color: var(--ink-3);
+        font-size: 0.88rem;
+      }
+      .social-proof strong {
+        color: var(--gold);
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+
       /* Sections */
       section {
         padding-block: clamp(2.5rem, 5vw, 4rem);
@@ -688,6 +703,10 @@
       .compare-bottom strong {
         color: var(--gold);
         font-weight: 600;
+      }
+      .compare-cta {
+        text-align: center;
+        margin-top: 2rem;
       }
 
       /* Coverage: rooms, buy-ins and formats, said plainly. */
@@ -1298,6 +1317,21 @@
         .signin {
           display: none;
         }
+        .compare-table {
+          min-width: 0;
+          font-size: 0.82rem;
+        }
+        .compare-table th,
+        .compare-table td {
+          padding: 0.55rem 0.35rem;
+        }
+        .compare-table th:first-child,
+        .compare-table td:first-child {
+          white-space: normal;
+        }
+        .compare-table thead th {
+          font-size: 0.65rem;
+        }
       }
       @media (prefers-reduced-motion: reduce) {
         html {
@@ -1305,6 +1339,7 @@
         }
         * {
           transition: none !important;
+          animation: none !important;
         }
       }
 
@@ -1592,7 +1627,7 @@
                 <path d="m6 9 6 6 6-6" />
               </svg>
             </button>
-            <ul class="lang-menu" role="listbox">
+            <ul class="lang-menu" role="menu">
               <li><a href="/" hreflang="fr">🇫🇷 Français</a></li>
               <li>
                 <a href="/en/" hreflang="en" aria-current="true">🇬🇧 English</a>
@@ -1624,11 +1659,13 @@
                 >Start for free</a
               >
               <a class="btn btn--ghost" href="/demo.html">See the app</a>
-              <a class="btn btn--ghost" href="#tarifs">See pricing</a>
             </div>
             <p class="reassure">
               Free Starter, no credit card required. No commitment, cancel with
               one click.
+            </p>
+            <p class="social-proof" id="hands-counter" hidden>
+              <strong data-count></strong> hands analyzed on NutsIQ
             </p>
             <p class="new-room">
               <span class="badge">New</span> PokerStars MTT &amp; Spin now
@@ -2184,6 +2221,11 @@
             your coaching, and your coaching targets your drills — in
             <strong>one platform, starting at €12 per month</strong>.
           </p>
+          <div class="compare-cta">
+            <a class="btn btn--gold" href="https://app.nutsiq.com/sign-in"
+              >Try NutsIQ for free</a
+            >
+          </div>
         </div>
       </section>
 
@@ -2224,11 +2266,13 @@
               <circle cx="7.5" cy="7.5" r="1.5" />
             </svg>
             <span><strong>10% off</strong> your first subscription with</span>
-            <code
+            <button
+              type="button"
               class="promo-code"
               onclick="navigator.clipboard.writeText('WELCOME10')"
               title="Copy code"
-              >WELCOME10
+            >
+              WELCOME10
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -2241,7 +2285,7 @@
                   d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
                 />
               </svg>
-            </code>
+            </button>
           </div>
 
           <div class="plans">
@@ -2622,37 +2666,6 @@
         </div>
       </section>
 
-      <section class="partners" id="coachs">
-        <div class="wrap">
-          <div class="section-head">
-            <p class="eyebrow">Coaches &amp; streamers</p>
-            <h2>Do you coach or stream MTT?</h2>
-            <p>
-              We're looking for a few coaches and streamers to build NutsIQ with
-              us and shape its next features.
-            </p>
-            <p class="contact">Write to us: <code>contact@nutsiq.com</code></p>
-          </div>
-          <ul>
-            <li>
-              <strong>Free Pro access</strong> for you during the testing phase.
-            </li>
-            <li>
-              <strong>A code for your community</strong>, with a subscription
-              discount.
-            </li>
-            <li>
-              <strong>A brand kit</strong> ready to use: logos, visuals, formats
-              for your overlays and social media.
-            </li>
-            <li>
-              <strong>Your voice in the roadmap</strong>: coach access to your
-              students is the next big feature.
-            </li>
-          </ul>
-        </div>
-      </section>
-
       <section id="faq">
         <div class="wrap">
           <div class="section-head">
@@ -2736,6 +2749,37 @@
           <a class="btn btn--gold" href="https://app.nutsiq.com/sign-in"
             >Start for free</a
           >
+        </div>
+      </section>
+
+      <section class="partners" id="coachs">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Coaches &amp; streamers</p>
+            <h2>Do you coach or stream MTT?</h2>
+            <p>
+              We're looking for a few coaches and streamers to build NutsIQ with
+              us and shape its next features.
+            </p>
+            <p class="contact">Write to us: <code>contact@nutsiq.com</code></p>
+          </div>
+          <ul>
+            <li>
+              <strong>Free Pro access</strong> for you during the testing phase.
+            </li>
+            <li>
+              <strong>A code for your community</strong>, with a subscription
+              discount.
+            </li>
+            <li>
+              <strong>A brand kit</strong> ready to use: logos, visuals, formats
+              for your overlays and social media.
+            </li>
+            <li>
+              <strong>Your voice in the roadmap</strong>: coach access to your
+              students is the next big feature.
+            </li>
+          </ul>
         </div>
       </section>
     </main>
@@ -2857,6 +2901,24 @@
           menu.classList.remove("open");
           btn.setAttribute("aria-expanded", "false");
         });
+      })();
+
+      // Public stats: live hand counter
+      (function () {
+        var el = document.getElementById("hands-counter");
+        if (!el) return;
+        fetch("https://app.nutsiq.com/api/public/stats")
+          .then(function (r) {
+            return r.ok ? r.json() : Promise.reject();
+          })
+          .then(function (data) {
+            if (data && data.handsAnalyzed > 0) {
+              el.querySelector("[data-count]").textContent =
+                data.handsAnalyzed.toLocaleString("en-US");
+              el.hidden = false;
+            }
+          })
+          .catch(function () {});
       })();
     </script>
   </body>

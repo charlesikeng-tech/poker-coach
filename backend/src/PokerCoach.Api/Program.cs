@@ -26,6 +26,7 @@ using PokerCoach.Api.Progress;
 using PokerCoach.Api.Ranges;
 using PokerCoach.Api.Statistics;
 using PokerCoach.Api.Tournaments;
+using PokerCoach.Api.Public;
 using PokerCoach.Api.Training;
 using PokerCoach.Application.Bankroll;
 using PokerCoach.Application.Coaching;
@@ -225,6 +226,11 @@ builder.Services.AddSingleton<FeatureUsageTracker>();
 
 // Behind the platform's TLS-terminating proxy, ASPNETCORE_FORWARDEDHEADERS_ENABLED=true makes the app see
 // the original scheme (Secure cookies, Google redirect URI) and client address (ADR-0011).
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy(PublicStatsEndpoints.CorsPolicyName, policy =>
+        policy.AllowAnyOrigin().AllowAnyHeader().WithMethods("GET"));
+});
 builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
 
 var app = builder.Build();
@@ -246,6 +252,7 @@ if (!app.Environment.IsDevelopment())
 app.UseSecurityHeaders();
 var servesWebApp = app.UseWebApp();
 
+app.UseCors();
 app.UseAuthentication();
 app.UseRateLimiter();
 
@@ -310,6 +317,7 @@ app.MapVarianceEndpoints();
 app.MapCbetEndpoints();
 app.MapPostflopEndpoints();
 app.MapAchievementEndpoints();
+app.MapPublicStatsEndpoints();
 if (servesWebApp)
 {
     app.MapWebAppFallback();
