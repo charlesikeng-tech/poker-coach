@@ -11,10 +11,18 @@ namespace PokerCoach.Infrastructure.Achievements;
 
 internal sealed class AchievementReadStore(PokerCoachDbContext db) : IAchievementReadStore
 {
-    public async Task<(int Tournaments, decimal Profit, decimal? Roi, decimal? ItmRate)> TournamentTotalsAsync(
-        Guid userId, CancellationToken cancellationToken)
+    public async Task<List<Guid>> ConfirmedAccountIdsAsync(Guid userId, CancellationToken cancellationToken)
     {
-        var accountIds = await ConfirmedAccountIdsAsync(userId, cancellationToken);
+        return await db.Set<PokerAccountRecord>()
+            .AsNoTracking()
+            .Where(a => a.UserId == userId && a.ConfirmedAt != null)
+            .Select(a => a.Id)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<(int Tournaments, decimal Profit, decimal? Roi, decimal? ItmRate)> TournamentTotalsAsync(
+        List<Guid> accountIds, CancellationToken cancellationToken)
+    {
         if (accountIds.Count == 0)
             return (0, 0m, null, null);
 
@@ -46,9 +54,8 @@ internal sealed class AchievementReadStore(PokerCoachDbContext db) : IAchievemen
         return (rows.Count, profit, roi, itmRate);
     }
 
-    public async Task<int> CountHandsAsync(Guid userId, CancellationToken cancellationToken)
+    public async Task<int> CountHandsAsync(List<Guid> accountIds, CancellationToken cancellationToken)
     {
-        var accountIds = await ConfirmedAccountIdsAsync(userId, cancellationToken);
         if (accountIds.Count == 0)
             return 0;
 
@@ -56,9 +63,8 @@ internal sealed class AchievementReadStore(PokerCoachDbContext db) : IAchievemen
             .CountAsync(f => accountIds.Contains(f.PokerAccountId) && f.FactsVersion == HeroHandFacts.Version, cancellationToken);
     }
 
-    public async Task<(int Hands, decimal? BbPer100)> CashTotalsAsync(Guid userId, CancellationToken cancellationToken)
+    public async Task<(int Hands, decimal? BbPer100)> CashTotalsAsync(List<Guid> accountIds, CancellationToken cancellationToken)
     {
-        var accountIds = await ConfirmedAccountIdsAsync(userId, cancellationToken);
         if (accountIds.Count == 0)
             return (0, null);
 
@@ -136,14 +142,6 @@ internal sealed class AchievementReadStore(PokerCoachDbContext db) : IAchievemen
             .CountAsync(r => r.UserId == userId, cancellationToken);
     }
 
-    private async Task<List<Guid>> ConfirmedAccountIdsAsync(Guid userId, CancellationToken cancellationToken)
-    {
-        return await db.Set<PokerAccountRecord>()
-            .AsNoTracking()
-            .Where(a => a.UserId == userId && a.ConfirmedAt != null)
-            .Select(a => a.Id)
-            .ToListAsync(cancellationToken);
-    }
 }
 
 internal sealed class DrillTotalRow
