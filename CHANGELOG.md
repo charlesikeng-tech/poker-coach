@@ -5,6 +5,7 @@
 ### Correctifs
 
 - **api**: Replace heavy TournamentDetailService with lightweight format query in ScoutingService
+- **web**: Fix leaderboard accuracy column misalignment
 
 ### Fonctionnalités
 
