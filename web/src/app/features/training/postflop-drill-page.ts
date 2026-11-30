@@ -188,13 +188,13 @@ export class PostflopDrillPage {
     } else if (this.state() === 'sizing' && this.sizingAnswer() === null) {
       if (key === '1') {
         event.preventDefault();
-        this.chooseSizing('Small');
+        this.chooseSizing('small');
       } else if (key === '2') {
         event.preventDefault();
-        this.chooseSizing('Medium');
+        this.chooseSizing('medium');
       } else if (key === '3') {
         event.preventDefault();
-        this.chooseSizing('Large');
+        this.chooseSizing('large');
       }
     } else if (this.state() === 'answered' && (key === ' ' || key === 'enter')) {
       if (!target?.closest('button')) {

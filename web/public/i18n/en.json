@@ -3730,11 +3730,11 @@
         "bigBlind": "BB"
       },
       "texture": {
-        "Dry": "Dry",
-        "SemiWet": "Semi-wet",
-        "Wet": "Wet",
-        "Paired": "Paired",
-        "Trips": "Trips"
+        "dry": "Dry",
+        "semiWet": "Semi-wet",
+        "wet": "Wet",
+        "paired": "Paired",
+        "trips": "Trips"
       },
       "ip": "IP",
       "oop": "OOP",
@@ -3753,30 +3753,30 @@
       },
       "sizing": {
         "prompt": "What size?",
-        "Small": "Small (⅓ pot)",
-        "Medium": "Medium (½ pot)",
-        "Large": "Large (¾ pot)",
+        "small": "Small (⅓ pot)",
+        "medium": "Medium (½ pot)",
+        "large": "Large (¾ pot)",
         "correct": "Right sizing!",
         "wrong": "Wrong sizing — you chose {{answer}}, the reference is {{expected}}"
       },
       "explanation": {
-        "Dry": {
+        "dry": {
           "ip": "Dry board + position: your range dominates, c-bet small and often.",
           "oop": "Dry board: few possible draws, your range advantage justifies frequent c-bets even out of position."
         },
-        "Paired": {
+        "paired": {
           "ip": "Paired board: the caller rarely connects, c-bet small with a strong range advantage in position.",
           "oop": "Paired board: reduces draws, the preflop raiser's range dominates despite being out of position."
         },
-        "Trips": {
+        "trips": {
           "ip": "Trips board: almost nobody connects, c-bet nearly always with position.",
           "oop": "Trips board: range advantage is maximal, c-bet very frequently even OOP."
         },
-        "SemiWet": {
+        "semiWet": {
           "ip": "Semi-wet board: some draws but position helps control the pot. Moderate c-bet.",
           "oop": "Semi-wet board: draws exist but your range still favors you. C-bet with caution."
         },
-        "Wet": {
+        "wet": {
           "ip": "Very connected board: the caller hits often, check to preserve equity and bet selectively.",
           "oop": "Very connected board out of position: your range advantage shrinks, check frequently."
         }
@@ -3982,9 +3982,9 @@
       },
       "sizing": {
         "prompt": "What sizing?",
-        "Small": "Small",
-        "Medium": "Medium",
-        "Large": "Large",
+        "small": "Small",
+        "medium": "Medium",
+        "large": "Large",
         "correct": "Sizing correct!",
         "wrong": "You chose {{answer}}, reference is {{expected}}"
       },

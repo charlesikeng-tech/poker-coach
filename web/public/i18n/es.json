@@ -3730,11 +3730,11 @@
         "bigBlind": "BB"
       },
       "texture": {
-        "Dry": "Dry",
-        "SemiWet": "Semi-wet",
-        "Wet": "Wet",
-        "Paired": "Pareado",
-        "Trips": "Trips"
+        "dry": "Dry",
+        "semiWet": "Semi-wet",
+        "wet": "Wet",
+        "paired": "Pareado",
+        "trips": "Trips"
       },
       "ip": "IP",
       "oop": "OOP",
@@ -3753,30 +3753,30 @@
       },
       "sizing": {
         "prompt": "¿Qué tamaño?",
-        "Small": "Pequeño (⅓ bote)",
-        "Medium": "Mediano (½ bote)",
-        "Large": "Grande (¾ bote)",
+        "small": "Pequeño (⅓ bote)",
+        "medium": "Mediano (½ bote)",
+        "large": "Grande (¾ bote)",
         "correct": "¡Buen sizing!",
         "wrong": "Sizing incorrecto — elegiste {{answer}}, la referencia es {{expected}}"
       },
       "explanation": {
-        "Dry": {
+        "dry": {
           "ip": "Board seco + posición: tu rango domina, c-bet pequeño y frecuente.",
           "oop": "Board seco: pocos proyectos posibles, tu ventaja de rango justifica c-bet frecuente incluso fuera de posición."
         },
-        "Paired": {
+        "paired": {
           "ip": "Board pareado: el caller rara vez conecta, c-bet pequeño con fuerte ventaja de rango en posición.",
           "oop": "Board pareado: reduce los proyectos, el rango del raiser preflop domina a pesar de estar fuera de posición."
         },
-        "Trips": {
+        "trips": {
           "ip": "Board triplicado: casi nadie conecta, c-bet casi siempre con posición.",
           "oop": "Board triplicado: la ventaja de rango es máxima, c-bet muy frecuente incluso OOP."
         },
-        "SemiWet": {
+        "semiWet": {
           "ip": "Board semi-conectado: algunos proyectos pero la posición ayuda a controlar el bote. C-bet moderado.",
           "oop": "Board semi-conectado: existen proyectos pero tu rango sigue siendo favorable. C-bet con prudencia."
         },
-        "Wet": {
+        "wet": {
           "ip": "Board muy conectado: el caller conecta a menudo, check para preservar tu equidad y bet selectivamente.",
           "oop": "Board muy conectado fuera de posición: tu ventaja de rango se reduce, check frecuentemente."
         }
@@ -3982,9 +3982,9 @@
       },
       "sizing": {
         "prompt": "¿Qué sizing?",
-        "Small": "Pequeño",
-        "Medium": "Mediano",
-        "Large": "Grande",
+        "small": "Pequeño",
+        "medium": "Mediano",
+        "large": "Grande",
         "correct": "¡Sizing correcto!",
         "wrong": "Elegiste {{answer}}, la referencia es {{expected}}"
       },

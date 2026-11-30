@@ -3730,11 +3730,11 @@
         "bigBlind": "BB"
       },
       "texture": {
-        "Dry": "Dry",
-        "SemiWet": "Semi-wet",
-        "Wet": "Wet",
-        "Paired": "Pairé",
-        "Trips": "Trips"
+        "dry": "Dry",
+        "semiWet": "Semi-wet",
+        "wet": "Wet",
+        "paired": "Pairé",
+        "trips": "Trips"
       },
       "ip": "IP",
       "oop": "OOP",
@@ -3753,30 +3753,30 @@
       },
       "sizing": {
         "prompt": "Quel sizing ?",
-        "Small": "Petit (⅓ pot)",
-        "Medium": "Moyen (½ pot)",
-        "Large": "Gros (¾ pot)",
+        "small": "Petit (⅓ pot)",
+        "medium": "Moyen (½ pot)",
+        "large": "Gros (¾ pot)",
         "correct": "Bon sizing !",
         "wrong": "Sizing incorrect — tu as choisi {{answer}}, le repère est {{expected}}"
       },
       "explanation": {
-        "Dry": {
+        "dry": {
           "ip": "Board sec + position : ton range domine, c-bet petit et souvent.",
           "oop": "Board sec : peu de tirages possibles, ton avantage de range justifie un c-bet fréquent même hors position."
         },
-        "Paired": {
+        "paired": {
           "ip": "Board pairé : le caller connecte rarement, c-bet petit avec un fort range advantage en position.",
           "oop": "Board pairé : réduit les tirages, le range du raiser preflop domine malgré l'absence de position."
         },
-        "Trips": {
+        "trips": {
           "ip": "Board triplé : presque personne ne connecte, c-bet quasi systématique avec la position.",
           "oop": "Board triplé : l'avantage de range est maximal, c-bet très fréquent même OOP."
         },
-        "SemiWet": {
+        "semiWet": {
           "ip": "Board semi-connecté : quelques tirages mais la position aide à gérer le pot. C-bet modéré.",
           "oop": "Board semi-connecté : des tirages existent mais ton range reste favorable. C-bet avec prudence."
         },
-        "Wet": {
+        "wet": {
           "ip": "Board très connecté : le caller touche souvent, check pour préserver ton équité et bet sélectivement.",
           "oop": "Board très connecté hors position : ton avantage de range se réduit, check fréquemment."
         }
@@ -3982,9 +3982,9 @@
       },
       "sizing": {
         "prompt": "Quel sizing ?",
-        "Small": "Petit",
-        "Medium": "Moyen",
-        "Large": "Gros",
+        "small": "Petit",
+        "medium": "Moyen",
+        "large": "Gros",
         "correct": "Sizing correct !",
         "wrong": "Vous avez choisi {{answer}}, la référence est {{expected}}"
       },
