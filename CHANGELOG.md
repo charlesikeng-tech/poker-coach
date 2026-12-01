@@ -1,12 +1,29 @@
 # Changelog
 
-## [Non publié]
+## [2026.11.30-22acb61] — 2026-11-30
+
+### Correctifs
+
+- **web**: Align i18n keys with camelCase enum serialization in drill pages
+
+## [2026.11.29-1727938] — 2026-11-29
+
+### Fonctionnalités
+
+- **domain,web**: Mixed spot indicator for borderline opening drill hands
+
+## [2026.11.29-fd6779c] — 2026-11-29
+
+### Correctifs
+
+- **api**: Sequentialize achievement snapshot queries to prevent DbContext concurrency
+
+## [2026.11.29-e53340f] — 2026-11-29
 
 ### Correctifs
 
 - **api**: Replace heavy TournamentDetailService with lightweight format query in ScoutingService
 - **web**: Fix leaderboard accuracy column misalignment
-- **api**: Sequentialize achievement snapshot queries to prevent DbContext concurrency
 
 ### Fonctionnalités
 
@@ -15,7 +32,6 @@
 - **api,web**: Marketing optimizations + live hands counter
 - **web**: Scroll-reveal animations, hero entrance on desktop, gold glow CTA
 - **web**: Card flip, typing effect, parallax and hover lift animations
-- **domain,web**: Mixed spot indicator for borderline opening drill hands
 
 ## [2026.11.27-87945e6] — 2026-11-27
 
