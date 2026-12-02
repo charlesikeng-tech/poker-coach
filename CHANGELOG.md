@@ -5,6 +5,7 @@
 ### Fonctionnalités
 
 - **web**: Add supported rooms strip to landing page
+- **hud**: Add Apple code signing and notarization
 
 ## [2026.11.30-22acb61] — 2026-11-30
 
