@@ -1,11 +1,15 @@
 # Changelog
 
-## [Non publié]
+## [hud-v0.10.9] — 2026-12-02
 
 ### Fonctionnalités
 
 - **web**: Add supported rooms strip to landing page
 - **hud**: Add Apple code signing and notarization
+
+### Maintenance
+
+- **hud**: Bump version to 0.10.9
 
 ## [2026.11.30-22acb61] — 2026-11-30
 
