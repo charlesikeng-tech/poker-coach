@@ -1,5 +1,11 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **web**: Add supported rooms strip to landing page
+
 ## [2026.11.30-22acb61] — 2026-11-30
 
 ### Correctifs
