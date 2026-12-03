@@ -15,6 +15,7 @@ import { LanguageService } from '../../core/i18n/language.service';
 import { formatInteger } from '../../shared/format/format';
 import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { MonthlyReportPanel, ReportableMonth } from '../coaching/monthly-report-panel';
@@ -44,6 +45,7 @@ const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
     Icon,
     WeekReviewPanel,
     MonthlyReportPanel,
+    Spotlight,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-enter' },

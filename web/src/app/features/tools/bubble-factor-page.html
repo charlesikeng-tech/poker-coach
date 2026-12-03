@@ -5,7 +5,7 @@
     <!-- ── Inputs ───────────────────────────────────────────────────── -->
     <div class="inputs">
       <!-- Players -->
-      <section class="glass panel">
+      <section class="glass panel" appSpotlight>
         <div class="section-header">
           <h2>{{ t('players') }}</h2>
           <div class="section-actions">
@@ -62,7 +62,7 @@
       </section>
 
       <!-- Payouts -->
-      <section class="glass panel">
+      <section class="glass panel" appSpotlight>
         <div class="section-header">
           <h2>{{ t('payouts') }}</h2>
           <div class="section-actions">
@@ -143,7 +143,7 @@
 
     <!-- ── Results ─────────────────────────────────────────────────── -->
     @if (result(); as r) {
-      <section class="glass panel results-panel" [style.--bf-color]="bfColor()">
+      <section class="glass panel results-panel" appSpotlight [style.--bf-color]="bfColor()">
         <h2>{{ t('results') }}</h2>
 
         <!-- SVG gauge arc -->
@@ -244,7 +244,7 @@
     }
   </div>
 
-  <aside class="insights glass">
+  <aside class="insights glass" appSpotlight>
     <p class="insights-head">{{ t('insightHead') }}</p>
     <ul class="insight-list">
       <li>{{ t('insight1') }}</li>

@@ -19,7 +19,7 @@
   <!-- ── Compte ────────────────────────────────────────── -->
   @if (activeTab() === 'account') {
     @if (session.user(); as user) {
-      <section class="card glass">
+      <section class="card glass" appSpotlight>
         <h2>{{ t('profile.title') }}</h2>
         <div class="profile-row">
           <div class="avatar">{{ initials() }}</div>
@@ -80,7 +80,7 @@
               @if (summary.currentPeriodEnd) {
                 <span class="plan-renewal">
                   {{ t(summary.cancelAtPeriodEnd ? 'plan.endsAt' : 'plan.renewsAt') }}
-                  {{ summary.currentPeriodEnd | date: 'dd/MM/yyyy' }}
+                  {{ formatDate(summary.currentPeriodEnd) }}
                 </span>
               }
             }
@@ -189,7 +189,7 @@
 
   <!-- ── Sécurité ──────────────────────────────────────── -->
   @if (activeTab() === 'security') {
-    <section class="card glass">
+    <section class="card glass" appSpotlight>
       <h2><app-icon [icon]="icons.KeyRound" />{{ t('password.title') }}</h2>
       <p>{{ t('password.description') }}</p>
       <form (submit)="changePassword($event)" novalidate>
@@ -249,7 +249,7 @@
 
   <!-- ── Données ───────────────────────────────────────── -->
   @if (activeTab() === 'data') {
-    <section class="card glass">
+    <section class="card glass" appSpotlight>
       <h2><app-icon [icon]="icons.Download" />{{ t('export.title') }}</h2>
       <p>{{ t('export.description') }}</p>
       <ul class="contents">

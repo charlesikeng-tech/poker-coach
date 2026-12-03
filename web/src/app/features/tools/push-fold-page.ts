@@ -6,6 +6,7 @@ import {
   HAND_NAMES,
   TOTAL_COMBOS,
 } from '../../shared/ui/range-selector/range-selector';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { type Position, POSITIONS, STACK_SIZES, getPushRange } from './push-fold-data';
 
@@ -26,7 +27,7 @@ const CELLS: readonly Cell[] = HAND_NAMES.map((name, index) => ({
   templateUrl: './push-fold-page.html',
   styleUrl: './push-fold-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, PageHeader],
+  imports: [TranslocoDirective, PageHeader, Spotlight],
 })
 export class PushFoldPage {
   protected readonly positions = POSITIONS;

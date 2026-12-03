@@ -5,7 +5,7 @@
     </section>
   } @else if (data(); as d) {
     @if (d.byPhase.length > 0) {
-      <section class="panel glass">
+      <section class="panel glass" appSpotlight>
         <h2>{{ t('breakdowns.phasesTitle') }}</h2>
         <p class="lead">{{ t('breakdowns.phasesLead') }}</p>
         <div class="table-wrap">
@@ -48,7 +48,7 @@
       </section>
     }
 
-    <section class="panel glass">
+    <section class="panel glass" appSpotlight>
       <h2>{{ t('breakdowns.trendTitle') }}</h2>
       <p class="lead">{{ t('breakdowns.trendLead') }}</p>
       <div class="chips" role="group" [attr.aria-label]="t('breakdowns.trendPick')">

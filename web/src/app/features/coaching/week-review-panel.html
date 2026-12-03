@@ -1,6 +1,6 @@
 <ng-container *transloco="let tr">
   <ng-container *transloco="let t; prefix: 'coach'">
-    <section class="coach-panel glass" aria-live="polite" [attr.aria-busy]="writing()">
+    <section class="coach-panel glass" appSpotlight aria-live="polite" [attr.aria-busy]="writing()">
       <header class="coach-head">
         <h3><app-icon [icon]="icons.Sparkles" />{{ t('review.title') }}</h3>
         @if (weeks().length > 1) {

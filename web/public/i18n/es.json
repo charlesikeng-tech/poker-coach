@@ -18,7 +18,7 @@
     "icm": "Calculadora ICM",
     "potOdds": "Pot Odds / EV",
     "mRatio": "M-Ratio",
-    "equity": "Equidad de manos",
+    "equity": "Equidad de rangos",
     "ev": "Calculadora de EV",
     "tools": "Herramientas",
     "sections": {
@@ -93,7 +93,15 @@
         "itm": "En premios",
         "tournaments": "Torneos",
         "delta": "{{amount}} frente a los {{days}} días anteriores",
-        "noPrevious": "Nada que comparar con el periodo anterior"
+        "noPrevious": "Nada que comparar con el periodo anterior",
+        "itmDown": "{{ pts }} pts",
+        "itmUp": "+{{ pts }} pts",
+        "profitPctDown": "{{ pct }}%",
+        "profitPctUp": "+{{ pct }}%",
+        "topPct": "Top {{ pct }}%",
+        "tournamentsDown": "{{ count }}",
+        "tournamentsUp": "+{{ count }}",
+        "trainingScore": "Puntuación"
       },
       "variance": {
         "title": "Varianza",
@@ -159,6 +167,48 @@
         "continuation": "C-bet",
         "showdown": "Showdown",
         "defense": "Defensa"
+      },
+      "achievementsWidget": {
+        "more": "Ver todo",
+        "title": "🏆 Logros"
+      },
+      "hero": {
+        "badge": "COACHING IA",
+        "cta": "Analizar mis torneos",
+        "description": "Analiza tus sesiones y mejora tu juego con la inteligencia artificial.",
+        "title": "Tu coach poker personal"
+      },
+      "overview": {
+        "badge": "Últimos {{ days }} días",
+        "title": "Vista general"
+      },
+      "profile": {
+        "handsPlayed": "MANOS JUGADAS",
+        "level": {
+          "elite": "Elite",
+          "pro": "Pro",
+          "starter": "Starter",
+          "ultimate": "Ultimate"
+        },
+        "roi30d": "ROI 30D"
+      },
+      "quickAccess": {
+        "debrief": "DEBRIEF IA",
+        "drills": "ENTRENAMIENTO",
+        "leaderboard": "CLASIFICACIÓN",
+        "scouting": "ADVERSARIOS",
+        "title": "Acceso rápido"
+      },
+      "recentHands": {
+        "bookmarks": "Favoritos",
+        "cash": "Cash",
+        "noBookmarks": "Ningún favorito todavía",
+        "noCash": "Ninguna sesión cash todavía",
+        "noSpins": "Ninguna sesión spin todavía",
+        "seeAll": "Ver todo",
+        "spins": "Spins",
+        "title": "Últimas manos",
+        "tournaments": "Torneos"
       }
     },
     "performance": {
@@ -1305,6 +1355,11 @@
       "trust": {
         "title": "Seguridad y confidencialidad",
         "description": "Tus archivos se analizan de forma segura y se eliminan después del tratamiento. Nunca compartimos tus datos."
+      },
+      "steps": {
+        "file": "Archivo",
+        "analysis": "Análisis",
+        "results": "Resultados"
       }
     },
     "notFound": {

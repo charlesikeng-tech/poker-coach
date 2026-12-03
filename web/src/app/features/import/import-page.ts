@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
-import { TranslocoDirective } from '@jsverse/transloco';
+import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   BookOpen,
   ChevronRight,
@@ -15,8 +14,11 @@ import {
 
 import { RouterLink } from '@angular/router';
 
+import { LanguageService } from '../../core/i18n/language.service';
+import { formatDateTime } from '../../shared/format/format';
 import { SupportedRoom, SUPPORTED_ROOMS } from '../../core/poker/rooms';
 import { Button } from '../../shared/ui/button/button';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { RoomBadge } from '../../shared/ui/room-badge/room-badge';
@@ -46,7 +48,6 @@ const KNOWN_ERRORS = new Set([
   selector: 'app-import-page',
   imports: [
     TranslocoDirective,
-    DatePipe,
     RouterLink,
     PageHeader,
     Button,
@@ -54,6 +55,7 @@ const KNOWN_ERRORS = new Set([
     PokerAccounts,
     RoomBadge,
     Stepper,
+    Spotlight,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
@@ -67,6 +69,8 @@ export class ImportPage {
   protected readonly rooms = SUPPORTED_ROOMS;
   protected readonly session = inject(ImportSession);
   private readonly importApi = inject(ImportApi);
+  private readonly language = inject(LanguageService);
+  private readonly transloco = inject(TranslocoService);
   protected readonly dragging = signal(false);
   protected readonly nothingToImport = signal(false);
   protected readonly guideOpen = signal(false);
@@ -85,11 +89,18 @@ export class ImportPage {
   protected readonly history = signal<readonly ImportBatchSummary[]>([]);
   protected readonly historyLoading = signal(true);
 
-  protected readonly importSteps: readonly StepDef[] = [
-    { label: 'Fichier' },
-    { label: 'Analyse' },
-    { label: 'Résultats' },
-  ];
+  protected formatDate(iso: string | null | undefined): string {
+    return formatDateTime(iso, this.language.current());
+  }
+
+  protected readonly importSteps = computed((): readonly StepDef[] => {
+    this.language.current(); // reactive dependency — recomputes on language change
+    return [
+      { label: this.transloco.translate('pages.import.steps.file') },
+      { label: this.transloco.translate('pages.import.steps.analysis') },
+      { label: this.transloco.translate('pages.import.steps.results') },
+    ];
+  });
 
   protected readonly currentStep = computed(() => {
     switch (this.session.phase()) {

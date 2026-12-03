@@ -157,6 +157,57 @@ body::before {
   }
 }
 
+// Stat-tile entrance: a quick upward fade used by `.totals` grids.
+// Set the stagger count per page via @for on the container children.
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+// Section header: title + optional pill badge (e.g. "Vue d'ensemble · 30 j").
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+
+  h2 {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.section-pill {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface-secondary) 60%, transparent);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+// Section title with accent bar (e.g. "Accès rapide", "Dernières mains").
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0;
+
+  &::before {
+    content: '';
+    width: 3px;
+    height: 1em;
+    border-radius: 2px;
+    background: var(--accent-primary);
+  }
+}
+
 // Gains and losses: color is a second channel, the sign is always printed.
 [data-sign='positive'] {
   color: var(--success);

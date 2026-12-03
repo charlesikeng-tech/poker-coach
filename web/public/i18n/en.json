@@ -18,7 +18,7 @@
     "icm": "ICM Calculator",
     "potOdds": "Pot Odds / EV",
     "mRatio": "M-Ratio",
-    "equity": "Hand Equity",
+    "equity": "Range Equity",
     "ev": "EV Calculator",
     "tools": "Tools",
     "sections": {
@@ -93,7 +93,15 @@
         "itm": "In the money",
         "tournaments": "Tournaments",
         "delta": "{{amount}} vs the {{days}} days before",
-        "noPrevious": "Nothing to compare with the period before"
+        "noPrevious": "Nothing to compare with the period before",
+        "trainingScore": "Training Score",
+        "profitPctUp": "↗ +{{pct}}% vs prev. month",
+        "profitPctDown": "↘ {{pct}}% vs prev. month",
+        "tournamentsUp": "↗ +{{count}} vs prev. month",
+        "tournamentsDown": "↘ {{count}} vs prev. month",
+        "itmUp": "↗ +{{pts}} pts",
+        "itmDown": "↘ {{pts}} pts",
+        "topPct": "↗ Top {{pct}}%"
       },
       "variance": {
         "title": "Variance",
@@ -159,6 +167,48 @@
         "continuation": "C-bet",
         "showdown": "Showdown",
         "defense": "Defense"
+      },
+      "hero": {
+        "badge": "AI COACHING",
+        "title": "AI Personalized Coaching",
+        "description": "Analyze your sessions with AI, identify your leaks and get advice tailored to your profile.",
+        "cta": "Start a debrief"
+      },
+      "overview": {
+        "title": "Overview",
+        "badge": "Last {{days}} days"
+      },
+      "quickAccess": {
+        "title": "Quick access",
+        "debrief": "AI DEBRIEF",
+        "drills": "TRAINING",
+        "scouting": "SCOUTING",
+        "leaderboard": "LEADERBOARD"
+      },
+      "recentHands": {
+        "title": "Recent hands",
+        "tournaments": "Tournaments",
+        "cash": "Cash",
+        "spins": "Spins",
+        "bookmarks": "Favorites",
+        "noCash": "No cash sessions yet.",
+        "noSpins": "No spin sessions yet.",
+        "noBookmarks": "Bookmark a hand to find it here.",
+        "seeAll": "See all"
+      },
+      "profile": {
+        "roi30d": "30D ROI",
+        "handsPlayed": "HANDS PLAYED",
+        "level": {
+          "starter": "Starter Level",
+          "pro": "Pro Level",
+          "elite": "Elite Level",
+          "ultimate": "Ultimate Level"
+        }
+      },
+      "achievementsWidget": {
+        "title": "Achievements",
+        "more": "See all"
       }
     },
     "performance": {
@@ -1305,6 +1355,11 @@
       "trust": {
         "title": "Security and privacy",
         "description": "Your files are processed securely and deleted after analysis. We never share your data."
+      },
+      "steps": {
+        "file": "File",
+        "analysis": "Analysis",
+        "results": "Results"
       }
     },
     "notFound": {

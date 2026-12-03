@@ -16,6 +16,7 @@ import { GameTypeService } from '../../core/game-type/game-type.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
 import { CoachingQa } from '../../shared/ui/coaching-qa/coaching-qa';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { Icon } from '../../shared/ui/icon/icon';
 import { coachDate, coachPanelIcons } from '../coaching/coach-panel-utils';
 import {
@@ -44,7 +45,7 @@ const ARCHETYPE_AVATARS: Record<PlayerArchetype, string> = {
 
 @Component({
   selector: 'app-player-profile-panel',
-  imports: [TranslocoDirective, RouterLink, Button, Icon, CoachingQa],
+  imports: [TranslocoDirective, RouterLink, Button, Icon, CoachingQa, Spotlight],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './player-profile-panel.html',
   styleUrl: './player-profile-panel.scss',

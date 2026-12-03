@@ -18,6 +18,7 @@ import { formatInteger } from '../../shared/format/format';
 import { roomName } from '../../core/poker/rooms';
 import { Button } from '../../shared/ui/button/button';
 import { FormatToggle, TableFormat } from '../../shared/ui/format-toggle/format-toggle';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { StatTile } from '../../shared/ui/effects/stat-tile';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../shared/ui/icon/icon';
@@ -100,6 +101,7 @@ const PENDING_REFRESH_MS = 5000;
     AllInLuckPanel,
     BreakdownsPanel,
     PlayerProfilePanel,
+    Spotlight,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-enter' },

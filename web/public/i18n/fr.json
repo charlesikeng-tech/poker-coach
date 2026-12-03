@@ -18,7 +18,7 @@
     "icm": "Calculateur ICM",
     "potOdds": "Pot Odds / EV",
     "mRatio": "M-Ratio",
-    "equity": "Équité des mains",
+    "equity": "Équité des ranges",
     "ev": "Calculateur d'EV",
     "tools": "Outils",
     "sections": {
@@ -93,7 +93,15 @@
         "itm": "ITM",
         "tournaments": "Tournois",
         "delta": "{{amount}} par rapport aux {{days}} jours précédents",
-        "noPrevious": "Rien à comparer sur la période précédente"
+        "noPrevious": "Rien à comparer sur la période précédente",
+        "trainingScore": "Score Training",
+        "profitPctUp": "↗ +{{pct}}% vs mois préc.",
+        "profitPctDown": "↘ {{pct}}% vs mois préc.",
+        "tournamentsUp": "↗ +{{count}} vs mois préc.",
+        "tournamentsDown": "↘ {{count}} vs mois préc.",
+        "itmUp": "↗ +{{pts}} pts",
+        "itmDown": "↘ {{pts}} pts",
+        "topPct": "↗ Top {{pct}}%"
       },
       "variance": {
         "title": "Variance",
@@ -152,13 +160,55 @@
       "radar": {
         "title": "Profil de jeu",
         "more": "Statistiques complètes",
-        "aria": "Radar montrant votre profil de jeu sur 6 dimensions",
+        "aria": "Radar montrant ton profil de jeu sur 6 dimensions",
         "preflop": "Preflop",
         "aggression": "Agression",
         "position": "Position",
         "continuation": "C-bet",
         "showdown": "Showdown",
         "defense": "Défense"
+      },
+      "hero": {
+        "badge": "COACHING IA",
+        "title": "Coaching IA Personnalisé",
+        "description": "Analyse tes sessions avec l’IA, identifie tes leaks et reçois des conseils adaptés à ton profil.",
+        "cta": "Lancer un debrief"
+      },
+      "overview": {
+        "title": "Vue d’ensemble",
+        "badge": "{{days}} derniers jours"
+      },
+      "quickAccess": {
+        "title": "Accès rapide",
+        "debrief": "DEBRIEF IA",
+        "drills": "ENTRAÎNEMENT",
+        "scouting": "ADVERSAIRES",
+        "leaderboard": "CLASSEMENT"
+      },
+      "recentHands": {
+        "title": "Dernières mains",
+        "tournaments": "Tournois",
+        "cash": "Cash",
+        "spins": "Spins",
+        "bookmarks": "Favoris",
+        "noCash": "Aucune session cash pour l’instant.",
+        "noSpins": "Aucune session spin pour l’instant.",
+        "noBookmarks": "Ajoute un favori pour le retrouver ici.",
+        "seeAll": "Voir tout"
+      },
+      "profile": {
+        "roi30d": "ROI 30J",
+        "handsPlayed": "MAINS JOUÉES",
+        "level": {
+          "starter": "Niveau Starter",
+          "pro": "Niveau Pro",
+          "elite": "Niveau Elite",
+          "ultimate": "Niveau Ultimate"
+        }
+      },
+      "achievementsWidget": {
+        "title": "Succès",
+        "more": "Voir tout"
       }
     },
     "performance": {
@@ -499,7 +549,7 @@
         "tilt": {
           "title": "Tilt Tracker",
           "heatmapLabel": "Tilt",
-          "disclaimer": "Score estimé à partir de vos actions et résultats — pas une mesure de votre état émotionnel.",
+          "disclaimer": "Score estimé à partir de tes actions et résultats — pas une mesure de ton état émotionnel.",
           "average": "Moyenne",
           "peak": "Pic",
           "cost": "Coût tilt est.",
@@ -566,7 +616,7 @@
         },
         "error": {
           "title": "Impossible de charger cette revue",
-          "description": "NutsIQ n'a pas pu répondre. Vos données sont intactes : réessayez.",
+          "description": "NutsIQ n'a pas pu répondre. Tes données sont intactes : réessayez.",
           "retry": "Réessayer"
         },
         "errors": {
@@ -575,11 +625,11 @@
           "COACHING_UNAVAILABLE": "Le coach IA n'est pas configuré sur ce serveur.",
           "COACHING_FAILED": "Le coach n'a pas pu répondre. Réessayez.",
           "PLAN_REQUIRED": "Cette fonctionnalité fait partie de Pro.",
-          "PLAN_LIMIT_REACHED": "Vos crédits IA du mois sont épuisés.",
+          "PLAN_LIMIT_REACHED": "Tes crédits IA du mois sont épuisés.",
           "TOURNAMENT_NOT_FOUND": "Ce tournoi est introuvable.",
-          "HANDS_PENDING": "Vos mains sont encore en cours d'analyse.",
+          "HANDS_PENDING": "Tes mains sont encore en cours d'analyse.",
           "NOT_ENOUGH_HANDS": "Pas assez de mains pour que le coach puisse commenter.",
-          "network": "Connexion impossible. Vérifiez votre réseau.",
+          "network": "Connexion impossible. Vérifie ton réseau.",
           "unknown": "Une erreur inattendue s'est produite."
         }
       },
@@ -835,29 +885,29 @@
           },
           "tips": {
             "stealBlindsMore": "Volez leurs blinds plus souvent — ils fold trop",
-            "valueBetBigger": "Sizez vos value bets plus gros — ils payent quand ils call",
+            "valueBetBigger": "Size tes value bets plus gros — ils payent quand ils call",
             "dontBluffRiver": "Ne bluffez pas la river — ils fold rarement à ce stade",
             "foldToThreeBetLess": "Ne sur-foldez pas face à leurs 3-bets — ils bluffent rarement",
             "valueBetRelentlessly": "Value bet sans relâche — ils ne vont pas fold",
             "dontBluff": "Ne bluffez pas — ils call trop wide",
-            "sizeUpValue": "Sizez vos value bets plus gros — ils vont quand même call",
+            "sizeUpValue": "Size tes value bets plus gros — ils vont quand même call",
             "avoidThinBluffs": "Évitez les thin bluffs — choisissez des spots clairs",
             "threeBetLighter": "3-bet plus light — ils open trop wide",
-            "trapWithMonsters": "Trappez avec vos monstres — laissez-les bet",
+            "trapWithMonsters": "Trappe avec tes monstres — laisse-les bet",
             "callDownWider": "Call down plus wide — leur aggression inclut beaucoup de bluffs",
             "avoidFancyPlays": "Évitez les fancy plays — les lignes directes marchent mieux",
             "callDownWide": "Call down wide — ils bluffent bien trop",
-            "letThemBluff": "Laissez-les bluffer — check vos mains fortes pour induire",
-            "potControlMediumHands": "Pot-control vos mains moyennes — ils vont escalader",
-            "raisePremiumsForValue": "Raise vos premiums pour value — ils vont payer",
+            "letThemBluff": "Laisse-les bluffer — check tes mains fortes pour induire",
+            "potControlMediumHands": "Pot-control tes mains moyennes — ils vont escalader",
+            "raisePremiumsForValue": "Raise tes premiums pour value — ils vont payer",
             "respectThreeBets": "Respectez leurs 3-bets — ils sont sérieux",
             "avoidMarginalSpots": "Évitez les spots marginaux — trouvez des adversaires plus simples",
             "bluffScareBoardsMore": "Bluffez les scare boards — ils peuvent fold",
-            "playGto": "Jouez votre jeu GTO — n'essayez pas d'exploiter",
-            "dontDeviate": "Ne déviez pas — ils vont s'ajuster et vous punir",
-            "mixFrequencies": "Mixez vos fréquences — restez imprévisible",
+            "playGto": "Joue ton jeu GTO — n'essaie pas d'exploiter",
+            "dontDeviate": "Ne dévie pas — ils vont s'ajuster et te punir",
+            "mixFrequencies": "Mixe tes fréquences — reste imprévisible",
             "squeezeMoreVsNit": "Squeeze plus souvent — ils fold la plupart de leurs opens face à la pression",
-            "dontSqueezeLight": "Ne squeeze pas light — ils vont call et vous forcer à jouer un gros pot hors position",
+            "dontSqueezeLight": "Ne squeeze pas light — ils vont call et te forcer à jouer un gros pot hors position",
             "squeezeVsLagOpen": "Squeeze leurs opens — leur range est wide et ils ne résistent pas souvent",
             "squeezeWideVsManiac": "Squeeze wide quand ils open — ils jouent trop de mains et fold rarement bien"
           }
@@ -946,7 +996,7 @@
       },
       "hands": "Mains",
       "bb100": "BB gagnées / 100 mains",
-      "bb100ev": "BB/100 (EV adjusted)",
+      "bb100ev": "BB/100 (EV ajusté)",
       "sample": "{{made}} / {{opportunities}}",
       "smallSample": "Moins de 1 000 mains : les taux bougent encore beaucoup d'une session à l'autre.",
       "byPosition": "Par position",
@@ -1305,6 +1355,11 @@
       "trust": {
         "title": "Sécurité et confidentialité",
         "description": "Tes fichiers sont analysés de manière sécurisée et supprimés après traitement. Nous ne partageons jamais tes données."
+      },
+      "steps": {
+        "file": "Fichier",
+        "analysis": "Analyse",
+        "results": "Résultats"
       }
     },
     "notFound": {
@@ -1767,38 +1822,38 @@
         },
         "cbetFlopSizing": {
           "tooLow": {
-            "title": "Votre c-bet au flop est trop petit",
-            "why": "Votre c-bet moyen au flop est de {{rate}} (référence {{min}}–{{max}}) sur {{opportunities}} c-bets. Miser trop peu donne à vos adversaires d'excellentes cotes pour continuer avec des tirages et des mains marginales.",
+            "title": "Ton c-bet au flop est trop petit",
+            "why": "Ton c-bet moyen au flop est de {{rate}} (référence {{min}}–{{max}}) sur {{opportunities}} c-bets. Miser trop peu donne à tes adversaires d'excellentes cotes pour continuer avec des tirages et des mains marginales.",
             "work": "Visez 25–33 % du pot sur la plupart des flops secs. Utilisez 40–50 % pot sur les boards connectés et humides pour faire payer les tirages."
           },
           "tooHigh": {
-            "title": "Votre c-bet au flop est trop gros",
-            "why": "Votre c-bet moyen au flop est de {{rate}} (référence {{min}}–{{max}}) sur {{opportunities}} c-bets. Surmiser le flop risque trop de jetons quand vous êtes payé et fait coucher les mains dont vous voulez l'action.",
-            "work": "Utilisez un c-bet plus petit et standardisé de 25–33 % du pot. Réservez les grosses tailles aux textures de boards spécifiques qui favorisent votre range."
+            "title": "Ton c-bet au flop est trop gros",
+            "why": "Ton c-bet moyen au flop est de {{rate}} (référence {{min}}–{{max}}) sur {{opportunities}} c-bets. Surmiser le flop risque trop de jetons quand tu es payé et fait coucher les mains dont tu veux l'action.",
+            "work": "Utilise un c-bet plus petit et standardisé de 25–33 % du pot. Réserve les grosses tailles aux textures de boards spécifiques qui favorisent ton range."
           }
         },
         "cbetTurnSizing": {
           "tooLow": {
-            "title": "Votre barrel au turn est trop petit",
-            "why": "Votre barrel moyen au turn est de {{rate}} (référence {{min}}–{{max}}) sur {{opportunities}} barrels. Miser petit au turn quand vous continuez votre agression ne construit pas le pot et donne un prix bon marché aux tirages.",
-            "work": "Misez 55–75 % du pot au turn. Un sizing plus gros met la pression sur les ranges de call adverses et construit un pot pour vos value bets ou bluffs à la river."
+            "title": "Ton barrel au turn est trop petit",
+            "why": "Ton barrel moyen au turn est de {{rate}} (référence {{min}}–{{max}}) sur {{opportunities}} barrels. Miser petit au turn quand tu continues ton agression ne construit pas le pot et donne un prix bon marché aux tirages.",
+            "work": "Mise 55–75 % du pot au turn. Un sizing plus gros met la pression sur les ranges de call adverses et construit un pot pour tes value bets ou bluffs à la river."
           },
           "tooHigh": {
-            "title": "Votre barrel au turn est trop gros",
-            "why": "Votre barrel moyen au turn est de {{rate}} (référence {{min}}–{{max}}) sur {{opportunities}} barrels. Surmiser systématiquement le turn surexpose vos jetons avec des mains moyennes et rend vos bluffs trop coûteux.",
-            "work": "Visez 55–75 % du pot au turn. Réservez les overbets (80 %+) aux spots polarisés où vous avez un avantage clair sur les nuts."
+            "title": "Ton barrel au turn est trop gros",
+            "why": "Ton barrel moyen au turn est de {{rate}} (référence {{min}}–{{max}}) sur {{opportunities}} barrels. Surmiser systématiquement le turn surexpose tes jetons avec des mains moyennes et rend tes bluffs trop coûteux.",
+            "work": "Vise 55–75 % du pot au turn. Réserve les overbets (80 %+) aux spots polarisés où tu as un avantage clair sur les nuts."
           }
         },
         "cbetRiverSizing": {
           "tooLow": {
-            "title": "Votre barrel à la river est trop petit",
-            "why": "Votre barrel moyen à la river est de {{rate}} (référence {{min}}–{{max}}) sur {{opportunities}} barrels. Les petites mises river n'extraient pas assez de value des mains fortes et ne mettent pas assez de pression en bluff.",
-            "work": "Misez 60–80 % du pot à la river. La river est une street polarisée : misez gros avec vos mains fortes pour la value et utilisez la même taille pour vos bluffs."
+            "title": "Ton barrel à la river est trop petit",
+            "why": "Ton barrel moyen à la river est de {{rate}} (référence {{min}}–{{max}}) sur {{opportunities}} barrels. Les petites mises river n'extraient pas assez de value des mains fortes et ne mettent pas assez de pression en bluff.",
+            "work": "Mise 60–80 % du pot à la river. La river est une street polarisée : mise gros avec tes mains fortes pour la value et utilise la même taille pour tes bluffs."
           },
           "tooHigh": {
-            "title": "Votre barrel à la river est trop gros",
-            "why": "Votre barrel moyen à la river est de {{rate}} (référence {{min}}–{{max}}) sur {{opportunities}} barrels. Surmiser systématiquement la river rend vos value bets trop transparents et vos bluffs trop coûteux.",
-            "work": "Visez 60–80 % du pot à la river. Utilisez les overbets de façon sélective avec le haut de votre range ou comme bluffs polarisés avec des bloqueurs."
+            "title": "Ton barrel à la river est trop gros",
+            "why": "Ton barrel moyen à la river est de {{rate}} (référence {{min}}–{{max}}) sur {{opportunities}} barrels. Surmiser systématiquement la river rend tes value bets trop transparents et tes bluffs trop coûteux.",
+            "work": "Vise 60–80 % du pot à la river. Utilise les overbets de façon sélective avec le haut de ton range ou comme bluffs polarisés avec des bloqueurs."
           }
         }
       },
@@ -1963,7 +2018,7 @@
     },
     "bookmarks": {
       "title": "Mains sauvegardées",
-      "description": "Les mains que vous avez mises de côté",
+      "description": "Les mains que tu as mises de côté",
       "empty": {
         "title": "Aucun favori",
         "description": "Ajoutez des mains intéressantes depuis le replayer pour les retrouver ici"
@@ -1978,7 +2033,7 @@
       },
       "cash": "Cash game",
       "open": "Ouvrir",
-      "loading": "Chargement de vos favoris…",
+      "loading": "Chargement de tes favoris…",
       "error": {
         "title": "Impossible de charger les favoris",
         "description": "NutsIQ n'a pas pu répondre. Réessaie.",
@@ -2194,13 +2249,13 @@
         "indicator": "Repère personnalisé"
       },
       "vsThreeBet": {
-        "description": "Ce que vous call, 4-bet ou fold quand vous ouvrez et faites face à un 3-bet, main par main.",
-        "openers": "Votre position (ouvreur)",
+        "description": "Ce que tu call, 4-bet ou fold quand tu ouvres et fais face à un 3-bet, main par main.",
+        "openers": "Ta position (ouvreur)",
         "threeBettors": "Position du 3-betteur",
         "facing": "3-bet de :",
         "cellLabel": "{{hand}} : distribué {{dealt}} fois face à ce 3-bet, call {{calls}}, 4-bet {{fourBets}}",
         "gridLabel": {
-          "mine": "Votre réaction au {{opener}} face à un 3-bet du {{threeBettor}}",
+          "mine": "Ta réaction au {{opener}} face à un 3-bet du {{threeBettor}}",
           "reference": "Référence vs 3-bet au {{opener}} face au {{threeBettor}}",
           "gap": "Écart avec la référence au {{opener}} face au 3-bet du {{threeBettor}}"
         },
@@ -2208,7 +2263,7 @@
           "title": "{{opener}} face à un 3-bet du {{threeBettor}}",
           "none": "Aucune situation de ce type pour ces filtres.",
           "counts": "{{calls}} call · {{fourBets}} 4-bet sur {{dealt}} situations",
-          "reference": "Référence : continuer {{continue}}, dont 4-bet {{fourBet}} (vous : {{mine}})."
+          "reference": "Référence : continuer {{continue}}, dont 4-bet {{fourBet}} (toi : {{mine}})."
         },
         "noReference": {
           "short": "Pas de référence entre 15 et 25 BB : les 3-bets deviennent des shoves à ces profondeurs.",
@@ -2223,12 +2278,12 @@
         "gap": {
           "title": "Écart · {{opener}} vs 3-bet du {{threeBettor}}",
           "tooLoose": "{{count}} main(s) jouée(s) là où la référence fold",
-          "tooTight": "{{count}} main(s) de la référence que vous foldez",
+          "tooTight": "{{count}} main(s) de la référence que tu foldes",
           "otherAction": "{{count}} main(s) jouée(s) autrement (call au lieu de 4-bet ou inversement)",
-          "rule": "Une main compte comme jouée si vous la call ou 4-bet au moins la moitié du temps ; entre les deux, la plus fréquente l'emporte."
+          "rule": "Une main compte comme jouée si tu la call ou 4-bet au moins la moitié du temps ; entre les deux, la plus fréquente l'emporte."
         },
         "detail": {
-          "hint": "Survolez une case pour voir combien de fois vous avez reçu cette main face à un 3-bet.",
+          "hint": "Survole une case pour voir combien de fois tu as reçu cette main face à un 3-bet.",
           "never": "Jamais distribué face à ce 3-bet pour ces filtres.",
           "reference": {
             "fold": "Réf : fold",
@@ -2245,7 +2300,7 @@
           "tooTight": "Foldé, là où la référence joue",
           "otherAction": "Joué différemment de la référence"
         },
-        "method": "Situation comptée : après ouverture (relance premier entrant), votre décision face à un seul 3-bet (pas all-in) ; la position du 3-betteur est connue. Référence v{{version}} pour 25 BB et plus."
+        "method": "Situation comptée : après ouverture (relance premier entrant), ta décision face à un seul 3-bet (pas all-in) ; la position du 3-betteur est connue. Référence v{{version}} pour 25 BB et plus."
       }
     },
     "training": {
@@ -2557,7 +2612,7 @@
       },
       "stakesLevel": {
         "title": "Niveau de stakes",
-        "description": "Les plages de référence, diagnostics de leaks et conseils IA s’adaptent à votre niveau.",
+        "description": "Les plages de référence, diagnostics de leaks et conseils IA s’adaptent à ton niveau.",
         "low": "Low stakes",
         "mid": "Mid stakes",
         "high": "High stakes",
@@ -2572,10 +2627,10 @@
         "title": "Notifications par email",
         "weeklySummary": {
           "label": "Résumé IA hebdomadaire",
-          "description": "Chaque lundi, recevez vos stats et un conseil IA personnalisé sur votre principale leak.",
+          "description": "Chaque lundi, reçois tes stats et un conseil IA personnalisé sur ta principale leak.",
           "saved": "Préférence enregistrée"
         },
-        "unsubscribed": "Vous êtes désinscrit du résumé hebdomadaire."
+        "unsubscribed": "Tu es désinscrit du résumé hebdomadaire."
       }
     },
     "privacy": {
@@ -3271,7 +3326,7 @@
         "tilt": {
           "title": "Tilt Tracker",
           "heatmapLabel": "Tilt",
-          "disclaimer": "Score estimé basé sur vos actions et résultats — ne mesure pas votre état émotionnel réel.",
+          "disclaimer": "Score estimé basé sur tes actions et résultats — ne mesure pas ton état émotionnel réel.",
           "average": "Moyen",
           "peak": "Pic",
           "cost": "Coût tilt estimé",
@@ -3597,13 +3652,13 @@
       "push": "Push (all-in)",
       "fold": "Fold",
       "insightHead": "En pratique",
-      "insight1": "Ces ranges sont des approximations Nash pour un push first-in (personne n'a ouvert avant vous). Si un joueur a déjà relancé, resserrez significativement.",
-      "insight2": "En SB, le push est très large car vous ne faites face qu'à un seul adversaire. Plus vous êtes en position précoce, plus la range se resserre.",
+      "insight1": "Ces ranges sont des approximations Nash pour un push first-in (personne n'a ouvert avant toi). Si un joueur a déjà relancé, resserre significativement.",
+      "insight2": "En SB, le push est très large car tu ne fais face qu'à un seul adversaire. Plus tu es en position précoce, plus la range se resserre.",
       "insight3": "En dessous de 10 BB, le jeu preflop se résume souvent à push ou fold. Entre 10 et 20 BB, un open-raise classique reste possible avec les mains les plus fortes."
     },
     "bounty": {
       "title": "Calculateur Bounty PKO",
-      "description": "Calcule l'ajustement bounty sur vos décisions call/fold en tournoi Progressive Knockout.",
+      "description": "Calcule l'ajustement bounty sur tes décisions call/fold en tournoi Progressive Knockout.",
       "inputs": "Paramètres du spot",
       "pot": "Pot actuel (jetons)",
       "call": "Mise à payer (jetons)",
@@ -3623,13 +3678,13 @@
         "unprofitable": "Call non rentable — même avec le bounty, l'equity est insuffisante."
       },
       "insightHead": "En pratique",
-      "insight1": "En PKO, vous recevez la moitié du bounty adverse en cash immédiat. L'autre moitié s'ajoute à votre propre bounty (valeur indirecte estimée à ~50 % de sa face).",
-      "insight2": "Plus le ratio bounty/buy-in est élevé, plus vous pouvez call large. Sur les tables finales PKO, les bounties gonflent et les calls deviennent très wide.",
-      "insight3": "Ce calcul suppose que vous couvrez l'adversaire (vous l'éliminez si vous gagnez). Si c'est l'inverse, le bounty ne s'applique pas à ce spot."
+      "insight1": "En PKO, tu reçois la moitié du bounty adverse en cash immédiat. L'autre moitié s'ajoute à ton propre bounty (valeur indirecte estimée à ~50 % de sa face).",
+      "insight2": "Plus le ratio bounty/buy-in est élevé, plus tu peux call large. Sur les tables finales PKO, les bounties gonflent et les calls deviennent très wide.",
+      "insight3": "Ce calcul suppose que tu couvres l'adversaire (tu l'élimines si tu gagnes). Si c'est l'inverse, le bounty ne s'applique pas à ce spot."
     },
     "variance": {
       "title": "Calculateur de Variance",
-      "description": "Simule la distribution de vos résultats sur un échantillon de tournois. Répondez à « mon downswing est-il normal ? »",
+      "description": "Simule la distribution de tes résultats sur un échantillon de tournois. Réponds à « mon downswing est-il normal ? »",
       "inputs": "Paramètres",
       "roi": "ROI estimé",
       "buyIn": "Buy-in moyen",
@@ -3645,7 +3700,7 @@
       "insightHead": "En pratique",
       "insight1": "La variance en MTT est extrême : même un joueur gagnant peut être perdant sur 500+ tournois. Ne tirez pas de conclusions hâtives sur un petit échantillon.",
       "insight2": "Plus le field est grand, plus la variance est élevée. Un field de 1 000 joueurs génère ~3× plus de variance qu'un field de 100.",
-      "insight3": "Le « nombre de tournois pour être significatif » indique combien il faut jouer pour que votre échantillon dépasse le bruit statistique avec 95 % de confiance."
+      "insight3": "Le « nombre de tournois pour être significatif » indique combien il faut jouer pour que ton échantillon dépasse le bruit statistique avec 95 % de confiance."
     },
     "cashVariance": {
       "title": "Variance Cash Game",
@@ -3788,15 +3843,15 @@
         "real": "Mes mains"
       },
       "real": {
-        "tag": "Votre main du {{date}}",
+        "tag": "Ta main du {{date}}",
         "remaining": "{{count}} à revoir",
         "then": {
-          "check": "Ce jour-là, vous avez checké.",
-          "bet": "Ce jour-là, vous avez misé."
+          "check": "Ce jour-là, tu as checké.",
+          "bet": "Ce jour-là, tu as misé."
         },
         "replay": "Rejouer la main",
         "doneTitle": "Rien à revoir",
-        "doneDescription": "Tous vos spots de c-bet des 90 derniers jours suivent les références, ou vous les avez rejoués correctement. Importez de nouvelles mains pour en trouver d'autres.",
+        "doneDescription": "Tous tes spots de c-bet des 90 derniers jours suivent les références, ou tu les as rejoués correctement. Importe de nouvelles mains pour en trouver d'autres.",
         "toDrill": "Retour au drill"
       }
     },
@@ -3919,7 +3974,7 @@
     },
     "postflopDrill": {
       "title": "Drill Barrel Postflop",
-      "description": "Vous avez relancé preflop et c-bet le flop. Devez-vous barrel le turn ou la river ?",
+      "description": "Tu as relancé preflop et c-bet le flop. Dois-tu barrel le turn ou la river ?",
       "loading": "Chargement…",
       "error": {
         "title": "Échec du chargement",
@@ -3970,11 +4025,11 @@
       },
       "ip": "En position",
       "oop": "Hors position",
-      "yourHand": "Votre main",
+      "yourHand": "Ta main",
       "board": "Board",
       "scenario": {
-        "turn": "Vous avez c-bet le flop et été payé. Barrelez-vous le turn ?",
-        "river": "Vous avez barrelé flop et turn. Tirez-vous la river ?"
+        "turn": "Tu as c-bet le flop et été payé. Est-ce que tu barrel le turn ?",
+        "river": "Tu as barrelé flop et turn. Est-ce que tu tires la river ?"
       },
       "actions": {
         "bet": "Miser",
@@ -3986,7 +4041,7 @@
         "medium": "Moyen",
         "large": "Gros",
         "correct": "Sizing correct !",
-        "wrong": "Vous avez choisi {{answer}}, la référence est {{expected}}"
+        "wrong": "Tu as choisi {{answer}}, la référence est {{expected}}"
       },
       "result": {
         "correct": "Correct !",
@@ -4002,15 +4057,15 @@
         "real": "Mes mains"
       },
       "real": {
-        "tag": "Votre main du {{date}}",
+        "tag": "Ta main du {{date}}",
         "remaining": "{{count}} à revoir",
         "then": {
-          "check": "Ce jour-là, vous avez checké.",
-          "bet": "Ce jour-là, vous avez barrel."
+          "check": "Ce jour-là, tu as checké.",
+          "bet": "Ce jour-là, tu as barrel."
         },
         "replay": "Rejouer la main",
         "doneTitle": "Rien à revoir",
-        "doneDescription": "Tous vos spots de barrel des 90 derniers jours suivent les références, ou vous les avez rejoués correctement. Importez de nouvelles mains pour en trouver d'autres.",
+        "doneDescription": "Tous tes spots de barrel des 90 derniers jours suivent les références, ou tu les as rejoués correctement. Importe de nouvelles mains pour en trouver d'autres.",
         "toDrill": "Retour au drill"
       }
     },
@@ -4018,8 +4073,8 @@
       "title": "Classement",
       "description": "Classement anonyme basé sur la précision et le volume d'entraînement. 50 tentatives minimum.",
       "loading": "Chargement du classement…",
-      "you": "Vous",
-      "yourRank": "Votre rang",
+      "you": "Toi",
+      "yourRank": "Ton rang",
       "totalPlayers": "{{count}} joueurs",
       "period": {
         "7": "7 jours",
@@ -4293,7 +4348,7 @@
       },
       "handCommentary": {
         "title": "Commentaire IA des mains",
-        "description": "Le coach analyse chaque main et vous dit quoi améliorer."
+        "description": "Le coach analyse chaque main et te dit quoi améliorer."
       },
       "phaseStrategy": {
         "title": "Stratégie par phase",
@@ -4305,7 +4360,7 @@
       },
       "hud": {
         "title": "HUD overlay",
-        "description": "Overlay de stats en temps réel sur vos tables, notes IA et profiling adversaire en direct."
+        "description": "Overlay de stats en temps réel sur tes tables, notes IA et profiling adversaire en direct."
       }
     },
     "download": {
@@ -4354,10 +4409,10 @@
       "COACHING_UNAVAILABLE": "Le coach IA n'est pas disponible pour le moment.",
       "COACHING_FAILED": "Le coach n'a pas pu répondre. Réessayez.",
       "PLAN_REQUIRED": "Cette fonctionnalité nécessite un abonnement.",
-      "PLAN_LIMIT_REACHED": "Vos crédits IA du mois sont épuisés.",
+      "PLAN_LIMIT_REACHED": "Tes crédits IA du mois sont épuisés.",
       "UNAVAILABLE": "Le coach IA n'est pas disponible pour le moment.",
       "MODEL_FAILED": "Le coach n'a pas pu répondre. Réessayez.",
-      "network": "Impossible de se connecter. Vérifiez votre réseau.",
+      "network": "Impossible de se connecter. Vérifie ton réseau.",
       "unknown": "Une erreur inattendue est survenue."
     }
   },
@@ -4365,13 +4420,13 @@
     "title": "Premiers pas",
     "subtitle": "Complétez ces étapes pour maîtriser NutsIQ",
     "complete": "Terminé !",
-    "completeSubtitle": "Vous êtes prêt à écraser les tables",
+    "completeSubtitle": "Tu es prêt à écraser les tables",
     "expand": "Développer la liste",
     "collapse": "Réduire la liste",
     "dismiss": "Masquer la liste",
     "steps": {
-      "importHands": "Importer vos historiques de mains",
-      "viewLeaks": "Consulter vos leaks",
+      "importHands": "Importer tes historiques de mains",
+      "viewLeaks": "Consulter tes leaks",
       "getCoaching": "Obtenir un debrief coaching IA",
       "tryDrill": "Essayer un drill d'entraînement",
       "checkOpponent": "Consulter un profil adversaire"
@@ -4411,28 +4466,28 @@
   },
   "achievements": {
     "title": "Succès",
-    "description": "Vos jalons et badges poker",
+    "description": "Tes jalons et badges poker",
     "unlocked": "Succès débloqué !",
     "progress": "{{ current }} / {{ total }} débloqués",
     "firstImport": {
       "name": "Premiers pas",
-      "desc": "Importez votre premier historique"
+      "desc": "Importe ton premier historique"
     },
     "fiftyHands": {
       "name": "Bien parti",
-      "desc": "Analysez 50 mains"
+      "desc": "Analyse 50 mains"
     },
     "hundredHands": {
       "name": "Collecteur",
-      "desc": "Analysez 100 mains"
+      "desc": "Analyse 100 mains"
     },
     "fiveHundredHands": {
       "name": "Base solide",
-      "desc": "Analysez 500 mains"
+      "desc": "Analyse 500 mains"
     },
     "thirtyTournaments": {
       "name": "Habitué",
-      "desc": "Jouez 30 tournois"
+      "desc": "Joue 30 tournois"
     },
     "firstProfit": {
       "name": "Premier gain",
@@ -4452,7 +4507,7 @@
     },
     "firstDrill": {
       "name": "Élève",
-      "desc": "Complétez votre premier drill"
+      "desc": "Complète ton premier drill"
     },
     "drillStreak5": {
       "name": "En feu",
@@ -4464,7 +4519,7 @@
     },
     "firstDebrief": {
       "name": "Élève IA",
-      "desc": "Générez votre premier debrief IA"
+      "desc": "Génère ton premier debrief IA"
     },
     "fiveDebriefs": {
       "name": "Coachable",
@@ -4472,7 +4527,7 @@
     },
     "firstBookmark": {
       "name": "Lecteur",
-      "desc": "Ajoutez votre premier favori"
+      "desc": "Ajoute ton premier favori"
     },
     "fiveBookmarks": {
       "name": "Collectionneur",

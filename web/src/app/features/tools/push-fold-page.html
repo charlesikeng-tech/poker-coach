@@ -1,7 +1,7 @@
 <ng-container *transloco="let t; prefix: 'pages.pushFold'">
   <app-page-header [heading]="t('title')" [description]="t('description')" />
 
-  <div class="controls glass">
+  <div class="controls glass" appSpotlight>
     <div class="control-group">
       <span class="control-label">{{ t('position') }}</span>
       <div class="position-pills" role="radiogroup" [attr.aria-label]="t('position')">
@@ -62,7 +62,7 @@
     </div>
   </section>
 
-  <aside class="insights glass">
+  <aside class="insights glass" appSpotlight>
     <p class="insights-head">{{ t('insightHead') }}</p>
     <ul class="insight-list">
       <li>{{ t('insight1') }}</li>

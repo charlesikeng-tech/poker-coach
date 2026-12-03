@@ -58,7 +58,7 @@
           </div>
 
           @if (stats.multiplierTiers.length > 0) {
-            <section class="panel glass">
+            <section class="panel glass" appSpotlight>
               <h2>{{ t('stats.multipliers') }}</h2>
               <div class="table-wrap">
                 <table>
@@ -95,7 +95,7 @@
         }
       }
 
-      <section class="list glass" [attr.aria-label]="t('list.label')">
+      <section class="list glass" appSpotlight [attr.aria-label]="t('list.label')">
         <div class="list__tools">
           <div class="list__filters">
             <select

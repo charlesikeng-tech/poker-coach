@@ -6,6 +6,7 @@ import { LanguageService } from '../../core/i18n/language.service';
 import { formatInteger } from '../../shared/format/format';
 import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { LeaderboardApi, LeaderboardEntryResponse, LeaderboardResponse } from './leaderboard-api';
 
@@ -15,7 +16,7 @@ const PERIOD_OPTIONS = [7, 30, 90] as const;
 
 @Component({
   selector: 'app-leaderboard-page',
-  imports: [TranslocoDirective, PageHeader, EmptyState, Button],
+  imports: [TranslocoDirective, PageHeader, EmptyState, Button, Spotlight],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-enter' },
   templateUrl: './leaderboard-page.html',

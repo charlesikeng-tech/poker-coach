@@ -231,7 +231,7 @@
                 <p class="nash">{{ t('reference.nash', { stack: data.pushStack }) }}</p>
                 <p class="muted">{{ t('reference.nashNote') }}</p>
               </section>
-              <section class="card glass legend">
+              <section class="card glass legend" appSpotlight>
                 <p><span class="swatch swatch--open"></span>{{ t('pushView.legendCall') }}</p>
                 <p><span class="swatch swatch--fold"></span>{{ t('pushView.legendFold') }}</p>
               </section>
@@ -377,7 +377,7 @@
               }
             }
 
-            <section class="card glass detail" aria-live="polite">
+            <section class="card glass detail" appSpotlight aria-live="polite">
               @if (focus(); as c) {
                 <p class="detail__hand">
                   {{ c.hand }}
@@ -415,7 +415,7 @@
               }
             </section>
 
-            <section class="card glass legend">
+            <section class="card glass legend" appSpotlight>
               @switch (view()) {
                 @case ('mine') {
                   <p><span class="swatch swatch--open"></span>{{ t('legend.open') }}</p>

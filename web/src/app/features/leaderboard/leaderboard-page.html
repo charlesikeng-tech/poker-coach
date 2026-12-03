@@ -33,7 +33,7 @@
         [description]="t('empty.description')"
       />
     } @else {
-      <div class="board glass">
+      <div class="board glass" appSpotlight>
         <table>
           <thead>
             <tr>
@@ -81,7 +81,7 @@
 
       @if (youOutside(); as outside) {
         @if (you(); as me) {
-          <div class="you-card glass">
+          <div class="you-card glass" appSpotlight>
             <p class="you-card__label">{{ t('yourRank') }}</p>
             <div class="you-card__row">
               <span class="you-card__rank">#{{ me.rank }}</span>

@@ -9,6 +9,7 @@ import { BillingService, Feature } from '../../core/billing/billing.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { FormatToggle, TableFormat } from '../../shared/ui/format-toggle/format-toggle';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
@@ -42,6 +43,7 @@ type StreetFilter = PostflopStreet | 'any';
     PlayingCard,
     FormatToggle,
     PlanLock,
+    Spotlight,
   ],
   host: { class: 'page-enter', '(window:keydown)': 'onKey($event)' },
 })

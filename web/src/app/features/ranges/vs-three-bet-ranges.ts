@@ -16,6 +16,7 @@ import { SessionService } from '../../core/auth/session.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { FormatToggle, TableFormat } from '../../shared/ui/format-toggle/format-toggle';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PlanLock } from '../../shared/ui/plan-lock/plan-lock';
@@ -42,7 +43,7 @@ const THIN_SAMPLE = 3;
 
 @Component({
   selector: 'app-vs-three-bet-ranges',
-  imports: [TranslocoDirective, FormatToggle, EmptyState, Button, Icon, PlanLock],
+  imports: [TranslocoDirective, FormatToggle, EmptyState, Button, Icon, PlanLock, Spotlight],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './vs-three-bet-ranges.html',
   styleUrls: ['./ranges-page.scss', './defence-ranges.scss'],

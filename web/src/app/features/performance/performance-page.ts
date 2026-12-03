@@ -23,6 +23,7 @@ import {
 import { roomName } from '../../core/poker/rooms';
 import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { StatTile } from '../../shared/ui/effects/stat-tile';
 import { ProfitBreakdownPopover } from '../../shared/ui/profit-breakdown/profit-breakdown-popover';
 import { Icon } from '../../shared/ui/icon/icon';
@@ -64,6 +65,7 @@ const KNOWN_SPEEDS = new Set(['normal', 'semiturbo', 'turbo', 'hyperturbo']);
     TournamentSelectionPanel,
     StrategyPlanPanel,
     PhaseStrategyPanel,
+    Spotlight,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-enter' },

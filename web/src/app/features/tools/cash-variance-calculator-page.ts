@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { LanguageService } from '../../core/i18n/language.service';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { VarianceSimulationChart } from './variance-simulation-chart';
 
@@ -29,7 +30,7 @@ interface RiskLevel {
   templateUrl: './cash-variance-calculator-page.html',
   styleUrl: './cash-variance-calculator-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, PageHeader, VarianceSimulationChart],
+  imports: [TranslocoDirective, PageHeader, VarianceSimulationChart, Spotlight],
 })
 export class CashVarianceCalculatorPage {
   private readonly language = inject(LanguageService);

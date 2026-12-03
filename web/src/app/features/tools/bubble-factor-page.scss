@@ -65,18 +65,10 @@ input[type='number'] {
   }
 }
 
-// ── Section header ────────────────────────────────────────────────────
+// ── Section header — base in global _effects.scss ────────────────────
 
 .section-header {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
   justify-content: space-between;
-  margin-bottom: var(--space-4);
-
-  h2 {
-    margin-bottom: 0;
-  }
 }
 
 .section-actions {

@@ -16,6 +16,7 @@ import { ChevronLeft, ChevronRight, CircleAlert, Upload, X } from 'lucide';
 import { LanguageService } from '../../core/i18n/language.service';
 import { formatDateTime, formatInteger, formatSignedMoney } from '../../shared/format/format';
 import { StatTile } from '../../shared/ui/effects/stat-tile';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../shared/ui/icon/icon';
@@ -58,6 +59,7 @@ const TABLE_SIZE_FILTERS: readonly TableSizeFilter[] = ['all', '2', '3'];
     StatTile,
     HandReplayPage,
     TiltHeatmapComponent,
+    Spotlight,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-enter', '(window:keydown)': 'onEscape($event)' },

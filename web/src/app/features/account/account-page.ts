@@ -1,4 +1,4 @@
-import { DatePipe, DOCUMENT } from '@angular/common';
+import { DOCUMENT } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -34,9 +34,11 @@ import {
 import { BillingService } from '../../core/billing/billing.service';
 import { CoachApi, CoachInvitation } from '../../core/coach/coach-api';
 import { SessionService, type StakesLevel } from '../../core/auth/session.service';
+import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 
 /**
  * The player's account and their rights over their data: export everything (GDPR access and
@@ -44,7 +46,7 @@ import { PageHeader } from '../../shared/ui/page-header/page-header';
  */
 @Component({
   selector: 'app-account-page',
-  imports: [DatePipe, TranslocoDirective, RouterLink, PageHeader, Button, Icon],
+  imports: [TranslocoDirective, RouterLink, PageHeader, Button, Icon, Spotlight],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-enter' },
   templateUrl: './account-page.html',
@@ -59,6 +61,7 @@ export class AccountPage implements OnInit {
   private readonly route = inject(ActivatedRoute);
   protected readonly session = inject(SessionService);
   protected readonly billing = inject(BillingService);
+  private readonly language = inject(LanguageService);
 
   private readonly coachApi = inject(CoachApi);
 
@@ -75,6 +78,12 @@ export class AccountPage implements OnInit {
     Trash2,
     User,
   };
+
+  protected formatDate(iso: string): string {
+    return new Intl.DateTimeFormat(this.language.current(), { dateStyle: 'medium' }).format(
+      new Date(iso),
+    );
+  }
 
   protected readonly tabs = ['account', 'security', 'data', 'coach'] as const;
   protected readonly activeTab = signal<(typeof this.tabs)[number]>('account');

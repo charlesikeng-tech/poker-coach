@@ -3,6 +3,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { HeatmapData, RangeSelector } from '../../shared/ui/range-selector/range-selector';
 import { EquityApi, EquityPlayerResult, HeatmapCellResult } from './equity-api';
@@ -35,7 +36,7 @@ function parseBoard(input: string): string[] | null {
   templateUrl: './equity-page.html',
   styleUrl: './equity-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, PageHeader, Button, RangeSelector],
+  imports: [TranslocoDirective, PageHeader, Button, RangeSelector, Spotlight],
 })
 export class EquityPage {
   private readonly api = inject(EquityApi);

@@ -2,7 +2,7 @@
   <app-page-header [heading]="t('title')" [description]="t('description')" />
 
   <div class="layout">
-    <section class="glass panel inputs">
+    <section class="glass panel inputs" appSpotlight>
       <h2>{{ t('inputs') }}</h2>
 
       <div class="fields">
@@ -58,7 +58,7 @@
       </div>
     </section>
 
-    <section class="glass panel results">
+    <section class="glass panel results" appSpotlight>
       <h2>{{ t('results') }}</h2>
 
       <div class="prob-hero" [attr.data-positive]="profitProbability() >= 50">
@@ -115,7 +115,7 @@
     </section>
   </div>
 
-  <aside class="insights glass">
+  <aside class="insights glass" appSpotlight>
     <p class="insights-head">{{ t('insightHead') }}</p>
     <ul class="insight-list">
       <li>{{ t('insight1') }}</li>

@@ -16,6 +16,7 @@ import { Check, CircleAlert, Flame, LoaderCircle, RotateCcw, Sparkles, X } from 
 import { AudioService } from '../../core/audio/audio.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { TableFormat } from '../../shared/ui/format-toggle/format-toggle';
 import { Icon } from '../../shared/ui/icon/icon';
@@ -51,7 +52,7 @@ const PENDING_REFRESH_MS = 4000;
  */
 @Component({
   selector: 'app-sizing-drill',
-  imports: [TranslocoDirective, RouterLink, Button, EmptyState, Icon, PokerTable],
+  imports: [TranslocoDirective, RouterLink, Button, EmptyState, Icon, PokerTable, Spotlight],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(window:keydown)': 'onKey($event)' },
   templateUrl: './sizing-drill.html',

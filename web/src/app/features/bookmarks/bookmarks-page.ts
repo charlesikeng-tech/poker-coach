@@ -21,6 +21,7 @@ import { Button } from '../../shared/ui/button/button';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { BookmarkListResponse, BookmarkSummary, HandsApi } from '../hands/hands-api';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -29,7 +30,7 @@ const PAGE_SIZE = 20;
 
 @Component({
   selector: 'app-bookmarks-page',
-  imports: [TranslocoDirective, RouterLink, Button, EmptyState, Icon, PageHeader],
+  imports: [TranslocoDirective, RouterLink, Button, EmptyState, Icon, PageHeader, Spotlight],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-enter' },
   templateUrl: './bookmarks-page.html',

@@ -32,6 +32,7 @@ import { BillingInterval, PaidPlan, SubscriptionStatus } from '../../core/billin
 import { Button } from '../../shared/ui/button/button';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 
 // Mirrors backend/src/PokerCoach.Api/Admin (ADR-0015).
 
@@ -288,7 +289,7 @@ const ADMIN_ERRORS = new Set([
  */
 @Component({
   selector: 'app-admin-page',
-  imports: [SlicePipe, TranslocoDirective, PageHeader, Button, Icon],
+  imports: [SlicePipe, TranslocoDirective, PageHeader, Button, Icon, Spotlight],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-enter' },
   templateUrl: './admin-page.html',

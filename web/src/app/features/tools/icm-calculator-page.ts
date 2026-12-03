@@ -4,6 +4,7 @@ import { Calculator } from 'lucide';
 
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { IcmApi, IcmPlayerResult } from './icm-api';
@@ -25,7 +26,7 @@ const MAX_PLAYERS = 10;
   templateUrl: './icm-calculator-page.html',
   styleUrl: './icm-calculator-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, PageHeader, Button, Icon],
+  imports: [TranslocoDirective, PageHeader, Button, Icon, Spotlight],
 })
 export class IcmCalculatorPage {
   private readonly api = inject(IcmApi);

@@ -57,7 +57,7 @@
   @if (activeTab() === 'overview') {
     <!-- Dashboard stats -->
     @if (dashboardStats(); as ds) {
-      <section class="card glass">
+      <section class="card glass" appSpotlight>
         <h2><app-icon [icon]="icons.Activity" />{{ t('stats.title') }}</h2>
         <div class="stats-grid">
           <div class="kpi-card">
@@ -192,7 +192,7 @@
       </section>
     }
 
-    <section class="card glass">
+    <section class="card glass" appSpotlight>
       <h2><app-icon [icon]="icons.Mail" />{{ t('invite.title') }}</h2>
       <p>{{ t('invite.description') }}</p>
       <form class="grant-form" (submit)="invite($event)">
@@ -480,7 +480,7 @@
 
   <!-- ═══════════════════════ USERS TAB ═══════════════════════ -->
   @if (activeTab() === 'users') {
-    <section class="card glass">
+    <section class="card glass" appSpotlight>
       <h2><app-icon [icon]="icons.Users" />{{ t('users.title') }}</h2>
       <p>{{ t('users.description') }}</p>
 
@@ -785,7 +785,7 @@
 
   <!-- ═══════════════════════ AUDIT TAB ═══════════════════════ -->
   @if (activeTab() === 'audit') {
-    <section class="card glass">
+    <section class="card glass" appSpotlight>
       <h2><app-icon [icon]="icons.ScrollText" />{{ t('audit.title') }}</h2>
       <p>{{ t('audit.description') }}</p>
 

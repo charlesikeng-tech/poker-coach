@@ -90,7 +90,7 @@
             <p class="hint">{{ t('cash.pending', { count: report.pendingHands }) }}</p>
           }
 
-          <section class="panel glass">
+          <section class="panel glass" appSpotlight>
             <h2>{{ t('cash.chartTitle') }}</h2>
             @if (cashChartPoints().length > 1) {
               <app-line-chart
@@ -172,7 +172,7 @@
           }
 
           @if (cashDays().length > 0) {
-            <section class="panel glass">
+            <section class="panel glass" appSpotlight>
               <h2>{{ t('cash.debrief.title') }}</h2>
               <label>
                 <span>{{ t('cash.debrief.selectDay') }}</span>
@@ -345,7 +345,7 @@
         }
 
         @if (showBountyCard()) {
-          <section class="panel glass bounty-card">
+          <section class="panel glass bounty-card" appSpotlight>
             <h2>{{ t('bounty.title') }}</h2>
             <div class="totals">
               <app-stat-tile

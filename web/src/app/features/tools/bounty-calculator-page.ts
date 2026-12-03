@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { LanguageService } from '../../core/i18n/language.service';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 
 @Component({
@@ -9,7 +10,7 @@ import { PageHeader } from '../../shared/ui/page-header/page-header';
   templateUrl: './bounty-calculator-page.html',
   styleUrl: './bounty-calculator-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, PageHeader],
+  imports: [TranslocoDirective, PageHeader, Spotlight],
 })
 export class BountyCalculatorPage {
   private readonly language = inject(LanguageService);

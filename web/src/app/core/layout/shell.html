@@ -169,13 +169,12 @@
         @if (creditsLeft() !== null) {
           <a
             class="topbar__credits"
-            [class.topbar__credits--low]="creditsLeft()! <= 5 && creditsLeft()! > 0"
-            [class.topbar__credits--empty]="creditsLeft() === 0"
+            [attr.data-level]="creditLevel()"
             routerLink="/subscription"
             [attr.title]="t('shell.credits')"
           >
-            <app-icon [icon]="icons.Sparkles" />
-            <span>{{ creditsLeft() }}</span>
+            <span class="topbar__credits-icon">C</span>
+            <span class="topbar__credits-count">{{ creditsLeft() }}</span>
           </a>
         }
 
@@ -214,19 +213,15 @@
         </button>
 
         @if (session.user(); as user) {
-          <a class="topbar__user" routerLink="/account" [attr.title]="t('shell.account')">{{
-            user.displayName
-          }}</a>
+          <a
+            class="topbar__avatar"
+            routerLink="/account"
+            [attr.title]="t('shell.account')"
+            [attr.data-plan]="billing.plan()"
+          >
+            {{ initials() }}
+          </a>
         }
-        <button
-          type="button"
-          class="icon-button"
-          [attr.aria-label]="t('shell.signOut')"
-          [attr.title]="t('shell.signOut')"
-          (click)="signOut()"
-        >
-          <app-icon [icon]="icons.LogOut" />
-        </button>
       </header>
 
       @if (session.user()?.isImpersonating) {

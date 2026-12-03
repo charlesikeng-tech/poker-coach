@@ -2,7 +2,7 @@
   <app-page-header [heading]="t('title')" [description]="t('description')" />
 
   <ng-template #settingsForm let-onboarding="onboarding">
-    <form class="settings glass" (submit)="$event.preventDefault(); saveSettings()">
+    <form class="settings glass" appSpotlight (submit)="$event.preventDefault(); saveSettings()">
       @if (onboarding) {
         <div class="settings-intro">
           <span class="settings-icon"><app-icon [icon]="icons.Wallet" /></span>
@@ -144,7 +144,7 @@
       }
 
       <div class="grid">
-        <section class="panel glass limit" [attr.data-tone]="limitTone()">
+        <section class="panel glass limit" appSpotlight [attr.data-tone]="limitTone()">
           <h2>{{ t('limit.title') }}</h2>
           <p class="limit-figure">
             <span class="numeric">{{ money(summary.limit.maxAverageBuyIn) }}</span>
@@ -176,7 +176,7 @@
           }
         </section>
 
-        <section class="panel glass roi">
+        <section class="panel glass roi" appSpotlight>
           <h2>{{ t('roi.title') }}</h2>
           @if (roiScale(); as scale) {
             <p class="roi-figure numeric" [attr.data-sign]="sign(summary.roi.mean)">

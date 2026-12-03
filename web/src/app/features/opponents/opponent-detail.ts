@@ -15,6 +15,7 @@ import { ArrowLeft, BrainCircuit, NotebookPen, Save, Swords, Tag, X } from 'luci
 import { LanguageService } from '../../core/i18n/language.service';
 import { formatDateTime } from '../../shared/format/format';
 import { Button } from '../../shared/ui/button/button';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { Icon } from '../../shared/ui/icon/icon';
 import {
   ExploitResponse,
@@ -28,7 +29,7 @@ type LoadState = 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'app-opponent-detail',
-  imports: [TranslocoDirective, RouterLink, Button, Icon],
+  imports: [TranslocoDirective, RouterLink, Button, Icon, Spotlight],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './opponent-detail.html',
   styleUrl: './opponent-detail.scss',

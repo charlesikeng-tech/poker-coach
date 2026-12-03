@@ -324,13 +324,6 @@
   }
 }
 
-@keyframes tile-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
 .stat-tile--hero {
   grid-column: span 2;
   border-color: color-mix(in srgb, var(--accent-primary) 25%, transparent);

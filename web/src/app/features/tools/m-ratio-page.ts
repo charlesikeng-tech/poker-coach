@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { LanguageService } from '../../core/i18n/language.service';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 
 type Zone = 'green' | 'yellow' | 'orange' | 'red' | 'dead';
@@ -19,7 +20,7 @@ function zone(m: number): Zone {
   templateUrl: './m-ratio-page.html',
   styleUrl: './m-ratio-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, PageHeader],
+  imports: [TranslocoDirective, PageHeader, Spotlight],
 })
 export class MRatioPage {
   private readonly language = inject(LanguageService);

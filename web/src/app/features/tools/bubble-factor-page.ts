@@ -4,6 +4,7 @@ import { Calculator } from 'lucide';
 
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 import { BubbleFactorApi, BubbleFactorResponse } from './bubble-factor-api';
@@ -25,7 +26,7 @@ const MAX_PLAYERS = 10;
   templateUrl: './bubble-factor-page.html',
   styleUrl: './bubble-factor-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, PageHeader, Button, Icon],
+  imports: [TranslocoDirective, PageHeader, Button, Icon, Spotlight],
 })
 export class BubbleFactorPage {
   private readonly api = inject(BubbleFactorApi);

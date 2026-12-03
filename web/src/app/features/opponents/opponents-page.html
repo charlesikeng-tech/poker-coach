@@ -41,7 +41,7 @@
         />
       } @else {
         <div class="workspace">
-          <section class="list glass" [attr.aria-label]="t('list.label')">
+          <section class="list glass" appSpotlight [attr.aria-label]="t('list.label')">
             <div class="list__tools">
               <label class="search">
                 <app-icon [icon]="icons.Search" />
@@ -119,7 +119,7 @@
           <div class="detail">
             <router-outlet />
             @if (selectedId() === null) {
-              <section class="overview glass" [attr.aria-label]="t('overview.label')">
+              <section class="overview glass" appSpotlight [attr.aria-label]="t('overview.label')">
                 <app-icon [icon]="icons.Users" />
                 <div>
                   <h2>{{ t('overview.pickTitle') }}</h2>
@@ -159,7 +159,7 @@
     } @else {
       <div class="workspace">
         <!-- List pane -->
-        <section class="list glass" [attr.aria-label]="t('list.label')">
+        <section class="list glass" appSpotlight [attr.aria-label]="t('list.label')">
           <div class="list__tools">
             <label class="search">
               <app-icon [icon]="icons.Search" />
@@ -266,7 +266,7 @@
         <div class="detail">
           <router-outlet />
           @if (selectedId() === null) {
-            <section class="overview glass" [attr.aria-label]="t('overview.label')">
+            <section class="overview glass" appSpotlight [attr.aria-label]="t('overview.label')">
               <app-icon [icon]="icons.Users" />
               <div>
                 <h2>{{ t('overview.pickTitle') }}</h2>

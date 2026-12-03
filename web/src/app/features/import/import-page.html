@@ -3,7 +3,7 @@
 
   <app-stepper
     class="import-stepper"
-    [steps]="importSteps"
+    [steps]="importSteps()"
     [current]="currentStep()"
     [ariaLabel]="t('progress.label')"
   />
@@ -65,7 +65,7 @@
           </div>
         }
         @default {
-          <section class="progress glass" aria-live="polite">
+          <section class="progress glass" appSpotlight aria-live="polite">
             <header class="progress__header">
               <h2>
                 @switch (session.phase()) {
@@ -207,9 +207,7 @@
           @for (batch of history(); track batch.batchId) {
             <li class="history-item glass spotlight">
               <div class="history-item__top">
-                <span class="history-item__date">{{
-                  batch.createdAt | date: 'dd MMM yyyy, HH:mm'
-                }}</span>
+                <span class="history-item__date">{{ formatDate(batch.createdAt) }}</span>
                 <span
                   class="history-badge"
                   [class.history-badge--completed]="batch.status === 'completed'"
@@ -237,7 +235,7 @@
     </aside>
   </div>
 
-  <a class="trust-banner glass spotlight" routerLink="/privacy">
+  <a class="trust-banner glass spotlight" appSpotlight routerLink="/privacy">
     <span class="trust-banner__icon">
       <app-icon [icon]="icons.ShieldCheck" />
     </span>

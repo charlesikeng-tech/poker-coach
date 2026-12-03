@@ -22,6 +22,7 @@ import {
   formatSignedPercent,
 } from '../../shared/format/format';
 import { Button } from '../../shared/ui/button/button';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { StatTile } from '../../shared/ui/effects/stat-tile';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { Icon } from '../../shared/ui/icon/icon';
@@ -72,6 +73,7 @@ function localDay(date: Date): string {
     LineChart,
     StatTile,
     Icon,
+    Spotlight,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-enter' },

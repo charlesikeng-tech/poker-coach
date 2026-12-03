@@ -140,7 +140,7 @@
       </app-empty-state>
     } @else if (spot(); as s) {
       <div class="room">
-        <section class="table-card glass">
+        <section class="table-card glass" appSpotlight>
           <div class="spot-head">
             <p class="question">
               @if (s.real; as real) {
@@ -229,7 +229,7 @@
         </section>
 
         <aside class="side">
-          <section class="card glass score">
+          <section class="card glass score" appSpotlight>
             <div>
               <p class="score__value numeric">{{ session().correct }} / {{ session().answered }}</p>
               <p class="muted">{{ t('session') }}</p>

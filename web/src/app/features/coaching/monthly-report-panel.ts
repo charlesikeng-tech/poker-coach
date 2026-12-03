@@ -17,6 +17,7 @@ import { Button } from '../../shared/ui/button/button';
 import { CoachingQa } from '../../shared/ui/coaching-qa/coaching-qa';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PlanLock } from '../../shared/ui/plan-lock/plan-lock';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { coachDate, coachPanelIcons, coachWrite } from './coach-panel-utils';
 import { CoachingApi, MonthlyReport, notWrittenYet } from './coaching-api';
 
@@ -35,7 +36,7 @@ export interface ReportableMonth {
 
 @Component({
   selector: 'app-monthly-report-panel',
-  imports: [TranslocoDirective, RouterLink, PlanLock, Button, Icon, CoachingQa],
+  imports: [TranslocoDirective, RouterLink, PlanLock, Button, Icon, CoachingQa, Spotlight],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './monthly-report-panel.html',
   styleUrls: ['./coach-panel.scss'],

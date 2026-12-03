@@ -12,6 +12,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 
 import { LanguageService } from '../../core/i18n/language.service';
 import { formatInteger } from '../../shared/format/format';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { LineChart, LinePoint } from '../../shared/ui/line-chart/line-chart';
 import {
   StatLine,
@@ -60,7 +61,7 @@ const THIN_MONTH = 30;
  */
 @Component({
   selector: 'app-statistics-breakdowns',
-  imports: [TranslocoDirective, LineChart],
+  imports: [TranslocoDirective, LineChart, Spotlight],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './breakdowns-panel.html',
   styleUrl: './breakdowns-panel.scss',

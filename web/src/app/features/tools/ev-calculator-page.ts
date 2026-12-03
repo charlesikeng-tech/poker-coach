@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { TranslocoDirective } from '@jsverse/transloco';
 
 import { LanguageService } from '../../core/i18n/language.service';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { PageHeader } from '../../shared/ui/page-header/page-header';
 
 type Action = 'fold' | 'call' | 'raise';
@@ -16,7 +17,7 @@ interface EvResult {
   templateUrl: './ev-calculator-page.html',
   styleUrl: './ev-calculator-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoDirective, PageHeader],
+  imports: [TranslocoDirective, PageHeader, Spotlight],
 })
 export class EvCalculatorPage {
   private readonly language = inject(LanguageService);

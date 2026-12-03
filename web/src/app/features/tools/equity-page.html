@@ -63,7 +63,7 @@
     </div>
 
     <div class="side-col">
-      <section class="glass panel">
+      <section class="glass panel" appSpotlight>
         <h2>{{ t('board') }}</h2>
         <input
           type="text"
@@ -101,7 +101,7 @@
       </div>
 
       @if (results(); as players) {
-        <section class="glass panel results-panel">
+        <section class="glass panel results-panel" appSpotlight>
           <h2>{{ t('results') }}</h2>
           <div class="equity-bars">
             @for (player of players; track $index) {

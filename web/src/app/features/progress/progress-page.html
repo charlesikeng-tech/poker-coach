@@ -152,7 +152,7 @@
           </section>
 
           <aside class="side">
-            <section class="card glass goal">
+            <section class="card glass goal" appSpotlight>
               <svg viewBox="0 0 80 80" class="ring" aria-hidden="true">
                 <circle cx="40" cy="40" [attr.r]="ringRadius" class="ring-track" />
                 <circle
@@ -198,7 +198,7 @@
       }
 
       @if (r.history.length > 0) {
-        <section class="history glass">
+        <section class="history glass" appSpotlight>
           <h2>{{ t('history.title') }}</h2>
           <ul>
             @for (w of r.history; track w.weekStart) {

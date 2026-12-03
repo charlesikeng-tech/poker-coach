@@ -16,6 +16,7 @@ import { BillingService, Feature } from '../../core/billing/billing.service';
 import { SessionService } from '../../core/auth/session.service';
 import { LanguageService } from '../../core/i18n/language.service';
 import { Button } from '../../shared/ui/button/button';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
 import { FormatToggle, TableFormat } from '../../shared/ui/format-toggle/format-toggle';
 import { Icon } from '../../shared/ui/icon/icon';
@@ -69,6 +70,7 @@ const RANKS = 'AKQJT98765432';
     FormatToggle,
     PokerTable,
     SizingDrill,
+    Spotlight,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'page-enter', '(window:keydown)': 'onKey($event)' },

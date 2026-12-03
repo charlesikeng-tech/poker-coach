@@ -14,6 +14,7 @@ import { HelpCircle } from 'lucide';
 
 import { LanguageService } from '../../core/i18n/language.service';
 import { formatDateTime } from '../../shared/format/format';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { StatTile } from '../../shared/ui/effects/stat-tile';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PlayingCard } from '../../shared/ui/playing-card/playing-card';
@@ -29,7 +30,7 @@ const FEW_ALL_INS = 30;
  */
 @Component({
   selector: 'app-all-in-luck',
-  imports: [TranslocoDirective, RouterLink, Icon, StatTile, LineChart, PlayingCard],
+  imports: [TranslocoDirective, RouterLink, Icon, StatTile, LineChart, PlayingCard, Spotlight],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './all-in-luck.html',
   styleUrl: './all-in-luck.scss',

@@ -3,7 +3,7 @@
 
   <!-- ── Inputs + Results ─────────────────────────────────────────── -->
   <div class="layout">
-    <section class="glass panel inputs">
+    <section class="glass panel inputs" appSpotlight>
       <h2>{{ t('inputs') }}</h2>
 
       <div class="fields">
@@ -62,7 +62,7 @@
       </div>
     </section>
 
-    <section class="glass panel results">
+    <section class="glass panel results" appSpotlight>
       <h2>{{ t('results') }}</h2>
 
       <dl class="metrics">
@@ -105,7 +105,7 @@
   </div>
 
   <!-- ── Chart ────────────────────────────────────────────────────── -->
-  <section class="glass panel chart-section">
+  <section class="glass panel chart-section" appSpotlight>
     <div class="chart-header">
       <h2>{{ t('chart.title') }}</h2>
       <button

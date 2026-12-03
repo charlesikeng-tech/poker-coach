@@ -45,7 +45,7 @@
     </p>
 
     @if (d.confidence === 'low' || d.confidence === 'none') {
-      <div class="confidence-warning glass">
+      <div class="confidence-warning glass" appSpotlight>
         <span class="confidence-warning__icon">⚠️</span>
         <span>{{ t('confidence.warning') }}</span>
       </div>

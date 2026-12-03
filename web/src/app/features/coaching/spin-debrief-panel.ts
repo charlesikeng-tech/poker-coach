@@ -17,6 +17,7 @@ import { CoachingQa } from '../../shared/ui/coaching-qa/coaching-qa';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PlanLock } from '../../shared/ui/plan-lock/plan-lock';
 import { PlayingCard } from '../../shared/ui/playing-card/playing-card';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { coachDate, coachPanelIcons, coachWrite } from './coach-panel-utils';
 import { CoachingApi, SpinDebrief, SpinDebriefMoment, notWrittenYet } from './coaching-api';
 
@@ -35,7 +36,16 @@ type PanelState =
 
 @Component({
   selector: 'app-spin-debrief-panel',
-  imports: [TranslocoDirective, RouterLink, PlanLock, Button, Icon, PlayingCard, CoachingQa],
+  imports: [
+    TranslocoDirective,
+    RouterLink,
+    PlanLock,
+    Button,
+    Icon,
+    PlayingCard,
+    CoachingQa,
+    Spotlight,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './spin-debrief-panel.html',
   styleUrls: ['./coach-panel.scss', './debrief-panel.scss'],

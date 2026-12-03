@@ -19,6 +19,7 @@ import { Icon } from '../../shared/ui/icon/icon';
 import { PlanLock } from '../../shared/ui/plan-lock/plan-lock';
 import { GameType } from '../statistics/statistics-api';
 import { positionShort } from '../training/spot-table';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { coachDate, coachPanelIcons, coachWrite } from './coach-panel-utils';
 import { CoachingApi, ReviewedPriority, WeekReview, notWrittenYet } from './coaching-api';
 
@@ -44,7 +45,7 @@ export interface ReviewableWeek {
  */
 @Component({
   selector: 'app-week-review-panel',
-  imports: [TranslocoDirective, RouterLink, PlanLock, Button, Icon, CoachingQa],
+  imports: [TranslocoDirective, RouterLink, PlanLock, Button, Icon, CoachingQa, Spotlight],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './week-review-panel.html',
   styleUrls: ['./coach-panel.scss', './week-review-panel.scss'],

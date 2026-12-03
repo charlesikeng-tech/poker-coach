@@ -16,7 +16,6 @@ import {
   Eye,
   EyeOff,
   History,
-  LogOut,
   Menu,
   Volume2,
   VolumeOff,
@@ -134,7 +133,6 @@ export class Shell {
     Eye,
     EyeOff,
     History,
-    LogOut,
     Menu,
     Moon,
     PanelLeftClose,
@@ -235,6 +233,12 @@ export class Shell {
   protected readonly firstName = computed(
     () => this.session.user()?.displayName.trim().split(/\s+/)[0] ?? '',
   );
+  protected readonly initials = computed(() => {
+    const name = this.session.user()?.displayName ?? '';
+    const parts = name.trim().split(/\s+/);
+    if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+    return name.substring(0, 2).toUpperCase();
+  });
 
   constructor() {
     void this.billing.load();

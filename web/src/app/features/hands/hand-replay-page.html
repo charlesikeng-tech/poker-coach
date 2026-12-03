@@ -127,7 +127,7 @@
         </header>
 
         <div class="replay">
-          <section class="table-card glass" [attr.aria-label]="t('table')">
+          <section class="table-card glass" appSpotlight [attr.aria-label]="t('table')">
             <app-poker-table
               [view]="tableView()"
               [format]="chipsFormat()"
@@ -273,7 +273,11 @@
 
           <!-- AI Commentary -->
           @if (commentary() || commentaryLoading() || commentaryError() || commentaryAvailable()) {
-            <section class="commentary glass" [attr.aria-label]="t('commentary.title')">
+            <section
+              class="commentary glass"
+              appSpotlight
+              [attr.aria-label]="t('commentary.title')"
+            >
               <h2 class="commentary__title">
                 <app-icon [icon]="icons.BotMessageSquare" />
                 {{ t('commentary.title') }}
@@ -321,7 +325,7 @@
           }
 
           <!-- Action log -->
-          <aside class="log glass" [attr.aria-label]="t('log')">
+          <aside class="log glass" appSpotlight [attr.aria-label]="t('log')">
             <h2 class="log__title">{{ t('log') }}</h2>
             <p class="log__legend" [title]="t('playerTypes.legend')">
               {{ t('playerTypes.legend') }}

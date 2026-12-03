@@ -1,13 +1,4 @@
 <ng-container *transloco="let t; prefix: 'pages.dashboard'">
-  <app-page-header [heading]="t('title')" [description]="t('description')">
-    @if (data()?.recent?.totalCount) {
-      <a appButton variant="primary" routerLink="/import">
-        <app-icon [icon]="icons.Upload" />
-        {{ t('importAction') }}
-      </a>
-    }
-  </app-page-header>
-
   @if (state() === 'error') {
     <app-empty-state
       [icon]="icons.CircleAlert"
@@ -26,253 +17,318 @@
       }
       <app-onboarding-wizard [firstName]="firstName()" />
     } @else {
-      @if (data.unconfirmedAccounts > 0 || missingSummaries() > 0 || dueReviews() > 0) {
-        <div class="alerts">
-          @if (dueReviews() > 0) {
-            <a class="alert glass" routerLink="/training" appSpotlight>
-              <app-icon [icon]="icons.Dumbbell" />
-              <span>{{ t('alerts.dueReviews', { count: dueReviews() }) }}</span>
-            </a>
-          }
-          @if (data.unconfirmedAccounts > 0) {
-            <a class="alert glass" routerLink="/import" appSpotlight>
-              <app-icon [icon]="icons.UserRound" />
-              <span>{{ t('alerts.unconfirmed') }}</span>
-            </a>
-          }
-          @if (missingSummaries() > 0) {
-            <a class="alert glass" routerLink="/tournaments" appSpotlight>
-              <app-icon [icon]="icons.FileWarning" />
-              <span>{{ t('alerts.missingSummaries', { count: missingSummaries() }) }}</span>
-            </a>
-          }
-        </div>
-      }
-
-      <h2 class="section-title">{{ t('window', { days: windowDays }) }}</h2>
-
-      <ng-template #mttBlock>
-        <div class="totals">
-          <app-stat-tile
-            class="stat-tile--hero"
-            [label]="t('totals.profit')"
-            [value]="data.current.totals.profit"
-            [format]="formats().signedMoney"
-            [signed]="true"
-            [trend]="profitTrend()"
-          >
-            @if (profitDelta(); as delta) {
-              <small class="delta" [attr.data-sign]="sign(delta)">
-                {{ sign(delta) === 'positive' ? '↑' : '↓' }}
-                {{ t('totals.delta', { amount: formats().signedMoney(delta), days: windowDays }) }}
-              </small>
-            } @else {
-              <small class="delta">{{ t('totals.noPrevious') }}</small>
-            }
-          </app-stat-tile>
-          <app-stat-tile
-            [label]="t('totals.roi')"
-            [value]="data.current.totals.roi"
-            [format]="formats().percent"
-            [signed]="true"
-          />
-          <app-stat-tile
-            [label]="t('totals.itm')"
-            [value]="data.current.totals.itmRate"
-            [format]="formats().share"
-          />
-          <app-stat-tile
-            [label]="t('totals.tournaments')"
-            [value]="data.current.totals.tournaments"
-            [format]="formats().integer"
-          />
-        </div>
-
-        @if (variance(); as v) {
-          <section class="panel glass variance-widget">
-            <header class="panel__header">
-              <h2>{{ t('variance.title') }}</h2>
-              <a routerLink="/tools/variance">{{ t('variance.more') }}</a>
-            </header>
-            <div class="variance-stats">
-              <div class="variance-stat">
-                <span
-                  class="variance-stat__value numeric"
-                  [attr.data-sign]="sign(v.meanRoiPercent)"
-                >
-                  {{ formats().percent(v.meanRoiPercent / 100) }}
-                </span>
-                <span class="variance-stat__label">{{ t('variance.roi') }}</span>
-              </div>
-              <div class="variance-stat">
-                <span class="variance-stat__value numeric">
-                  {{
-                    v.breakevenTournaments >= 2147483647
-                      ? '∞'
-                      : formats().integer(v.breakevenTournaments)
-                  }}
-                </span>
-                <span class="variance-stat__label">{{ t('variance.breakeven') }}</span>
-              </div>
-              <div class="variance-stat">
-                <span class="variance-stat__value numeric">
-                  {{ formats().share(v.profitProbability500) }}
-                </span>
-                <span class="variance-stat__label">{{ t('variance.profitProb') }}</span>
-                <div class="variance-bar" aria-hidden="true">
-                  <div
-                    class="variance-bar__fill"
-                    [style.width.%]="v.profitProbability500 * 100"
-                  ></div>
+      <div class="dashboard-layout">
+        <!-- ━━ Main content ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+        <div class="dashboard-main">
+          <!-- Hero Banner -->
+          <section class="hero-banner glass" appSpotlight>
+            <div class="hero-banner__content">
+              <span class="hero-badge">✨ {{ t('hero.badge') }}</span>
+              <h1 class="hero-title">{{ t('hero.title') }}</h1>
+              <p class="hero-desc">{{ t('hero.description') }}</p>
+              <a appButton variant="primary" routerLink="/tournaments">
+                {{ t('hero.cta') }}
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+            <div class="hero-cards" aria-hidden="true">
+              @for (card of heroCards; track card.rank) {
+                <div class="hero-card" [style.--i]="$index">
+                  <span class="hero-card__rank" [class]="card.color">{{ card.rank }}</span>
+                  <span class="hero-card__suit" [class]="card.color">{{ card.suit }}</span>
                 </div>
-              </div>
-              <div class="variance-stat">
-                <span class="variance-stat__value numeric">
-                  {{ formats().integer(v.sample) }}
-                </span>
-                <span class="variance-stat__label">{{ t('variance.sample') }}</span>
-              </div>
+              }
+            </div>
+            <div class="hero-dots" aria-hidden="true">
+              <span class="hero-dot hero-dot--active"></span>
+              <span class="hero-dot"></span>
+              <span class="hero-dot"></span>
             </div>
           </section>
-        }
 
-        @if (radarAxes(); as axes) {
-          <section class="panel glass radar-panel">
-            <header class="panel__header">
-              <h2>{{ t('radar.title') }}</h2>
-              <a routerLink="/statistics">{{ t('radar.more') }}</a>
-            </header>
-            <app-skill-radar [axes]="axes" [ariaLabel]="t('radar.aria')" />
-          </section>
-        }
-
-        <div class="columns">
-          <section class="panel glass">
-            <header class="panel__header">
-              <h2>{{ t('chart.title') }}</h2>
-              <a routerLink="/performance">{{ t('chart.more') }}</a>
-            </header>
-            @if (chartPoints().length > 1) {
-              <app-line-chart
-                [points]="chartPoints()"
-                [formatY]="formatAxis()"
-                [height]="200"
-                [ariaLabel]="t('chart.aria', { count: chartPoints().length })"
-              />
-            } @else {
-              <p class="hint">{{ t('chart.notEnough', { days: windowDays }) }}</p>
-            }
-          </section>
-
-          <section class="panel glass">
-            <header class="panel__header">
-              <h2>{{ t('recent.title') }}</h2>
-              <a routerLink="/tournaments">{{ t('recent.more') }}</a>
-            </header>
-            <ul class="recent list-stagger">
-              @for (tournament of data.recent.items; track tournament.id; let i = $index) {
-                <li [style.--i]="i">
-                  <span class="recent__name">{{ tournament.name }}</span>
-                  <span class="recent__date">{{ formats().date(tournament.startedAt) }}</span>
-                  @if (tournament.result.status === 'known') {
-                    <span
-                      class="recent__profit numeric"
-                      [attr.data-sign]="sign(tournament.result.profit)"
-                    >
-                      {{ formats().signedMoney(tournament.result.profit) }}
-                    </span>
-                  } @else {
-                    <span class="recent__chip">{{ t('recent.' + tournament.result.status) }}</span>
-                  }
-                </li>
+          <!-- Alerts -->
+          @if (data.unconfirmedAccounts > 0 || missingSummaries() > 0 || dueReviews() > 0) {
+            <div class="alerts">
+              @if (dueReviews() > 0) {
+                <a class="alert glass" routerLink="/training" appSpotlight>
+                  <app-icon [icon]="icons.Dumbbell" />
+                  <span>{{ t('alerts.dueReviews', { count: dueReviews() }) }}</span>
+                </a>
               }
-            </ul>
-          </section>
-        </div>
-      </ng-template>
-
-      <ng-template #cashBlock>
-        <div class="totals">
-          <app-stat-tile
-            class="stat-tile--hero"
-            [label]="t('cash.bb100')"
-            [value]="data.cash.totals.bigBlindsPer100"
-            [format]="formats().bb100"
-            [signed]="true"
-            [trend]="cashBbTrend()"
-          />
-          <app-stat-tile
-            [label]="t('cash.profit')"
-            [value]="data.cash.totals.netMoney"
-            [format]="formats().signedMoney"
-            [signed]="true"
-            [trend]="cashProfitTrend()"
-          />
-          <app-stat-tile
-            [label]="t('cash.hands')"
-            [value]="data.cash.totals.hands"
-            [format]="formats().integer"
-          />
-        </div>
-
-        @if (radarAxes(); as axes) {
-          <section class="panel glass radar-panel">
-            <header class="panel__header">
-              <h2>{{ t('radar.title') }}</h2>
-              <a routerLink="/statistics">{{ t('radar.more') }}</a>
-            </header>
-            <app-skill-radar [axes]="axes" [ariaLabel]="t('radar.aria')" />
-          </section>
-        }
-
-        <section class="panel glass">
-          <header class="panel__header">
-            <h2>{{ t('cash.chartTitle') }}</h2>
-            <a routerLink="/performance">{{ t('chart.more') }}</a>
-          </header>
-          @if (cashChartPoints().length > 1) {
-            <app-line-chart
-              [points]="cashChartPoints()"
-              [formatY]="formatBbAxis()"
-              [height]="200"
-              [ariaLabel]="t('cash.chartAria', { bb: bb(data.cash.totals.netBigBlinds) })"
-            />
-          } @else {
-            <p class="hint">{{ t('cash.chartNotEnough', { days: windowDays }) }}</p>
+              @if (data.unconfirmedAccounts > 0) {
+                <a class="alert glass" routerLink="/import" appSpotlight>
+                  <app-icon [icon]="icons.UserRound" />
+                  <span>{{ t('alerts.unconfirmed') }}</span>
+                </a>
+              }
+              @if (missingSummaries() > 0) {
+                <a class="alert glass" routerLink="/tournaments" appSpotlight>
+                  <app-icon [icon]="icons.FileWarning" />
+                  <span>{{ t('alerts.missingSummaries', { count: missingSummaries() }) }}</span>
+                </a>
+              }
+            </div>
           }
-        </section>
-      </ng-template>
 
-      @if (isCashMode()) {
-        @if (data.cash.totals.hands > 0) {
-          <ng-container [ngTemplateOutlet]="cashBlock" />
-        }
-        @if (data.recent.totalCount > 0) {
-          <h2 class="section-title">{{ t('mtt.title') }}</h2>
-          <ng-container [ngTemplateOutlet]="mttBlock" />
-        }
-      } @else {
-        @if (data.recent.totalCount > 0) {
-          <ng-container [ngTemplateOutlet]="mttBlock" />
-        }
-        @if (data.cash.totals.hands > 0) {
-          <h2 class="section-title">{{ t('cash.title') }}</h2>
-          <ng-container [ngTemplateOutlet]="cashBlock" />
-        }
-      }
+          <!-- Vue d'ensemble -->
+          <div class="section-header">
+            <h2>{{ t('overview.title') }}</h2>
+            <span class="section-pill">{{ t('overview.badge', { days: windowDays }) }}</span>
+          </div>
+
+          <div class="totals">
+            <app-stat-tile
+              [label]="t('totals.profit')"
+              [value]="data.current.totals.profit"
+              [format]="formats().signedMoney"
+              [signed]="true"
+              [trend]="profitTrend()"
+            >
+              @if (profitDeltaPercent(); as pct) {
+                <small class="delta" [attr.data-sign]="sign(pct)">
+                  {{
+                    pct > 0
+                      ? t('totals.profitPctUp', { pct: pct })
+                      : t('totals.profitPctDown', { pct: -pct })
+                  }}
+                </small>
+              }
+            </app-stat-tile>
+
+            <app-stat-tile
+              [label]="t('totals.tournaments')"
+              [value]="data.current.totals.tournaments"
+              [format]="formats().integer"
+              [trend]="tournamentTrend()"
+            >
+              @if (tournamentsDelta(); as delta) {
+                <small class="delta" [attr.data-sign]="sign(delta)">
+                  {{
+                    delta > 0
+                      ? t('totals.tournamentsUp', { count: delta })
+                      : t('totals.tournamentsDown', { count: -delta })
+                  }}
+                </small>
+              }
+            </app-stat-tile>
+
+            <app-stat-tile
+              [label]="t('totals.itm')"
+              [value]="data.current.totals.itmRate"
+              [format]="formats().share"
+            >
+              @if (itmDelta(); as pts) {
+                <small class="delta" [attr.data-sign]="sign(pts)">
+                  {{
+                    pts > 0 ? t('totals.itmUp', { pts: pts }) : t('totals.itmDown', { pts: -pts })
+                  }}
+                </small>
+              }
+            </app-stat-tile>
+
+            <app-stat-tile
+              [label]="t('totals.trainingScore')"
+              [value]="trainingScore()"
+              [format]="formats().integer"
+            >
+              @if (trainingRankPct(); as pct) {
+                <small class="delta" data-sign="positive">
+                  {{ t('totals.topPct', { pct: pct }) }}
+                </small>
+              }
+            </app-stat-tile>
+          </div>
+
+          <!-- Accès rapide -->
+          <h2 class="section-title">{{ t('quickAccess.title') }}</h2>
+          <div class="quick-access">
+            @for (card of quickAccessCards; track card.key) {
+              <a
+                class="quick-card"
+                [class]="'quick-card quick-card--' + card.key"
+                [routerLink]="card.path"
+              >
+                <span class="quick-card__icon">{{ card.icon }}</span>
+                <span class="quick-card__label">{{ t('quickAccess.' + card.key) }}</span>
+              </a>
+            }
+          </div>
+
+          <!-- Dernières mains -->
+          <h2 class="section-title">{{ t('recentHands.title') }}</h2>
+          <section class="panel glass hands-panel">
+            <div class="tabs" role="tablist">
+              @for (tab of tabs; track tab.key) {
+                <button
+                  type="button"
+                  class="tab-btn"
+                  role="tab"
+                  [class.tab-btn--active]="activeTab() === tab.key"
+                  [attr.aria-selected]="activeTab() === tab.key"
+                  (click)="switchTab(tab.key)"
+                >
+                  <span class="tab-icon">{{ tab.icon }}</span>
+                  {{ t('recentHands.' + tab.key) }}
+                </button>
+              }
+            </div>
+
+            <div class="tab-content" role="tabpanel">
+              @switch (activeTab()) {
+                @case ('tournaments') {
+                  @if (data.recent.items.length) {
+                    <ul class="recent list-stagger">
+                      @for (tournament of data.recent.items; track tournament.id; let i = $index) {
+                        <li [style.--i]="i">
+                          <span class="recent__name">{{ tournament.name }}</span>
+                          <span class="recent__date">{{
+                            formats().date(tournament.startedAt)
+                          }}</span>
+                          @if (tournament.result.status === 'known') {
+                            <span
+                              class="recent__profit numeric"
+                              [attr.data-sign]="sign(tournament.result.profit)"
+                            >
+                              {{ formats().signedMoney(tournament.result.profit) }}
+                            </span>
+                          } @else {
+                            <span class="recent__chip">{{
+                              t('recent.' + tournament.result.status)
+                            }}</span>
+                          }
+                        </li>
+                      }
+                    </ul>
+                    <a class="see-all" routerLink="/tournaments">
+                      {{ t('recentHands.seeAll') }} →
+                    </a>
+                  } @else {
+                    <p class="hint">{{ t('chart.notEnough', { days: windowDays }) }}</p>
+                  }
+                }
+                @case ('cash') {
+                  @if (cashSessions().length) {
+                    <ul class="recent list-stagger">
+                      @for (session of cashSessions(); track session.id; let i = $index) {
+                        <li [style.--i]="i">
+                          <span class="recent__name">{{ session.stakes }}</span>
+                          <span class="recent__date">{{ formats().date(session.startedAt) }}</span>
+                          <span
+                            class="recent__profit numeric"
+                            [attr.data-sign]="sign(session.netMoney)"
+                          >
+                            {{ formats().signedMoney(session.netMoney) }}
+                          </span>
+                        </li>
+                      }
+                    </ul>
+                    <a class="see-all" routerLink="/cash-sessions">
+                      {{ t('recentHands.seeAll') }} →
+                    </a>
+                  } @else {
+                    <p class="hint">{{ t('recentHands.noCash') }}</p>
+                  }
+                }
+                @case ('spins') {
+                  @if (spinSessions().length) {
+                    <ul class="recent list-stagger">
+                      @for (session of spinSessions(); track session.id; let i = $index) {
+                        <li [style.--i]="i">
+                          <span class="recent__name">{{ session.room }}</span>
+                          <span class="recent__date">{{ formats().date(session.startedAt) }}</span>
+                          <span
+                            class="recent__profit numeric"
+                            [attr.data-sign]="sign(session.netMoney)"
+                          >
+                            {{ formats().signedMoney(session.netMoney) }}
+                          </span>
+                        </li>
+                      }
+                    </ul>
+                    <a class="see-all" routerLink="/spin-sessions">
+                      {{ t('recentHands.seeAll') }} →
+                    </a>
+                  } @else {
+                    <p class="hint">{{ t('recentHands.noSpins') }}</p>
+                  }
+                }
+                @case ('bookmarks') {
+                  @if (bookmarks().length) {
+                    <ul class="recent list-stagger">
+                      @for (bm of bookmarks(); track bm.handId; let i = $index) {
+                        <li [style.--i]="i">
+                          <a class="recent__name recent__link" [routerLink]="'/hands/' + bm.handId">
+                            {{ bm.heroCards ?? bm.tournamentName ?? bm.handId }}
+                          </a>
+                          <span class="recent__date">{{ formats().date(bm.handStartedAt) }}</span>
+                          @if (bm.note) {
+                            <span class="recent__chip">{{ bm.note }}</span>
+                          }
+                        </li>
+                      }
+                    </ul>
+                    <a class="see-all" routerLink="/bookmarks"> {{ t('recentHands.seeAll') }} → </a>
+                  } @else {
+                    <p class="hint">{{ t('recentHands.noBookmarks') }}</p>
+                  }
+                }
+              }
+            </div>
+          </section>
+        </div>
+
+        <!-- ━━ Right sidebar ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+        <aside class="dashboard-sidebar">
+          <app-player-card
+            [displayName]="displayName()"
+            [plan]="userPlan()"
+            [roi30d]="data.current.totals.roi"
+            [handsPlayed]="profileHandsCount()"
+            [formatPercent]="formats().percent"
+            [formatInt]="formats().integer"
+          />
+
+          @if (radarAxes(); as axes) {
+            <section class="panel glass radar-panel">
+              <header class="panel__header">
+                <h2>🎯 {{ t('radar.title') }}</h2>
+                <a routerLink="/statistics">{{ t('radar.more') }}</a>
+              </header>
+              <app-skill-radar [axes]="axes" [ariaLabel]="t('radar.aria')" />
+            </section>
+          }
+
+          <app-achievements-widget
+            [achievements]="achievementsService.all"
+            [unlocked]="achievementsService.unlocked()"
+            [count]="achievementsService.count()"
+            [total]="achievementsService.all.length"
+          />
+        </aside>
+      </div>
     }
   } @else {
-    <div role="status" [attr.aria-label]="t('loading')">
-      <div class="totals">
-        @for (i of [1, 2, 3, 4]; track i) {
-          <div class="glass skeleton-tile">
-            <span class="skeleton"></span><span class="skeleton"></span>
-          </div>
-        }
+    <!-- Loading skeleton -->
+    <div class="dashboard-layout" role="status" [attr.aria-label]="t('loading')">
+      <div class="dashboard-main">
+        <div class="glass skeleton-hero"></div>
+        <div class="totals">
+          @for (i of [1, 2, 3, 4]; track i) {
+            <div class="glass skeleton-tile">
+              <span class="skeleton"></span>
+              <span class="skeleton"></span>
+            </div>
+          }
+        </div>
+        <div class="quick-access">
+          @for (i of [1, 2, 3, 4]; track i) {
+            <div class="glass skeleton-card"></div>
+          }
+        </div>
       </div>
-      <div class="columns">
-        <div class="panel glass"><span class="skeleton skeleton-block"></span></div>
-        <div class="panel glass"><span class="skeleton skeleton-block"></span></div>
+      <div class="dashboard-sidebar">
+        <div class="glass skeleton-profile"></div>
+        <div class="glass skeleton-radar"></div>
       </div>
     </div>
   }

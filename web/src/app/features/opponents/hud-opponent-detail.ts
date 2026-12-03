@@ -15,6 +15,7 @@ import { ArrowLeft, Monitor } from 'lucide';
 import { LanguageService } from '../../core/i18n/language.service';
 import { formatDateTime } from '../../shared/format/format';
 import { Button } from '../../shared/ui/button/button';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { Icon } from '../../shared/ui/icon/icon';
 import { HudOpponentDetail, OpponentsApi, PlayerType } from './opponents-api';
 
@@ -22,7 +23,7 @@ type LoadState = 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'app-hud-opponent-detail',
-  imports: [TranslocoDirective, RouterLink, Button, Icon],
+  imports: [TranslocoDirective, RouterLink, Button, Icon, Spotlight],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './hud-opponent-detail.html',
   styleUrl: './opponent-detail.scss',

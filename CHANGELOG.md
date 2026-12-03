@@ -1,5 +1,15 @@
 # Changelog
 
+## [Non publié]
+
+### Fonctionnalités
+
+- **web**: Add shimmer border and pulse animation to coach explanation button
+
+### Maintenance
+
+- **web**: Update hud-latest.json to v0.10.9
+
 ## [hud-v0.10.9] — 2026-12-02
 
 ### Fonctionnalités

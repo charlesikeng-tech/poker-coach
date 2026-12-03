@@ -35,6 +35,7 @@ import { formatDateTime } from '../../shared/format/format';
 import { Button } from '../../shared/ui/button/button';
 import { CoachingQa } from '../../shared/ui/coaching-qa/coaching-qa';
 import { EmptyState } from '../../shared/ui/empty-state/empty-state';
+import { Spotlight } from '../../shared/ui/effects/spotlight.directive';
 import { Icon } from '../../shared/ui/icon/icon';
 import { PokerTable, TableSeat, TableView } from '../../shared/ui/poker-table/poker-table';
 import { PokerPosition } from '../statistics/statistics-api';
@@ -81,7 +82,16 @@ const STREET_BUTTONS: readonly (Street | 'showdown')[] = [
 
 @Component({
   selector: 'app-hand-replay-page',
-  imports: [TranslocoDirective, RouterLink, Button, CoachingQa, EmptyState, Icon, PokerTable],
+  imports: [
+    TranslocoDirective,
+    RouterLink,
+    Button,
+    CoachingQa,
+    EmptyState,
+    Icon,
+    PokerTable,
+    Spotlight,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '[class.page-enter]': "mode() === 'page'", '(window:keydown)': 'onKey($event)' },
   templateUrl: './hand-replay-page.html',
