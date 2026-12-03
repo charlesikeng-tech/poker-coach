@@ -199,6 +199,7 @@
       "profile": {
         "roi30d": "30D ROI",
         "handsPlayed": "HANDS PLAYED",
+        "tournaments": "TOURNAMENTS",
         "level": {
           "starter": "Starter Level",
           "pro": "Pro Level",

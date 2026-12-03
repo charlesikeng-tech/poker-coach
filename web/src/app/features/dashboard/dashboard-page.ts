@@ -220,12 +220,18 @@ export class DashboardPage {
     return totals ? totals.tournaments - totals.tournamentsWithResult : 0;
   });
 
-  /** Combined hand count for profile card. */
+  /** Count for profile card: tournaments in tournament mode, hands in cash mode. */
   protected readonly profileHandsCount = computed(() => {
     const data = this.data();
     if (!data) return 0;
-    return data.cash.totals.hands + data.current.totals.tournaments;
+    return this.gameType.current() === 'cashGame'
+      ? data.cash.totals.hands
+      : data.current.totals.tournaments;
   });
+
+  protected readonly profileCountLabel = computed(() =>
+    this.gameType.current() === 'cashGame' ? 'handsPlayed' : 'tournaments',
+  );
 
   constructor() {
     void this.load();

@@ -2,6 +2,10 @@
 
 ## [Non publié]
 
+### Correctifs
+
+- **web**: Add missing player-card and achievements-widget files
+
 ### Fonctionnalités
 
 - **web**: Add shimmer border and pulse animation to coach explanation button

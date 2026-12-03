@@ -36,7 +36,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
           <span class="profile-stat__value numeric">
             {{ formatInt()(handsPlayed()) }}
           </span>
-          <span class="profile-stat__label">{{ t('handsPlayed') }}</span>
+          <span class="profile-stat__label">{{ t(countLabelKey()) }}</span>
         </div>
       </div>
     </ng-container>
@@ -202,6 +202,7 @@ export class PlayerCard {
   readonly plan = input<string>('starter');
   readonly roi30d = input<number | null>(null);
   readonly handsPlayed = input<number>(0);
+  readonly countLabelKey = input<string>('handsPlayed');
   readonly formatPercent = input.required<(v: number | null) => string>();
   readonly formatInt = input.required<(v: number | null) => string>();
 
