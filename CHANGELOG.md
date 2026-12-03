@@ -5,6 +5,7 @@
 ### Fonctionnalités
 
 - **web**: Add shimmer border and pulse animation to coach explanation button
+- **web**: Harmonize visual design and i18n across all pages
 
 ### Maintenance
 
