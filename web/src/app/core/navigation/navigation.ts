@@ -167,7 +167,8 @@ export const SECONDARY_NAVIGATION: readonly NavigationItem[] = [
   { path: '/import', labelKey: 'nav.import', icon: Upload },
   { path: '/coach', labelKey: 'nav.coach', icon: GraduationCap },
   { path: '/subscription', labelKey: 'nav.subscription', icon: Crown },
-  { path: '/download', labelKey: 'nav.hud', icon: MonitorDown, requiredFeature: 'hud' },
+  // HUD download hidden until public release
+  // { path: '/download', labelKey: 'nav.hud', icon: MonitorDown, requiredFeature: 'hud' },
 ];
 
 /** Shown to administrators only (ADR-0015). */

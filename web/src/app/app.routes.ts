@@ -224,12 +224,8 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/subscription/subscription-page').then((m) => m.SubscriptionPage),
       },
-      {
-        path: 'download',
-        title: 'pages.download.title',
-        loadComponent: () =>
-          import('./features/download/download-page').then((m) => m.DownloadPage),
-      },
+      // HUD download hidden until public release
+      { path: 'download', redirectTo: 'dashboard' },
       {
         path: 'admin',
         title: 'pages.admin.title',
