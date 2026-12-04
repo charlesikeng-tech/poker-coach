@@ -15,6 +15,7 @@
 ### Maintenance
 
 - **web**: Update hud-latest.json to v0.10.9
+- **web**: Hide HUD download section until public release
 
 ## [hud-v0.10.9] — 2026-12-02
 

@@ -367,9 +367,13 @@
         align-items: baseline;
         justify-content: space-between;
       }
-      .leak-head h3 {
+      .leak-head h3,
+      .leak-title {
         font-size: 1.15rem;
         font-weight: 600;
+        font-family: var(--display);
+        line-height: 1.08;
+        letter-spacing: -0.025em;
       }
       .sev {
         flex: none;
@@ -1799,7 +1803,7 @@
             <article class="window">
               <span class="tag">Ejemplo</span>
               <div class="leak-head">
-                <h3>3-bet demasiado poco en el botón</h3>
+                <p class="leak-title" role="presentation">3-bet demasiado poco en el botón</p>
                 <span class="sev">Fuga grave</span>
               </div>
               <div class="gauge">
@@ -2923,6 +2927,22 @@
           <a href="/blog/">Blog</a>
           <a href="https://app.nutsiq.com/download">HUD Desktop</a>
           <a href="/partners/kit-clubs-associations.html">Socios</a>
+          <a href="/demo.html">Demo</a>
+        </div>
+        <div class="links">
+          <a href="/es/herramientas/icm.html">Calculadora ICM</a>
+          <a href="/es/herramientas/equity.html">Equity Calculator</a>
+          <a href="/es/herramientas/variance-mtt.html">Varianza MTT</a>
+          <a href="/es/herramientas/variance-cash-game.html">Varianza Cash</a>
+          <a href="/es/herramientas/pot-odds.html">Pot Odds</a>
+          <a href="/es/herramientas/push-fold.html">Push/Fold</a>
+          <a href="/es/herramientas/bounty.html">Bounty PKO</a>
+          <a href="/es/herramientas/risk-of-ruin.html">Risk of Ruin</a>
+          <a href="/es/blog/analyser-ses-leaks-au-poker.html">Analizar leaks</a>
+          <a href="/es/blog/importer-mains-winamax.html">Importar manos</a>
+          <a href="/es/blog/nutsiq-vs-pokertracker-holdem-manager.html">NutsIQ vs PT4</a>
+        </div>
+        <div class="links">
           <a
             href="https://discord.gg/jrjxm7h2q"
             target="_blank"

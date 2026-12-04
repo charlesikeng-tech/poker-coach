@@ -99,7 +99,7 @@
         -webkit-font-smoothing: antialiased;
         display: flex;
         flex-direction: column;
-        overflow: hidden;
+        overflow-x: clip;
       }
 
       /* ---- Header ---- */
@@ -177,12 +177,41 @@
 
       /* ---- Main layout ---- */
       main {
-        flex: 1;
+        height: calc(100vh - 3.5rem - 2px);
         display: flex;
         flex-direction: column;
         min-height: 0;
         padding: clamp(0.75rem, 2vh, 1.5rem) max(1rem, 3vw);
         gap: clamp(0.75rem, 1.5vh, 1.25rem);
+      }
+
+      /* ---- SEO content section ---- */
+      .demo-content {
+        padding: clamp(2rem, 5vw, 4rem) max(1rem, 3vw);
+        max-width: 48rem;
+        margin-inline: auto;
+        border-top: 1px solid var(--line);
+      }
+      .demo-content h2 {
+        font: 600 clamp(1.25rem, 3vw, 1.6rem)/1.2 var(--display);
+        letter-spacing: -0.02em;
+        margin-bottom: 1rem;
+      }
+      .demo-content p {
+        color: var(--ink-2);
+        font-size: 0.95rem;
+        line-height: 1.65;
+        margin-bottom: 0.75rem;
+      }
+      .demo-content a {
+        color: var(--gold);
+        text-decoration: none;
+      }
+      .demo-content a:hover {
+        text-decoration: underline;
+      }
+      .demo-content .btn--gold {
+        margin-top: 1rem;
       }
 
       /* ---- Slideshow ---- */
@@ -489,6 +518,36 @@
         </button>
       </div>
     </main>
+
+    <section class="demo-content">
+      <h2>NutsIQ en un coup d'œil</h2>
+      <p>
+        NutsIQ est un coach IA pour joueurs de poker MTT et cash game. L'application
+        lit tes historiques de mains, détecte les leaks qui te coûtent des chips et
+        te dit exactement quoi travailler — avec tes propres mains en exemple.
+      </p>
+      <p>
+        Cette visite guidée te montre les écrans clés de NutsIQ : le tableau de bord
+        avec ta courbe de profit et tes KPI, la page de leaks classés par impact, les
+        statistiques par position (VPIP, PFR, 3-bet, C-bet), le plan de travail
+        hebdomadaire personnalisé et la training room avec ses drills d'ouverture,
+        de défense et de sizing.
+      </p>
+      <p>
+        Tu verras aussi la gestion de bankroll, l'historique de tournois avec le
+        replayer de mains, les ranges d'ouverture comparées aux références et
+        l'import simplifié de tes fichiers depuis Winamax, Betclic, PokerStars,
+        Unibet ou PMU.
+      </p>
+      <p>
+        Tous les <a href="/outils.html">calculateurs poker</a> — ICM, pot odds,
+        equity, push/fold Nash, bounty PKO, variance, M-ratio et risk of ruin —
+        sont gratuits et accessibles sans abonnement.
+      </p>
+      <p>
+        <a class="btn btn--gold" href="https://app.nutsiq.com/sign-in">Essayer gratuitement</a>
+      </p>
+    </section>
 
     <script>
       var SLIDES = [

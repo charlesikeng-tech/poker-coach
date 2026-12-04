@@ -510,16 +510,4 @@
     <priority>0.5</priority>
   </url>
 
-  <!-- Legal -->
-  <url>
-    <loc>https://nutsiq.com/cgv.html</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  <url>
-    <loc>https://nutsiq.com/mentions-legales.html</loc>
-    <changefreq>yearly</changefreq>
-    <priority>0.2</priority>
-  </url>
-
 </urlset>
