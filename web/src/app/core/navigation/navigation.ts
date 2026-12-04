@@ -6,7 +6,6 @@ import {
   Crown,
   Dumbbell,
   Medal,
-  MonitorDown,
   GraduationCap,
   Grid3x3,
   LayoutDashboard,

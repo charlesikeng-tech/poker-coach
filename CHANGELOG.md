@@ -6,6 +6,7 @@
 
 - **web**: Add missing player-card and achievements-widget files
 - **web**: Show tournaments count instead of hands in tournament mode
+- **web**: SEO audit fixes — sitemap, titles, descriptions, headings, links
 
 ### Fonctionnalités
 
